@@ -2,6 +2,7 @@ import { statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { collectSites, type Asset, type Game } from "@oyun/schema";
 import type { Finding, ImageMode, ProductionReport, VoiceMode } from "./types";
+import { hasPlaceholder } from "./util";
 
 interface Ref {
   id: string;
@@ -97,7 +98,8 @@ export function checkProduction(
 
   if (voice !== "browser") {
     for (const { beat, site } of collectSites(game).beats) {
-      if (!beat.voice) {
+      // Beats with `{…}` slots are filled at play time and are never pre-recorded.
+      if (!beat.voice && !hasPlaceholder(beat.text)) {
         const who = beat.type === "line" ? `${beat.speaker} repliği` : "Anlatım";
         add("error", "VOICE_MISSING", `${who} seslendirilmemiş: "${beat.text.slice(0, 60)}"`, { node: site.node, path: site.path });
       }

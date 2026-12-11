@@ -1,20 +1,24 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ComfyUIProvider,
+  createVoiceProvider,
   defaultConfigDir,
   ElevenLabsVoiceProvider,
   fillWorkflow,
   HttpImageProvider,
   loadVoices,
   loadWorkflow,
+  hasPlaceholder,
   mp3DurationMs,
+  PiperVoiceProvider,
   SayVoiceProvider,
   VoiceConfig,
+  wavDurationMs,
   type Workflow,
 } from "../src";
-import { fakeMp3, fakeSay, fakeServer, json, PNG, tempDir, type FakeServer } from "./helpers";
+import { fakeMp3, fakePiper, fakePiperModel, fakeSay, fakeServer, fakeWav, json, PNG, tempDir, type FakeServer } from "./helpers";
 
 /** Shipped templates live in the studio folder ($KITAP_STUDIO/uretim); the test skips when it is absent. */
 const studioWorkflows = join(defaultConfigDir(), "comfyui");
@@ -294,6 +298,133 @@ describe("SayVoiceProvider", () => {
     expect(await premium.voiceName({ id: "x", text: "t", voice: { profile: "x" } })).toBe("Yelda (Premium)");
     const none = new SayVoiceProvider({ voices: loadVoices(tmp()), runner: fakeSay("Alex  en_US    # Hi\n").runner });
     await expect(none.speak({ id: "x", text: "t", voice: { profile: "x" } })).rejects.toThrow(/Türkçe say sesi yok/);
+  });
+});
+
+describe("PiperVoiceProvider", () => {
+  const piper = (raw: unknown, extra: Partial<ConstructorParameters<typeof PiperVoiceProvider>[0]> = {}) => {
+    const dir = tmp();
+    const fake = fakePiper(extra.bin ? { bin: extra.bin } : {});
+    const p = new PiperVoiceProvider({ voices: voices(raw), configDir: dir, runner: fake.runner, ...extra });
+    return { dir, fake, p };
+  };
+
+  it("writes WAV with the model, speaker and length scale and reads the duration from the header", async () => {
+    const { dir, fake, p } = piper({ narrator: {}, piper: { modelDir: "modeller", defaultModel: { model: "tr_TR-coklu-medium", speaker: 2 } } });
+    const models = join(dir, "modeller");
+    mkdirSync(models);
+    const model = fakePiperModel(models, "tr_TR-coklu-medium");
+    const out = await p.speak({
+      id: "voice/n1/b0",
+      text: "-Merhaba\n  dünya",
+      voice: { profile: "x", tts: { pitch: 1, rate: 1.25 } },
+      outBase: join(dir, "b0"),
+    });
+    expect(out).toEqual({ file: join(dir, "b0.wav"), durationMs: 1400 });
+    expect(wavDurationMs(readFileSync(out.file))).toBe(1400);
+    const run = fake.calls.find((c) => c.cmd === "piper")!;
+    expect(run.args).toEqual(["-m", model, "-i", join(dir, "b0.piper.txt"), "-f", join(dir, "b0.wav"), "-s", "2", "--length_scale", "0.8"]);
+    expect(fake.texts).toEqual(["-Merhaba dünya\n"]);
+    expect(existsSync(join(dir, "b0.piper.txt"))).toBe(false);
+    // no ffmpeg on the fake PATH → wav, and the format is part of the cache key
+    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("piper|tr_TR-coklu-medium.onnx|2|1|wav");
+  });
+
+  it("resolves models: narrator, id map, profile map, default; PIPER_MODEL_DIR wins; absolute paths stay", () => {
+    const { dir, p } = piper(
+      {
+        narrator: { piper: "anlatici" },
+        profiles: { ada: { piper: "ada-ses" }, "yaşlı adam": { piper: { model: "coklu.onnx", speaker: 4 } } },
+        piper: { modelDir: "m", defaultModel: "varsayilan" },
+      },
+      { modelDir: "/opt/piper" },
+    );
+    expect(p.voice({ id: "a", text: "t", voice: { profile: "anlatıcı" }, speaker: "narrator" })).toEqual({ model: resolve("/opt/piper/anlatici.onnx") });
+    expect(p.voice({ id: "a", text: "t", voice: { profile: "p" }, speaker: "ada" })).toEqual({ model: resolve("/opt/piper/ada-ses.onnx") });
+    expect(p.voice({ id: "a", text: "t", voice: { profile: "yaşlı adam" }, speaker: "kemal" })).toEqual({ model: resolve("/opt/piper/coklu.onnx"), speaker: 4 });
+    expect(p.voice({ id: "a", text: "t", voice: { profile: "?" }, speaker: "x" })).toEqual({ model: resolve("/opt/piper/varsayilan.onnx") });
+
+    const fromConfig = new PiperVoiceProvider({ voices: voices({ narrator: {}, piper: { modelDir: "m", defaultModel: "v" } }), configDir: dir });
+    expect(fromConfig.voice({ id: "a", text: "t", voice: { profile: "?" } }).model).toBe(join(dir, "m", "v.onnx"));
+    const absolute = join(dir, "x", "tam.onnx");
+    const abs = new PiperVoiceProvider({ voices: voices({ narrator: { piper: absolute } }), configDir: dir, modelDir: "/baska" });
+    expect(abs.voice({ id: "a", text: "t", voice: { profile: "anlatıcı" }, speaker: "narrator" }).model).toBe(absolute);
+
+    const bare = new PiperVoiceProvider({ voices: voices({ narrator: {} }), configDir: dir });
+    expect(() => bare.voice({ id: "a", text: "t", voice: { profile: "?" } })).toThrow(/Piper modeli yok/);
+  });
+
+  it("uses the character rate, then the profile rate; rate 1 keeps the model default", () => {
+    const { p } = piper({ narrator: { piper: "n" }, profiles: { ada: { piper: "a", rate: 0.8 } } });
+    expect(p.lengthScale({ id: "a", text: "t", voice: { profile: "p", tts: { pitch: 1, rate: 2 } }, speaker: "ada" })).toBe(0.5);
+    expect(p.lengthScale({ id: "a", text: "t", voice: { profile: "p" }, speaker: "ada" })).toBe(1.25);
+    expect(p.lengthScale({ id: "a", text: "t", voice: { profile: "p" }, speaker: "kemal" })).toBeUndefined();
+  });
+
+  it("converts to mp3 when ffmpeg is on PATH and keeps the WAV duration", async () => {
+    const dir = tmp();
+    fakePiperModel(dir, "tr");
+    const fake = fakePiper({ ffmpeg: true });
+    const p = new PiperVoiceProvider({ voices: voices({ narrator: {}, piper: { defaultModel: "tr" } }), configDir: dir, runner: fake.runner });
+    const out = await p.speak({ id: "v", text: "Selam", voice: { profile: "x" }, outBase: join(dir, "v") });
+    expect(out).toEqual({ file: join(dir, "v.mp3"), durationMs: 500 });
+    expect(existsSync(join(dir, "v.piper.wav"))).toBe(false);
+    expect(fake.calls.map((c) => c.cmd)).toEqual(["ffmpeg", "piper", "ffmpeg"]);
+    expect(fake.calls[2]!.args).toContain("libmp3lame");
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3");
+  });
+
+  it("fails clearly: missing model, missing config, mp3 without ffmpeg, broken output", async () => {
+    const dir = tmp();
+    const req = { id: "v", text: "t", voice: { profile: "x" }, outBase: join(dir, "v") };
+    const make = (raw: unknown, runner = fakePiper().runner) => new PiperVoiceProvider({ voices: voices(raw), configDir: dir, runner });
+    await expect(make({ narrator: {}, piper: { defaultModel: "yok" } }).speak(req)).rejects.toThrow(/modeli bulunamadı/);
+    writeFileSync(join(dir, "yarim.onnx"), "onnx");
+    await expect(make({ narrator: {}, piper: { defaultModel: "yarim" } }).speak(req)).rejects.toThrow(/yarim\.onnx\.json/);
+    fakePiperModel(dir, "tr");
+    await expect(make({ narrator: {}, piper: { defaultModel: "tr", output: "mp3" } }).speak(req)).rejects.toThrow(/ffmpeg bulunamadı/);
+    const broken = make({ narrator: {}, piper: { defaultModel: "tr", output: "wav" } }, async (_cmd, args) => {
+      writeFileSync(args[args.indexOf("-f") + 1]!, "not a wav");
+      return { stdout: "", stderr: "" };
+    });
+    await expect(broken.speak(req)).rejects.toThrow(/WAV değil/);
+    expect(existsSync(join(dir, "v.wav"))).toBe(false);
+  });
+
+  it("is built from PIPER_BIN / PIPER_MODEL_DIR for --ses piper", async () => {
+    const dir = tmp();
+    const models = tmp();
+    fakePiperModel(models, "tr_TR-fahrettin-medium");
+    writeFileSync(join(dir, "sesler.json"), JSON.stringify({ narrator: { piper: "tr_TR-fahrettin-medium" } }));
+    const fake = fakePiper({ bin: "C:\\piper\\piper.exe" });
+    const p = createVoiceProvider("piper", {
+      env: { PIPER_BIN: "C:\\piper\\piper.exe", PIPER_MODEL_DIR: models },
+      configDir: dir,
+      runner: fake.runner,
+    })!;
+    expect(p.name).toBe("piper");
+    const out = await p.speak({ id: "v", text: "Gece.", voice: { profile: "anlatıcı" }, speaker: "narrator", outBase: join(dir, "v") });
+    expect(out.durationMs).toBe(500);
+    expect(fake.calls.find((c) => c.cmd === "C:\\piper\\piper.exe")!.args[1]).toBe(join(models, "tr_TR-fahrettin-medium.onnx"));
+  });
+});
+
+describe("wavDurationMs / hasPlaceholder", () => {
+  it("reads the data chunk past other chunks and tolerates streamed sizes", () => {
+    expect(wavDurationMs(fakeWav(1234))).toBe(1234);
+    expect(wavDurationMs(fakeWav(500, 16000))).toBe(500);
+    const streamed = fakeWav(800);
+    streamed.writeUInt32LE(0xffffffff, streamed.indexOf("data") + 4);
+    expect(wavDurationMs(streamed)).toBe(800);
+    expect(wavDurationMs(Buffer.from("RIFF0000WAVE"))).toBe(0);
+    expect(wavDurationMs(fakeMp3(3))).toBe(0);
+  });
+
+  it("spots player-filled slots", () => {
+    expect(hasPlaceholder("Merhaba {ad}.")).toBe(true);
+    expect(hasPlaceholder("{soz.n3|Bir şey söylemedin} dedin.")).toBe(true);
+    expect(hasPlaceholder("Süslü parantez yok.")).toBe(false);
+    expect(hasPlaceholder("Boş {} kalmış.")).toBe(false);
   });
 });
 

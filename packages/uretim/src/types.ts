@@ -2,7 +2,7 @@ import type { Character } from "@oyun/schema";
 
 /** Which provider fills each half. "threejs" and "browser" produce no files. */
 export type ImageMode = "threejs" | "comfyui" | "api";
-export type VoiceMode = "browser" | "say" | "elevenlabs";
+export type VoiceMode = "browser" | "say" | "elevenlabs" | "piper";
 
 export interface ImageRequest {
   /** Asset id, used for logs and temp file names. */

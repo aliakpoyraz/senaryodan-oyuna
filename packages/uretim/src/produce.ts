@@ -4,7 +4,7 @@ import { AssetId, collectSites, type Asset, type Beat, type Character, type Game
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
 import { createImageProvider, createVoiceProvider } from "./providers";
 import type { ImageMode, ImageProvider, VoiceMode, VoiceProvider, VoiceRequest, VoiceSpec } from "./types";
-import { mapLimit, seedFrom, sha256, stableJson } from "./util";
+import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson } from "./util";
 
 export interface ProduceOptions {
   /** Folder of game.json; files go to `<gameDir>/assets/{img,voice}/…`. */
@@ -306,6 +306,14 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     const jobs: Job[] = [];
     for (const { beat, site } of collectSites(game).beats) {
       if (!site.node || !selected(site.node)) continue;
+      if (hasPlaceholder(beat.text)) {
+        // Filled in at play time; a file (even an older one) could not say it.
+        const id = voiceAssetId(site.node, site.path);
+        if (beat.voice === id && game.assets) delete game.assets[id];
+        delete beat.voice;
+        log(`ses ${id}: metinde {…} yer tutucu var, dosya üretilmedi`);
+        continue;
+      }
       const node = site.node;
       const id = voiceAssetId(node, site.path);
       const req: Omit<VoiceRequest, "outBase"> = {

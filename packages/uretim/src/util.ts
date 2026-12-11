@@ -175,3 +175,36 @@ export function mp3DurationMs(buf: Uint8Array): number {
   }
   return Math.round(seconds * 1000);
 }
+
+/**
+ * WAV (RIFF/WAVE) duration from the `fmt ` byte rate and the `data` chunk
+ * size. A missing or oversized data size (streamed output) falls back to the
+ * bytes actually present. Returns 0 when the buffer is not a WAV file.
+ */
+export function wavDurationMs(buf: Uint8Array): number {
+  const ascii = (from: number) => String.fromCharCode(...buf.subarray(from, from + 4));
+  if (buf.length < 12 || ascii(0) !== "RIFF" || ascii(8) !== "WAVE") return 0;
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let byteRate = 0;
+  let i = 12;
+  while (i + 8 <= buf.length) {
+    const id = ascii(i);
+    let size = view.getUint32(i + 4, true);
+    if (id === "fmt " && i + 20 <= buf.length) byteRate = view.getUint32(i + 16, true);
+    if (id === "data") {
+      const available = buf.length - (i + 8);
+      if (size === 0 || size > available) size = available;
+      return byteRate > 0 ? Math.round((size * 1000) / byteRate) : 0;
+    }
+    i += 8 + size + (size & 1);
+  }
+  return 0;
+}
+
+/**
+ * Text with a `{…}` slot (`{ad}`, `{soz.n3|…}`) is filled in by the player at
+ * run time, so a pre-recorded file could not say it. Such beats get no voice file.
+ */
+export function hasPlaceholder(text: string): boolean {
+  return /\{[^{}]+\}/.test(text);
+}

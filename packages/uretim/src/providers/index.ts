@@ -6,6 +6,7 @@ import type { CommandRunner } from "../util";
 import { ComfyUIProvider, loadWorkflow } from "./comfyui";
 import { ElevenLabsVoiceProvider } from "./elevenlabs";
 import { HttpImageProvider } from "./http-image";
+import { PiperVoiceProvider } from "./piper";
 import { SayVoiceProvider } from "./say";
 
 export { ComfyUIProvider, fillWorkflow, loadWorkflow, workflowUses } from "./comfyui";
@@ -14,6 +15,8 @@ export { ElevenLabsVoiceProvider } from "./elevenlabs";
 export type { ElevenLabsOptions } from "./elevenlabs";
 export { HttpImageProvider } from "./http-image";
 export type { HttpImageOptions } from "./http-image";
+export { PiperVoiceProvider } from "./piper";
+export type { PiperOptions } from "./piper";
 export { SayVoiceProvider } from "./say";
 export type { SayOptions } from "./say";
 
@@ -72,6 +75,14 @@ export function createVoiceProvider(
         apiKey: env.ELEVENLABS_API_KEY,
         voices: loadVoices(configDir),
         baseUrl: env.ELEVENLABS_API_URL || undefined,
+      });
+    case "piper":
+      return new PiperVoiceProvider({
+        voices: loadVoices(configDir),
+        configDir,
+        modelDir: env.PIPER_MODEL_DIR || undefined,
+        bin: env.PIPER_BIN || undefined,
+        runner,
       });
   }
 }

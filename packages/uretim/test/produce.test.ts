@@ -8,15 +8,17 @@ import {
   ElevenLabsVoiceProvider,
   loadVoices,
   produce,
+  PiperVoiceProvider,
   pruneAssets,
   SayVoiceProvider,
   UretimHatasi,
+  VoiceConfig,
   voiceAssetId,
   type ImageProvider,
   type VoiceProvider,
   type Workflow,
 } from "../src";
-import { fakeMp3, fakeSay, fakeServer, json, miniGame, PNG, tempDir, writeConfig, type FakeServer } from "./helpers";
+import { fakeMp3, fakePiper, fakePiperModel, fakeSay, fakeServer, json, miniGame, PNG, tempDir, writeConfig, type FakeServer } from "./helpers";
 
 const TXT2IMG: Workflow = {
   "6": { class_type: "CLIPTextEncode", inputs: { text: "{{prompt}}" } },
@@ -248,6 +250,52 @@ describe("produce", () => {
     } finally {
       await el.close();
     }
+  });
+
+  it("skips beats with {…} slots for every voice provider and drops stale audio", async () => {
+    const withSlots = () => {
+      const g = miniGame();
+      g.nodes[0]!.beats[1]!.text = "Bilet, {ad}?";
+      const spots = (g.nodes[1] as { interaction: { spots: { beats: { text: string }[] }[] } }).interaction.spots;
+      spots[1]!.beats[0]!.text = "{soz.n1|Hiçbir şey} demiştin.";
+      return g;
+    };
+    const piperModels = tempDir();
+    cleanups.push(piperModels.cleanup);
+    fakePiperModel(piperModels.dir, "tr");
+    const say = fakeSay();
+    const piper = fakePiper();
+    const cases: [VoiceProvider, () => string[]][] = [
+      [new SayVoiceProvider({ voices: loadVoices(configDir), runner: say.runner }), () => say.calls.filter((c) => c.cmd === "say" && c.args[1] !== "?").map((c) => c.args.join(" "))],
+      [
+        new PiperVoiceProvider({ voices: VoiceConfig.parse({ narrator: {}, piper: { defaultModel: "tr" } }), configDir: piperModels.dir, runner: piper.runner }),
+        () => piper.texts,
+      ],
+    ];
+    for (const [voice] of cases) {
+      const lines: string[] = [];
+      const dir = tempDir();
+      cleanups.push(dir.cleanup);
+      const out = await produce(withSlots(), { gameDir: dir.dir, image: "threejs", voice: "say", configDir, providers: { voice }, log: (l) => lines.push(l) });
+      expect(out.nodes[0]!.beats[1]!.voice).toBeUndefined();
+      expect(Object.keys(out.assets!)).toHaveLength(5);
+      expect(out.assets).not.toHaveProperty("voice/n1/b1");
+      expect(out.assets).not.toHaveProperty("voice/n2/kutu/s0");
+      expect(lines.filter((l) => l.includes("yer tutucu"))).toHaveLength(2);
+      expect(checkProduction(out, dir.dir, { image: "threejs", voice: voice.name as "say" }).passed).toBe(true);
+    }
+    expect(say.calls.length).toBeGreaterThan(0);
+    expect(piper.texts).toHaveLength(5);
+    expect(cases.flatMap(([, spoken]) => spoken()).some((t) => t.includes("{"))).toBe(false);
+
+    // A beat voiced before it got a slot loses its old file reference.
+    const voiced = await full(miniGame(), providers(), { image: "threejs" });
+    const edited = structuredClone(voiced.out);
+    edited.nodes[0]!.beats[1]!.text = "Bilet, {ad}?";
+    const again = await full(edited, providers(), { image: "threejs" });
+    expect(again.out.nodes[0]!.beats[1]!.voice).toBeUndefined();
+    expect(again.out.assets).not.toHaveProperty("voice/n1/b1");
+    expect(checkProduction(again.out, gameDir, { image: "threejs", voice: "say" })).toEqual({ passed: true, findings: [] });
   });
 
   it("passes no reference to providers that cannot use one", async () => {
