@@ -1,0 +1,49 @@
+import { writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import * as z from "zod";
+import { Approval, Brief, KK1Rubric, Request, Treatment, World } from "../src/book";
+import {
+  AudioGlobal,
+  AudioNode,
+  Continuity,
+  Direction,
+  Extras,
+  ReleaseApproval,
+  ScenePatch,
+  Structure,
+  VisualGlobal,
+  VisualNode,
+  VisualReview,
+} from "../src/parts";
+
+// The agents' output contracts: each agent reads its schema before writing.
+// Target: KITAP_STUDIO/schemas, else the first argument, else ~/Desktop/studio/schemas.
+const studio = process.env.KITAP_STUDIO ?? process.argv[2] ?? join(homedir(), "Desktop", "studio");
+const dir = `${join(studio, "schemas")}/`;
+const schemas: Record<string, z.ZodType> = {
+  istek: Request,
+  fikir: Brief,
+  dunya: World,
+  tretman: Treatment,
+  kk1: KK1Rubric,
+  onay1: Approval,
+  yapi: Structure,
+  yonetim: Direction,
+  onay2: Approval,
+  sahne: ScenePatch,
+  kk4: Continuity,
+  ekler: Extras,
+  "gorsel-genel": VisualGlobal,
+  "gorsel-dugum": VisualNode,
+  "ses-genel": AudioGlobal,
+  "ses-dugum": AudioNode,
+  onay3: Approval,
+  kk5: VisualReview,
+  onay4: ReleaseApproval,
+};
+for (const [name, schema] of Object.entries(schemas)) {
+  const json = z.toJSONSchema(schema, { unrepresentable: "any", reused: "ref" });
+  writeFileSync(`${dir}${name}.schema.json`, `${JSON.stringify(json, null, 2)}\n`);
+}
+console.log(`yazıldı: ${Object.keys(schemas).length} şema → ${dir}`);

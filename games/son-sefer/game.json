@@ -1,0 +1,597 @@
+{
+  "$schema": "../../packages/schema/game.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "id": "son_sefer",
+    "title": "Son Sefer",
+    "tagline": "Gecenin son vapurunda bir zarf, yirmi dakika ve kime güveneceğine dair tek bir karar.",
+    "genre": "Gerilim",
+    "tone": "Gergin, sade, gerçekçi",
+    "language": "tr",
+    "estimatedMinutes": 6
+  },
+  "world": {
+    "characters": [
+      {
+        "id": "defne",
+        "name": "Defne",
+        "role": "Oyuncu karakteri",
+        "description": "Üç yıldır aynı gazetede çalışan genç bir muhabir. Büyük haberi hep başkası yazdı.",
+        "appearance": "Yirmi sekiz yaşında, omuz hizasında koyu kahve saç; haki mont, boynunda gri atkı, çapraz askılı siyah çanta.",
+        "speechStyle": "Oyuncu konuşturur; anlatım ikinci tekil kişiyle yazılır."
+      },
+      {
+        "id": "kenan",
+        "name": "Kenan",
+        "role": "Kaynak",
+        "description": "Aras Holding'in eski muhasebecisi. Yirmi iki yılın hesabını tek bir zarfa sığdırmış.",
+        "appearance": "Elli yaşlarında, zayıf, kır saçlı; ıslak lacivert yağmurluk, ince çerçeveli gözlük, omzunda eski deri çanta.",
+        "speechStyle": "Kısa ve ölçülü konuşur, herkese 'siz' der. Rakamlarla düşünür, duygusunu belli etmez.",
+        "voice": { "profile": "erkek_orta_yas_kisik", "description": "Alçak, yorgun, acele etmeyen bir ses." }
+      },
+      {
+        "id": "sibel",
+        "name": "Sibel",
+        "role": "Yazı işleri müdürü",
+        "description": "Defne'nin amiri. Gazetede kimin ne zaman susacağını en iyi o bilir.",
+        "appearance": "Kırklı yaşlarının başında, kısa küt saç, koyu renk ceket. Bu gece yalnızca sesi var.",
+        "speechStyle": "Hızlı ve emir kipiyle konuşur; karşısındakinin cümlesini bitirmesini beklemez.",
+        "voice": { "profile": "kadin_orta_yas_keskin", "description": "Net, aceleci, telefon hattından gelen bir ses." }
+      },
+      {
+        "id": "tarik",
+        "name": "Tarık",
+        "role": "Aras Holding güvenlik müdürü",
+        "description": "Holdingde sorun çıktığında ilk aranan adam.",
+        "appearance": "Kırk beş yaşlarında, iri yapılı, saçı kısa kesilmiş; uzun gri palto, elleri hep cebinde.",
+        "speechStyle": "Sakin ve kibar. Tehdidi ses tonuyla değil, kelime seçimiyle verir.",
+        "voice": { "profile": "erkek_orta_yas_tok", "description": "Tok, yavaş, hiç yükselmeyen bir ses." }
+      }
+    ],
+    "locations": [
+      {
+        "id": "iskele",
+        "name": "Kadıköy İskelesi",
+        "description": "Gece yarısına yakın, turnikeleri kapanmak üzere olan vapur iskelesi.",
+        "visual": "Islak beton, sarı sodyum lambaları, yanaşmış beyaz şehir hatları vapuru, boşalmış turnikeler."
+      },
+      {
+        "id": "guverte",
+        "name": "Üst güverte",
+        "description": "Vapurun açık üst katı. Rüzgâr sert, sıralar boş.",
+        "visual": "Ahşap sıralar, beyaz demir küpeşte, arkada karanlık deniz ve karşı kıyının ışıkları."
+      },
+      {
+        "id": "salon",
+        "name": "Alt salon",
+        "description": "Kapalı yolcu salonu. Çay ocağı kapanmış, birkaç yorgun yolcu var.",
+        "visual": "Titreyen floresan ışık, yeşil muşamba koltuklar, buğulu camlar, dipte demir bir kapı."
+      },
+      {
+        "id": "karakoy",
+        "name": "Karaköy İskelesi",
+        "description": "Vapurun yanaştığı karşı yaka.",
+        "visual": "İnen rampa, ıslak halatlar, iskele lambaları, arkada Galata'nın silueti."
+      }
+    ]
+  },
+  "state": {
+    "variables": [
+      {
+        "id": "guven",
+        "label": "Güven",
+        "description": "Kenan'ın sana duyduğu güven.",
+        "min": 0,
+        "max": 5,
+        "initial": 2,
+        "hidden": true
+      },
+      {
+        "id": "cesaret",
+        "label": "Cesaret",
+        "description": "Bedelini bile bile adım atmaya ne kadar hazır olduğun.",
+        "min": 0,
+        "max": 5,
+        "initial": 1,
+        "hidden": true
+      }
+    ],
+    "flags": [
+      { "id": "soru_sordu", "label": "İskelede Kenan'a kim olduğunu sordun" },
+      { "id": "zarfi_acti", "label": "Zarfın içindekileri gördün" },
+      { "id": "kaydi_buldu", "label": "Kenan'ın çantasındaki kayıt cihazını gördün" },
+      { "id": "takipciyi_gordu", "label": "Gri paltolu adamı güvertede fark ettin" },
+      { "id": "sibele_soyledi", "label": "Sibel'e zarfın sende olduğunu söyledin" },
+      { "id": "sessiz_kaldi", "label": "Sibel'in sorusunu yanıtsız bıraktın" },
+      { "id": "kenani_sakladi", "label": "Kenan'ı makine dairesi koridoruna sakladın" }
+    ]
+  },
+  "start": "n01_iskele",
+  "nodes": [
+    {
+      "type": "scene",
+      "id": "n01_iskele",
+      "title": "Son vapur",
+      "summary": "Kenan iskelede Defne'ye isimsiz bir zarf uzatır.",
+      "act": 1,
+      "location": "iskele",
+      "time": "23.40",
+      "tension": 2,
+      "beats": [
+        { "type": "narration", "text": "Kadıköy İskelesi'nde turnikeler birer birer kapanıyor. 23.45 vapuru gecenin son seferi; kaçırırsan karşıya geçmenin başka yolu yok." },
+        { "type": "narration", "text": "Rampaya adım atarken biri kolunu tutuyor. Elli yaşlarında bir adam; yağmurluğu sırılsıklam, gözü sürekli arkasında." },
+        { "type": "line", "speaker": "kenan", "emotion": "tedirgin", "text": "Defne Hanım, değil mi? Yazılarınızı okuyorum. Bunu sizden başkasına veremem." },
+        { "type": "narration", "text": "Göğsüne bastırdığı sarı zarfı sana uzatıyor. Üzerinde tek kelime yok." }
+      ],
+      "interaction": {
+        "type": "choice",
+        "prompt": "Zarf elinin ucunda duruyor.",
+        "options": [
+          {
+            "id": "al",
+            "text": "Zarfı al, soru sorma.",
+            "effects": [{ "type": "add", "var": "guven", "by": 1 }],
+            "outcome": [
+              { "type": "narration", "text": "Zarfı montunun iç cebine koyuyorsun. Adam o ana kadar nefesini tutuyormuş gibi rahatlıyor." }
+            ],
+            "remember": "Kenan tereddüt etmediğini fark etti.",
+            "next": "n02_guverte",
+            "transition": "dissolve"
+          },
+          {
+            "id": "sor",
+            "text": "Önce kim olduğunu sor.",
+            "effects": [
+              { "type": "add", "var": "cesaret", "by": 1 },
+              { "type": "flag", "flag": "soru_sordu" }
+            ],
+            "outcome": [
+              { "type": "line", "speaker": "kenan", "text": "Vapurda anlatırım. Burada olmaz." },
+              { "type": "narration", "text": "Zarfı yine de eline tutuşturuyor. Düdük çalıyor; ikiniz de rampaya koşuyorsunuz." }
+            ],
+            "next": "n02_guverte",
+            "transition": "dissolve"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "n02_guverte",
+      "title": "Üst güverte",
+      "summary": "Vapur kalkar. Defne'nin etrafına bakacak birkaç dakikası vardır.",
+      "act": 1,
+      "location": "guverte",
+      "time": "23.48",
+      "tension": 2,
+      "beats": [
+        { "type": "narration", "text": "Vapur iskeleden ayrılıyor. Üst güvertede rüzgâr sert, martılar bile çekilmiş. Adam küpeşteye yaslanmış, karşı kıyının ışıklarına bakıyor." },
+        { "type": "line", "speaker": "kenan", "when": { "type": "flag", "flag": "soru_sordu" }, "text": "Adım Kenan. Yirmi iki yıl Aras Holding'in muhasebesinde çalıştım. Gerisini zarf anlatır." },
+        { "type": "line", "speaker": "kenan", "when": { "type": "flag", "flag": "soru_sordu", "is": false }, "text": "Adımı bile sormadınız. Ya çok cesursunuz ya çok yorgun. Kenan ben." },
+        { "type": "narration", "text": "Karaköy'e yirmi dakika var." }
+      ],
+      "interaction": {
+        "type": "explore",
+        "prompt": "Neye bakacaksın?",
+        "spots": [
+          {
+            "id": "zarf",
+            "label": "Sarı zarf",
+            "beats": [
+              { "type": "narration", "text": "Zarfı açıyorsun. Banka dekontları, imzalı bir protokol, en altta da el yazısıyla bir not: 'Belediye işi halloldu.' Yazıyı tanıyorsun. Halit Aras'ın; çalıştığın gazetenin sahibinin." }
+            ],
+            "effects": [
+              { "type": "flag", "flag": "zarfi_acti" },
+              { "type": "add", "var": "cesaret", "by": 1 }
+            ]
+          },
+          {
+            "id": "canta",
+            "label": "Kenan'ın çantası",
+            "beats": [
+              { "type": "narration", "text": "Kenan çay almak için aşağı indiğinde çantasının fermuarı açık kalıyor. İçinde kırmızı ışığı yanan bir ses kayıt cihazı var. Seni mi kaydediyor, kendini mi koruyor, kestiremiyorsun." }
+            ],
+            "effects": [
+              { "type": "flag", "flag": "kaydi_buldu" },
+              { "type": "add", "var": "guven", "by": -1 }
+            ]
+          },
+          {
+            "id": "adam",
+            "label": "Merdiven başındaki adam",
+            "beats": [
+              { "type": "narration", "text": "Merdiven başında gri paltolu bir adam duruyor. Elindeki gazeteyi ters tutuyor. Göz göze geldiğinizde bakışını kaçırmıyor." }
+            ],
+            "effects": [{ "type": "flag", "flag": "takipciyi_gordu" }]
+          }
+        ],
+        "exit": { "text": "Kenan'ın yanına dön", "next": "n03_telefon", "transition": "cut" }
+      }
+    },
+    {
+      "type": "scene",
+      "id": "n03_telefon",
+      "title": "Sibel arıyor",
+      "summary": "Yazı işleri müdürü Sibel arar; bir şey bildiği bellidir.",
+      "act": 2,
+      "location": "guverte",
+      "time": "23.55",
+      "tension": 4,
+      "beats": [
+        { "type": "narration", "text": "Telefonun titriyor. Ekranda Sibel'in adı. Gece yarısına beş kala aramaz; aradıysa bir şey biliyordur. Açıyorsun." },
+        { "type": "line", "speaker": "sibel", "emotion": "gergin", "text": "Defne, neredesin? Halit Bey'in ofisinden evrak çıkmış diyorlar. Sana ulaşmaya çalışan oldu mu?" },
+        { "type": "narration", "text": "Kenan başını iki yana sallıyor. Hattın öbür ucunda Sibel bekliyor." }
+      ],
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sibel yanıt bekliyor.",
+        "timer": { "seconds": 10, "onTimeout": "sus" },
+        "options": [
+          {
+            "id": "dogru",
+            "text": "Doğruyu söyle: zarf sende.",
+            "effects": [
+              { "type": "flag", "flag": "sibele_soyledi" },
+              { "type": "add", "var": "guven", "by": -1 }
+            ],
+            "outcome": [
+              { "type": "line", "speaker": "sibel", "text": "Olduğun yerde kal. Kimseyle konuşma. Ben hallediyorum." },
+              { "type": "narration", "text": "Kenan gözlüğünü çıkarıp siliyor. Sana bakmıyor." }
+            ],
+            "remember": "Kenan bunu unutmayacak.",
+            "next": "n04_guven",
+            "transition": "fade"
+          },
+          {
+            "id": "yalan",
+            "text": "Yalan söyle: evdesin, uyuyordun.",
+            "effects": [{ "type": "add", "var": "cesaret", "by": 1 }],
+            "outcome": [
+              { "type": "line", "speaker": "sibel", "text": "İyi. Arayan olursa önce bana haber ver." },
+              { "type": "narration", "text": "Yalan, ağzından düşündüğünden kolay çıkıyor." }
+            ],
+            "next": "n04_guven",
+            "transition": "fade"
+          },
+          {
+            "id": "sus",
+            "text": "Hiçbir şey söyleme.",
+            "hidden": true,
+            "effects": [
+              { "type": "flag", "flag": "sessiz_kaldi" },
+              { "type": "add", "var": "guven", "by": 1 }
+            ],
+            "outcome": [
+              { "type": "narration", "text": "Ağzını açıyorsun, bir şey çıkmıyor. Sibel iki kez 'Alo?' diyor, sonra hat kapanıyor." },
+              { "type": "narration", "text": "Kenan ilk kez gülümsüyor." }
+            ],
+            "remember": "Sibel bu sessizliği unutmayacak.",
+            "next": "n04_guven",
+            "transition": "fade"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "n04_guven",
+      "title": "Neden siz?",
+      "summary": "Kenan, Defne'nin bunu neden yapacağını sorar. Oyuncu kendi cümlesiyle yanıtlar.",
+      "act": 2,
+      "location": "salon",
+      "time": "00.02",
+      "tension": 3,
+      "beats": [
+        { "type": "narration", "text": "Alt salona iniyorsunuz. Çay ocağı kapanmış, floresanlar titriyor. Kenan karşına oturuyor." },
+        { "type": "line", "speaker": "kenan", "emotion": "soğuk", "when": { "type": "flag", "flag": "kaydi_buldu" }, "text": "Çantamı karıştırdığınızı gördüm. O kayıt cihazı benim sigortam. Sizinki ne?" },
+        { "type": "line", "speaker": "kenan", "when": { "type": "flag", "flag": "soru_sordu" }, "text": "İskelede bana kim olduğumu sordunuz. Şimdi sıra bende." },
+        { "type": "line", "speaker": "kenan", "text": "O gazetede otuz kişi çalışıyor. Zarfı neden size getirdiğimi biliyorum. Sizin bunu neden yapacağınızı bilmiyorum." }
+      ],
+      "interaction": {
+        "type": "freeText",
+        "prompt": "Kenan'a ne söylüyorsun?",
+        "placeholder": "Kendi cümlenle yaz…",
+        "fallback": "kacamak",
+        "intents": [
+          {
+            "id": "durust",
+            "description": "Oyuncu korktuğunu, emin olmadığını ya da yanlış bir şey görünce susamadığını içtenlikle söyler.",
+            "examples": ["Korkuyorum ama susarsam aynaya bakamam.", "Bilmiyorum. Doğru olanı yapmak istiyorum, o kadar."],
+            "effects": [{ "type": "add", "var": "guven", "by": 2 }],
+            "outcome": [{ "type": "line", "speaker": "kenan", "text": "Korkan insan dikkatli olur. Bu işime gelir." }],
+            "next": "n05_takip",
+            "transition": "cut"
+          },
+          {
+            "id": "hirsli",
+            "description": "Oyuncu kariyerinden, büyük haberden, adını duyurmaktan ya da manşetten söz eder.",
+            "examples": ["Bu haber beni manşete taşır.", "Yıllardır böyle bir dosya bekliyorum."],
+            "effects": [
+              { "type": "add", "var": "cesaret", "by": 1 },
+              { "type": "add", "var": "guven", "by": -1 }
+            ],
+            "outcome": [{ "type": "line", "speaker": "kenan", "text": "Hiç değilse açık konuşuyorsunuz. Hırslı insan işi yarıda bırakmaz. Ama fiyatı gelince satar." }],
+            "next": "n05_takip",
+            "transition": "cut"
+          },
+          {
+            "id": "kacamak",
+            "description": "Oyuncu soruyu geçiştirir, konuyu değiştirir, alay eder ya da soruyla ilgisiz bir şey yazar.",
+            "examples": ["Bunun bir önemi yok.", "Sonra konuşuruz."],
+            "effects": [{ "type": "add", "var": "guven", "by": -1 }],
+            "outcome": [
+              { "type": "line", "speaker": "kenan", "text": "Anladım." },
+              { "type": "narration", "text": "Başka bir şey demiyor." }
+            ],
+            "next": "n05_takip",
+            "transition": "cut"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "n05_takip",
+      "title": "Gri palto",
+      "summary": "Holdingin güvenlik müdürü Tarık salona iner. Zarf için karar anı.",
+      "act": 2,
+      "location": "salon",
+      "time": "00.08",
+      "tension": 5,
+      "beats": [
+        { "type": "narration", "text": "Merdivenden ayak sesleri geliyor. Gri paltolu bir adam salona iniyor; elini cebinden çıkarmıyor." },
+        { "type": "narration", "when": { "type": "flag", "flag": "takipciyi_gordu" }, "text": "Onu güvertede fark etmiştin. Bu kez hazırlıksız değilsin." },
+        { "type": "line", "speaker": "kenan", "emotion": "fısıltı", "text": "Holdingin güvenlik müdürü. Tarık. Beni tanır." },
+        { "type": "narration", "text": "Karaköy'e on dakika var. Zarf montunun iç cebinde, Tarık üç sıra ötede." }
+      ],
+      "interaction": {
+        "type": "choice",
+        "prompt": "Tarık size doğru yürüyor.",
+        "options": [
+          {
+            "id": "sakla",
+            "text": "Kenan'ı makine dairesi koridoruna sok, kapıda sen dur.",
+            "effects": [
+              { "type": "flag", "flag": "kenani_sakladi" },
+              { "type": "add", "var": "guven", "by": 1 }
+            ],
+            "outcome": [{ "type": "narration", "text": "Kenan demir kapının ardında kayboluyor. Tarık'la aranızda artık yalnızca sen varsın." }],
+            "remember": "Kenan kapıda durduğunu unutmayacak.",
+            "next": { "cases": [{ "when": { "type": "flag", "flag": "sibele_soyledi" }, "to": "n06_baskin" }], "else": "n06_yanasma" },
+            "transition": "cut"
+          },
+          {
+            "id": "yuzles",
+            "text": "Tarık'ın karşısına dikil, kim olduğunu yüksek sesle sor.",
+            "effects": [{ "type": "add", "var": "cesaret", "by": 2 }],
+            "outcome": [
+              { "type": "line", "speaker": "tarik", "text": "Yanlış kişiyle yolculuk ediyorsunuz Defne Hanım." },
+              { "type": "narration", "fx": "pulse", "text": "Salondaki üç beş yolcu başını kaldırıyor. Tarık bir adım geri çekiliyor ama gözünü Kenan'dan ayırmıyor." }
+            ],
+            "next": { "cases": [{ "when": { "type": "flag", "flag": "sibele_soyledi" }, "to": "n06_baskin" }], "else": "n06_yanasma" },
+            "transition": "shock"
+          },
+          {
+            "id": "emanet",
+            "text": "Zarfı çımacı Rıza'ya emanet et.",
+            "requires": { "type": "var", "var": "guven", "op": "gte", "value": 3 },
+            "lockedHint": "Kenan, mürettebattan kime güvenilebileceğini sana henüz söylemedi.",
+            "effects": [
+              { "type": "add", "var": "guven", "by": 1 },
+              { "type": "add", "var": "cesaret", "by": -1 }
+            ],
+            "outcome": [
+              { "type": "narration", "text": "Kenan çenesiyle halatların başındaki yaşlı çımacıyı gösteriyor. Rıza zarfı alıp tulumunun içine sokuyor, tek kelime etmiyor." },
+              { "type": "narration", "text": "Zarf artık sende değil. İçin hem rahat hem değil." }
+            ],
+            "next": { "cases": [{ "when": { "type": "flag", "flag": "sibele_soyledi" }, "to": "n06_baskin" }], "else": "n06_yanasma" },
+            "transition": "cut"
+          },
+          {
+            "id": "at",
+            "text": "Zarfı denize at; bu yük senin değil.",
+            "effects": [{ "type": "add", "var": "cesaret", "by": -1 }],
+            "next": "e_dalgalar",
+            "transition": "fade"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "n06_baskin",
+      "title": "Karşılama",
+      "summary": "Sibel haber vermiştir; iskelede holdingin araçları bekler.",
+      "act": 3,
+      "location": "karakoy",
+      "time": "00.18",
+      "tension": 5,
+      "beats": [
+        { "type": "narration", "text": "Vapur Karaköy'e yanaşırken iskelede iki siyah araç görüyorsun. Farları açık, motorları çalışıyor." },
+        { "type": "narration", "text": "Sibel 'ben hallediyorum' demişti. Halletmiş." },
+        { "type": "narration", "when": { "type": "flag", "flag": "kenani_sakladi" }, "text": "Tarık salonu boydan boya arıyor ama makine dairesinin kapısına bakmak aklına gelmiyor." },
+        { "type": "narration", "when": { "type": "flag", "flag": "kenani_sakladi", "is": false }, "text": "Tarık, Kenan'ın yanından ayrılmıyor. İnince ne olacağını üçünüz de biliyorsunuz." },
+        { "type": "narration", "text": "Halatlar atılıyor." }
+      ],
+      "interaction": { "type": "continue", "text": "Rampaya yürü", "next": "n07_karar", "transition": "cut" }
+    },
+    {
+      "type": "scene",
+      "id": "n06_yanasma",
+      "title": "Sessiz iskele",
+      "summary": "Sibel bir şey bilmiyordur; iskele boştur ama Tarık hâlâ vapurdadır.",
+      "act": 3,
+      "location": "karakoy",
+      "time": "00.18",
+      "tension": 3,
+      "beats": [
+        { "type": "narration", "text": "Karaköy İskelesi boş. Bir simitçi tezgâhını topluyor, o kadar." },
+        { "type": "narration", "when": { "type": "flag", "flag": "sessiz_kaldi" }, "text": "Telefonunda Sibel'den yedi cevapsız arama var. Sekizincisi gelmiyor." },
+        { "type": "narration", "when": { "type": "flag", "flag": "sessiz_kaldi", "is": false }, "text": "Sibel yalanına inanmış görünüyor. Sabaha kadar vaktin var." },
+        { "type": "narration", "text": "Tarık küpeştenin dibinde telefonla konuşuyor. İnince peşinize düşeceği belli." }
+      ],
+      "interaction": { "type": "continue", "text": "Rampaya yürü", "next": "n07_karar", "transition": "dissolve" }
+    },
+    {
+      "type": "scene",
+      "id": "n07_karar",
+      "title": "Rampa",
+      "summary": "Son karar: haberi şimdi yayımlamak ya da Kenan'a iki gün vermek.",
+      "act": 3,
+      "location": "karakoy",
+      "time": "00.21",
+      "tension": 4,
+      "beats": [
+        { "type": "narration", "text": "Rampa iniyor. Telefonun elinde. Haberin taslağı üç cümle, gönder tuşu bir parmak uzağında." },
+        { "type": "line", "speaker": "kenan", "text": "Şimdi yayımlarsanız yarın sabah hepsini yalanlarlar, belgelere de sahte derler. Bana iki gün verin. Bankadaki arkadaşım asıllarını getirecek." },
+        { "type": "narration", "text": "İki gün. Tarık'ın sizi bu iskeleden çıkarıp çıkarmayacağı bile belli değil." }
+      ],
+      "interaction": {
+        "type": "choice",
+        "prompt": "Rampanın ucundasın.",
+        "options": [
+          {
+            "id": "yayimla",
+            "text": "Haberi şimdi, kendi imzanla yayımla.",
+            "requires": { "type": "flag", "flag": "zarfi_acti" },
+            "lockedHint": "Zarfın içinde ne olduğunu görmeden yayımlayamazsın.",
+            "effects": [{ "type": "add", "var": "cesaret", "by": 1 }],
+            "next": { "cases": [{ "when": { "type": "var", "var": "cesaret", "op": "gte", "value": 4 }, "to": "e_manset" }], "else": "e_taslak" },
+            "transition": "fade"
+          },
+          {
+            "id": "bekle",
+            "text": "Yayını beklet; önce Kenan'ı bu iskeleden çıkar.",
+            "effects": [{ "type": "add", "var": "guven", "by": 1 }],
+            "next": { "cases": [{ "when": { "type": "var", "var": "guven", "op": "gte", "value": 4 }, "to": "e_ortak" }], "else": "e_kayip" },
+            "transition": "fade"
+          }
+        ]
+      }
+    },
+    {
+      "type": "ending",
+      "id": "e_manset",
+      "title": "Manşet",
+      "summary": "Haber yayımlanır; Defne işini kaybeder ama adı kalır.",
+      "ending": "main",
+      "location": "karakoy",
+      "beats": [
+        { "type": "narration", "text": "00.23'te gönder tuşuna basıyorsun. Sabaha kadar haber dört yüz bin kez okunuyor." },
+        { "type": "narration", "text": "Öğlen Halit Aras yalanlıyor. Akşam savcılık dosyayı istiyor. Gazetedeki masan boşaltılmış; kartın turnikede ötmüyor." },
+        { "type": "narration", "text": "İşin yok. Ama adın var." }
+      ]
+    },
+    {
+      "type": "ending",
+      "id": "e_ortak",
+      "title": "İki gün",
+      "summary": "Belgeler doğrulanır; haber iki imzayla ve yalanlanamaz hâlde çıkar.",
+      "ending": "main",
+      "beats": [
+        { "type": "narration", "text": "İki gün sonra Beşiktaş'ta bir kahvede buluşuyorsunuz. Kenan'ın arkadaşı belgelerin asıllarını getiriyor: ıslak imzalar, banka mühürleri." },
+        { "type": "narration", "text": "Haberi başka bir gazete basıyor. İmza yerinde iki ad var: seninki ve kimliğini gizlemeyi reddeden eski bir muhasebecininki." },
+        { "type": "narration", "text": "Bu kez yalanlayamıyorlar." }
+      ]
+    },
+    {
+      "type": "ending",
+      "id": "e_taslak",
+      "title": "Taslak",
+      "summary": "Defne gönder tuşuna basamaz; haber taslakta kalır.",
+      "ending": "main",
+      "location": "karakoy",
+      "beats": [
+        { "type": "narration", "text": "Parmağın gönder tuşunun üstünde kalıyor. Rampa boşalıyor, vapurun ışıkları tek tek sönüyor." },
+        { "type": "narration", "text": "Haber taslaklarda duruyor. Her sabah açıp bir cümlesini değiştiriyor, sonra kapatıyorsun." },
+        { "type": "narration", "text": "Kenan'ın numarası artık kullanılmıyor." }
+      ]
+    },
+    {
+      "type": "ending",
+      "id": "e_kayip",
+      "title": "Kalabalık",
+      "summary": "Kenan Defne'ye güvenmez ve ortadan kaybolur.",
+      "ending": "main",
+      "location": "karakoy",
+      "beats": [
+        { "type": "narration", "text": "Bekleyeceğini söylediğinde Kenan başını sallıyor. Gözleri başka bir şey söylüyor." },
+        { "type": "narration", "text": "Rampada kalabalığa karışıyor. Arkasına bakmıyor." },
+        { "type": "narration", "text": "İki gün sonra aramıyor. Bir hafta sonra da. Elindekiler tek başına hiçbir şeyi kanıtlamıyor." }
+      ]
+    },
+    {
+      "type": "ending",
+      "id": "e_dalgalar",
+      "title": "Dalgalar",
+      "summary": "Zarf denize gider; hikâye de onunla.",
+      "ending": "mid",
+      "returnTo": "n05_takip",
+      "location": "salon",
+      "beats": [
+        { "type": "narration", "text": "Zarf bir an suyun üstünde kalıyor, sonra pervanenin köpüğüne karışıyor." },
+        { "type": "narration", "text": "Tarık omuz silkip merdivene dönüyor. Kenan sana bakıyor. Kızgın değil; yalnızca yorgun." },
+        { "type": "line", "speaker": "kenan", "text": "Yirmi iki yıl bekledim. Siz yirmi dakikada bitirdiniz." }
+      ]
+    }
+  ],
+  "epilogues": [
+    {
+      "id": "ep_sibel_terfi",
+      "title": "Sibel",
+      "character": "sibel",
+      "when": { "type": "flag", "flag": "sibele_soyledi" },
+      "text": "Bir ay sonra genel yayın yönetmeni oldu. O gece senden sonra kimi aradığını hiç sormadın."
+    },
+    {
+      "id": "ep_sibel_sessiz",
+      "title": "Sibel",
+      "character": "sibel",
+      "when": { "type": "flag", "flag": "sessiz_kaldi" },
+      "text": "Ertesi sabah seni odasına çağırdı, kapıyı kapattı. 'Bir dahaki sefere konuş,' dedi. 'Belki ben de senin tarafındayımdır.'"
+    },
+    {
+      "id": "ep_kenan_kapi",
+      "title": "Kenan",
+      "character": "kenan",
+      "when": { "type": "flag", "flag": "kenani_sakladi" },
+      "text": "O gece vapurdan en son inen oydu. Makine dairesinin kapısında durduğunu kimseye anlatmadı, ama unutmadı da."
+    },
+    {
+      "id": "ep_tarik_plaka",
+      "title": "Tarık",
+      "character": "tarik",
+      "when": { "type": "visited", "node": "n06_baskin" },
+      "text": "İskeledeki iki aracın plakası üç gün sonra bir köşe yazısında geçti. Yazıya kimin bilgi verdiği bulunamadı."
+    }
+  ],
+  "codex": [
+    {
+      "id": "cx_kenan",
+      "title": "Kenan",
+      "category": "character",
+      "text": "Aras Holding'in eski muhasebecisi. Yirmi iki yılın hesabını tek bir zarfa sığdırmış."
+    },
+    {
+      "id": "cx_zarf",
+      "title": "Sarı zarf",
+      "category": "clue",
+      "unlock": { "type": "flag", "flag": "zarfi_acti" },
+      "text": "Banka dekontları, imzalı bir protokol ve Halit Aras'ın el yazısıyla bir not: 'Belediye işi halloldu.'"
+    },
+    {
+      "id": "cx_kayit",
+      "title": "Ses kayıt cihazı",
+      "category": "clue",
+      "unlock": { "type": "flag", "flag": "kaydi_buldu" },
+      "text": "Kenan'ın çantasında, kırmızı ışığı yanıyor. Kendi deyişiyle sigortası."
+    },
+    {
+      "id": "cx_tarik",
+      "title": "Tarık",
+      "category": "character",
+      "unlock": { "type": "visited", "node": "n05_takip" },
+      "text": "Aras Holding'in güvenlik müdürü. Gri paltosunu ve kibarlığını hiç çıkarmaz."
+    }
+  ]
+}

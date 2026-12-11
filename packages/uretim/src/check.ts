@@ -1,0 +1,133 @@
+import { statSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { collectSites, type Asset, type Game } from "@oyun/schema";
+import type { Finding, ImageMode, ProductionReport, VoiceMode } from "./types";
+
+interface Ref {
+  id: string;
+  kind: Asset["kind"];
+  /** Readable owner, e.g. `nodes[n01].visual.shots[s1].asset`. */
+  path: string;
+  node?: string;
+}
+
+/** Every asset id the game points at, with the kind it should have. */
+function references(game: Game): Ref[] {
+  const out: Ref[] = [];
+  if (game.meta.cover) out.push({ id: game.meta.cover, kind: "image", path: "meta.cover" });
+  for (const c of game.world.characters) {
+    if (c.portrait) out.push({ id: c.portrait, kind: "image", path: `world.characters[${c.id}].portrait` });
+  }
+  for (const node of game.nodes) {
+    const base = `nodes[${node.id}]`;
+    for (const shot of node.visual?.shots ?? []) {
+      if (shot.asset) out.push({ id: shot.asset, kind: "image", path: `${base}.visual.shots[${shot.id}].asset`, node: node.id });
+    }
+    const audio = node.audio;
+    if (audio?.ambience) out.push({ id: audio.ambience, kind: "audio", path: `${base}.audio.ambience`, node: node.id });
+    if (audio?.music?.asset) out.push({ id: audio.music.asset, kind: "audio", path: `${base}.audio.music.asset`, node: node.id });
+    for (const sfx of audio?.sfx ?? []) {
+      if (sfx.asset) out.push({ id: sfx.asset, kind: "audio", path: `${base}.audio.sfx[${sfx.id}].asset`, node: node.id });
+    }
+  }
+  for (const { beat, site } of collectSites(game).beats) {
+    if (beat.voice) out.push({ id: beat.voice, kind: "audio", path: `${site.path}.voice`, node: site.node });
+  }
+  return out;
+}
+
+/**
+ * KK 6 and the file half of KK 5: every referenced asset is registered and its
+ * file exists and is not empty; audio has a duration. With a provider active,
+ * everything that provider should have produced is there.
+ */
+export function checkProduction(
+  game: Game,
+  gameDir: string,
+  { image, voice }: { image: ImageMode; voice: VoiceMode },
+): ProductionReport {
+  const root = resolve(gameDir);
+  const findings: Finding[] = [];
+  const add = (severity: Finding["severity"], code: string, message: string, extra: Pick<Finding, "node" | "path"> = {}) =>
+    findings.push({ code, severity, message, ...extra });
+
+  const assets = game.assets ?? {};
+  const fileChecked = new Set<string>();
+
+  for (const ref of references(game)) {
+    const where = { node: ref.node, path: ref.path };
+    const asset = assets[ref.id];
+    if (!asset) {
+      add("error", "ASSET_UNREGISTERED", `Varlık assets listesinde yok: ${ref.id}`, where);
+      continue;
+    }
+    if (asset.kind !== ref.kind) {
+      add("error", "ASSET_KIND", `${ref.id} ${ref.kind === "image" ? "görsel" : "ses"} olmalı, kayıtta ${asset.kind}.`, where);
+    }
+    if (fileChecked.has(ref.id)) continue;
+    fileChecked.add(ref.id);
+    checkFile(ref.id, asset, where);
+  }
+
+  // Registered but unreferenced assets still ship with the game: check them too.
+  for (const [id, asset] of Object.entries(assets)) {
+    if (fileChecked.has(id)) continue;
+    add("warn", "ASSET_UNUSED", `Varlık kayıtlı ama hiçbir yerde kullanılmıyor: ${id}`, { path: `assets[${id}]` });
+    checkFile(id, asset, { path: `assets[${id}]` });
+  }
+
+  function checkFile(id: string, asset: Asset, where: Pick<Finding, "node" | "path">) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(asset.src)) {
+      add("error", "ASSET_REMOTE", `Varlık dosyası yerel olmalı, adres verilmiş: ${id} → ${asset.src}`, where);
+      return;
+    }
+    const file = resolve(root, asset.src);
+    const rel = relative(root, file);
+    if (isAbsolute(asset.src) || rel.startsWith("..") || isAbsolute(rel)) {
+      add("error", "ASSET_PATH", `Varlık yolu oyun klasörünün dışına çıkıyor: ${id} → ${asset.src}`, where);
+      return;
+    }
+    const stat = statSync(join(root, rel), { throwIfNoEntry: false });
+    if (!stat?.isFile()) add("error", "ASSET_FILE_MISSING", `Varlık dosyası yok: ${id} → ${asset.src}`, where);
+    else if (stat.size === 0) add("error", "ASSET_FILE_EMPTY", `Varlık dosyası boş: ${id} → ${asset.src}`, where);
+    if (asset.kind === "audio" && !asset.durationMs) {
+      add("error", "AUDIO_DURATION_MISSING", `Ses varlığının süresi (durationMs) yok: ${id}`, where);
+    }
+  }
+
+  if (voice !== "browser") {
+    for (const { beat, site } of collectSites(game).beats) {
+      if (!beat.voice) {
+        const who = beat.type === "line" ? `${beat.speaker} repliği` : "Anlatım";
+        add("error", "VOICE_MISSING", `${who} seslendirilmemiş: "${beat.text.slice(0, 60)}"`, { node: site.node, path: site.path });
+      }
+    }
+  }
+
+  if (image !== "threejs") {
+    const inShots = new Set<string>();
+    for (const node of game.nodes) {
+      for (const shot of node.visual?.shots ?? []) {
+        const path = `nodes[${node.id}].visual.shots[${shot.id}]`;
+        shot.characters?.forEach((c) => inShots.add(c));
+        if (shot.prompt && !shot.asset) {
+          add("error", "SHOT_IMAGE_MISSING", `Çekimin görseli üretilmemiş: ${shot.id}`, { node: node.id, path });
+        } else if (!shot.prompt && !shot.asset) {
+          add("warn", "SHOT_PROMPT_MISSING", `Çekimde görsel istemi (prompt) yok, sahne Three.js ile çizilecek: ${shot.id}`, { node: node.id, path });
+        }
+      }
+    }
+    for (const c of game.world.characters) {
+      if (inShots.has(c.id) && !c.portrait) {
+        add("error", "PORTRAIT_MISSING", `Çekimlerde görünen karakterin portresi yok: ${c.name} (${c.id})`, {
+          path: `world.characters[${c.id}].portrait`,
+        });
+      }
+    }
+    if (game.meta.coverPrompt && !game.meta.cover) {
+      add("error", "COVER_MISSING", "Kapak istemi var ama kapak görseli üretilmemiş.", { path: "meta.cover" });
+    }
+  }
+
+  return { passed: !findings.some((f) => f.severity === "error"), findings };
+}

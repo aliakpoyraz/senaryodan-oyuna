@@ -1,0 +1,192 @@
+import * as z from "zod";
+import {
+  CodexEntry,
+  Condition,
+  Fx,
+  Epilogue,
+  GameNode,
+  Id,
+  Look,
+  MusicKind,
+  SfxKind,
+  Shot,
+  Soundscape,
+  StageSet,
+  Transition,
+} from "@oyun/schema";
+import { Approval } from "./book";
+
+/**
+ * Files the stage 2-5 agents write. Structure and logic belong to the
+ * structure stage; later agents only fill text and presentation, and these
+ * schemas leave them no field to change anything else.
+ */
+
+const Text = z.string().min(1);
+
+// ---------------------------------------------------------------------------
+// Aşama 2 · Yapı
+// ---------------------------------------------------------------------------
+
+/** Yapı mimarı: the node graph. Beats stay empty; texts are short drafts. */
+export const Structure = z.strictObject({
+  start: Id,
+  nodes: z.array(GameNode).min(2),
+});
+export type Structure = z.infer<typeof Structure>;
+
+/** Yönetmen: tension, time of day, a note for the writer, and how each exit cuts. */
+export const Direction = z.strictObject({
+  nodes: z
+    .array(
+      z.strictObject({
+        id: Id,
+        tension: z.int().min(1).max(5),
+        time: Text,
+        /** Tempo and mood, for the scene writer. */
+        note: Text,
+      }),
+    )
+    .min(1),
+  transitions: z.array(
+    z.strictObject({
+      node: Id,
+      /** Option or intent id; "exit" for an explore scene, "continue" for a continue scene. */
+      choice: Id,
+      transition: Transition,
+    }),
+  ),
+});
+export type Direction = z.infer<typeof Direction>;
+
+// ---------------------------------------------------------------------------
+// Aşama 3 · İçerik
+// ---------------------------------------------------------------------------
+
+/** No `shot` or `voice` on a writer's beat: those come from the production stage. */
+export const WriterBeat = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("narration"), text: Text, when: Condition.optional(), fx: Fx.optional() }),
+  z.strictObject({
+    type: z.literal("line"),
+    speaker: Id,
+    text: Text,
+    emotion: Text.optional(),
+    when: Condition.optional(),
+    fx: Fx.optional(),
+  }),
+]);
+export type WriterBeat = z.infer<typeof WriterBeat>;
+
+/** Sahne yazarı and Türkçe editör: the words of one node, keyed by the skeleton's ids. */
+export const ScenePatch = z.strictObject({
+  node: Id,
+  title: Text,
+  beats: z.array(WriterBeat).min(1),
+  prompt: Text.optional(),
+  placeholder: Text.optional(),
+  options: z
+    .array(
+      z.strictObject({
+        id: Id,
+        text: Text,
+        outcome: z.array(WriterBeat).optional(),
+        remember: Text.optional(),
+        lockedHint: Text.optional(),
+      }),
+    )
+    .optional(),
+  intents: z
+    .array(
+      z.strictObject({
+        id: Id,
+        description: Text,
+        examples: z.array(Text).min(2),
+        outcome: z.array(WriterBeat).optional(),
+        remember: Text.optional(),
+      }),
+    )
+    .optional(),
+  spots: z.array(z.strictObject({ id: Id, label: Text, beats: z.array(WriterBeat).min(1) })).optional(),
+  exitText: Text.optional(),
+  continueText: Text.optional(),
+});
+export type ScenePatch = z.infer<typeof ScenePatch>;
+
+/** KK 4 · Süreklilik: what reading whole playthroughs revealed. */
+export const Continuity = z.strictObject({
+  score: z.int().min(1).max(5),
+  issues: z.array(
+    z.strictObject({
+      node: Id,
+      severity: z.enum(["ciddi", "hafif"]),
+      problem: Text,
+      fix: Text,
+    }),
+  ),
+});
+export type Continuity = z.infer<typeof Continuity>;
+
+/** Epilog ve kodeks yazarı. */
+export const Extras = z.strictObject({
+  epilogues: z.array(Epilogue).min(1),
+  codex: z.array(CodexEntry).min(3),
+  estimatedMinutes: z.int().min(1).max(120),
+});
+export type Extras = z.infer<typeof Extras>;
+
+// ---------------------------------------------------------------------------
+// Aşama 4 · Görsel ve ses planı
+// ---------------------------------------------------------------------------
+
+export const VisualGlobal = z.strictObject({
+  characters: z
+    .array(z.strictObject({ id: Id, look: Look, appearancePrompt: Text, presence: z.enum(["body", "voice"]) }))
+    .min(1),
+  locations: z.array(z.strictObject({ id: Id, set: StageSet })).min(1),
+  cover: z.strictObject({ prompt: Text, location: Id }),
+});
+export type VisualGlobal = z.infer<typeof VisualGlobal>;
+
+const PlannedShot = Shot.omit({ asset: true });
+
+export const VisualNode = z.strictObject({
+  node: Id,
+  shots: z.array(PlannedShot).min(1).max(6),
+  /** Which shot each beat switches to, by beat index in the node's `beats`. */
+  beatShots: z.array(z.strictObject({ beat: z.int().min(0), shot: Id })),
+});
+export type VisualNode = z.infer<typeof VisualNode>;
+
+export const AudioGlobal = z.strictObject({
+  characters: z
+    .array(
+      z.strictObject({
+        id: Id,
+        tts: z.strictObject({ pitch: z.number().min(0).max(2), rate: z.number().min(0.5).max(2) }),
+      }),
+    )
+    .min(1),
+  locations: z.array(z.strictObject({ id: Id, soundscape: z.array(Soundscape).min(1).max(3) })).min(1),
+});
+export type AudioGlobal = z.infer<typeof AudioGlobal>;
+
+export const AudioNode = z.strictObject({
+  node: Id,
+  music: z.strictObject({ mood: Text, kind: MusicKind, intensity: z.int().min(1).max(5) }),
+  sfx: z
+    .array(z.strictObject({ id: Id, description: Text, kind: SfxKind, atBeat: z.int().min(0) }))
+    .max(4),
+});
+export type AudioNode = z.infer<typeof AudioNode>;
+
+/** KK 5 · Görsel: consistency of generated images (only when an image provider ran). */
+export const VisualReview = z.strictObject({
+  issues: z.array(z.strictObject({ node: Id, shot: Id, problem: Text, fix: Text })),
+});
+export type VisualReview = z.infer<typeof VisualReview>;
+
+/** Onay 4 names who must fix what it rejects. */
+export const ReleaseApproval = Approval.extend({
+  target: z.enum(["yok", "yapi", "icerik", "gorsel", "ses"]),
+});
+export type ReleaseApproval = z.infer<typeof ReleaseApproval>;

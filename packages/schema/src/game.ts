@@ -1,0 +1,461 @@
+import * as z from "zod";
+
+/**
+ * game.json: the compiled, playable output of the build pipeline.
+ *
+ * Two layers:
+ *  - logic + text (nodes, interactions, conditions, effects): what the engine and
+ *    the code gates (KK 2, KK 3, bot test) run on.
+ *  - presentation (visual, audio, assets): filled in by the production stages.
+ *    These fields are optional and stay additive until the pilot is approved.
+ */
+export const SCHEMA_VERSION = 1;
+
+export const Id = z
+  .string()
+  .regex(
+    /^[a-z][a-z0-9_]{0,47}$/,
+    "kimlik küçük ASCII harfle başlamalı; yalnızca küçük harf, rakam ve alt çizgi (en çok 48 karakter)",
+  );
+
+export const AssetId = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9_./-]{0,119}$/, "varlık kimliği küçük harf, rakam ve _ . / - içerebilir");
+
+const Text = z.string().min(1);
+
+// ---------------------------------------------------------------------------
+// Conditions and effects
+// ---------------------------------------------------------------------------
+
+export const CompareOp = z.enum(["gte", "gt", "lte", "lt", "eq", "neq"]);
+export type CompareOp = z.infer<typeof CompareOp>;
+
+export type Condition =
+  | { type: "var"; var: string; op: CompareOp; value: number }
+  | { type: "flag"; flag: string; is?: boolean }
+  | { type: "visited"; node: string }
+  | { type: "all"; of: Condition[] }
+  | { type: "any"; of: Condition[] }
+  | { type: "not"; of: Condition };
+
+export const Condition: z.ZodType<Condition> = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("var"), var: Id, op: CompareOp, value: z.int() }),
+  /** `is` defaults to true. */
+  z.strictObject({ type: z.literal("flag"), flag: Id, is: z.boolean().optional() }),
+  z.strictObject({ type: z.literal("visited"), node: Id }),
+  z.strictObject({
+    type: z.literal("all"),
+    get of() {
+      return z.array(Condition).min(1);
+    },
+  }),
+  z.strictObject({
+    type: z.literal("any"),
+    get of() {
+      return z.array(Condition).min(1);
+    },
+  }),
+  z.strictObject({
+    type: z.literal("not"),
+    get of() {
+      return Condition;
+    },
+  }),
+]);
+
+/** Variable values are clamped to the variable's [min, max] after every effect. */
+export const Effect = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("add"), var: Id, by: z.int() }),
+  z.strictObject({ type: z.literal("set"), var: Id, to: z.int() }),
+  /** `value` defaults to true. */
+  z.strictObject({ type: z.literal("flag"), flag: Id, value: z.boolean().optional() }),
+]);
+export type Effect = z.infer<typeof Effect>;
+
+/** Where an exit leads: a node id, or the first case whose condition holds. */
+export const Goto = z.union([
+  Id,
+  z.strictObject({
+    cases: z.array(z.strictObject({ when: Condition, to: Id })).min(1),
+    else: Id,
+  }),
+]);
+export type Goto = z.infer<typeof Goto>;
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+
+/** kesme, çözülme, kararma, flashback, şok */
+export const Transition = z.enum(["cut", "dissolve", "fade", "flashback", "shock"]);
+export type Transition = z.infer<typeof Transition>;
+
+export const Fx = z.enum(["shake", "flash", "pulse", "glitch"]);
+export type Fx = z.infer<typeof Fx>;
+
+const beatCommon = {
+  /** Shown only when the condition holds: how the text remembers earlier choices. */
+  when: Condition.optional(),
+  fx: Fx.optional(),
+  /** Switch to this shot of the node's visual plan when the beat starts. */
+  shot: Id.optional(),
+  voice: AssetId.optional(),
+};
+
+export const Beat = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("narration"), text: Text, ...beatCommon }),
+  z.strictObject({
+    type: z.literal("line"),
+    speaker: Id,
+    text: Text,
+    emotion: Text.optional(),
+    ...beatCommon,
+  }),
+]);
+export type Beat = z.infer<typeof Beat>;
+
+const exitCommon = {
+  effects: z.array(Effect),
+  next: Goto,
+  transition: Transition.optional(),
+  /** Immediate reaction, shown after the pick and before the transition. */
+  outcome: z.array(Beat).optional(),
+  /** Short "X bunu hatırlayacak" notice. */
+  remember: Text.optional(),
+};
+
+export const ChoiceOption = z.strictObject({
+  id: Id,
+  text: Text,
+  /** Locked (shown but not selectable) while the condition is false. */
+  requires: Condition.optional(),
+  lockedHint: Text.optional(),
+  /** Never listed; reachable only as the timer's `onTimeout` target. */
+  hidden: z.boolean().optional(),
+  ...exitCommon,
+});
+export type ChoiceOption = z.infer<typeof ChoiceOption>;
+
+/** A branch the interpreter agent may map the player's free text onto. */
+export const Intent = z.strictObject({
+  id: Id,
+  description: Text,
+  examples: z.array(Text).optional(),
+  ...exitCommon,
+});
+export type Intent = z.infer<typeof Intent>;
+
+export const Spot = z.strictObject({
+  id: Id,
+  label: Text,
+  requires: Condition.optional(),
+  beats: z.array(Beat).min(1),
+  effects: z.array(Effect),
+});
+export type Spot = z.infer<typeof Spot>;
+
+export const Interaction = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("choice"),
+    prompt: Text.optional(),
+    /** 2 to 4 listed options, plus at most one hidden timeout option. */
+    options: z.array(ChoiceOption).min(2).max(5),
+    timer: z.strictObject({ seconds: z.int().min(3).max(60), onTimeout: Id }).optional(),
+  }),
+  z.strictObject({
+    type: z.literal("freeText"),
+    prompt: Text,
+    placeholder: Text.optional(),
+    intents: z.array(Intent).min(2).max(4),
+    /** Used when the text matches nothing or the interpreter is unreachable. */
+    fallback: Id,
+  }),
+  z.strictObject({
+    type: z.literal("explore"),
+    prompt: Text.optional(),
+    /** Each spot can be examined once, in any order, before leaving. */
+    spots: z.array(Spot).min(2).max(6),
+    exit: z.strictObject({ text: Text, next: Goto, transition: Transition.optional() }),
+  }),
+  z.strictObject({
+    type: z.literal("continue"),
+    text: Text.optional(),
+    next: Goto,
+    transition: Transition.optional(),
+  }),
+]);
+export type Interaction = z.infer<typeof Interaction>;
+
+// ---------------------------------------------------------------------------
+// Presentation (provisional until the pilot)
+// ---------------------------------------------------------------------------
+
+/**
+ * Real-time stage: the player draws every location and character with Three.js
+ * from these specs, so a game is playable before a single image is generated.
+ * Generated images (`Shot.asset`) and audio files replace the drawn version
+ * wherever they exist.
+ */
+export const Color = z.string().regex(/^#[0-9a-f]{6}$/, "renk #rrggbb biçiminde, küçük harfle olmalı");
+
+export const PropKind = z.enum([
+  "tree", "pine", "bush", "rock", "mountain", "cliff",
+  "house", "building", "tower", "ruin", "wall", "fence", "door", "window", "arch", "column",
+  "lamp", "bench", "table", "chair", "bed", "shelf", "crate", "barrel", "statue",
+  "car", "boat", "balloon", "tent", "fire", "pier", "bridge", "well", "screen", "desk",
+]);
+export type PropKind = z.infer<typeof PropKind>;
+
+export const StageSet = z.strictObject({
+  kind: z.enum(["indoor", "outdoor"]),
+  terrain: z.enum(["grass", "sand", "snow", "rock", "dirt", "street", "floor", "deck", "water"]),
+  sky: z.strictObject({ top: Color, bottom: Color }),
+  fog: z.strictObject({ color: Color, density: z.number().min(0).max(1) }),
+  light: z.strictObject({
+    color: Color,
+    intensity: z.number().min(0).max(3),
+    from: z.enum(["above", "left", "right", "behind", "front", "low"]),
+  }),
+  ambient: Color,
+  props: z
+    .array(
+      z.strictObject({
+        kind: PropKind,
+        count: z.int().min(1).max(30),
+        color: Color.optional(),
+        /** near: beside the characters; around: ring; far: horizon; line: a row across. */
+        place: z.enum(["near", "around", "far", "line"]),
+      }),
+    )
+    .max(12),
+  weather: z.enum(["none", "rain", "snow", "dust", "embers", "stars", "fireflies", "mist"]),
+});
+export type StageSet = z.infer<typeof StageSet>;
+
+/** A stylised figure; the image pipeline uses `appearance` instead. */
+export const Look = z.strictObject({
+  skin: Color,
+  hair: Color,
+  hairStyle: z.enum(["short", "long", "bald", "bun", "curly", "hat", "hood"]),
+  top: Color,
+  bottom: Color,
+  accent: Color,
+  build: z.enum(["slim", "average", "broad"]),
+  height: z.enum(["short", "average", "tall"]),
+  accessory: z.enum(["none", "glasses", "scarf", "bag", "cap", "beard", "cane", "coat"]),
+});
+export type Look = z.infer<typeof Look>;
+
+export const Soundscape = z.enum([
+  "wind", "rain", "sea", "river", "city", "crowd", "forest", "night", "room", "machine", "fire", "storm", "silence",
+]);
+export type Soundscape = z.infer<typeof Soundscape>;
+
+export const MusicKind = z.enum(["none", "calm", "tense", "dark", "sad", "hopeful", "mystery", "action", "wonder"]);
+export type MusicKind = z.infer<typeof MusicKind>;
+
+export const SfxKind = z.enum([
+  "impact", "door", "footsteps", "heartbeat", "whoosh", "glass", "bell", "thunder", "phone",
+  "click", "alarm", "paper", "engine", "burner", "splash", "crowd_gasp", "shot", "wind_gust",
+]);
+export type SfxKind = z.infer<typeof SfxKind>;
+
+export const Shot = z.strictObject({
+  id: Id,
+  description: Text,
+  characters: z.array(Id).optional(),
+  framing: z.enum(["wide", "medium", "close", "detail", "pov"]).optional(),
+  motion: z.enum(["static", "subtle", "full"]).optional(),
+  /** Image-generation prompt (English works best for most models). */
+  prompt: Text.optional(),
+  asset: AssetId.optional(),
+});
+export type Shot = z.infer<typeof Shot>;
+
+export const VisualPlan = z.strictObject({ shots: z.array(Shot).min(1) });
+export type VisualPlan = z.infer<typeof VisualPlan>;
+
+export const AudioPlan = z.strictObject({
+  ambience: AssetId.optional(),
+  music: z
+    .strictObject({
+      mood: Text,
+      kind: MusicKind.optional(),
+      intensity: z.int().min(1).max(5).optional(),
+      asset: AssetId.optional(),
+    })
+    .optional(),
+  sfx: z
+    .array(
+      z.strictObject({
+        id: Id,
+        description: Text,
+        kind: SfxKind.optional(),
+        atBeat: z.int().min(0).optional(),
+        asset: AssetId.optional(),
+      }),
+    )
+    .optional(),
+});
+export type AudioPlan = z.infer<typeof AudioPlan>;
+
+export const Asset = z.strictObject({
+  kind: z.enum(["image", "video", "audio"]),
+  src: Text,
+  durationMs: z.int().min(0).optional(),
+  hash: Text.optional(),
+});
+export type Asset = z.infer<typeof Asset>;
+
+// ---------------------------------------------------------------------------
+// Nodes
+// ---------------------------------------------------------------------------
+
+const nodeCommon = {
+  id: Id,
+  title: Text,
+  /** One-line beat-sheet summary from the structure stage. */
+  summary: Text.optional(),
+  /** May be empty in a skeleton; KK 3 requires content in a finished game. */
+  beats: z.array(Beat),
+  onEnter: z.array(Effect).optional(),
+  visual: VisualPlan.optional(),
+  audio: AudioPlan.optional(),
+};
+
+export const SceneNode = z.strictObject({
+  type: z.literal("scene"),
+  ...nodeCommon,
+  act: z.int().min(1).max(3),
+  location: Id,
+  time: Text.optional(),
+  tension: z.int().min(1).max(5),
+  interaction: Interaction,
+});
+export type SceneNode = z.infer<typeof SceneNode>;
+
+export const EndingNode = z.strictObject({
+  type: z.literal("ending"),
+  ...nodeCommon,
+  /** `mid` endings send the player back to the `returnTo` checkpoint. */
+  ending: z.enum(["main", "mid"]),
+  returnTo: Id.optional(),
+  location: Id.optional(),
+});
+export type EndingNode = z.infer<typeof EndingNode>;
+
+export const GameNode = z.discriminatedUnion("type", [SceneNode, EndingNode]);
+export type GameNode = z.infer<typeof GameNode>;
+
+// ---------------------------------------------------------------------------
+// World, state and the game itself
+// ---------------------------------------------------------------------------
+
+export const Character = z.strictObject({
+  id: Id,
+  name: Text,
+  role: Text,
+  description: Text,
+  /** Fixed, concrete look: the reference for every generated image. */
+  appearance: Text,
+  speechStyle: Text,
+  voice: z
+    .strictObject({
+      profile: Text,
+      description: Text.optional(),
+      /** Browser and local TTS: pitch 0-2 (1 normal), rate 0.5-2 (1 normal). */
+      tts: z.strictObject({ pitch: z.number().min(0).max(2), rate: z.number().min(0.5).max(2) }).optional(),
+      /** Voice id at the TTS provider, once one is chosen. */
+      providerVoice: Text.optional(),
+    })
+    .optional(),
+  look: Look.optional(),
+  /** "voice": heard but never seen (on the phone, over a radio); no figure is drawn. */
+  presence: z.enum(["body", "voice"]).optional(),
+  /** English version of `appearance` for image models. */
+  appearancePrompt: Text.optional(),
+  /** Reference image for consistent generated images. */
+  portrait: AssetId.optional(),
+});
+export type Character = z.infer<typeof Character>;
+
+export const Location = z.strictObject({
+  id: Id,
+  name: Text,
+  description: Text,
+  visual: Text.optional(),
+  ambience: Text.optional(),
+  set: StageSet.optional(),
+  soundscape: z.array(Soundscape).max(3).optional(),
+});
+export type Location = z.infer<typeof Location>;
+
+export const VariableDef = z.strictObject({
+  id: Id,
+  label: Text,
+  description: Text.optional(),
+  min: z.int(),
+  max: z.int(),
+  initial: z.int(),
+  hidden: z.boolean().optional(),
+});
+export type VariableDef = z.infer<typeof VariableDef>;
+
+export const FlagDef = z.strictObject({ id: Id, label: Text, description: Text.optional() });
+export type FlagDef = z.infer<typeof FlagDef>;
+
+/** Shown after a main ending when its condition holds. */
+export const Epilogue = z.strictObject({
+  id: Id,
+  title: Text,
+  text: Text,
+  when: Condition.optional(),
+  character: Id.optional(),
+});
+export type Epilogue = z.infer<typeof Epilogue>;
+
+export const CodexEntry = z.strictObject({
+  id: Id,
+  title: Text,
+  category: z.enum(["character", "location", "clue", "lore"]),
+  text: Text,
+  /** Absent: available from the start. */
+  unlock: Condition.optional(),
+});
+export type CodexEntry = z.infer<typeof CodexEntry>;
+
+export const Meta = z.strictObject({
+  id: Id,
+  title: Text,
+  tagline: Text,
+  genre: Text,
+  tone: Text,
+  language: z.literal("tr"),
+  estimatedMinutes: z.int().min(1).optional(),
+  cover: AssetId.optional(),
+  coverPrompt: Text.optional(),
+  /** Location the player draws behind the title when there is no cover image. */
+  coverLocation: Id.optional(),
+});
+export type Meta = z.infer<typeof Meta>;
+
+export const Game = z.strictObject({
+  $schema: z.string().optional(),
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  meta: Meta,
+  world: z.strictObject({
+    characters: z.array(Character).min(1),
+    locations: z.array(Location).min(1),
+  }),
+  state: z.strictObject({
+    variables: z.array(VariableDef).min(1),
+    flags: z.array(FlagDef),
+  }),
+  start: Id,
+  nodes: z.array(GameNode).min(2),
+  epilogues: z.array(Epilogue).optional(),
+  codex: z.array(CodexEntry).optional(),
+  assets: z.record(AssetId, Asset).optional(),
+});
+export type Game = z.infer<typeof Game>;

@@ -1,0 +1,1118 @@
+/// <reference lib="dom" />
+/// <reference lib="dom.iterable" />
+import { buildIndex, codexFor, epiloguesFor, evalCondition, Session } from "@oyun/engine";
+import type { GameIndex, StepResult, View } from "@oyun/engine";
+import type { Beat, Character, Game, GameNode, Location, Shot, StageSet, Transition } from "@oyun/schema";
+import { AudioDirector } from "./audio/audio";
+import {
+  deriveMusicKind,
+  deriveSfxKind,
+  deriveSoundscape,
+  deriveVoice,
+  isVoiceOnly,
+  resolveLook,
+  resolveSet,
+  type VoiceSettings,
+} from "./logic/defaults";
+import { luminance, mix } from "./logic/hash";
+import { matchIntent } from "./logic/intent";
+import { fallbackSummary, type SummaryRequest, type SummaryStep } from "./logic/summary";
+import { Stage, type Framing, type Motion } from "./stage/stage";
+import { depths, renderMap } from "./ui/map";
+import { esc, renderCodex, renderSettings, type PlayerSettings, type TextSpeed } from "./ui/panels";
+
+// ---------------------------------------------------------------------------
+// DOM
+// ---------------------------------------------------------------------------
+
+function $<T extends Element = HTMLElement>(sel: string, root: ParentNode = document): T {
+  return root.querySelector(sel) as T;
+}
+const app = $("#app");
+const ui = {
+  canvas: $<HTMLCanvasElement>("#stage"),
+  still: $("#still"),
+  stillImg: $<HTMLImageElement>("#still img"),
+  snap: $<HTMLImageElement>("#snap"),
+  veil: $("#veil"),
+  place: $(".slate-place"),
+  time: $(".slate-time"),
+  tools: $(".tools"),
+  codexDot: $(".tool-dot"),
+  bottom: $(".bar-bottom"),
+  timer: $(".timer"),
+  timerFill: $(".timer i"),
+  speaker: $(".speaker"),
+  speakerName: $(".speaker-name"),
+  speakerMood: $(".speaker-mood"),
+  line: $(".line"),
+  live: $(".reel .sr-only"),
+  prompt: $(".prompt"),
+  choices: $<HTMLOListElement>(".choices"),
+  free: $<HTMLFormElement>(".free"),
+  freeInput: $<HTMLInputElement>("#free-input"),
+  toast: $("#toast"),
+  title: $("#title"),
+  final: $("#final"),
+  finalInner: $(".final-inner"),
+  sheet: $("#sheet"),
+  sheetBody: $(".sheet-body"),
+  error: $("#error"),
+};
+
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+// ---------------------------------------------------------------------------
+// Settings and save
+// ---------------------------------------------------------------------------
+
+const SETTINGS_KEY = "oynatici:ayarlar";
+const settings: PlayerSettings = { sound: true, music: 0.7, voice: "all", speed: "normal" };
+try {
+  Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"));
+} catch {
+  /* private mode */
+}
+function saveSettings(): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* ignore */
+  }
+}
+
+interface SaveData {
+  choices: string[];
+  typed: Record<string, string>;
+  seen: string[];
+  edges: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Game state
+// ---------------------------------------------------------------------------
+
+let game: Game;
+let index: GameIndex;
+let session: Session;
+let stage: Stage;
+let audio: AudioDirector;
+let saveKey = "";
+const characters = new Map<string, Character>();
+const voices = new Map<string, VoiceSettings>();
+const locations = new Map<string, Location>();
+const sets = new Map<string, StageSet>();
+let mapDepth = new Map<string, number>();
+let seen: string[] = [];
+let edges: string[] = [];
+let typed: Record<string, string> = {};
+let codexSeen = new Set<string>();
+let codexFresh = new Set<string>();
+let currentLocation = "";
+const NARRATOR: VoiceSettings = { pitch: 1, rate: 1.02 };
+
+class Cancelled extends Error {}
+let generation = 0;
+const waiters = new Set<{ reject(e: Error): void }>();
+function cancelAll(): void {
+  generation++;
+  for (const w of waiters) w.reject(new Cancelled());
+  waiters.clear();
+  audio?.stopVoice();
+  clearTimer();
+}
+function guard(g: number): void {
+  if (g !== generation) throw new Cancelled();
+}
+
+function assetUrl(id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  const asset = game.assets?.[id];
+  if (!asset) return undefined;
+  return new URL(asset.src, new URL("./game.json", location.href)).href;
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+
+async function boot(): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch("./game.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    game = (await res.json()) as Game;
+    index = buildIndex(game);
+  } catch (error) {
+    fail(`game.json okunamadı: ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+  document.title = game.meta.title;
+  saveKey = `oynatici:${game.meta.id}:kayit`;
+  game.world.characters.forEach((c, i) => {
+    characters.set(c.id, c);
+    voices.set(c.id, deriveVoice(c, i));
+  });
+  for (const loc of game.world.locations) {
+    locations.set(loc.id, loc);
+    const times = game.nodes.flatMap((n) => (n.location === loc.id && n.type === "scene" && n.time ? [n.time] : []));
+    sets.set(loc.id, resolveSet(loc, { times }));
+  }
+  mapDepth = depths(game);
+
+  stage = new Stage(ui.canvas, reducedMotion);
+  const topBar = $(".bar-top");
+  const insets = () => stage.setInsets(topBar.offsetHeight, ui.bottom.offsetHeight);
+  new ResizeObserver(insets).observe(topBar);
+  new ResizeObserver(insets).observe(ui.bottom);
+  audio = new AudioDirector((id) => assetUrl(id));
+  audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
+
+  // Title card over the cover location (or the cover image).
+  const startNode = game.nodes.find((n) => n.id === game.start);
+  const coverLoc = game.meta.coverLocation ?? startNode?.location ?? game.world.locations[0]!.id;
+  showLocation(coverLoc);
+  stage.setCast([]);
+  stage.setShot({ framing: "wide", motion: "subtle" }, true);
+  stage.orbit = true;
+  const coverUrl = assetUrl(game.meta.cover);
+  if (coverUrl) showStill(coverUrl);
+
+  $(".title-genre").textContent = [game.meta.genre, game.meta.estimatedMinutes ? `yaklaşık ${game.meta.estimatedMinutes} dakika` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  $("#title-name").textContent = game.meta.title;
+  $(".title-tagline").textContent = game.meta.tagline;
+  const saved = loadSave();
+  const resume = $<HTMLButtonElement>('[data-act="resume"]');
+  resume.hidden = !saved || saved.choices.length === 0;
+  app.dataset.screen = "title";
+
+  $('[data-act="start"]').addEventListener("click", () => begin(null));
+  resume.addEventListener("click", () => begin(saved));
+  bindInput();
+}
+
+function fail(message: string): void {
+  ui.error.textContent = message;
+  ui.error.hidden = false;
+  app.dataset.screen = "error";
+}
+
+function loadSave(): SaveData | null {
+  try {
+    const raw = localStorage.getItem(saveKey);
+    return raw ? (JSON.parse(raw) as SaveData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persist(): void {
+  try {
+    localStorage.setItem(saveKey, JSON.stringify({ choices: session.choices(), typed, seen, edges } satisfies SaveData));
+  } catch {
+    /* ignore */
+  }
+}
+
+function begin(saved: SaveData | null): void {
+  audio.unlock();
+  stage.orbit = false;
+  hideStill();
+  session = new Session(index);
+  seen = [];
+  edges = [];
+  typed = {};
+  codexSeen = new Set(codexFor(index, session.state).map((e) => e.id));
+  codexFresh = new Set();
+  if (saved) {
+    try {
+      for (const entry of saved.choices) {
+        const choice = entry.slice(entry.indexOf(":") + 1);
+        session.choose(choice);
+      }
+      seen = saved.seen ?? [];
+      edges = saved.edges ?? [];
+      typed = saved.typed ?? {};
+      codexSeen = new Set(codexFor(index, session.state).map((e) => e.id));
+    } catch {
+      session = new Session(index);
+    }
+  }
+  ui.title.hidden = true;
+  app.dataset.screen = "play";
+  void run(saved && saved.choices.length > 0 ? "fade" : "fade", { recap: Boolean(saved && saved.choices.length > 0) });
+}
+
+// ---------------------------------------------------------------------------
+// Scene setup
+// ---------------------------------------------------------------------------
+
+function showLocation(id: string): void {
+  const loc = locations.get(id);
+  const set = sets.get(id);
+  if (!loc || !set) return;
+  currentLocation = id;
+  stage.setLocation(id, set);
+  // UI accent follows the key light, kept readable on ink.
+  let accent = set.light.color;
+  if (luminance(accent) < 0.55) accent = mix(accent, "#ece6da", 0.45);
+  if (luminance(accent) > 0.92) accent = mix(accent, "#f0b35a", 0.5);
+  app.style.setProperty("--accent", accent);
+  app.style.setProperty("--scene", set.fog.color);
+  ui.place.textContent = loc.name;
+}
+
+function showStill(url: string): void {
+  ui.stillImg.src = url;
+  ui.still.style.setProperty("--kb-x", `${30 + Math.random() * 40}%`);
+  ui.still.style.setProperty("--kb-y", `${30 + Math.random() * 40}%`);
+  ui.still.classList.remove("is-on");
+  void ui.still.offsetWidth;
+  ui.still.classList.add("is-on");
+  setTimeout(() => {
+    if (ui.still.classList.contains("is-on")) stage.paused = true;
+  }, 1200);
+}
+
+function hideStill(): void {
+  ui.still.classList.remove("is-on");
+  stage.paused = false;
+}
+
+/** Decides cast and framing per beat from the node's visual plan, or by itself when there is none. */
+class Director {
+  private shots: Shot[];
+  private shot: Shot | undefined;
+  private planned: boolean;
+  private speakers: string[];
+  private lastFraming: Framing = "wide";
+  private motion: Motion;
+
+  constructor(private node: GameNode) {
+    this.shots = node.visual?.shots ?? [];
+    this.shot = this.shots[0];
+    this.planned = this.shots.some((s) => (s.characters?.length ?? 0) > 0);
+    const visible = session.view().beats;
+    this.speakers = [...new Set(visible.flatMap((b) => (b.type === "line" ? [b.speaker] : [])))].filter((id) => {
+      const c = characters.get(id);
+      return c && !isVoiceOnly(c);
+    });
+    const tension = node.type === "scene" ? node.tension : 2;
+    this.motion = tension >= 4 ? "full" : "subtle";
+  }
+
+  private cast(): string[] {
+    const ids = this.planned ? (this.shot?.characters ?? []) : this.speakers;
+    return ids.filter((id) => characters.has(id));
+  }
+
+  apply(beat: Beat | null, beatIndex: number, instant: boolean): void {
+    if (beat?.shot) {
+      const next = this.shots.find((s) => s.id === beat.shot);
+      if (next && next !== this.shot) this.shot = next;
+    }
+    const cast = this.cast();
+    stage.setCast(cast.map((id) => ({ id, look: resolveLook(characters.get(id)!) })));
+    const imageUrl = this.shot?.asset && game.assets?.[this.shot.asset]?.kind === "image" ? assetUrl(this.shot.asset) : undefined;
+    if (imageUrl) {
+      if (ui.stillImg.src !== imageUrl || !ui.still.classList.contains("is-on")) showStill(imageUrl);
+    } else hideStill();
+
+    const speaker = beat?.type === "line" ? beat.speaker : undefined;
+    let framing: Framing;
+    if (this.shot?.framing) framing = this.shot.framing;
+    else if (beatIndex === 0 && !speaker) framing = "wide";
+    else if (speaker && cast.includes(speaker)) framing = this.lastFraming === "close" ? "medium" : "close";
+    else if (cast.length === 0) framing = this.lastFraming === "wide" ? "medium" : "wide";
+    else framing = this.lastFraming === "close" ? "medium" : this.lastFraming;
+    if (!this.shot?.framing && speaker && cast.includes(speaker) && framing === "medium" && cast.length === 1) framing = "close";
+    this.lastFraming = framing;
+    stage.setShot({ framing, motion: this.shot?.motion ?? this.motion, focus: speaker ?? cast[0] }, instant);
+    stage.setSpeaker(speaker ?? null);
+  }
+}
+
+let director: Director | null = null;
+
+function setupNode(node: GameNode): void {
+  const loc = node.location ?? (currentLocation || game.world.locations[0]!.id);
+  showLocation(loc);
+  const tension = node.type === "scene" ? node.tension : 2;
+  app.style.setProperty("--tension", String(tension));
+  ui.time.textContent = node.type === "scene" ? [node.time, `Perde ${["I", "II", "III"][node.act - 1]}`].filter(Boolean).join(" · ") : "Son";
+  director = new Director(node);
+  director.apply(null, 0, true);
+
+  // Sound for the node.
+  const location = locations.get(loc);
+  const set = sets.get(loc);
+  if (location && set) {
+    const ambienceAsset = node.audio?.ambience;
+    audio.setAmbience(ambienceAsset ? `a:${ambienceAsset}` : `loc:${loc}`, deriveSoundscape(location, set), ambienceAsset && assetUrl(ambienceAsset) ? ambienceAsset : undefined);
+  }
+  const music = node.audio?.music;
+  const ending = node.type === "ending" ? node.ending : undefined;
+  const kind = music?.kind ?? deriveMusicKind(music?.mood, tension, ending);
+  audio.setMusic(kind, music?.intensity ?? tension, music?.asset && assetUrl(music.asset) ? music.asset : undefined);
+
+  // Map bookkeeping.
+  const path = session.nodePath();
+  if (!seen.includes(node.id)) seen.push(node.id);
+  const prev = path[path.length - 2];
+  if (prev && prev !== node.id) {
+    const e = `${prev}>${node.id}`;
+    if (!edges.includes(e)) edges.push(e);
+  }
+  // Codex: newly unlocked entries get a dot.
+  for (const entry of codexFor(index, session.state)) {
+    if (!codexSeen.has(entry.id)) {
+      codexSeen.add(entry.id);
+      codexFresh.add(entry.id);
+    }
+  }
+  ui.codexDot.hidden = codexFresh.size === 0;
+  updateTools();
+  persist();
+}
+
+function updateTools(): void {
+  const rewind = $<HTMLButtonElement>('[data-tool="rewind"]');
+  rewind.disabled = !session?.canRewind;
+}
+
+// ---------------------------------------------------------------------------
+// Transitions and effects
+// ---------------------------------------------------------------------------
+
+function veil(opacity: number, ms: number, white = false): Promise<void> {
+  ui.veil.classList.toggle("is-white", white);
+  ui.veil.style.transitionDuration = `${ms}ms`;
+  ui.veil.style.opacity = String(opacity);
+  return wait(ms);
+}
+
+async function transition(kind: Transition | "fade", swap: () => void): Promise<void> {
+  app.classList.remove("is-flashback");
+  switch (kind) {
+    case "cut":
+      swap();
+      break;
+    case "fade":
+      await veil(1, 450);
+      swap();
+      await wait(120);
+      void veil(0, 800);
+      break;
+    case "dissolve": {
+      try {
+        ui.snap.src = stage.capture();
+        ui.snap.classList.remove("is-fading");
+        ui.snap.classList.add("is-on");
+      } catch {
+        /* capture can fail on some GPUs: fall back to a cut */
+      }
+      swap();
+      await wait(60);
+      ui.snap.classList.add("is-fading");
+      ui.snap.classList.remove("is-on");
+      await wait(500);
+      break;
+    }
+    case "flashback":
+      await veil(reducedMotion ? 0.5 : 0.9, 260, true);
+      swap();
+      app.classList.add("is-flashback");
+      void veil(0, 1100, true);
+      await wait(300);
+      break;
+    case "shock":
+      swap();
+      ui.veil.classList.add("is-white");
+      ui.veil.style.transitionDuration = "0ms";
+      ui.veil.style.opacity = reducedMotion ? "0.5" : "1";
+      void ui.veil.offsetWidth;
+      stage.shake(1.8);
+      audio.sfx("impact");
+      if (!reducedMotion) flashClass("fx-shock", 500);
+      void veil(0, 520, true);
+      await wait(200);
+      break;
+  }
+}
+
+function flashClass(cls: string, ms: number): void {
+  app.classList.remove(cls);
+  void app.offsetWidth;
+  app.classList.add(cls);
+  setTimeout(() => app.classList.remove(cls), ms);
+}
+
+function beatFx(fx: Beat["fx"]): void {
+  switch (fx) {
+    case "shake":
+      stage.shake(1);
+      if (!reducedMotion) flashClass("fx-shake", 450);
+      break;
+    case "flash":
+      ui.veil.classList.add("is-white");
+      ui.veil.style.transitionDuration = "0ms";
+      ui.veil.style.opacity = reducedMotion ? "0.35" : "0.9";
+      void ui.veil.offsetWidth;
+      void veil(0, 380, true);
+      break;
+    case "pulse":
+      stage.pulse();
+      flashClass("fx-pulse", 900);
+      break;
+    case "glitch":
+      if (!reducedMotion) flashClass("fx-glitch", 600);
+      break;
+    case undefined:
+      break;
+  }
+}
+
+let toastTimer = 0;
+function toast(text: string): void {
+  ui.toast.textContent = text;
+  ui.toast.classList.add("is-on");
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => ui.toast.classList.remove("is-on"), 4200);
+}
+
+// ---------------------------------------------------------------------------
+// Text
+// ---------------------------------------------------------------------------
+
+const SPEED: Record<TextSpeed, number> = { slow: 26, normal: 48, fast: 110, instant: Infinity };
+let typing: { finish(): void } | null = null;
+
+function clearInteraction(): void {
+  ui.choices.hidden = true;
+  ui.choices.innerHTML = "";
+  ui.free.hidden = true;
+  ui.prompt.hidden = true;
+  ui.timer.hidden = true;
+}
+
+function showText(beat: Beat, outcome: boolean): Promise<void> {
+  const dialogue = beat.type === "line";
+  ui.speaker.hidden = !dialogue;
+  if (dialogue) {
+    const who = characters.get(beat.speaker);
+    ui.speakerName.textContent = who?.name ?? beat.speaker;
+    const remote = who && isVoiceOnly(who) ? "telefonda" : "";
+    ui.speakerMood.textContent = [beat.emotion, remote].filter(Boolean).join(" · ");
+  }
+  ui.line.className = `line${dialogue ? " is-dialogue" : ""}${outcome ? " is-outcome" : ""}`;
+  ui.live.textContent = dialogue ? `${characters.get(beat.speaker)?.name ?? beat.speaker}: ${beat.text}` : beat.text;
+  const text = beat.text;
+  const cps = SPEED[settings.speed];
+  return new Promise<void>((done) => {
+    if (!Number.isFinite(cps) || reducedMotion) {
+      ui.line.textContent = text;
+      typing = null;
+      return done();
+    }
+    let shown = 0;
+    const start = performance.now();
+    let raf = 0;
+    const finish = () => {
+      cancelAnimationFrame(raf);
+      ui.line.textContent = text;
+      typing = null;
+      done();
+    };
+    typing = { finish };
+    const tick = (now: number) => {
+      const n = Math.min(text.length, Math.floor(((now - start) / 1000) * cps));
+      if (n !== shown) {
+        shown = n;
+        ui.line.textContent = text.slice(0, n);
+      }
+      if (n >= text.length) finish();
+      else raf = requestAnimationFrame(tick);
+    };
+    ui.line.textContent = "";
+    raf = requestAnimationFrame(tick);
+  });
+}
+
+function addCaret(): void {
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  caret.setAttribute("aria-hidden", "true");
+  caret.textContent = "▍";
+  ui.line.append(caret);
+}
+
+/** Resolves on the next tap / click / space. */
+function waitAdvance(g: number): Promise<void> {
+  guard(g);
+  app.classList.add("is-waiting");
+  return new Promise<void>((resolve, reject) => {
+    const w = {
+      resolve: () => {
+        waiters.delete(w);
+        app.classList.remove("is-waiting");
+        resolve();
+      },
+      reject: (e: Error) => {
+        app.classList.remove("is-waiting");
+        reject(e);
+      },
+    };
+    waiters.add(w);
+    advanceWaiter = w;
+  });
+}
+let advanceWaiter: { resolve(): void } | null = null;
+
+function advance(): void {
+  if (typing) {
+    typing.finish();
+    return;
+  }
+  const w = advanceWaiter;
+  advanceWaiter = null;
+  w?.resolve();
+}
+
+interface IndexedBeat {
+  beat: Beat;
+  index: number;
+}
+
+async function playBeats(g: number, node: GameNode, beats: IndexedBeat[], opts: { outcome?: boolean } = {}): Promise<void> {
+  const sfx = opts.outcome ? [] : (node.audio?.sfx ?? []);
+  if (beats.length === 0) {
+    for (const s of sfx) audio.sfx(s.kind ?? deriveSfxKind(s.description), s.asset && assetUrl(s.asset) ? s.asset : undefined);
+  }
+  for (let k = 0; k < beats.length; k++) {
+    guard(g);
+    const { beat, index: i } = beats[k]!;
+    director?.apply(beat, opts.outcome ? 1 + k : k, false);
+    for (const s of sfx) {
+      if ((s.atBeat ?? 0) === i || (k === beats.length - 1 && (s.atBeat ?? 0) > i && !beats.some((b) => b.index === s.atBeat))) {
+        audio.sfx(s.kind ?? deriveSfxKind(s.description), s.asset && assetUrl(s.asset) ? s.asset : undefined);
+      }
+    }
+    beatFx(beat.fx);
+    const speaker = beat.type === "line" ? beat.speaker : null;
+    const voice = speaker ? (voices.get(speaker) ?? NARRATOR) : NARRATOR;
+    void audio.speak(beat.text, speaker, voice, beat.voice && assetUrl(beat.voice) ? beat.voice : undefined);
+    await showText(beat, Boolean(opts.outcome));
+    guard(g);
+    addCaret();
+    await waitAdvance(g);
+    audio.stopVoice();
+  }
+  stage.setSpeaker(null);
+}
+
+function visibleIndexed(beats: readonly Beat[], state = session.state): IndexedBeat[] {
+  return beats.flatMap((beat, index) => (!beat.when || evalCondition(beat.when, state) ? [{ beat, index }] : []));
+}
+
+// ---------------------------------------------------------------------------
+// The loop
+// ---------------------------------------------------------------------------
+
+async function run(kind: Transition | "fade", opts: { recap?: boolean } = {}): Promise<void> {
+  cancelAll();
+  const g = generation;
+  try {
+    await playNode(g, kind, opts);
+  } catch (error) {
+    if (!(error instanceof Cancelled)) {
+      console.error(error);
+      fail(`Oynatıcı hatası: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+}
+
+async function playNode(g: number, kind: Transition | "fade", opts: { recap?: boolean } = {}): Promise<void> {
+  const v = session.view();
+  const node = v.node;
+  clearInteraction();
+  ui.speaker.hidden = true;
+  await transition(kind, () => setupNode(node));
+  guard(g);
+
+  if (opts.recap && v.beats.length > 0) {
+    // Back after a rewind or a checkpoint: show where we are, skip the reading.
+    const last = v.beats[v.beats.length - 1]!;
+    director?.apply(last, v.beats.length - 1, true);
+    ui.speaker.hidden = last.type !== "line";
+    if (last.type === "line") ui.speakerName.textContent = characters.get(last.speaker)?.name ?? last.speaker;
+    ui.line.className = `line${last.type === "line" ? " is-dialogue" : ""}`;
+    ui.line.textContent = last.text;
+    stage.setSpeaker(null);
+  } else {
+    ui.line.textContent = "";
+    await playBeats(g, node, visibleIndexed(node.beats));
+  }
+  guard(g);
+
+  if (v.mode === "ending") return ending(g, v);
+  await interact(g, v);
+}
+
+async function interact(g: number, v: View): Promise<void> {
+  guard(g);
+  const pick = await ask(g, v);
+  guard(g);
+  const node = v.node;
+  let result: StepResult;
+  try {
+    result = session.choose(pick.id);
+  } catch (error) {
+    // Should not happen: the engine only offered legal choices.
+    console.error(error);
+    return interact(g, session.view());
+  }
+  if (pick.typed) typed[`${session.choices().length - 1}|${node.id}|${pick.id}`] = pick.typed;
+  updateTools();
+  persist();
+  clearInteraction();
+
+  if (result.outcome.length > 0) await playBeats(g, node, result.outcome.map((beat, index) => ({ beat, index })), { outcome: true });
+  guard(g);
+  if (result.remember) toast(result.remember);
+
+  if (result.to === result.from && result.transition === undefined) {
+    // Examined a spot: stay, offer what is left.
+    return interact(g, session.view());
+  }
+  await playNode(g, result.transition ?? "cut");
+}
+
+// ---------------------------------------------------------------------------
+// Interactions
+// ---------------------------------------------------------------------------
+
+interface Pick {
+  id: string;
+  typed?: string;
+}
+
+let timerRaf = 0;
+function clearTimer(): void {
+  cancelAnimationFrame(timerRaf);
+  timerRaf = 0;
+  ui.timer.hidden = true;
+  ui.timer.classList.remove("is-late");
+}
+
+function ask(g: number, v: View): Promise<Pick> {
+  return new Promise<Pick>((resolve, reject) => {
+    const w = { reject };
+    waiters.add(w);
+    let settled = false;
+    const done = (p: Pick) => {
+      if (settled) return;
+      settled = true;
+      waiters.delete(w);
+      clearTimer();
+      resolve(p);
+    };
+
+    ui.prompt.hidden = !v.prompt;
+    ui.prompt.textContent = v.prompt ?? "";
+
+    if (v.mode === "freeText") {
+      ui.free.hidden = false;
+      ui.freeInput.value = "";
+      ui.freeInput.placeholder = v.freeText?.placeholder ?? "Kendi cümlenle yaz…";
+      ui.freeInput.disabled = false;
+      ui.free.classList.remove("is-busy");
+      setTimeout(() => ui.freeInput.focus({ preventScroll: true }), 50);
+      ui.free.onsubmit = async (e) => {
+        e.preventDefault();
+        const text = ui.freeInput.value.trim();
+        if (!text || ui.free.classList.contains("is-busy")) return;
+        ui.free.classList.add("is-busy");
+        ui.freeInput.disabled = true;
+        const intent = await interpret(v, text);
+        if (g !== generation) return;
+        done({ id: intent, typed: text });
+      };
+      return;
+    }
+
+    const listed = v.choices.filter((c) => !c.hidden);
+    ui.choices.innerHTML = listed
+      .map((c, i) => {
+        const key = c.kind === "exit" ? "→" : String(i + 1);
+        const hint = c.locked && c.lockedHint ? `<span class="choice-hint">${esc(c.lockedHint)}</span>` : "";
+        const label = c.kind === "spot" ? `İncele: ${esc(c.text)}` : esc(c.text);
+        return `<li style="--i:${i}"><button type="button" class="choice${c.kind === "exit" ? " is-exit" : ""}" data-choice="${esc(c.id)}" ${c.locked ? "disabled" : ""}><span class="choice-key">${key}</span><span>${label}${c.locked && !hint ? ' <span class="choice-hint">Şimdilik kapalı</span>' : hint}</span></button></li>`;
+      })
+      .join("");
+    ui.choices.hidden = false;
+    choiceHandler = (id: string) => {
+      const btn = ui.choices.querySelector<HTMLButtonElement>(`[data-choice="${CSS.escape(id)}"]`);
+      if (!btn || btn.disabled) return;
+      btn.classList.add("is-picked");
+      audio.sfx("click");
+      choiceHandler = null;
+      done({ id });
+    };
+
+    if (v.timer) {
+      const { seconds, onTimeout } = v.timer;
+      ui.timer.hidden = false;
+      let left = seconds * 1000;
+      let last = performance.now();
+      let warned = false;
+      const tick = (now: number) => {
+        const dt = now - last;
+        last = now;
+        if (ui.sheet.hidden && !document.hidden) left -= dt;
+        const t = Math.max(0, left / (seconds * 1000));
+        ui.timerFill.style.transform = `scaleX(${t})`;
+        if (left < 3500 && !warned) {
+          warned = true;
+          ui.timer.classList.add("is-late");
+          audio.sfx("heartbeat");
+        }
+        if (left <= 0) {
+          choiceHandler = null;
+          done({ id: onTimeout });
+          return;
+        }
+        timerRaf = requestAnimationFrame(tick);
+      };
+      timerRaf = requestAnimationFrame(tick);
+    }
+  });
+}
+
+let choiceHandler: ((id: string) => void) | null = null;
+
+async function interpret(v: View, text: string): Promise<string> {
+  const node = v.node;
+  if (node.type !== "scene" || node.interaction.type !== "freeText") return v.freeText!.fallback;
+  const inter = node.interaction;
+  const intents = inter.intents.map((i) => ({ id: i.id, description: i.description, examples: i.examples ?? [] }));
+  const ids = new Set(intents.map((i) => i.id));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch("./api/yorumla", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ node: node.id, prompt: inter.prompt, text, intents }),
+      signal: controller.signal,
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { intent?: string | null };
+      if (body.intent === null) return inter.fallback;
+      if (typeof body.intent === "string" && ids.has(body.intent)) return body.intent;
+    }
+  } catch {
+    /* offline or slow: local match below */
+  } finally {
+    clearTimeout(timeout);
+  }
+  return matchIntent(text, intents).intent ?? inter.fallback;
+}
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+async function ending(g: number, v: View): Promise<void> {
+  if (v.ending?.kind === "mid") {
+    const back = v.ending.returnTo ? index.nodes.get(v.ending.returnTo) : undefined;
+    ui.prompt.hidden = false;
+    ui.prompt.textContent = "Bu bir son değil";
+    ui.choices.innerHTML = `<li style="--i:0"><button type="button" class="choice is-exit" data-choice="back"><span class="choice-key">↺</span><span>${back ? `Geri dön: ${esc(back.title)}` : "Geri dön"}</span></button></li>`;
+    ui.choices.hidden = false;
+    await new Promise<void>((resolve, reject) => {
+      const w = { reject };
+      waiters.add(w);
+      choiceHandler = () => {
+        choiceHandler = null;
+        waiters.delete(w);
+        resolve();
+      };
+    });
+    guard(g);
+    if (session.returnToCheckpoint()) {
+      updateTools();
+      await playNode(g, "flashback", { recap: true });
+    }
+    return;
+  }
+
+  // Main ending: the last line waits for a tap, then the final card.
+  await waitAdvanceIfNeeded(g);
+  showFinal();
+}
+
+async function waitAdvanceIfNeeded(g: number): Promise<void> {
+  if (session.view().beats.length === 0) await wait(1200);
+  guard(g);
+}
+
+function choiceLabel(nodeId: string, choiceId: string, position: number): string {
+  const node = index.nodes.get(nodeId);
+  if (!node || node.type !== "scene") return choiceId;
+  const i = node.interaction;
+  switch (i.type) {
+    case "choice":
+      return i.options.find((o) => o.id === choiceId)?.text ?? choiceId;
+    case "freeText": {
+      const t = typed[`${position}|${nodeId}|${choiceId}`];
+      return t ?? i.intents.find((o) => o.id === choiceId)?.description ?? choiceId;
+    }
+    case "explore":
+      return choiceId === "exit" ? i.exit.text : `İncele: ${i.spots.find((s) => s.id === choiceId)?.label ?? choiceId}`;
+    case "continue":
+      return i.text ?? "Devam";
+  }
+}
+
+function summaryRequest(): SummaryRequest {
+  const node = session.view().node;
+  const path: SummaryStep[] = session.choices().map((entry, position) => {
+    const at = entry.indexOf(":");
+    const nodeId = entry.slice(0, at);
+    const choiceId = entry.slice(at + 1);
+    return { node: nodeId, title: index.nodes.get(nodeId)?.title ?? nodeId, choice: choiceLabel(nodeId, choiceId, position) };
+  });
+  path.push({ node: node.id, title: node.title, choice: null });
+  return {
+    title: game.meta.title,
+    path,
+    ending: { id: node.id, title: node.title },
+    variables: game.state.variables.map((v) => ({ id: v.id, label: v.label, value: session.state.vars[v.id] ?? v.initial, min: v.min, max: v.max })),
+  };
+}
+
+function showFinal(): void {
+  const v = session.view();
+  const node = v.node;
+  const epilogues = epiloguesFor(index, session.state);
+  const req = summaryRequest();
+  const beats = v.beats
+    .map((b) => `<p class="${b.type === "line" ? "is-dialogue" : ""}">${esc(b.text)}</p>`)
+    .join("");
+  const route = req.path
+    .filter((p) => p.choice)
+    .map((p) => `<li><div>${esc(p.title)}<br><span>${esc(p.choice!)}</span></div></li>`)
+    .join("");
+  ui.finalInner.innerHTML = `
+    <p class="eyebrow">Son · ${esc(game.meta.title)}</p>
+    <h2 id="final-title">${esc(node.title)}</h2>
+    <div class="final-beats">${beats}</div>
+    ${
+      epilogues.length > 0
+        ? `<h3>Sonrası</h3><ul class="epilogues">${epilogues
+            .map((e) => `<li><b>${esc(e.title)}</b>${esc(e.text)}</li>`)
+            .join("")}</ul>`
+        : ""
+    }
+    <h3>Senin hikâyen</h3>
+    <p class="summary is-loading">Özet yazılıyor…</p>
+    <h3>İzlediğin yol</h3>
+    <ol class="route">${route}</ol>
+    <div class="final-actions">
+      <button type="button" class="cta" data-act="again">Baştan oyna</button>
+      <button type="button" class="cta cta-quiet" data-act="undo">Son kararı geri al</button>
+    </div>`;
+  ui.final.hidden = false;
+  app.dataset.screen = "final";
+  requestAnimationFrame(() => ui.final.classList.add("is-on"));
+  stage.orbit = true;
+  audio.setMusic(deriveMusicKind(node.audio?.music?.mood, 1, "main"), 1);
+  $('[data-act="again"]', ui.finalInner).addEventListener("click", () => {
+    closeFinal();
+    try {
+      localStorage.removeItem(saveKey);
+    } catch {
+      /* ignore */
+    }
+    session = new Session(index);
+    seen = [];
+    edges = [];
+    typed = {};
+    void run("fade");
+  });
+  $('[data-act="undo"]', ui.finalInner).addEventListener("click", () => {
+    closeFinal();
+    rewind();
+  });
+  ($("h2", ui.finalInner) as HTMLElement).setAttribute("tabindex", "-1");
+  ($("h2", ui.finalInner) as HTMLElement).focus({ preventScroll: true });
+
+  const summaryEl = $(".summary", ui.finalInner);
+  void summarize(req).then((text) => {
+    summaryEl.textContent = text;
+    summaryEl.classList.remove("is-loading");
+  });
+}
+
+function closeFinal(): void {
+  app.dataset.screen = "play";
+  ui.final.classList.remove("is-on");
+  ui.final.hidden = true;
+  stage.orbit = false;
+}
+
+async function summarize(req: SummaryRequest): Promise<string> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  try {
+    const res = await fetch("./api/ozet", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(req),
+      signal: controller.signal,
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { text?: string };
+      if (body.text && body.text.trim()) return body.text.trim();
+    }
+  } catch {
+    /* fall back */
+  } finally {
+    clearTimeout(timeout);
+  }
+  return fallbackSummary(req);
+}
+
+// ---------------------------------------------------------------------------
+// Tools: rewind, sheet
+// ---------------------------------------------------------------------------
+
+function rewind(): void {
+  if (!session?.canRewind) return;
+  closeSheet();
+  if (!ui.final.hidden) closeFinal();
+  session.rewind(1);
+  updateTools();
+  persist();
+  toast("Bir adım geri sarıldı");
+  void run("fade", { recap: true });
+}
+
+let sheetTab: "codex" | "map" | "settings" = "codex";
+function openSheet(tab: typeof sheetTab): void {
+  sheetTab = tab;
+  ui.sheet.hidden = false;
+  renderSheet();
+  requestAnimationFrame(() => ui.sheet.classList.add("is-on"));
+  if (tab === "codex") {
+    codexFresh.clear();
+    ui.codexDot.hidden = true;
+  }
+  $<HTMLButtonElement>(`.sheet-tabs [data-tab="${tab}"]`).focus({ preventScroll: true });
+}
+
+function closeSheet(): void {
+  if (ui.sheet.hidden) return;
+  ui.sheet.classList.remove("is-on");
+  setTimeout(() => (ui.sheet.hidden = true), reducedMotion ? 0 : 300);
+}
+
+function renderSheet(): void {
+  for (const b of ui.sheet.querySelectorAll<HTMLButtonElement>(".sheet-tabs button")) {
+    b.setAttribute("aria-selected", String(b.dataset.tab === sheetTab));
+  }
+  if (sheetTab === "codex") {
+    ui.sheetBody.innerHTML = renderCodex(game, codexFor(index, session.state), codexFresh, session.state.vars, session.state.flags);
+  } else if (sheetTab === "map") {
+    const width = Math.min(720, ui.sheetBody.clientWidth - 32 || 340);
+    ui.sheetBody.innerHTML = renderMap({ game, depth: mapDepth, seen, edges, path: session.nodePath(), current: session.state.node }, width);
+  } else {
+    ui.sheetBody.innerHTML = renderSettings(settings);
+  }
+}
+
+function applySetting(name: string, value: string): void {
+  if (name === "sound") settings.sound = value === "on";
+  else if (name === "music") settings.music = Number(value);
+  else if (name === "voice") settings.voice = value as PlayerSettings["voice"];
+  else if (name === "speed") settings.speed = value as TextSpeed;
+  audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
+  audio.applySettings();
+  saveSettings();
+}
+
+// ---------------------------------------------------------------------------
+// Input
+// ---------------------------------------------------------------------------
+
+function bindInput(): void {
+  app.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const choice = target.closest<HTMLButtonElement>("[data-choice]");
+    if (choice) {
+      choiceHandler?.(choice.dataset.choice!);
+      return;
+    }
+    const tool = target.closest<HTMLButtonElement>("[data-tool]");
+    if (tool) {
+      const t = tool.dataset.tool!;
+      if (t === "rewind") rewind();
+      else if (!ui.sheet.hidden && sheetTab === t) closeSheet();
+      else openSheet(t as typeof sheetTab);
+      return;
+    }
+    if (target.closest("#sheet")) {
+      const tab = target.closest<HTMLButtonElement>("[data-tab]");
+      if (tab) {
+        sheetTab = tab.dataset.tab as typeof sheetTab;
+        renderSheet();
+        return;
+      }
+      const set = target.closest<HTMLButtonElement>("button[data-set]");
+      if (set) {
+        applySetting(set.dataset.set!, set.dataset.value!);
+        renderSheet();
+        return;
+      }
+      if (target.closest(".sheet-close") || target === ui.sheet) closeSheet();
+      return;
+    }
+    if (target.closest("button, input, form, #title, #final, a")) return;
+    if (app.dataset.screen === "play") advance();
+  });
+  ui.sheet.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.dataset.set) applySetting(input.dataset.set, input.value);
+  });
+
+  addEventListener("keydown", (e) => {
+    if (app.dataset.screen !== "play") return;
+    const inField = (e.target as HTMLElement).closest("input, textarea");
+    if (e.key === "Escape") {
+      closeSheet();
+      return;
+    }
+    if (inField) return;
+    if (!ui.sheet.hidden) return;
+    if (e.key === " " || e.key === "Enter") {
+      if ((e.target as HTMLElement).closest("button")) return;
+      e.preventDefault();
+      advance();
+    } else if (/^[1-9]$/.test(e.key) && !ui.choices.hidden) {
+      const buttons = [...ui.choices.querySelectorAll<HTMLButtonElement>("[data-choice]")].filter((b) => !b.classList.contains("is-exit"));
+      const btn = buttons[Number(e.key) - 1];
+      if (btn) choiceHandler?.(btn.dataset.choice!);
+    } else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
+      rewind();
+    } else if (e.key === "k" || e.key === "K") {
+      openSheet("codex");
+    } else if (e.key === "h" || e.key === "H") {
+      openSheet("map");
+    }
+  });
+}
+
+void boot();

@@ -1,0 +1,11 @@
+{
+  "name": "@oyun/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@oyun/engine": "*",
+    "@oyun/gates": "*",
+    "@oyun/schema": "*"
+  }
+}

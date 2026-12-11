@@ -1,0 +1,54 @@
+# Senaryodan oyuna
+
+Kısa bir senaryo fikrini, ajanlardan oluşan bir ekibin kendi başına seçimli, dallanan, sesli ve görselli bir oyuna çevirdiği hat. Yol haritası: https://claude.ai/artifact/BvWdeX74gfRCFkrkALBvif
+
+## Şu an ne var
+
+Hattın LLM gerektirmeyen çekirdeği: çıktı biçimi, onu oynatan motor ve onu denetleyen kod kapıları.
+
+| Paket | İş |
+| --- | --- |
+| `packages/schema` | `game.json` biçimi (Zod). `npm run schema` bundan `game.schema.json` üretir. |
+| `packages/engine` | Saf oyun mantığı: koşullar, etkiler, seçim, geri sarma, kontrol noktası. Tarayıcıda da çalışır. |
+| `packages/gates` | KK 3 (şema ve mantık), KK 2 (grafik) ve bot testinin kod yarısı. |
+| `packages/cli` | Terminalden denetleme ve oynama. |
+| `games/son-sefer` | Elle yazılmış örnek oyun; şemadaki her mekaniği kullanır, testlerin dayanağıdır. |
+
+Motor tek yerde yazılıdır; oynatıcı, kapılar ve botlar aynı kodu çalıştırır. Kapının doğruladığı şey, oyuncunun karşılaştığı şeyin aynısıdır.
+
+## Komutlar
+
+```sh
+npm install
+npm run check -- games/son-sefer/game.json            # KK 3, KK 2, bot testi
+npm run check -- <game.json> --hedef tam              # 25-30 düğüm, 12-15 sahne, 3-4 ana son
+npm run play -- games/son-sefer/game.json             # terminalde oyna (g: geri sar, k: kodeks, d: durum)
+npm test
+npm run typecheck
+```
+
+## Orkestratör: `~/Desktop/studio`
+
+Hat, Claude Code'un kendi ajan sistemiyle çalışır. Stüdyo bu repodan ayrı bir köktür (`~/Desktop/studio`); orada açılan oturum orkestratördür. Kod bu repoda kalır; stüdyodaki `bin/kitap` onu `OYUN_REPO` (varsayılan `~/senaryodan-oyuna`) üzerinden çalıştırır.
+
+- `CLAUDE.md`: orkestratör talimatı. Beş aşama (hikâye, yapı, içerik, görsel ve ses planı, üretim ve yayın), tur sınırları, paralel çağrılar, durma kuralları.
+- `.claude/agents/`: 19 ajan. Her biri girdisini koşu klasöründen okur, JSON dosyası yazar. `yorumcu` ve `ozet` oynatma anında çalışır.
+- `bin/kitap`: geçti ya da ret kararını veren kod (`packages/kitap`). Koşu açar, ajan çıktısını şemaya ve kapılara (KK 1-7) göre denetler, katmanları `oyun/game.json`'da birleştirir, oyunu üretir ve oynatır.
+- `runs/<koşu>/`: oyun kitabı; `kapilar.jsonl`, `gunluk.md`, `rapor.md`, bitmiş oyun `oyun/`.
+- `schemas/`: ajanların çıktı sözleşmeleri; `npm run semalar` ile buradan üretilir.
+- `uretim/`: görsel ve ses sağlayıcılarının ayarları (ComfyUI iş akışları, ses eşlemesi, stil).
+
+```sh
+cd ~/Desktop/studio && claude                        # fikri yaz; ilk açılışta klasöre güven
+./bin/kitap durum <koşu>                             # kaldığı yer
+./bin/kitap oyna <koşu>                              # yerel ağda oynat, telefon için QR
+./bin/kitap uret <koşu> --gorsel comfyui --ses say   # gerçek görsel ve ses dosyaları
+```
+
+## game.json'da bilinmesi gerekenler
+
+- Bir düğüm ya sahnedir ya son. Sahnenin etkileşimi dört türden biridir: `choice` (2-4 seçenek, isteğe bağlı süre), `freeText` (serbest metin, hazır niyetlere eşlenir), `explore` (keşif noktaları) ve `continue`.
+- Koşullar ve etkiler düz JSON'dur, metin olarak yazılıp çalıştırılmaz. Değişkenler tam sayıdır ve tanımlı aralığa sıkıştırılır.
+- Bir adımın sırası: seçimin etkileri, sonra yönlendirme (koşullu çıkış yeni değerleri görür), sonra hedef düğümün `onEnter` etkileri.
+- Grafikte döngü yoktur. Geri dönüş gereken yerde keşif sahnesi ya da kontrol noktalı ara son kullanılır; oynanış süresi böyle ölçülebilir kalır.
+- `visual`, `audio` ve `assets` alanları pilot onayına kadar geçicidir; mantık ve metin katmanı önce dondurulur.

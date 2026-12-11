@@ -1,0 +1,306 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  ComfyUIProvider,
+  defaultConfigDir,
+  ElevenLabsVoiceProvider,
+  fillWorkflow,
+  HttpImageProvider,
+  loadVoices,
+  loadWorkflow,
+  mp3DurationMs,
+  SayVoiceProvider,
+  VoiceConfig,
+  type Workflow,
+} from "../src";
+import { fakeMp3, fakeSay, fakeServer, json, PNG, tempDir, type FakeServer } from "./helpers";
+
+/** Shipped templates live in the studio folder ($KITAP_STUDIO/uretim); the test skips when it is absent. */
+const studioWorkflows = join(defaultConfigDir(), "comfyui");
+const voices = (raw: unknown = { narrator: { elevenlabs: "narr" } }) => VoiceConfig.parse(raw);
+
+let servers: FakeServer[] = [];
+let cleanups: (() => void)[] = [];
+afterEach(async () => {
+  await Promise.all(servers.map((s) => s.close()));
+  cleanups.forEach((c) => c());
+  servers = [];
+  cleanups = [];
+});
+const serve = async (...args: Parameters<typeof fakeServer>) => {
+  const s = await fakeServer(...args);
+  servers.push(s);
+  return s;
+};
+const tmp = () => {
+  const t = tempDir();
+  cleanups.push(t.cleanup);
+  return t.dir;
+};
+
+const TXT2IMG: Workflow = {
+  "5": { class_type: "EmptyLatentImage", inputs: { width: "{{width}}", height: "{{height}}", batch_size: 1 } },
+  "6": { class_type: "CLIPTextEncode", inputs: { text: "{{prompt}}", clip: ["4", 1] } },
+  "7": { class_type: "CLIPTextEncode", inputs: { text: "low quality, {{negative}}", clip: ["4", 1] } },
+  "3": { class_type: "KSampler", inputs: { seed: "{{seed}}", model: ["4", 0] } },
+};
+const REF: Workflow = { ...TXT2IMG, "11": { class_type: "LoadImage", inputs: { image: "{{reference}}" } } };
+
+describe("fillWorkflow", () => {
+  const values = { prompt: 'a "quoted" {{x}} prompt', negative: "blurry", seed: 42, width: 1344, height: 768 };
+
+  it("keeps lone placeholders typed and splices embedded ones as text", () => {
+    const out = fillWorkflow(TXT2IMG, values) as Record<string, { inputs: Record<string, unknown> }>;
+    expect(out["3"]!.inputs.seed).toBe(42);
+    expect(out["5"]!.inputs.width).toBe(1344);
+    expect(out["5"]!.inputs.height).toBe(768);
+    expect(out["6"]!.inputs.text).toBe('a "quoted" {{x}} prompt');
+    expect(out["7"]!.inputs.text).toBe("low quality, blurry");
+    expect(out["6"]!.inputs.clip).toEqual(["4", 1]);
+  });
+
+  it("throws on placeholders it cannot fill", () => {
+    expect(() => fillWorkflow(REF, values)).toThrow(/\{\{reference\}\}/);
+    expect(() => fillWorkflow({ a: { inputs: { x: "{{steps}}" } } }, values)).toThrow(/\{\{steps\}\}/);
+  });
+
+  it.skipIf(!existsSync(join(studioWorkflows, "sdxl-txt2img.json")))("shipped templates load and fill completely", () => {
+    const txt = loadWorkflow(join(studioWorkflows, "sdxl-txt2img.json"));
+    const ref = loadWorkflow(join(studioWorkflows, "sdxl-ipadapter.json"));
+    expect(txt).not.toHaveProperty("_comment");
+    expect(JSON.stringify(fillWorkflow(txt, values))).not.toMatch(/\{\{(prompt|negative|seed|width|height)\}\}/);
+    expect(JSON.stringify(fillWorkflow(ref, { ...values, reference: "r.png" }))).toContain('"image":"r.png"');
+    expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).supportsReference).toBe(true);
+  });
+});
+
+/** Fake ComfyUI: history is empty for `pendingPolls` polls, then has one SaveImage output. */
+async function fakeComfy(opts: { pendingPolls?: number; never?: boolean; status?: string } = {}) {
+  let polls = 0;
+  const queued: Workflow[] = [];
+  const server = await serve((req, res) => {
+    const path = req.url.split("?")[0]!;
+    if (req.method === "POST" && path === "/prompt") {
+      queued.push((JSON.parse(req.body.toString()) as { prompt: Workflow }).prompt);
+      return json(res, { prompt_id: `p${queued.length}`, number: queued.length, node_errors: {} });
+    }
+    if (req.method === "POST" && path === "/upload/image") {
+      const name = /filename="([^"]+)"/.exec(req.body.toString("latin1"))?.[1];
+      return json(res, { name, subfolder: "", type: "input" });
+    }
+    if (req.method === "GET" && path.startsWith("/history/")) {
+      const id = decodeURIComponent(path.slice("/history/".length));
+      polls++;
+      if (opts.never || polls <= (opts.pendingPolls ?? 0)) return json(res, {});
+      if (opts.status === "error") return json(res, { [id]: { outputs: {}, status: { status_str: "error", completed: false, messages: ["OOM"] } } });
+      return json(res, {
+        [id]: {
+          outputs: {
+            "9": { images: [{ filename: `${id}_00001_.png`, subfolder: "senaryodan-oyuna", type: "output" }] },
+          },
+          status: { status_str: "success", completed: true },
+        },
+      });
+    }
+    if (req.method === "GET" && path === "/view") {
+      res.writeHead(200, { "content-type": "image/png" });
+      return res.end(PNG);
+    }
+    if (req.method === "GET" && path === "/queue") return json(res, { queue_running: [[0, "p1"]], queue_pending: [] });
+    if (req.method === "POST" && (path === "/queue" || path === "/interrupt")) return json(res, {});
+    res.statusCode = 404;
+    res.end();
+  });
+  return { server, queued, polls: () => polls };
+}
+
+describe("ComfyUIProvider", () => {
+  it("queues the filled workflow, polls history and downloads the output", async () => {
+    const { server, queued, polls } = await fakeComfy({ pendingPolls: 2 });
+    const dir = tmp();
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, pollMs: 5 });
+    const result = await provider.generate({ id: "img/x", prompt: "p", width: 64, height: 128, seed: 7, outBase: join(dir, "x") });
+    expect(result).toEqual({ file: join(dir, "x.png"), mime: "image/png" });
+    expect(readFileSync(result.file)).toEqual(PNG);
+    expect(polls()).toBe(3);
+    expect((queued[0] as Record<string, { inputs: Record<string, unknown> }>)["3"]!.inputs.seed).toBe(7);
+    expect(queued[0]).not.toHaveProperty("11"); // no reference → txt2img template
+    const view = server.requests.find((r) => r.url.startsWith("/view"))!;
+    expect(view.url).toContain("filename=p1_00001_.png");
+    expect(view.url).toContain("subfolder=senaryodan-oyuna");
+    expect(view.url).toContain("type=output");
+  });
+
+  it("uploads the reference and uses the reference workflow", async () => {
+    const { server, queued } = await fakeComfy();
+    const dir = tmp();
+    const ref = join(dir, "portrait.png");
+    writeFileSync(ref, PNG);
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, pollMs: 5 });
+    await provider.generate({ id: "img/y", prompt: "p", width: 64, height: 64, reference: ref, outBase: join(dir, "y") });
+    const upload = server.requests.find((r) => r.url === "/upload/image")!;
+    expect(upload.headers["content-type"]).toMatch(/^multipart\/form-data/);
+    expect(upload.body.toString("latin1")).toContain('name="image"');
+    const image = (queued[0] as Record<string, { inputs: Record<string, unknown> }>)["11"]!.inputs.image as string;
+    expect(image).toMatch(/^oyun-ref-[0-9a-f]{16}\.png$/);
+  });
+
+  it("gives up after the timeout and removes the job from the queue", async () => {
+    const { server } = await fakeComfy({ never: true });
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, timeoutMs: 120, pollMs: 10 });
+    const started = Date.now();
+    await expect(provider.generate({ id: "img/z", prompt: "p", width: 64, height: 64, outBase: join(tmp(), "z") })).rejects.toThrow(/bitirmedi/);
+    expect(Date.now() - started).toBeLessThan(2000);
+    const del = server.requests.find((r) => r.method === "POST" && r.url === "/queue")!;
+    expect(JSON.parse(del.body.toString())).toEqual({ delete: ["p1"] });
+    expect(server.requests.some((r) => r.url === "/interrupt")).toBe(true);
+  });
+
+  it("reports execution errors from history", async () => {
+    const { server } = await fakeComfy({ status: "error" });
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, pollMs: 5 });
+    await expect(provider.generate({ id: "img/e", prompt: "p", width: 64, height: 64, outBase: join(tmp(), "e") })).rejects.toThrow(/OOM/);
+  });
+
+  it("reports a rejected workflow", async () => {
+    const server = await serve((_req, res) => json(res, { error: { message: "Prompt outputs failed validation" }, node_errors: { "4": "ckpt" } }, 400));
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG });
+    await expect(provider.generate({ id: "img/r", prompt: "p", width: 64, height: 64 })).rejects.toThrow(/HTTP 400.*failed validation/);
+  });
+});
+
+describe("HttpImageProvider", () => {
+  it("handles b64_json responses and sends model, size and key", async () => {
+    const server = await serve((_req, res) => json(res, { data: [{ b64_json: PNG.toString("base64") }] }));
+    const dir = tmp();
+    const provider = new HttpImageProvider({ url: `${server.url}/v1`, apiKey: "k-test", model: "img-model" });
+    const out = await provider.generate({ id: "img/a", prompt: "harbor", negative: "text", width: 1344, height: 768, outBase: join(dir, "a") });
+    expect(out).toEqual({ file: join(dir, "a.png"), mime: "image/png" });
+    const req = server.requests[0]!;
+    expect(req.url).toBe("/v1/images/generations");
+    expect(req.headers.authorization).toBe("Bearer k-test");
+    const body = JSON.parse(req.body.toString()) as Record<string, unknown>;
+    expect(body).toMatchObject({ model: "img-model", n: 1, size: "1344x768" });
+    expect(body.prompt).toBe("harbor\n\nAvoid: text");
+  });
+
+  it("downloads url responses", async () => {
+    const server = await serve((req, res) => {
+      if (req.url === "/files/1.png") {
+        res.writeHead(200, { "content-type": "image/png" });
+        return res.end(PNG);
+      }
+      return json(res, { data: [{ url: `http://${req.headers.host}/files/1.png` }] });
+    });
+    const out = await new HttpImageProvider({ url: `${server.url}/v1/images/generations`, apiKey: "", model: "m" }).generate({
+      id: "img/b",
+      prompt: "p",
+      width: 512,
+      height: 512,
+      outBase: join(tmp(), "b"),
+    });
+    expect(readFileSync(out.file)).toEqual(PNG);
+  });
+
+  it("snaps sizes for the OpenAI endpoint", () => {
+    const p = new HttpImageProvider({ url: "https://api.openai.com/v1", apiKey: "x", model: "gpt-image-1" });
+    expect(p.size(1344, 768)).toBe("1536x1024");
+    expect(p.size(832, 1216)).toBe("1024x1536");
+    expect(p.size(1000, 1000)).toBe("1024x1024");
+  });
+});
+
+describe("ElevenLabsVoiceProvider", () => {
+  it("posts to text-to-speech with the multilingual model and measures the mp3", async () => {
+    const server = await serve((_req, res) => {
+      res.writeHead(200, { "content-type": "audio/mpeg" });
+      res.end(fakeMp3(10));
+    });
+    const dir = tmp();
+    const provider = new ElevenLabsVoiceProvider({ apiKey: "el-test", voices: voices(), baseUrl: server.url });
+    const out = await provider.speak({
+      id: "voice/n1/b0",
+      text: "Merhaba",
+      voice: { profile: "x", providerVoice: "vid123", tts: { pitch: 1, rate: 1.5 } },
+      outBase: join(dir, "b0"),
+    });
+    expect(out.file).toBe(join(dir, "b0.mp3"));
+    expect(out.durationMs).toBe(261); // 10 × 1152 / 44100
+    const req = server.requests[0]!;
+    expect(req.url).toBe("/v1/text-to-speech/vid123?output_format=mp3_44100_128");
+    expect(req.headers["xi-api-key"]).toBe("el-test");
+    expect(JSON.parse(req.body.toString())).toEqual({ text: "Merhaba", model_id: "eleven_multilingual_v2", voice_settings: { speed: 1.2 } });
+  });
+
+  it("resolves voices: providerVoice, narrator, id map, profile map, default", () => {
+    const p = new ElevenLabsVoiceProvider({
+      apiKey: "k",
+      voices: voices({
+        narrator: { elevenlabs: "narr" },
+        profiles: { ada: { elevenlabs: "by_id" }, "yaşlı adam": { elevenlabs: "by_profile" } },
+        elevenlabs: { defaultVoice: "fallback" },
+      }),
+    });
+    expect(p.voiceId({ id: "a", text: "t", voice: { profile: "p", providerVoice: "own" }, speaker: "ada" })).toBe("own");
+    expect(p.voiceId({ id: "a", text: "t", voice: { profile: "anlatıcı" }, speaker: "narrator" })).toBe("narr");
+    expect(p.voiceId({ id: "a", text: "t", voice: { profile: "p" }, speaker: "ada" })).toBe("by_id");
+    expect(p.voiceId({ id: "a", text: "t", voice: { profile: "yaşlı adam" }, speaker: "kemal" })).toBe("by_profile");
+    expect(p.voiceId({ id: "a", text: "t", voice: { profile: "?" }, speaker: "x" })).toBe("fallback");
+    const bare = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices({ narrator: {} }) });
+    expect(() => bare.voiceId({ id: "a", text: "t", voice: { profile: "?" } })).toThrow(/ses kimliği yok/);
+  });
+
+  it("retries 429 and surfaces other errors", async () => {
+    let n = 0;
+    const server = await serve((_req, res) => {
+      n++;
+      if (n === 1) return json(res, { detail: "rate" }, 429);
+      res.writeHead(200, { "content-type": "audio/mpeg" });
+      res.end(fakeMp3(2));
+    });
+    const p = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices(), baseUrl: server.url, retryDelayMs: 1 });
+    await expect(p.speak({ id: "v", text: "t", voice: { profile: "x", providerVoice: "v" }, outBase: join(tmp(), "v") })).resolves.toMatchObject({ durationMs: 52 });
+    expect(n).toBe(2);
+
+    const bad = await serve((_req, res) => json(res, { detail: "invalid_api_key" }, 401));
+    const q = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices(), baseUrl: bad.url });
+    await expect(q.speak({ id: "v", text: "t", voice: { profile: "x", providerVoice: "v" } })).rejects.toThrow(/HTTP 401/);
+  });
+});
+
+describe("SayVoiceProvider", () => {
+  it("picks the Turkish voice, applies the rate and converts to m4a", async () => {
+    const fake = fakeSay();
+    const dir = tmp();
+    const p = new SayVoiceProvider({ voices: loadVoices(dir), runner: fake.runner });
+    const out = await p.speak({ id: "voice/n1/b0", text: "-Merhaba dünya", voice: { profile: "x", tts: { pitch: 1, rate: 1.2 } }, outBase: join(dir, "b0") });
+    expect(out).toEqual({ file: join(dir, "b0.m4a"), durationMs: 1400 });
+    const say = fake.calls.find((c) => c.cmd === "say" && c.args[1] !== "?")!;
+    expect(say.args.slice(0, 4)).toEqual(["-v", "Yelda", "-r", "210"]);
+    expect(fake.calls.map((c) => c.cmd)).toEqual(["say", "say", "afconvert", "afinfo"]);
+    expect(fake.calls[2]!.args.slice(0, 4)).toEqual(["-f", "m4af", "-d", "aac"]);
+    // temp text and aiff are cleaned up
+    expect(existsSync(join(dir, "b0.say.aiff"))).toBe(false);
+    expect(existsSync(join(dir, "b0.say.txt"))).toBe(false);
+    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("say|Yelda|175|m4a");
+  });
+
+  it("matches premium variants and fails clearly without a Turkish voice", async () => {
+    const premium = new SayVoiceProvider({
+      voices: loadVoices(tmp()),
+      runner: fakeSay("Yelda (Premium)     tr_TR    # Merhaba\n").runner,
+    });
+    expect(await premium.voiceName({ id: "x", text: "t", voice: { profile: "x" } })).toBe("Yelda (Premium)");
+    const none = new SayVoiceProvider({ voices: loadVoices(tmp()), runner: fakeSay("Alex  en_US    # Hi\n").runner });
+    await expect(none.speak({ id: "x", text: "t", voice: { profile: "x" } })).rejects.toThrow(/Türkçe say sesi yok/);
+  });
+});
+
+describe("mp3DurationMs", () => {
+  it("skips an ID3 tag and counts frames", () => {
+    const id3 = Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 20, ...new Array(20).fill(0)]);
+    expect(mp3DurationMs(Buffer.concat([id3, fakeMp3(100)]))).toBe(2612);
+    expect(mp3DurationMs(Buffer.from("not audio"))).toBe(0);
+  });
+});

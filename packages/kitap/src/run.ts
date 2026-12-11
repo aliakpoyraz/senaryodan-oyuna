@@ -1,0 +1,319 @@
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import * as z from "zod";
+import { Approval, Brief, KK1Rubric, Request, Treatment, World } from "./book";
+import { checkTreatment, checkWorld, kk1Passed } from "./checks";
+
+/**
+ * A run folder is the game book on disk:
+ *
+ *   istek.json          what the user asked for (written by `kitap yeni`)
+ *   fikir.json          girdi bekçisi
+ *   turlar/dunya-N.json, turlar/tretman-N.json            producers, one file per round
+ *   turlar/tretman-N.kk1.json, turlar/tretman-N.onay1.json  gate and judge on round N
+ *   turlar/<adım>-N.geri.md   why round N was rejected, for the producer's next round
+ *   dunya.json, tretman.json  the chosen round (`kitap sec`)
+ *   kapilar.jsonl       every check, one line each
+ *   gunluk.md           the orchestrator's decision log
+ */
+
+export const MAX_ROUNDS = 3;
+
+export type Step = "fikir" | "dunya" | "tretman" | "kk1" | "onay1";
+export const STEPS: Step[] = ["fikir", "dunya", "tretman", "kk1", "onay1"];
+
+export interface GateLine {
+  at: string;
+  /** A story step, or a later gate such as "yapi", "sahneler", "kk4", "bot". */
+  step: string;
+  round: number;
+  passed: boolean;
+  score: number;
+  notes: string[];
+  formatError?: boolean;
+}
+
+export interface CheckResult {
+  passed: boolean;
+  score: number;
+  notes: string[];
+  /** Feedback file for the producer's next round, written on a rejection. */
+  feedbackFile?: string;
+  /** The idea was refused: the build stops here. */
+  stop?: string;
+  /** The file is missing or malformed: the same agent rewrites the same round. */
+  formatError?: boolean;
+}
+
+export class Run {
+  constructor(readonly dir: string) {}
+
+  static create(runsDir: string, id: string, request: Request): Run {
+    const dir = join(runsDir, id);
+    if (existsSync(dir)) throw new Error(`Bu koşu zaten var: ${dir}`);
+    mkdirSync(join(dir, "turlar"), { recursive: true });
+    const run = new Run(dir);
+    run.write("istek.json", Request.parse(request));
+    writeFileSync(join(dir, "gunluk.md"), `# Karar günlüğü · ${id}\n\n`);
+    return run;
+  }
+
+  path(...parts: string[]): string {
+    return join(this.dir, ...parts);
+  }
+
+  has(file: string): boolean {
+    return existsSync(this.path(file));
+  }
+
+  read(file: string): unknown {
+    return JSON.parse(readFileSync(this.path(file), "utf8"));
+  }
+
+  write(file: string, value: unknown): void {
+    writeFileSync(this.path(file), `${JSON.stringify(value, null, 2)}\n`);
+  }
+
+  roundsOf(base: string): number[] {
+    return this.rounds(base);
+  }
+
+  text(file: string): string {
+    return readFileSync(this.path(file), "utf8");
+  }
+
+  request(): Request {
+    return Request.parse(this.read("istek.json"));
+  }
+
+  note(text: string): void {
+    appendFileSync(this.path("gunluk.md"), `- ${new Date().toLocaleString("tr-TR")} · ${text}\n`);
+  }
+
+  gates(): GateLine[] {
+    if (!this.has("kapilar.jsonl")) return [];
+    return readFileSync(this.path("kapilar.jsonl"), "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as GateLine);
+  }
+
+  /** The latest record of each (step, round): re-running a check replaces it. */
+  latest(step: string, round: number): GateLine | undefined {
+    return this.gates().findLast((g) => g.step === step && g.round === round);
+  }
+
+  /** Rounds a producer has written so far, from the files on disk. */
+  rounds(base: string): number[] {
+    const pattern = new RegExp(`^${base}-(\\d+)\\.json$`);
+    return readdirSync(this.path("turlar"))
+      .map((f) => pattern.exec(f)?.[1])
+      .filter((n): n is string => n !== undefined)
+      .map(Number)
+      .sort((a, b) => a - b);
+  }
+
+  check(step: Step, round = 1): CheckResult {
+    const result = this.evaluate(step, round);
+    const base = step === "fikir" ? undefined : step === "dunya" ? "dunya" : "tretman";
+    return this.record(step, round, result, base && `turlar/${base}-${round}.geri.md`);
+  }
+
+  /**
+   * Logs a check to `kapilar.jsonl`. On a rejection (not a stop, not a format
+   * error) the reasons go to `feedbackFile` for the producer's next round.
+   */
+  record(step: string, round: number, result: CheckResult, feedbackFile?: string): CheckResult {
+    const line: GateLine = { at: new Date().toISOString(), step, round, ...pick(result) };
+    appendFileSync(this.path("kapilar.jsonl"), `${JSON.stringify(line)}\n`);
+    if (!result.passed && !result.stop && !result.formatError && feedbackFile) {
+      this.feedback(feedbackFile, result.notes);
+      result.feedbackFile = feedbackFile;
+    }
+    return result;
+  }
+
+  feedback(file: string, notes: string[]): void {
+    mkdirSync(dirname(this.path(file)), { recursive: true });
+    writeFileSync(this.path(file), `${notes.map((n) => `- ${n}`).join("\n")}\n`);
+  }
+
+  private evaluate(step: Step, round: number): CheckResult {
+    switch (step) {
+      case "fikir": {
+        const brief = this.parse("fikir.json", Brief);
+        if (!brief.ok) return brief.fail;
+        if (brief.value.verdict === "reject") {
+          const reason = brief.value.rejectReason || "Girdi bekçisi fikri reddetti.";
+          return { passed: false, score: 0, notes: [reason], stop: reason };
+        }
+        return { passed: true, score: 1, notes: brief.value.additions.map((a) => `eklendi: ${a}`) };
+      }
+      case "dunya": {
+        const world = this.parse(`turlar/dunya-${round}.json`, World);
+        if (!world.ok) return world.fail;
+        const problems = checkWorld(world.value, this.request());
+        return { passed: problems.length === 0, score: -problems.length, notes: problems };
+      }
+      case "tretman": {
+        const treatment = this.parse(`turlar/tretman-${round}.json`, Treatment);
+        if (!treatment.ok) return treatment.fail;
+        const problems = checkTreatment(treatment.value, World.parse(this.read("dunya.json")));
+        return { passed: problems.length === 0, score: 0, notes: problems };
+      }
+      case "kk1": {
+        const rubric = this.parse(`turlar/tretman-${round}.kk1.json`, KK1Rubric);
+        if (!rubric.ok) return rubric.fail;
+        const { passed, mean } = kk1Passed(rubric.value);
+        const scores = Object.entries(rubric.value.scores).map(([k, v]) => `${k} ${v}/5`).join(", ");
+        const notes = passed
+          ? [`puanlar: ${scores}`]
+          : rubric.value.notes.length > 0
+            ? rubric.value.notes
+            : [`KK 1 ortalaması ${mean.toFixed(1)} (${scores}); en az 4 olmalı ve hiçbir ölçüt 3'ün altında kalmamalı.`];
+        return { passed, score: mean, notes };
+      }
+      case "onay1": {
+        const approval = this.parse(`turlar/tretman-${round}.onay1.json`, Approval);
+        if (!approval.ok) return approval.fail;
+        const passed = approval.value.decision === "pass";
+        const notes = passed ? approval.value.reasons : approval.value.fixes.length > 0 ? approval.value.fixes : approval.value.reasons;
+        return { passed, score: approval.value.score, notes };
+      }
+    }
+  }
+
+  private parse<T>(file: string, schema: z.ZodType<T>): { ok: true; value: T } | { ok: false; fail: CheckResult } {
+    if (!this.has(file)) return { ok: false, fail: { passed: false, score: 0, formatError: true, notes: [`${file} yok; ajan dosyayı yazmamış.`] } };
+    let raw: unknown;
+    try {
+      raw = this.read(file);
+    } catch (error) {
+      return { ok: false, fail: { passed: false, score: 0, formatError: true, notes: [`${file} geçerli JSON değil: ${(error as Error).message}`] } };
+    }
+    const parsed = schema.safeParse(raw);
+    if (parsed.success) return { ok: true, value: parsed.data };
+    const notes = parsed.error.issues.map((i) => `biçim hatası, ${i.path.join(".") || "(kök)"}: ${i.message}`);
+    return { ok: false, fail: { passed: false, score: 0, formatError: true, notes } };
+  }
+
+  /**
+   * Copies the round to keep into `dunya.json` / `tretman.json`: the first that
+   * passed, otherwise the best-scoring one. A treatment round scores its KK 1
+   * mean plus the judge's score; a world round scores minus its problem count.
+   */
+  choose(base: "dunya" | "tretman"): { round: number; passed: boolean } {
+    const rounds = this.rounds(base);
+    if (rounds.length === 0) throw new Error(`Hiç ${base} turu yazılmamış.`);
+    const scored = rounds.map((round) => {
+      if (base === "dunya") {
+        const g = this.latest("dunya", round);
+        return { round, passed: g?.passed ?? false, score: g?.score ?? -Infinity };
+      }
+      const code = this.latest("tretman", round);
+      const kk1 = this.latest("kk1", round);
+      const onay = this.latest("onay1", round);
+      const score = code?.passed ? (kk1?.score ?? 0) + (onay?.score ?? 0) : 0;
+      return { round, passed: onay?.passed ?? false, score };
+    });
+    const chosen = scored.find((s) => s.passed) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
+    copyFileSync(this.path(`turlar/${base}-${chosen.round}.json`), this.path(`${base}.json`));
+    this.note(
+      chosen.passed
+        ? `${base}: ${chosen.round}. tur onaylandı.`
+        : `${base}: ${rounds.length} turda onaylanmadı; en iyi sürüm olan ${chosen.round}. tur ile devam.`,
+    );
+    return { round: chosen.round, passed: chosen.passed };
+  }
+
+  /** Where a resumed build picks up. */
+  next(): string {
+    const fikir = this.gates().findLast((g) => g.step === "fikir");
+    if (!this.has("fikir.json") || !fikir) return "girdi-bekcisi çalışacak, sonra: kitap kontrol fikir";
+    if (fikir.formatError) return "girdi-bekcisi fikir.json'u yeniden yazacak (biçim hatası)";
+    if (!fikir.passed) return "DURDU: fikir reddedildi ya da fikir.json bozuk";
+    if (!this.has("dunya.json")) return producerNext(this, "dunya", "dunya-kurucu");
+    if (!this.has("tretman.json")) {
+      const rounds = this.rounds("tretman");
+      const last = rounds.at(-1);
+      if (last === undefined) return "bas-senarist 1. turu yazacak";
+      const code = this.latest("tretman", last);
+      if (!code) return `kitap kontrol tretman ${last}`;
+      if (code.formatError) return `bas-senarist ${last}. turu yeniden yazacak (biçim hatası)`;
+      if (code.passed) {
+        const kk1 = this.latest("kk1", last);
+        if (!this.has(`turlar/tretman-${last}.kk1.json`) || kk1?.formatError) return `kk1-tretman ${last}. turu puanlayacak`;
+        if (!kk1) return `kitap kontrol kk1 ${last}`;
+        if (kk1.passed) {
+          const onay = this.latest("onay1", last);
+          if (!this.has(`turlar/tretman-${last}.onay1.json`) || onay?.formatError) return `onay1-hakem ${last}. turu okuyacak`;
+          if (!onay) return `kitap kontrol onay1 ${last}`;
+          if (onay.passed) return "kitap sec tretman";
+        }
+      }
+      return last < MAX_ROUNDS ? `bas-senarist ${last + 1}. turu yazacak (geri bildirim: turlar/tretman-${last}.geri.md)` : "kitap sec tretman";
+    }
+    return this.laterNext();
+  }
+
+  private passed(step: string): boolean {
+    return this.gates().some((g) => g.step === step && g.passed);
+  }
+
+  /** Next round number for a step: the last one again after a format error, else one more. */
+  private nextRound(step: string): number {
+    const last = this.gates().findLast((g) => g.step === step);
+    if (!last) return 1;
+    return last.formatError ? last.round : last.round + 1;
+  }
+
+  private laterNext(): string {
+    if (!this.has("yapi.json")) {
+      const last = this.rounds("yapi").at(-1);
+      if (last === undefined) return "yapi-mimari 1. turu yazacak";
+      const code = this.latest("yapi", last);
+      if (!code) return `kitap kontrol yapi ${last}`;
+      if (code.formatError) return `yapi-mimari ${last}. turu yeniden yazacak (biçim hatası)`;
+      if (code.passed) {
+        const dir = this.latest("yonetim", last);
+        if (!this.has(`turlar/yonetim-${last}.json`) || dir?.formatError) return `yonetmen ${last}. tur için yönetimi yazacak`;
+        if (!dir) return `kitap kontrol yonetim ${last}`;
+        const judge = this.latest("onay2", last);
+        if (!this.has(`turlar/onay2-${last}.json`) || judge?.formatError) return `onay2-hakem ${last}. turu okuyacak`;
+        if (!judge) return `kitap kontrol onay2 ${last}`;
+        if (judge.passed) return "kitap sec yapi";
+      }
+      return last < MAX_ROUNDS ? `yapi-mimari ${last + 1}. turu yazacak (geri bildirim: turlar/yapi-${last}.geri.md)` : "kitap sec yapi";
+    }
+    const steps: [boolean, string][] = [
+      [this.has("gruplar.json"), "kitap gruplar"],
+      [this.passed("sahneler"), this.nextRound("sahneler") > MAX_ROUNDS ? "DURDU: sahneler 3 turda kapılardan geçmedi" : `sahne-yazari (tur ${this.nextRound("sahneler")}; 1. turda bütün gruplar, sonra yalnızca yeniden yazılacaklar) → kitap kontrol sahneler ${this.nextRound("sahneler")}`],
+      [this.passed("kk4") || this.nextRound("kk4") > 2, `kitap yollar → kk4-sureklilik (tur ${this.nextRound("kk4")}) → kitap kontrol kk4 ${this.nextRound("kk4")}`],
+      [this.gates().some((g) => g.step === "duzelti"), "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
+      [this.passed("ekler"), "epilog-kodeks → kitap kontrol ekler"],
+      [this.passed("gorsel"), `gorsel-yonetmen (genel, sonra gruplar) → kitap kontrol gorsel ${this.nextRound("gorsel")}`],
+      [this.passed("ses"), `ses-yonetmeni (genel, sonra gruplar) → kitap kontrol ses ${this.nextRound("ses")}`],
+      [this.passed("onay3") || this.nextRound("onay3") > 2, `kitap pilot → onay3-hakem (tur ${this.nextRound("onay3")}) → kitap kontrol onay3 ${this.nextRound("onay3")}`],
+      [this.passed("derleme"), "kitap derle"],
+      [this.gates().some((g) => g.step === "kk6"), "kitap uret"],
+      [this.passed("bot"), "kitap kontrol bot"],
+      [this.gates().some((g) => g.step === "onay4" && !g.formatError), `kitap rapor → onay4-hakem (tur ${this.nextRound("onay4")}) → kitap kontrol onay4 ${this.nextRound("onay4")}`],
+    ];
+    const pending = steps.find(([done]) => !done);
+    return pending ? pending[1] : "bitti: kitap oyna <koşu>";
+  }
+}
+
+function producerNext(run: Run, base: "dunya", agent: string): string {
+  const last = run.rounds(base).at(-1);
+  if (last === undefined) return `${agent} 1. turu yazacak`;
+  const g = run.latest(base, last);
+  if (!g) return `kitap kontrol ${base} ${last}`;
+  if (g.formatError) return `${agent} ${last}. turu yeniden yazacak (biçim hatası)`;
+  if (g.passed || last >= MAX_ROUNDS) return `kitap sec ${base}`;
+  return `${agent} ${last + 1}. turu yazacak (geri bildirim: turlar/${base}-${last}.geri.md)`;
+}
+
+function pick(r: CheckResult): Pick<GateLine, "passed" | "score" | "notes" | "formatError"> {
+  return { passed: r.passed, score: r.score, notes: r.notes, ...(r.formatError ? { formatError: true } : {}) };
+}

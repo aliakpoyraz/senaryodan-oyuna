@@ -1,0 +1,330 @@
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { parseGame, type Game } from "@oyun/schema";
+import {
+  checkProduction,
+  ComfyUIProvider,
+  ElevenLabsVoiceProvider,
+  loadVoices,
+  produce,
+  pruneAssets,
+  SayVoiceProvider,
+  UretimHatasi,
+  voiceAssetId,
+  type ImageProvider,
+  type VoiceProvider,
+  type Workflow,
+} from "../src";
+import { fakeMp3, fakeSay, fakeServer, json, miniGame, PNG, tempDir, writeConfig, type FakeServer } from "./helpers";
+
+const TXT2IMG: Workflow = {
+  "6": { class_type: "CLIPTextEncode", inputs: { text: "{{prompt}}" } },
+  "3": { class_type: "KSampler", inputs: { seed: "{{seed}}", w: "{{width}}", h: "{{height}}", n: "{{negative}}" } },
+};
+const REF: Workflow = { ...TXT2IMG, "11": { class_type: "LoadImage", inputs: { image: "{{reference}}" } } };
+
+let comfy: FakeServer;
+let queued: Workflow[];
+let gameDir: string;
+let configDir: string;
+let cleanups: (() => void)[];
+
+beforeEach(async () => {
+  queued = [];
+  comfy = await fakeServer((req, res) => {
+    const path = req.url.split("?")[0]!;
+    if (path === "/prompt") {
+      queued.push((JSON.parse(req.body.toString()) as { prompt: Workflow }).prompt);
+      return json(res, { prompt_id: `p${queued.length}`, node_errors: {} });
+    }
+    if (path === "/upload/image") return json(res, { name: /filename="([^"]+)"/.exec(req.body.toString("latin1"))?.[1], subfolder: "", type: "input" });
+    if (path.startsWith("/history/")) {
+      const id = path.slice(9);
+      return json(res, { [id]: { outputs: { "9": { images: [{ filename: `${id}.png`, subfolder: "", type: "output" }] } }, status: { completed: true } } });
+    }
+    if (path === "/view") {
+      res.writeHead(200, { "content-type": "image/png" });
+      return res.end(Buffer.concat([PNG, Buffer.from(req.url)]));
+    }
+    res.statusCode = 404;
+    res.end();
+  });
+  const g = tempDir();
+  const c = tempDir();
+  gameDir = g.dir;
+  configDir = c.dir;
+  writeConfig(configDir);
+  cleanups = [g.cleanup, c.cleanup];
+});
+
+afterEach(async () => {
+  await comfy.close();
+  cleanups.forEach((c) => c());
+});
+
+function providers() {
+  const say = fakeSay();
+  return {
+    say,
+    image: new ComfyUIProvider({ url: comfy.url, workflow: TXT2IMG, referenceWorkflow: REF, pollMs: 5 }),
+    voice: new SayVoiceProvider({ voices: loadVoices(configDir), runner: say.runner }),
+  };
+}
+
+const sayRuns = (calls: { cmd: string; args: string[] }[]) => calls.filter((c) => c.cmd === "say" && c.args[1] !== "?").length;
+
+async function full(game: Game = miniGame(), p = providers(), extra: Partial<Parameters<typeof produce>[1]> = {}) {
+  const lines: string[] = [];
+  const out = await produce(game, {
+    gameDir,
+    image: "comfyui",
+    voice: "say",
+    configDir,
+    providers: { image: p.image, voice: p.voice },
+    log: (l) => lines.push(l),
+    ...extra,
+  });
+  return { out, lines, p };
+}
+
+describe("produce", () => {
+  it("fixture is a valid game", () => {
+    expect(parseGame(miniGame()).ok).toBe(true);
+  });
+
+  it("makes portraits, shots, cover and every voiced beat, and registers them", async () => {
+    const input = miniGame();
+    const { out } = await full(input);
+
+    expect(input.assets).toBeUndefined(); // input is not mutated
+    expect(parseGame(out).ok).toBe(true);
+    expect(out.world.characters.map((c) => c.portrait)).toEqual(["img/portrait/ada", "img/portrait/kaptan"]);
+    expect(out.meta.cover).toBe("img/cover");
+    const n1 = out.nodes[0]!;
+    expect(n1.visual!.shots.map((s) => s.asset)).toEqual(["img/shot/n1/s1", "img/shot/n1/s2"]);
+
+    const voiced = Object.keys(out.assets!).filter((k) => k.startsWith("voice/")).sort();
+    expect(voiced).toEqual([
+      "voice/n1/b0",
+      "voice/n1/b1",
+      "voice/n1/goster/o0",
+      "voice/n2/b0",
+      "voice/n2/dolap/s0",
+      "voice/n2/kutu/s0",
+      "voice/son/b0",
+    ]);
+    expect(n1.beats.map((b) => b.voice)).toEqual(["voice/n1/b0", "voice/n1/b1"]);
+
+    for (const [id, asset] of Object.entries(out.assets!)) {
+      expect(asset.src.startsWith(`assets/${id}.`)).toBe(true);
+      expect(asset.src).not.toMatch(/^\//);
+      expect(asset.hash).toMatch(/^[0-9a-f]{64}$/);
+      expect(statSync(join(gameDir, asset.src)).size).toBeGreaterThan(0);
+      if (asset.kind === "audio") expect(asset.durationMs).toBeGreaterThan(0);
+    }
+    expect(out.assets!["img/shot/n1/s1"]!.src).toMatch(/^assets\/img\/shot\/n1\/s1\.[0-9a-f]{16}\.png$/);
+    expect(out.assets!["voice/n1/b0"]!.src).toMatch(/^assets\/voice\/n1\/b0\.[0-9a-f]{16}\.m4a$/);
+
+    // 2 portraits + 3 shots + cover; only the character shots use the reference workflow.
+    expect(queued).toHaveLength(6);
+    expect(queued.filter((w) => "11" in w)).toHaveLength(2);
+    expect(comfy.requests.filter((r) => r.url === "/upload/image")).toHaveLength(2);
+    // framing and style suffix are in the prompt
+    const prompts = queued.map((w) => (w["6"] as { inputs: { text: string } }).inputs.text);
+    expect(prompts.some((t) => t.startsWith("wide establishing shot, ferry deck at night, cinematic"))).toBe(true);
+    expect(prompts.some((t) => t.includes("grey beard, navy coat") && t.includes("neutral grey background"))).toBe(true);
+
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "say" })).toEqual({ passed: true, findings: [] });
+  });
+
+  it("narration uses the narrator voice and lines the character rate", async () => {
+    const { p } = await full();
+    const sayCalls = p.say.calls.filter((c) => c.cmd === "say" && c.args[1] !== "?");
+    const rates = sayCalls.map((c) => c.args[3]);
+    expect(rates).toContain("175"); // narrator and kaptan: no rate → 175
+    expect(rates).toContain("210"); // ada: 175 × 1.2
+    expect(new Set(sayCalls.map((c) => c.args[1]))).toEqual(new Set(["Yelda"]));
+  });
+
+  it("skips everything cached, even for a fresh game.json without assets", async () => {
+    await full();
+    const queuedBefore = queued.length;
+    const p = providers();
+    const again = await full(miniGame(), p);
+    expect(queued.length).toBe(queuedBefore);
+    expect(sayRuns(p.say.calls)).toBe(0);
+    expect(again.lines.every((l) => l.endsWith("önbellekte"))).toBe(true);
+    expect(checkProduction(again.out, gameDir, { image: "comfyui", voice: "say" }).passed).toBe(true);
+  });
+
+  it("regenerates only what changed", async () => {
+    const first = await full();
+    const changed = structuredClone(first.out);
+    changed.nodes[2]!.beats[0]!.text = "Vapur iskeleye yanaşıyor.";
+    const p = providers();
+    const queuedBefore = queued.length;
+    const second = await full(changed, p);
+    expect(sayRuns(p.say.calls)).toBe(1);
+    expect(queued.length).toBe(queuedBefore);
+    expect(second.out.assets!["voice/son/b0"]!.hash).not.toBe(first.out.assets!["voice/son/b0"]!.hash);
+    // the old file stays until pruned
+    const old = first.out.assets!["voice/son/b0"]!.src;
+    expect(existsSync(join(gameDir, old))).toBe(true);
+    expect(pruneAssets(second.out, gameDir)).toEqual([old]);
+    expect(existsSync(join(gameDir, old))).toBe(false);
+    expect(checkProduction(second.out, gameDir, { image: "comfyui", voice: "say" }).passed).toBe(true);
+  });
+
+  it("only: limits to the given nodes plus the portraits their shots need", async () => {
+    const p = providers();
+    const { out } = await full(miniGame(), p, { only: ["n2"] });
+    expect(Object.keys(out.assets!).sort()).toEqual([
+      "img/portrait/ada",
+      "img/shot/n2/s1",
+      "voice/n2/b0",
+      "voice/n2/dolap/s0",
+      "voice/n2/kutu/s0",
+    ]);
+    expect(out.meta.cover).toBeUndefined();
+    expect(queued).toHaveLength(2);
+    await expect(full(miniGame(), providers(), { only: ["yok"] })).rejects.toThrow(/yok/);
+  });
+
+  it("threejs + browser produce nothing", async () => {
+    const input = miniGame();
+    const out = await produce(input, { gameDir, image: "threejs", voice: "browser", configDir });
+    expect(out).toEqual(input);
+    expect(existsSync(join(gameDir, "assets"))).toBe(false);
+  });
+
+  it("one half can run alone", async () => {
+    const p = providers();
+    const out = await produce(miniGame(), { gameDir, image: "threejs", voice: "say", configDir, providers: { voice: p.voice } });
+    expect(Object.keys(out.assets!).every((k) => k.startsWith("voice/"))).toBe(true);
+    expect(queued).toHaveLength(0);
+    expect(checkProduction(out, gameDir, { image: "threejs", voice: "say" }).passed).toBe(true);
+  });
+
+  it("keeps going past failures and hands back the partial game", async () => {
+    const p = providers();
+    const flaky: VoiceProvider = {
+      name: "flaky",
+      cacheKey: () => "flaky",
+      speak: async (req) => {
+        if (req.id === "voice/n1/b1") throw new Error("kota bitti");
+        return p.voice.speak(req);
+      },
+    };
+    const error = await produce(miniGame(), { gameDir, image: "threejs", voice: "say", configDir, providers: { voice: flaky } }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UretimHatasi);
+    const { game, failures } = error as UretimHatasi;
+    expect(failures).toEqual([{ id: "voice/n1/b1", node: "n1", message: "kota bitti" }]);
+    expect(Object.keys(game.assets!)).toHaveLength(6);
+    const report = checkProduction(game, gameDir, { image: "threejs", voice: "say" });
+    expect(report.passed).toBe(false);
+    expect(report.findings.map((f) => [f.code, f.node])).toEqual([["VOICE_MISSING", "n1"]]);
+  });
+
+  it("works with the HTTP-backed ElevenLabs provider end to end", async () => {
+    const el = await fakeServer((_req, res) => {
+      res.writeHead(200, { "content-type": "audio/mpeg" });
+      res.end(fakeMp3(20));
+    });
+    try {
+      writeConfig(configDir, { narrator: { elevenlabs: "narr" }, elevenlabs: { defaultVoice: "dflt" } });
+      const out = await produce(miniGame(), {
+        gameDir,
+        image: "threejs",
+        voice: "elevenlabs",
+        configDir,
+        env: { ELEVENLABS_API_KEY: "test", ELEVENLABS_API_URL: el.url },
+      });
+      expect(out.assets!["voice/n1/b0"]).toMatchObject({ kind: "audio", durationMs: 522 });
+      expect(out.assets!["voice/n1/b0"]!.src).toMatch(/\.mp3$/);
+      expect(el.requests.map((r) => r.url.split("?")[0]).sort()[0]).toBe("/v1/text-to-speech/dflt");
+      expect(el.requests.some((r) => r.url.startsWith("/v1/text-to-speech/narr?"))).toBe(true);
+      expect(new ElevenLabsVoiceProvider({ apiKey: "x", voices: loadVoices(configDir) }).name).toBe("elevenlabs");
+    } finally {
+      await el.close();
+    }
+  });
+
+  it("passes no reference to providers that cannot use one", async () => {
+    const seen: (string | undefined)[] = [];
+    const image: ImageProvider = {
+      name: "api",
+      supportsReference: false,
+      cacheKey: () => "api",
+      generate: async (req) => {
+        seen.push(req.reference);
+        writeFileSync(`${req.outBase}.png`, PNG);
+        return { file: `${req.outBase}.png`, mime: "image/png" };
+      },
+    };
+    const out = await produce(miniGame(), { gameDir, image: "api", voice: "browser", configDir, providers: { image } });
+    expect(seen.every((r) => r === undefined)).toBe(true);
+    expect(checkProduction(out, gameDir, { image: "api", voice: "browser" }).passed).toBe(true);
+  });
+});
+
+describe("voiceAssetId", () => {
+  it("maps every beat site to a short valid id", () => {
+    expect(voiceAssetId("n1", "nodes[n1].beats[3]")).toBe("voice/n1/b3");
+    expect(voiceAssetId("n1", "nodes[n1].interaction.options[a].outcome[0]")).toBe("voice/n1/a/o0");
+    expect(voiceAssetId("n1", "nodes[n1].interaction.intents[sor].outcome[1]")).toBe("voice/n1/sor/o1");
+    expect(voiceAssetId("n1", "nodes[n1].interaction.spots[dolap].beats[0]")).toBe("voice/n1/dolap/s0");
+  });
+});
+
+describe("checkProduction", () => {
+  it("finds missing, empty, unregistered, unmeasured and out-of-folder assets", async () => {
+    const { out } = await full();
+    const game = structuredClone(out);
+    const a = game.assets!;
+    writeFileSync(join(gameDir, a["img/cover"]!.src), "");
+    a["img/shot/n1/s1"]!.src = "assets/img/yok.png";
+    delete a["voice/n1/b0"]!.durationMs;
+    a["img/portrait/kaptan"]!.src = "../disari.png";
+    game.nodes[1]!.beats[0]!.voice = "voice/kayitsiz";
+    mkdirSync(join(gameDir, "assets/extra"), { recursive: true });
+    writeFileSync(join(gameDir, "assets/extra/x.png"), PNG);
+    a["img/extra"] = { kind: "image", src: "assets/extra/x.png" };
+
+    const report = checkProduction(game, gameDir, { image: "comfyui", voice: "say" });
+    expect(report.passed).toBe(false);
+    const codes = report.findings.map((f) => `${f.severity}:${f.code}`).sort();
+    expect(codes).toEqual([
+      "error:ASSET_FILE_EMPTY",
+      "error:ASSET_FILE_MISSING",
+      "error:ASSET_PATH",
+      "error:ASSET_UNREGISTERED",
+      "error:AUDIO_DURATION_MISSING",
+      "warn:ASSET_UNUSED",
+      "warn:ASSET_UNUSED",
+    ]);
+    expect(report.findings.find((f) => f.code === "ASSET_UNREGISTERED")!.node).toBe("n2");
+    expect(report.findings.every((f) => /[a-zçğıöşü]/i.test(f.message))).toBe(true);
+  });
+
+  it("requires what the active providers should have made", () => {
+    const game = miniGame();
+    expect(checkProduction(game, gameDir, { image: "threejs", voice: "browser" })).toEqual({ passed: true, findings: [] });
+
+    const withVoice = checkProduction(game, gameDir, { image: "threejs", voice: "elevenlabs" });
+    expect(withVoice.findings.filter((f) => f.code === "VOICE_MISSING")).toHaveLength(7);
+
+    const withImage = checkProduction(game, gameDir, { image: "comfyui", voice: "browser" });
+    const codes = withImage.findings.map((f) => f.code).sort();
+    expect(codes).toEqual(["COVER_MISSING", "PORTRAIT_MISSING", "PORTRAIT_MISSING", "SHOT_IMAGE_MISSING", "SHOT_IMAGE_MISSING", "SHOT_IMAGE_MISSING"]);
+  });
+
+  it("reads files relative to the game folder", () => {
+    const game = miniGame();
+    writeFileSync(join(gameDir, "kapak.png"), PNG);
+    game.meta.cover = "kapak";
+    game.assets = { kapak: { kind: "image", src: "kapak.png" } };
+    expect(checkProduction(game, gameDir, { image: "threejs", voice: "browser" }).passed).toBe(true);
+    expect(readFileSync(join(gameDir, "kapak.png"))).toEqual(PNG);
+  });
+});

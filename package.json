@@ -1,0 +1,25 @@
+{
+  "name": "senaryodan-oyuna",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "schema": "tsx packages/schema/scripts/export-json-schema.ts",
+    "check": "tsx packages/cli/src/check.ts",
+    "play": "tsx packages/cli/src/play.ts",
+    "derle": "tsx packages/pipeline/src/cli.ts",
+    "semalar": "tsx packages/kitap/scripts/semalar.ts",
+    "oynatici": "tsx packages/player/src/cli.ts",
+    "oynatici:derle": "npm run build -w @oyun/player"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

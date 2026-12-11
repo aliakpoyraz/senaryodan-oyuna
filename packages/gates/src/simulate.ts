@@ -1,0 +1,88 @@
+import { legalChoices, Session } from "@oyun/engine";
+import type { GameIndex } from "@oyun/engine";
+
+export interface SimulationOptions {
+  runs?: number;
+  seed?: number;
+  /** Safety cap per run; a bot can bounce between a mid ending and its checkpoint. */
+  maxSteps?: number;
+}
+
+export interface SimulationResult {
+  runs: number;
+  seed: number;
+  /** Main ending id to number of runs that finished there. */
+  endings: Record<string, number>;
+  /** Mid ending id to number of times bots fell into it. */
+  midEndings: Record<string, number>;
+  /** Scenes per finished run, counting only the final timeline. */
+  scenes: { min: number; avg: number; max: number };
+  /** Runs that hit a dead end or the step cap. */
+  stuck: number;
+}
+
+/**
+ * The code half of the bot test (KK 7): bots that pick uniformly at random.
+ * KK 2 already proves what is possible; this shows what is likely.
+ */
+export function simulate(index: GameIndex, opts: SimulationOptions = {}): SimulationResult {
+  const runs = opts.runs ?? 50;
+  const seed = opts.seed ?? 1;
+  const maxSteps = opts.maxSteps ?? 500;
+  const random = mulberry32(seed);
+
+  const mainIds = index.game.nodes.filter((n) => n.type === "ending" && n.ending === "main").map((n) => n.id);
+  const result: SimulationResult = {
+    runs,
+    seed,
+    endings: Object.fromEntries(mainIds.map((id) => [id, 0])),
+    midEndings: {},
+    scenes: { min: 0, avg: 0, max: 0 },
+    stuck: 0,
+  };
+  const lengths: number[] = [];
+
+  for (let run = 0; run < runs; run++) {
+    const session = new Session(index);
+    let finished = false;
+    for (let step = 0; step < maxSteps; step++) {
+      const current = session.view();
+      if (current.ending?.kind === "main") {
+        result.endings[current.node.id] = (result.endings[current.node.id] ?? 0) + 1;
+        lengths.push(session.nodePath().filter((id) => index.nodes.get(id)?.type === "scene").length);
+        finished = true;
+        break;
+      }
+      if (current.ending?.kind === "mid") {
+        result.midEndings[current.node.id] = (result.midEndings[current.node.id] ?? 0) + 1;
+        if (!session.returnToCheckpoint()) break;
+        continue;
+      }
+      const legal = legalChoices(current);
+      if (legal.length === 0) break;
+      session.choose(legal[Math.floor(random() * legal.length)]!);
+    }
+    if (!finished) result.stuck++;
+  }
+
+  if (lengths.length > 0) {
+    result.scenes = {
+      min: Math.min(...lengths),
+      avg: lengths.reduce((a, b) => a + b, 0) / lengths.length,
+      max: Math.max(...lengths),
+    };
+  }
+  return result;
+}
+
+/** Small seeded PRNG, so a simulation can be replayed exactly. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

@@ -1,0 +1,304 @@
+import { existsSync, readdirSync } from "node:fs";
+import type { Beat, Game, GameNode } from "@oyun/schema";
+import { Brief, Treatment, World } from "./book";
+import { AudioGlobal, AudioNode, Direction, Extras, ScenePatch, Structure, VisualGlobal, VisualNode } from "./parts";
+import type { Run } from "./run";
+
+/**
+ * Builds game.json from the run folder: the world, then the structure, then
+ * every layer that exists. Each layer only fills fields the layers before it
+ * left open, so no agent can change another agent's decisions.
+ */
+
+export interface Problem {
+  node?: string;
+  message: string;
+}
+
+export interface Layers {
+  /** Defaults to the chosen `yapi.json`; a round file while checking that round. */
+  structure?: string;
+  direction?: string | null;
+  scenes?: boolean;
+  edits?: boolean;
+  extras?: boolean;
+  visuals?: boolean;
+  audio?: boolean;
+}
+
+export const ALL_LAYERS: Layers = { scenes: true, edits: true, extras: true, visuals: true, audio: true };
+
+export function assemble(run: Run, layers: Layers = {}): { game: Game; problems: Problem[] } {
+  const problems: Problem[] = [];
+  const brief = Brief.parse(run.read("fikir.json"));
+  const world = World.parse(run.read("dunya.json"));
+  const treatment = Treatment.parse(run.read("tretman.json"));
+  const structure = Structure.parse(run.read(layers.structure ?? "yapi.json"));
+
+  const game: Game = {
+    schemaVersion: 1,
+    meta: {
+      id: gameId(treatment.title),
+      title: treatment.title,
+      tagline: treatment.tagline,
+      genre: brief.genre,
+      tone: brief.tone,
+      language: "tr",
+    },
+    world: {
+      characters: world.characters.map((c) => ({
+        id: c.id,
+        name: c.name,
+        role: c.role,
+        description: c.description,
+        appearance: c.appearance,
+        speechStyle: c.speechStyle,
+        voice: { profile: c.voice.profile, description: c.voice.description },
+      })),
+      locations: world.locations.map((l) => ({
+        id: l.id,
+        name: l.name,
+        description: l.description,
+        visual: l.visual,
+        ambience: l.ambience,
+      })),
+    },
+    state: {
+      variables: world.variables.map((v) => ({ ...v })),
+      flags: world.flags.map((f) => ({ ...f })),
+    },
+    start: structure.start,
+    nodes: structuredClone(structure.nodes),
+  };
+  const nodes = new Map(game.nodes.map((n) => [n.id, n]));
+
+  const direction = layers.direction === null ? undefined : layers.direction ?? (run.has("yonetim.json") ? "yonetim.json" : undefined);
+  if (direction && run.has(direction)) applyDirection(Direction.parse(run.read(direction)), nodes, problems);
+
+  if (layers.scenes) {
+    for (const node of game.nodes) {
+      const edited = layers.edits && run.has(`duzelti/${node.id}.json`) ? `duzelti/${node.id}.json` : undefined;
+      const file = edited ?? `sahneler/${node.id}.json`;
+      if (!run.has(file)) {
+        problems.push({ node: node.id, message: `${file} yok; sahne yazılmamış.` });
+        continue;
+      }
+      const patch = ScenePatch.safeParse(run.read(file));
+      if (!patch.success) {
+        problems.push({ node: node.id, message: `${file} biçim hatası: ${patch.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` });
+        continue;
+      }
+      problems.push(...applyScene(patch.data, node));
+    }
+  }
+
+  if (layers.extras && run.has("ekler.json")) {
+    const extras = Extras.parse(run.read("ekler.json"));
+    game.epilogues = extras.epilogues;
+    game.codex = extras.codex;
+    game.meta.estimatedMinutes = extras.estimatedMinutes;
+  }
+
+  if (layers.visuals) applyVisuals(run, game, nodes, problems);
+  if (layers.audio) applyAudio(run, game, nodes, problems);
+
+  return { game, problems };
+}
+
+function gameId(title: string): string {
+  const map: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+  const slug = title
+    .toLocaleLowerCase("tr")
+    .replace(/[çğıöşüâîû]/g, (c) => map[c] ?? c)
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 40);
+  return /^[a-z]/.test(slug) ? slug : `oyun_${slug || "adsiz"}`;
+}
+
+/** The exit ids a node offers: option and intent ids, "exit" or "continue". */
+export function exitIds(node: GameNode): string[] {
+  if (node.type !== "scene") return [];
+  const i = node.interaction;
+  if (i.type === "choice") return i.options.map((o) => o.id);
+  if (i.type === "freeText") return i.intents.map((o) => o.id);
+  return i.type === "explore" ? ["exit"] : ["continue"];
+}
+
+function applyDirection(direction: Direction, nodes: Map<string, GameNode>, problems: Problem[]): void {
+  for (const d of direction.nodes) {
+    const node = nodes.get(d.id);
+    if (!node) {
+      problems.push({ message: `Yönetim, olmayan "${d.id}" düğümüne değer veriyor.` });
+      continue;
+    }
+    if (node.type === "scene") {
+      node.tension = d.tension;
+      node.time = d.time;
+    }
+  }
+  for (const node of nodes.values()) {
+    if (node.type === "scene" && !direction.nodes.some((d) => d.id === node.id)) {
+      problems.push({ node: node.id, message: `"${node.id}" sahnesine gerilim ve zaman verilmemiş.` });
+    }
+  }
+  for (const t of direction.transitions) {
+    const node = nodes.get(t.node);
+    if (!node || node.type !== "scene") {
+      problems.push({ message: `Geçiş, sahne olmayan "${t.node}" düğümüne yazılmış.` });
+      continue;
+    }
+    const i = node.interaction;
+    const exit =
+      i.type === "choice" ? i.options.find((o) => o.id === t.choice)
+      : i.type === "freeText" ? i.intents.find((o) => o.id === t.choice)
+      : i.type === "explore" && t.choice === "exit" ? i.exit
+      : i.type === "continue" && t.choice === "continue" ? i
+      : undefined;
+    if (!exit) problems.push({ node: node.id, message: `"${node.id}" düğümünde "${t.choice}" diye bir çıkış yok.` });
+    else exit.transition = t.transition;
+  }
+}
+
+function applyScene(patch: ScenePatch, node: GameNode): Problem[] {
+  const out: Problem[] = [];
+  const say = (message: string) => out.push({ node: node.id, message });
+  if (patch.node !== node.id) say(`Dosya "${node.id}" için ama içinde node: "${patch.node}" yazıyor.`);
+  node.title = patch.title;
+  node.beats = patch.beats as Beat[];
+  if (node.type !== "scene") return out;
+
+  const i = node.interaction;
+  const fill = <T extends { id: string }, P extends { id: string }>(items: T[], given: P[] | undefined, what: string, apply: (item: T, p: P) => void) => {
+    const byId = new Map((given ?? []).map((p) => [p.id, p]));
+    for (const item of items) {
+      const p = byId.get(item.id);
+      if (p) apply(item, p);
+      else say(`${what} "${item.id}" için metin yok.`);
+      byId.delete(item.id);
+    }
+    for (const id of byId.keys()) say(`İskelette olmayan ${what.toLocaleLowerCase("tr")} "${id}" yazılmış; kimlikleri değiştirme, yenisini ekleme.`);
+  };
+
+  if (i.type === "choice") {
+    if (patch.prompt) i.prompt = patch.prompt;
+    fill(i.options, patch.options, "Seçenek", (o, p) => {
+      o.text = p.text;
+      o.outcome = p.outcome as Beat[] | undefined;
+      o.remember = p.remember;
+      if (p.lockedHint && o.requires) o.lockedHint = p.lockedHint;
+      else delete o.lockedHint;
+    });
+  } else if (i.type === "freeText") {
+    if (patch.prompt) i.prompt = patch.prompt;
+    if (patch.placeholder) i.placeholder = patch.placeholder;
+    fill(i.intents, patch.intents, "Niyet", (o, p) => {
+      o.description = p.description;
+      o.examples = p.examples;
+      o.outcome = p.outcome as Beat[] | undefined;
+      o.remember = p.remember;
+    });
+  } else if (i.type === "explore") {
+    if (patch.prompt) i.prompt = patch.prompt;
+    fill(i.spots, patch.spots, "Keşif noktası", (s, p) => {
+      s.label = p.label;
+      s.beats = p.beats as Beat[];
+    });
+    if (patch.exitText) i.exit.text = patch.exitText;
+  } else if (patch.continueText) {
+    i.text = patch.continueText;
+  }
+  return out;
+}
+
+function nodeFiles(run: Run, dir: string): string[] {
+  if (!existsSync(run.path(dir))) return [];
+  return readdirSync(run.path(dir))
+    .filter((f) => f.endsWith(".json") && f !== "genel.json" && !f.endsWith(".red.json"))
+    .map((f) => `${dir}/${f}`);
+}
+
+function applyVisuals(run: Run, game: Game, nodes: Map<string, GameNode>, problems: Problem[]): void {
+  const global = run.has("gorsel/genel.json") ? VisualGlobal.safeParse(run.read("gorsel/genel.json")) : undefined;
+  if (global && !global.success) problems.push({ message: "gorsel/genel.json biçim hatası" });
+  if (global?.success) {
+    const g = global.data;
+    for (const c of g.characters) {
+      const character = game.world.characters.find((x) => x.id === c.id);
+      if (character) {
+        character.look = c.look;
+        character.appearancePrompt = c.appearancePrompt;
+        character.presence = c.presence;
+      }
+      else problems.push({ message: `Görsel planda olmayan karakter: ${c.id}` });
+    }
+    for (const l of g.locations) {
+      const location = game.world.locations.find((x) => x.id === l.id);
+      if (location) location.set = l.set;
+      else problems.push({ message: `Görsel planda olmayan mekân: ${l.id}` });
+    }
+    game.meta.coverPrompt = g.cover.prompt;
+    if (game.world.locations.some((l) => l.id === g.cover.location)) game.meta.coverLocation = g.cover.location;
+    else problems.push({ message: `Kapak mekânı tanımlı değil: ${g.cover.location}` });
+  }
+  const characters = new Set(game.world.characters.map((c) => c.id));
+  for (const file of nodeFiles(run, "gorsel")) {
+    const parsed = VisualNode.safeParse(run.read(file));
+    if (!parsed.success) {
+      problems.push({ node: file.slice(7, -5), message: `${file} biçim hatası` });
+      continue;
+    }
+    const v = parsed.data;
+    const node = nodes.get(v.node);
+    if (!node) {
+      problems.push({ message: `${file}: "${v.node}" diye bir düğüm yok.` });
+      continue;
+    }
+    node.visual = { shots: v.shots };
+    const shotIds = new Set(v.shots.map((s) => s.id));
+    for (const shot of v.shots) {
+      for (const c of shot.characters ?? []) if (!characters.has(c)) problems.push({ node: node.id, message: `"${shot.id}" planında tanımsız karakter: ${c}` });
+    }
+    for (const b of v.beatShots) {
+      const beat = node.beats[b.beat];
+      if (!beat) problems.push({ node: node.id, message: `${b.beat}. anlatım parçası yok (düğümde ${node.beats.length} parça var).` });
+      else if (!shotIds.has(b.shot)) problems.push({ node: node.id, message: `"${b.shot}" diye bir plan yok.` });
+      else beat.shot = b.shot;
+    }
+  }
+}
+
+function applyAudio(run: Run, game: Game, nodes: Map<string, GameNode>, problems: Problem[]): void {
+  const global = run.has("ses/genel.json") ? AudioGlobal.safeParse(run.read("ses/genel.json")) : undefined;
+  if (global && !global.success) problems.push({ message: "ses/genel.json biçim hatası" });
+  if (global?.success) {
+    const a = global.data;
+    for (const c of a.characters) {
+      const character = game.world.characters.find((x) => x.id === c.id);
+      if (character?.voice) character.voice.tts = c.tts;
+      else problems.push({ message: `Ses planında olmayan karakter: ${c.id}` });
+    }
+    for (const l of a.locations) {
+      const location = game.world.locations.find((x) => x.id === l.id);
+      if (location) location.soundscape = l.soundscape;
+      else problems.push({ message: `Ses planında olmayan mekân: ${l.id}` });
+    }
+  }
+  for (const file of nodeFiles(run, "ses")) {
+    const parsed = AudioNode.safeParse(run.read(file));
+    if (!parsed.success) {
+      problems.push({ node: file.slice(4, -5), message: `${file} biçim hatası` });
+      continue;
+    }
+    const a = parsed.data;
+    const node = nodes.get(a.node);
+    if (!node) {
+      problems.push({ message: `${file}: "${a.node}" diye bir düğüm yok.` });
+      continue;
+    }
+    for (const s of a.sfx) {
+      if (s.atBeat >= Math.max(1, node.beats.length)) problems.push({ node: node.id, message: `"${s.id}" efekti ${s.atBeat}. parçaya bağlı ama düğümde ${node.beats.length} parça var.` });
+    }
+    node.audio = { music: a.music, sfx: a.sfx };
+  }
+}

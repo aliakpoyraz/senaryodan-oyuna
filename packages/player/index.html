@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#07090d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Oynatıcı</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%2307090d%27/%3E%3Crect y=%275%27 width=%2716%27 height=%276%27 fill=%27%23f0b35a%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,300..600&display=swap&subset=latin-ext"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="loading">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <div id="still" aria-hidden="true"><img alt="" /></div>
+      <img id="snap" alt="" aria-hidden="true" />
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div id="veil" aria-hidden="true"></div>
+
+      <header class="bar bar-top">
+        <p class="slate" aria-live="off">
+          <span class="slate-place"></span>
+          <span class="slate-time"></span>
+        </p>
+        <nav class="tools" aria-label="Oyun araçları">
+          <button type="button" class="tool" data-tool="rewind" aria-label="Son kararı geri al" title="Geri al (Z)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-4" /></svg>
+          </button>
+          <button type="button" class="tool" data-tool="map" aria-label="Hikâye haritası" title="Harita (H)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2" /><circle cx="18" cy="12" r="2" /><circle cx="6" cy="19" r="2" /><path d="M7.6 6.2 16.4 10.8M16.4 13.2 7.6 17.8" /></svg>
+          </button>
+          <button type="button" class="tool" data-tool="codex" aria-label="Kodeks" title="Kodeks (K)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h7" /></svg>
+            <span class="tool-dot" hidden></span>
+          </button>
+          <button type="button" class="tool" data-tool="settings" aria-label="Ayarlar" title="Ayarlar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+          </button>
+        </nav>
+      </header>
+
+      <section class="bar bar-bottom">
+        <div class="timer" hidden><i></i></div>
+        <div class="reel">
+          <p class="speaker" hidden><span class="speaker-name"></span><span class="speaker-mood"></span></p>
+          <p class="line" aria-hidden="true"></p>
+          <p class="sr-only" aria-live="polite"></p>
+          <p class="prompt" hidden></p>
+          <ol class="choices" hidden></ol>
+          <form class="free" hidden autocomplete="off">
+            <label class="sr-only" for="free-input">Ne söylüyorsun?</label>
+            <input id="free-input" name="text" maxlength="240" enterkeyhint="send" />
+            <button type="submit">Söyle</button>
+          </form>
+          <p class="hint" aria-hidden="true">Devam için dokun</p>
+        </div>
+      </section>
+
+      <p id="toast" role="status"></p>
+
+      <section id="title" class="screen" aria-labelledby="title-name">
+        <div class="title-inner">
+          <p class="title-genre"></p>
+          <h1 id="title-name"></h1>
+          <p class="title-tagline"></p>
+          <div class="title-actions">
+            <button type="button" class="cta" data-act="start">Başla</button>
+            <button type="button" class="cta cta-quiet" data-act="resume" hidden>Kaldığın yerden sürdür</button>
+          </div>
+          <p class="title-note">Sesli oynanır. Kulaklıkla daha iyi.</p>
+        </div>
+      </section>
+
+      <section id="final" class="screen" hidden aria-labelledby="final-title">
+        <div class="final-inner"></div>
+      </section>
+
+      <section id="sheet" class="sheet" hidden aria-modal="true" role="dialog" aria-label="Oyun paneli">
+        <div class="sheet-inner">
+          <header class="sheet-head">
+            <div class="sheet-tabs" role="tablist">
+              <button type="button" role="tab" data-tab="codex">Kodeks</button>
+              <button type="button" role="tab" data-tab="map">Harita</button>
+              <button type="button" role="tab" data-tab="settings">Ayarlar</button>
+            </div>
+            <button type="button" class="sheet-close" aria-label="Kapat">Kapat</button>
+          </header>
+          <div class="sheet-body"></div>
+        </div>
+      </section>
+
+      <p id="error" hidden></p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
