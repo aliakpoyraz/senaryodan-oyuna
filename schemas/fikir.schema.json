@@ -26,6 +26,10 @@
       "items": {
         "$ref": "#/$defs/__schema0"
       }
+    },
+    "kart": {
+      "description": "Yalnızca istek.json'da kart varsa: kartın her dolu alanı için bir kayıt; değer aynen kalır.",
+      "$ref": "#/$defs/__schema1"
     }
   },
   "required": [
@@ -41,6 +45,38 @@
     "__schema0": {
       "type": "string",
       "minLength": 1
+    },
+    "__schema1": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alan": {
+            "type": "string",
+            "enum": [
+              "ad",
+              "yer",
+              "esya",
+              "korku",
+              "yoldas"
+            ]
+          },
+          "deger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "oneri": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "required": [
+          "alan",
+          "deger",
+          "oneri"
+        ],
+        "additionalProperties": false
+      }
     }
   }
 }

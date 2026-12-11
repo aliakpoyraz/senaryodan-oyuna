@@ -19,6 +19,12 @@
         },
         "fidelity": {
           "$ref": "#/$defs/__schema0"
+        },
+        "tutarlilik": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "dallanma": {
+          "$ref": "#/$defs/__schema0"
         }
       },
       "required": [
@@ -26,20 +32,61 @@
         "conflict",
         "dilemmas",
         "endings",
-        "fidelity"
+        "fidelity",
+        "tutarlilik",
+        "dallanma"
       ],
       "additionalProperties": false
     },
+    "quotes": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "conflict": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "dilemmas": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "endings": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "fidelity": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "tutarlilik": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "dallanma": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "theme",
+        "conflict",
+        "dilemmas",
+        "endings",
+        "fidelity",
+        "tutarlilik",
+        "dallanma"
+      ],
+      "additionalProperties": false,
+      "description": "Her ölçüt için puanın dayandığı tretman cümlesi, kelimesi kelimesine alıntı."
+    },
     "notes": {
+      "minItems": 3,
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
-      }
+        "$ref": "#/$defs/__schema1"
+      },
+      "description": "Puanlar ne olursa olsun tretmanın en zayıf 3 yeri; her biri yazara somut bir düzeltmeyle."
     }
   },
   "required": [
     "scores",
+    "quotes",
     "notes"
   ],
   "additionalProperties": false,
@@ -48,6 +95,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 5
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }

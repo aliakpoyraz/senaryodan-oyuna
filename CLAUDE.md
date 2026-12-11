@@ -20,7 +20,8 @@ Ajanı Agent aracıyla, adını `subagent_type` olarak vererek çağır. Görev 
 
 ## Aşama 1 · Hikâye
 
-1. **Koşu aç:** `./bin/kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli]`. Kullanıcı tür, ton ya da uzunluk söylediyse bayrağı ver; "hızlı", "kısa", "demo" derse `--uzunluk hizli`. Çıktıdaki koşu adını kullan.
+1. **Koşu aç:** `./bin/kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli] [--kart '<json>']`. Kullanıcı tür, ton ya da uzunluk söylediyse bayrağı ver; "hızlı", "kısa", "demo" derse `--uzunluk hizli`. Çıktıdaki koşu adını kullan.
+   **Oyuncu kartı:** Kullanıcı fikriyle birlikte kendinden bir şey verdiyse (adı, önemli bir yer, çocukluğundan bir eşya, bir korkusu, yanında olmasını istediği biri) ya da "bana özel", "kişisel" dediyse kartı `--kart` ile geçir: `--kart '{"ad":"Eren","yoldas":"kardeşim Ece","esya":"dedemin cep saati"}'`. Alanlar `ad`, `yer`, `esya`, `korku`, `yoldas`; hepsi isteğe bağlı, her biri en çok 80 karakter; kullanıcının yazdığını aynen geçir, sen bir şey ekleme. Kullanıcı kişisel bir oyun istedi ama alan vermediyse hattı başlatmadan önce tek mesajda bu beş alanı sor (boş bırakılabileceğini söyle). Kişisel bir şey istemediyse sorma, `--kart` verme.
 2. **Girdi bekçisi:** `girdi-bekcisi` → `kitap kontrol <koşu> fikir`. DURDU ise gerekçeyi kullanıcıya ilet ve bitir.
 3. **Dünya:** N = 1'den. `dunya-kurucu` (tur N) → `kitap kontrol <koşu> dunya N`. RET ve N < 3 ise N + 1. GEÇTİ ya da N = 3 ise `kitap sec <koşu> dunya`; bu komut hata koduyla biterse dur.
 4. **Tretman:** N = 1'den, her turda sırayla; bir adım RET verirse o turun kalanını atla:
@@ -35,7 +36,9 @@ N = 1'den, her turda sırayla; bir adım RET verirse o turun kalanını atla:
 2. `yonetmen` (tur N) → `kitap kontrol <koşu> yonetim N`. Yönetimin hataları biçim hatası gibi işlenir: aynı tur, yonetmen yeniden yazar.
 3. `onay2-hakem` (tur N) → `kitap kontrol <koşu> onay2 N`.
 
-Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla biterse (kod kapılarından geçen yapı yok) dur ve kullanıcıya bildir.
+`kontrol yapi` her ana sonun ne sıklıkla çıktığını 1000 rastgele oynanışla ölçer: her son %10-%60 arasında değilse RET. Düğüm sayısı ya da oynanış uzunluğu hedefin dışındaysa (`TARGET_NODES`, `TARGET_LENGTH`) çıktı BİÇİM HATASI der: tur sayılmaz, yapi-mimari aynı turu hata satırlarıyla yeniden yazar.
+
+Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla biterse (hem kod kapılarından ve dağılım kapısından hem Onay 2'den geçen yapı yok) **3. aşamaya geçme**: dur, kullanıcıya son turun dağılımını ve Onay 2 gerekçelerini bildir. Kullanıcı yine de devam etmeni açıkça isterse `kitap sec <koşu> yapi --zorla` kod kapılarından geçen en iyi turu seçer.
 
 ## Aşama 3 · İçerik
 
@@ -43,7 +46,7 @@ Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla b
 2. **Sahneler:** tur 1'de her grup için bir `sahne-yazari` (tek mesajda, paralel). Sonra `kitap kontrol <koşu> sahneler 1`.
    RET ise çıktıdaki "yeniden yazılacak" düğümleri en çok 4'erli gruplara ayırıp yeniden `sahne-yazari` çağır (tur 2), sonra `kontrol sahneler 2`; gerekirse tur 3. 3. turdan sonra hâlâ RET ise dur ve kullanıcıya bildir: metni bozuk bir oyun oynanamaz.
 3. **Süreklilik:** `kitap yollar <koşu>` → `kk4-sureklilik` (tur N) → `kitap kontrol <koşu> kk4 N`. RET ise "yeniden yazılacak" düğümler için `sahne-yazari` (tur sayısı sahnelerinkinden devam eder) → `kontrol sahneler` → `kitap yollar` → `kk4-sureklilik` (N + 1). KK 4 en çok 2 tur; ikinci RET'te not düşüp devam et.
-4. **Türkçe editör:** `gruplar.json`'daki her grup için bir `turkce-editor` (paralel) → `kitap kontrol <koşu> duzelti`. Bu adım reddedilmez; bozan düzeltiler kendiliğinden geri alınır.
+4. **Türkçe editör:** `gruplar.json`'daki her grup için bir `turkce-editor` (paralel) → `kitap kontrol <koşu> duzelti`. Bu adım reddedilmez; bozan düzeltiler kendiliğinden geri alınır. Çıktıda "yeniden yazılacak" düğümler varsa (metinde çeviri kokan kalıp kaldı; ayrıntı `duzelti/<düğüm>.geri.md`'de) bu düğümleri en çok 4'erli gruplara ayırıp `turkce-editor`'ü bir kez daha çağır, sonra `kitap kontrol <koşu> duzelti 2`. İkinci geçişten sonra kalan kalıp yalnızca rapora girer.
 5. **Ekler:** `epilog-kodeks` → `kitap kontrol <koşu> ekler`. RET biçim hatası gibi işlenir.
 
 ## Aşama 4 · Görsel ve ses planı
@@ -58,7 +61,7 @@ Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla b
 1. `kitap derle <koşu>` → `oyun/game.json`. RET ise dur ve bildir.
 2. `kitap uret <koşu>` — varsayılan: görseller tarayıcıda Three.js ile çizilir, sesler tarayıcının Türkçe sesiyle okunur; dosya üretilmez. Kullanıcı açıkça isterse bayrak ver: `--gorsel comfyui|api`, `--ses say|elevenlabs|piper`.
 3. Görsel üretildiyse (`--gorsel comfyui|api`): `kk5-gorsel` (tur N) → `kitap kontrol <koşu> kk5 N`. RET ise "yeniden yazılacak" düğümler için `gorsel-yonetmen` (grup görevi), sonra `kitap kontrol <koşu> gorsel`, `kitap derle`, `kitap uret <koşu> <aynı bayraklar> --sadece <düğümler>`, sonra KK 5 N + 1. En çok 2 tur.
-4. **Bot testi:** `kitap kontrol <koşu> bot`. RET ise dur ve bildir; bu bir yapı hatasıdır.
+4. **Bot testi:** `kitap kontrol <koşu> bot`. Yapı aşamasındaki dağılım kapısının aynısıdır (her ana son %10-%60). RET ise dur ve bildir; bu bir yapı hatasıdır.
 5. **Yayın:** `kitap rapor <koşu>` → `onay4-hakem` (tur 1) → `kitap kontrol <koşu> onay4 1`. RET ise çıktıdaki hedef aşamanın ajanlarını geri bildirimle bir kez daha çalıştır (yapı hedefinde dur ve bildir; içerik: ilgili düğümlerin `sahne-yazari`'sı; görsel ya da ses: ilgili yönetmen), aşamanın kontrollerini ve `kitap derle`'yi yeniden çalıştır, sonra `kitap rapor` ve `onay4-hakem` (tur 2). İkinci RET'te not düş ve oyunu yine de teslim et.
 
 ## Teslim

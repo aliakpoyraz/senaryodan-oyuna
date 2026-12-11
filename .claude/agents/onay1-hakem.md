@@ -20,10 +20,15 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 ## Karar vereceğin iki soru
 
-1. **Sadakat:** Tretman kullanıcının fikrine sadık mı? Kullanıcı bu tretmanı okusa "benim fikrim bu" der mi?
-2. **Dallanmaya uygunluk:** Perdelerdeki ikilemler, oyuncunun gerçekten seçim yapacağı anlara dönüşebilir mi? Sonlar dünyadaki değişkenlere ve bayraklara bağlanabilir mi? Seçimler sonucu gerçekten değiştirebilir mi?
+1. **Sadakat:** Tretman kullanıcının fikrine sadık mı? Kullanıcı bu tretmanı okusa "benim fikrim bu" der mi? `istek.json`'da oyuncu kartı varsa, karttaki öğeler hikâyede gerçekten iş görüyor mu?
+2. **Dallanmaya uygunluk:** Perdelerdeki ikilemler, oyuncunun gerçekten seçim yapacağı anlara dönüşebilir mi? Seçimler sonucu gerçekten değiştirebilir mi?
 
-Bu aşamada sayısal eşik, değişken artışı ya da dal yapısı aranmaz. Son koşullarının tam ve çakışmasız olması, her sona ulaşılabilmesi yapı aşamasında kodla denetlenir; bunlar yüzünden reddetme. Yalnızca hikâyenin dallanmaya elverişli olup olmadığına bak.
+Bu aşamada sayısal eşik, değişken artışı ya da dal yapısı aranmaz. Ama şunlar ret nedenidir; birini gördüysen reddet ve düzeltmeyi `fixes`'e yaz:
+
+- **Tek yol gibi yazılmış perde.** Bir perdenin özeti önceki ikilemin yalnızca bir tarafını varsayıyor (1. perdede "koya git ya da tepeye çık" deniyor, 2. perde "Sonunda tepede…" diye başlıyor). Seçimden bağımsız, sabit olaylar gibi yazılmış bir perde, oyuncunun seçiminin hiçbir şey değiştirmediği anlamına gelir.
+- **Erken biten taraf.** 1. ya da 2. perdenin ikileminde bir taraf oyunu bitiriyor ya da `ifA`/`ifB`'den biri eksik.
+- **Koşul zinciri.** Bir sona ulaşmak için aynı anda üçten fazla şeyin tutması gerekiyor (`dunya.json`'daki son koşullarına ve tretmanın son özetlerine bak); ya da bir son "öteki sonlar olmazsa" diye tanımlanmış. Böyle bir sona oyuncuların çok azı ulaşır.
+- **Sonla seçimin çelişmesi.** 3. perdenin seçenekleri sonlarla eşleşmiyor ya da bir son, oraya götüren seçimi yok sayıyor.
 
 Kalite kapısının puanları bilgi içindir; onlarla yetinme, kendi okumanı yap. İki sorudan birine "hayır" diyorsan reddet.
 

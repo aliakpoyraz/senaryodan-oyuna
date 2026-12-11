@@ -15,7 +15,7 @@
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema3"
+        "$ref": "#/$defs/__schema4"
       }
     },
     "variables": {
@@ -23,14 +23,14 @@
       "maxItems": 6,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema4"
+        "$ref": "#/$defs/__schema6"
       }
     },
     "flags": {
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema5"
+        "$ref": "#/$defs/__schema7"
       }
     },
     "endings": {
@@ -38,7 +38,7 @@
       "maxItems": 4,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema6"
+        "$ref": "#/$defs/__schema8"
       }
     }
   },
@@ -70,6 +70,7 @@
           "$ref": "#/$defs/__schema2"
         },
         "secret": {
+          "description": "İsteğe bağlı. En çok iki karakterin sırrı olur; oyuncu karakterinin sırrı şart değil.",
           "$ref": "#/$defs/__schema2"
         },
         "appearance": {
@@ -96,6 +97,10 @@
         },
         "isPlayer": {
           "type": "boolean"
+        },
+        "kart": {
+          "description": "Yalnızca oyuncu kartından gelen karakterde: oyuncu karakteri için \"ad\", karttaki yoldaş için \"yoldas\".",
+          "$ref": "#/$defs/__schema3"
         }
       },
       "required": [
@@ -104,7 +109,6 @@
         "role",
         "description",
         "goal",
-        "secret",
         "appearance",
         "speechStyle",
         "voice",
@@ -121,6 +125,13 @@
       "minLength": 1
     },
     "__schema3": {
+      "type": "string",
+      "enum": [
+        "ad",
+        "yoldas"
+      ]
+    },
+    "__schema4": {
       "type": "object",
       "properties": {
         "id": {
@@ -137,6 +148,10 @@
         },
         "ambience": {
           "$ref": "#/$defs/__schema2"
+        },
+        "kart": {
+          "description": "Yalnızca oyuncu kartındaki yerden kurulan mekânda: \"yer\".",
+          "$ref": "#/$defs/__schema5"
         }
       },
       "required": [
@@ -148,7 +163,11 @@
       ],
       "additionalProperties": false
     },
-    "__schema4": {
+    "__schema5": {
+      "type": "string",
+      "const": "yer"
+    },
+    "__schema6": {
       "type": "object",
       "properties": {
         "id": {
@@ -190,7 +209,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema5": {
+    "__schema7": {
       "type": "object",
       "properties": {
         "id": {
@@ -210,7 +229,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema6": {
+    "__schema8": {
       "type": "object",
       "properties": {
         "id": {
@@ -219,24 +238,84 @@
         "title": {
           "$ref": "#/$defs/__schema2"
         },
+        "choice": {
+          "description": "Bu sona götüren 3. perde seçimi, oyuncunun eylemi olarak tek cümle. Her sonun kendi seçimi olur.",
+          "$ref": "#/$defs/__schema2"
+        },
         "condition": {
           "$ref": "#/$defs/__schema2"
         },
-        "uses": {
-          "minItems": 1,
+        "requires": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema1"
-          }
+            "$ref": "#/$defs/__schema9"
+          },
+          "description": "Son seçimin yanında aranan durum koşulları: en çok 2. Eşik, değişkenin başlangıç değerinden en çok 2 uzakta olur. Boş dizi: yalnızca son seçim belirler."
         }
       },
       "required": [
         "id",
         "title",
+        "choice",
         "condition",
-        "uses"
+        "requires"
       ],
       "additionalProperties": false
+    },
+    "__schema9": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "flag"
+            },
+            "flag": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "is": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "flag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "var"
+            },
+            "var": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gte",
+                "lte"
+              ]
+            },
+            "value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "type",
+            "var",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

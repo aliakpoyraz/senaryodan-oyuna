@@ -36,6 +36,10 @@
       "items": {
         "$ref": "#/$defs/__schema4"
       }
+    },
+    "kisisel": {
+      "description": "Yalnızca oyuncu kartı varsa: kartın her dolu alanı için bir kayıt ve o öğenin geçtiği anlar.",
+      "$ref": "#/$defs/__schema5"
     }
   },
   "required": [
@@ -62,9 +66,18 @@
           "maximum": 3
         },
         "summary": {
+          "description": "Perdenin ortak omurgası: önceki perdede hangi taraf seçilmiş olursa olsun yaşanan olaylar. Önceki ikilemin bir tarafını varsaymaz.",
           "$ref": "#/$defs/__schema0"
         },
         "dilemma": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "ifA": {
+          "description": "1. ve 2. perdede zorunlu: oyuncu ikilemin A tarafını seçerse sonraki perde nasıl sürer. Oyun burada bitmez.",
+          "$ref": "#/$defs/__schema0"
+        },
+        "ifB": {
+          "description": "1. ve 2. perdede zorunlu: oyuncu ikilemin B tarafını seçerse sonraki perde nasıl sürer. Oyun burada bitmez.",
           "$ref": "#/$defs/__schema0"
         }
       },
@@ -108,6 +121,58 @@
       "required": [
         "id",
         "summary"
+      ],
+      "additionalProperties": false
+    },
+    "__schema5": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alan": {
+            "type": "string",
+            "enum": [
+              "ad",
+              "yer",
+              "esya",
+              "korku",
+              "yoldas"
+            ]
+          },
+          "nasil": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "sahneler": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema6"
+            }
+          }
+        },
+        "required": [
+          "alan",
+          "nasil",
+          "sahneler"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "perde": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "an": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "perde",
+        "an"
       ],
       "additionalProperties": false
     }
