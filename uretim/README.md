@@ -10,13 +10,16 @@
 | ses | `browser` | Dosya üretmez (varsayılan) |
 | ses | `say` | macOS `say`, Türkçe ses (Yelda), m4a; ücretsiz |
 | ses | `elevenlabs` | ElevenLabs, `eleven_multilingual_v2`, mp3 |
+| ses | `piper` | Yerel Piper TTS (Windows/macOS/Linux), wav; ffmpeg PATH'teyse mp3; ücretsiz |
 
 Dosyalar `<oyun>/assets/img/…` ve `<oyun>/assets/voice/…` altına, `game.assets`'e göreli yol, `hash` ve sesler için `durationMs` ile yazılır. `assets/uretim.json` önbellektir: aynı istek (metin, ses, model, iş akışı, tohum, referans) ikinci kez gönderilmez.
+
+Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağlayıcıda seslendirilmez: oyuncunun adını önceden kaydedilmiş dosya söyleyemez, bu satırları oynatıcı okur. KK 6 bu replikler için "seslendirilmemiş" demez; daha önce üretilmiş eski ses varsa replikten ayrılır (`kitap uret` sonrası budama dosyayı siler).
 
 ## Bu klasör
 
 - `stil.json`: her isteme eklenen ortak stil (`suffix`), olumsuz istem, boyutlar, portre şablonu (`{name}`, `{appearance}`, `{role}`), çekim ölçeği karşılıkları ve `seed`. `seed`'i değiştirmek bütün görselleri yeniden çizdirir.
-- `sesler.json`: anlatıcı sesi ve profil → ses eşlemesi. `profiles` anahtarı karakter kimliği ya da `voice.profile` metninin aynısıdır. ElevenLabs için öncelik: karakterin `voice.providerVoice`'u, sonra bu eşleme, sonra `elevenlabs.defaultVoice`.
+- `sesler.json`: anlatıcı sesi ve profil → ses eşlemesi. `profiles` anahtarı karakter kimliği ya da `voice.profile` metninin aynısıdır. ElevenLabs için öncelik: karakterin `voice.providerVoice`'u, sonra bu eşleme, sonra `elevenlabs.defaultVoice`. Piper için: `narrator.piper` / `profiles.<kimlik>.piper` / `profiles.<profil>.piper`, sonra `piper.defaultModel`.
 - `comfyui/sdxl-txt2img.json`: metinden görsel (portreler, kapak, karaktersiz çekimler).
 - `comfyui/sdxl-ipadapter.json`: aynısı + karakter portresi referansı (karakterli çekimler).
 
@@ -35,6 +38,8 @@ Dosyalar `<oyun>/assets/img/…` ve `<oyun>/assets/voice/…` altına, `game.ass
 | `IMAGE_API_SIZE_MODE` | openai.com için `openai`, diğerleri `exact` | `openai`: 1024x1024 / 1536x1024 / 1024x1536'ya yuvarlar |
 | `ELEVENLABS_API_KEY` | | |
 | `ELEVENLABS_API_URL` | `https://api.elevenlabs.io` | |
+| `PIPER_BIN` | `piper` | piper çalıştırılabilir dosyası; Windows'ta `piper.exe` PATH'teyse ad yeter, değilse tam yol (`C:\piper\venv\Scripts\piper.exe`) |
+| `PIPER_MODEL_DIR` | `sesler.json` `piper.modelDir`, o da yoksa bu klasör | `.onnx` + `.onnx.json` modellerinin klasörü |
 
 ## ComfyUI kurulumu (RTX 5070 8 GB)
 
@@ -55,3 +60,53 @@ Dosyalar `<oyun>/assets/img/…` ve `<oyun>/assets/voice/…` altına, `game.ass
 ## macOS `say`
 
 Türkçe ses `say -v '?' | grep tr_TR` ile görünmeli. Yoksa Sistem Ayarları > Erişilebilirlik > Seslendirilmiş İçerik > Sistem sesi > Sesleri Yönet'ten Yelda'yı indirin. Hız `voice.tts.rate × say.baseRate` (dakikada kelime).
+
+## Piper (yerel, ücretsiz; Windows dahil)
+
+[Piper](https://github.com/OHF-Voice/piper1-gpl) (`pip install piper-tts`, eski depo rhasspy/piper) ONNX tabanlı yerel TTS'tir; CPU'da da gerçek zamandan hızlıdır. Çıktı wav'dır; süre WAV başlığından okunur. `piper.output` `"auto"` iken ffmpeg PATH'teyse mp3'e (64 kbps) çevrilir, `"wav"` hep wav, `"mp3"` ffmpeg ister. Önbellek anahtarı model, konuşmacı, hız ve biçimi içerir; ffmpeg sonradan kurulursa sesler mp3 olarak yeniden üretilir.
+
+Türkçe modeller (hepsi tek konuşmacılı, erkek sesi, 22 kHz, ~63 MB):
+
+| Model | Lisans | Kaynak |
+| --- | --- | --- |
+| `tr_TR-fahrettin-medium` | CC0 | `huggingface.co/csukuangfj/vits-piper-tr_TR-fahrettin-medium` |
+| `tr_TR-fettah-medium` | CC0 | `huggingface.co/csukuangfj/vits-piper-tr_TR-fettah-medium` |
+| `tr_TR-dfki-medium` | CC BY-NC-SA 4.0 (ticari değil) | resmi liste `rhasspy/piper-voices`; `python -m piper.download_voices` ile iner |
+
+Resmi listede (11.12.2026) yalnız `dfki` var; `fahrettin` ve `fettah` aynı dosya adlarıyla yukarıdaki aynalarda duruyor. `sesler.json` varsayılanı: anlatıcı `fahrettin`, diğer herkes `fettah`. Karaktere ayrı ses vermek için `profiles.<kimlik>.piper`; çok konuşmacılı bir model için `{"model": "ad", "speaker": 3}`. Hız: karakterin `voice.tts.rate`'i (yoksa eşlemedeki `rate`) `--length_scale = 1 / rate` olarak gider; 1 ise modelin kendi değeri kalır.
+
+### Windows kurulumu
+
+1. Python 3.10+ kurun (python.org; "Add python.exe to PATH" işaretli).
+2. PowerShell'de sanal ortam ve piper:
+   ```powershell
+   py -m venv C:\piper\venv
+   C:\piper\venv\Scripts\pip install piper-tts
+   C:\piper\venv\Scripts\piper.exe --help
+   ```
+3. Türkçe modelleri indirin:
+   ```powershell
+   mkdir C:\piper\modeller; cd C:\piper\modeller
+   foreach ($v in "fahrettin","fettah") {
+     $b = "https://huggingface.co/csukuangfj/vits-piper-tr_TR-$v-medium/resolve/main/tr_TR-$v-medium"
+     curl.exe -L -o "tr_TR-$v-medium.onnx" "$b.onnx"
+     curl.exe -L -o "tr_TR-$v-medium.onnx.json" "$b.onnx.json"
+   }
+   # isteğe bağlı, ticari olmayan: C:\piper\venv\Scripts\python -m piper.download_voices tr_TR-dfki-medium --download-dir C:\piper\modeller
+   ```
+4. Ortam değişkenleri (kalıcı; yeni terminal açın):
+   ```powershell
+   setx PIPER_BIN C:\piper\venv\Scripts\piper.exe
+   setx PIPER_MODEL_DIR C:\piper\modeller
+   ```
+5. Deneme: `"Merhaba dünya." | Out-File -Encoding utf8 t.txt; & $env:PIPER_BIN -m "$env:PIPER_MODEL_DIR\tr_TR-fahrettin-medium.onnx" -i t.txt -f t.wav`
+6. İsteğe bağlı mp3: `winget install Gyan.FFmpeg` (ffmpeg PATH'e girer). Yoksa wav üretilir; oynatıcı ikisini de çalar.
+7. GPU (RTX): CPU yeterince hızlıdır. Yine de isterseniz aynı ortama `pip install onnxruntime-gpu` (CUDA 12 + cuDNN gerekir) kurup `sesler.json`'da `piper.cuda: true` verin.
+
+### macOS / Linux
+
+```sh
+python3 -m venv ~/piper-venv && ~/piper-venv/bin/pip install piper-tts
+export PIPER_BIN=~/piper-venv/bin/piper PIPER_MODEL_DIR=~/piper-modeller
+```
+Modeller Windows'taki adreslerden `curl -L -O` ile iner. Sonra `kitap uret <koşu> --ses piper`.
