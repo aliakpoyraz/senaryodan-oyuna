@@ -53,6 +53,9 @@
             "audio": {
               "$ref": "#/$defs/__schema16"
             },
+            "quotes": {
+              "$ref": "#/$defs/__schema17"
+            },
             "act": {
               "type": "integer",
               "minimum": 1,
@@ -86,7 +89,7 @@
                       "maxItems": 5,
                       "type": "array",
                       "items": {
-                        "$ref": "#/$defs/__schema17"
+                        "$ref": "#/$defs/__schema18"
                       }
                     },
                     "timer": {
@@ -132,7 +135,7 @@
                       "maxItems": 4,
                       "type": "array",
                       "items": {
-                        "$ref": "#/$defs/__schema25"
+                        "$ref": "#/$defs/__schema26"
                       }
                     },
                     "fallback": {
@@ -162,7 +165,7 @@
                       "maxItems": 6,
                       "type": "array",
                       "items": {
-                        "$ref": "#/$defs/__schema26"
+                        "$ref": "#/$defs/__schema27"
                       }
                     },
                     "exit": {
@@ -172,10 +175,10 @@
                           "$ref": "#/$defs/__schema2"
                         },
                         "next": {
-                          "$ref": "#/$defs/__schema19"
+                          "$ref": "#/$defs/__schema20"
                         },
                         "transition": {
-                          "$ref": "#/$defs/__schema22"
+                          "$ref": "#/$defs/__schema23"
                         }
                       },
                       "required": [
@@ -203,10 +206,10 @@
                       "$ref": "#/$defs/__schema2"
                     },
                     "next": {
-                      "$ref": "#/$defs/__schema19"
+                      "$ref": "#/$defs/__schema20"
                     },
                     "transition": {
-                      "$ref": "#/$defs/__schema22"
+                      "$ref": "#/$defs/__schema23"
                     }
                   },
                   "required": [
@@ -257,6 +260,9 @@
             },
             "audio": {
               "$ref": "#/$defs/__schema16"
+            },
+            "quotes": {
+              "$ref": "#/$defs/__schema17"
             },
             "ending": {
               "type": "string",
@@ -754,6 +760,12 @@
       "additionalProperties": false
     },
     "__schema17": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "__schema18": {
       "type": "object",
       "properties": {
         "id": {
@@ -772,19 +784,19 @@
           "type": "boolean"
         },
         "effects": {
-          "$ref": "#/$defs/__schema18"
-        },
-        "next": {
           "$ref": "#/$defs/__schema19"
         },
+        "next": {
+          "$ref": "#/$defs/__schema20"
+        },
         "transition": {
-          "$ref": "#/$defs/__schema21"
+          "$ref": "#/$defs/__schema22"
         },
         "outcome": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema24"
         },
         "remember": {
-          "$ref": "#/$defs/__schema24"
+          "$ref": "#/$defs/__schema25"
         }
       },
       "required": [
@@ -795,13 +807,13 @@
       ],
       "additionalProperties": false
     },
-    "__schema18": {
+    "__schema19": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema13"
       }
     },
-    "__schema19": {
+    "__schema20": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema0"
@@ -813,7 +825,7 @@
               "minItems": 1,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema20"
+                "$ref": "#/$defs/__schema21"
               }
             },
             "else": {
@@ -828,7 +840,7 @@
         }
       ]
     },
-    "__schema20": {
+    "__schema21": {
       "type": "object",
       "properties": {
         "when": {
@@ -844,10 +856,10 @@
       ],
       "additionalProperties": false
     },
-    "__schema21": {
-      "$ref": "#/$defs/__schema22"
-    },
     "__schema22": {
+      "$ref": "#/$defs/__schema23"
+    },
+    "__schema23": {
       "type": "string",
       "enum": [
         "cut",
@@ -857,16 +869,16 @@
         "shock"
       ]
     },
-    "__schema23": {
+    "__schema24": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema5"
       }
     },
-    "__schema24": {
+    "__schema25": {
       "$ref": "#/$defs/__schema2"
     },
-    "__schema25": {
+    "__schema26": {
       "type": "object",
       "properties": {
         "id": {
@@ -882,19 +894,19 @@
           }
         },
         "effects": {
-          "$ref": "#/$defs/__schema18"
-        },
-        "next": {
           "$ref": "#/$defs/__schema19"
         },
+        "next": {
+          "$ref": "#/$defs/__schema20"
+        },
         "transition": {
-          "$ref": "#/$defs/__schema21"
+          "$ref": "#/$defs/__schema22"
         },
         "outcome": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema24"
         },
         "remember": {
-          "$ref": "#/$defs/__schema24"
+          "$ref": "#/$defs/__schema25"
         }
       },
       "required": [
@@ -905,7 +917,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema26": {
+    "__schema27": {
       "type": "object",
       "properties": {
         "id": {

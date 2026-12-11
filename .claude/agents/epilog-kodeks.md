@@ -25,5 +25,6 @@ Görev mesajında hata listesi varsa aynı dosyayı o hataları gidererek yenide
 - **Epiloglar.** Her ana son için en az bir epilog (`when: { "type": "visited", "node": "<son kimliği>" }`). Ayrıca 2-5 karaktere özgü epilog yaz (`character` alanı dolu): o karakterin akıbeti, değişkenlere ya da bayraklara bağlı (`when`). Her epilog 2-4 cümle, geçmiş zaman, buruk ya da umutlu ama kesin.
 - **Kodeks.** 6-12 kayıt: karakterler, mekânlar, ipuçları (`clue`), arka plan (`lore`). Başta açık olanlarda `unlock` yok; sırlar ve ipuçları, oyuncu onları öğrendiğinde açılsın (`unlock` bir bayrak ya da `visited` koşulu). Kodeks sürpriz bozmasın: sırrı, açıldığı andan önce ele verme.
 - `estimatedMinutes`: bir oynanışın dakika tahmini (sahne başına 1 dakika civarı).
+- `iskelet.md`'deki yer tutucuları (`{ad}`) epilog ve kodeks metninde de yalın hâlde kullanabilirsin. Oyuncunun bir serbest metin sahnesindeki sözü bir epilogda `{soz.<sahne>|yedek metin}` ile geri dönebilir; yedek metin boş olmasın, cümle iki hâlde de okunsun. Başlıklarda yer tutucu kullanma.
 - Koşullar yalnızca tanımlı değişken, bayrak ve düğümlere bakabilir. Kimlikler küçük ASCII harf, rakam ve alt çizgi.
 - Doğal, akıcı Türkçe.

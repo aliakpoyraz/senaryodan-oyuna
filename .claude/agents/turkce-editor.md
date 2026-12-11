@@ -25,4 +25,5 @@ Görev mesajında koşu klasörü ve düğüm kimlikleri verilir.
 - Her karakter kendi konuşma tarzıyla konuşsun; biri resmî, biri argo konuşuyorsa bu fark korunsun ya da belirginleşsin.
 - Anlatım ikinci tekil kişide kalsın.
 - Seçenek metinlerini kısalt (en çok 90 karakter); eylem net olsun.
+- Süslü parantezli yer tutuculara dokunma: `{ad}`, `{soz.n04_guven|bir şey}` olduğu gibi kalır. Yedek metni düzeltebilirsin, ama yer tutucunun içindeki kimliği değiştirme, ona ek getirme, çevresindeki cümleyi yer tutucunun iki hâlinde (oyuncunun tırnaklı sözü ya da yedek metin) okunamayacak hâle sokma.
 - Bir değişiklikten emin değilsen yazarın metnini bırak.
