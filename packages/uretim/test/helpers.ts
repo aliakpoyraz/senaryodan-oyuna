@@ -100,6 +100,71 @@ export function fakeSay(voicesOutput = "Alex                en_US    # Hello\nYe
   return { runner, calls };
 }
 
+/** 16-bit mono PCM WAV of `ms` milliseconds of silence, with an extra chunk before `data`. */
+export function fakeWav(ms: number, sampleRate = 22050): Buffer {
+  const data = Buffer.alloc(Math.round((sampleRate * ms) / 1000) * 2);
+  const fmt = Buffer.alloc(24);
+  fmt.write("fmt ", 0, "latin1");
+  fmt.writeUInt32LE(16, 4);
+  fmt.writeUInt16LE(1, 8); // PCM
+  fmt.writeUInt16LE(1, 10); // mono
+  fmt.writeUInt32LE(sampleRate, 12);
+  fmt.writeUInt32LE(sampleRate * 2, 16); // byte rate
+  fmt.writeUInt16LE(2, 20);
+  fmt.writeUInt16LE(16, 22);
+  const list = Buffer.concat([Buffer.from("LIST", "latin1"), Buffer.from([3, 0, 0, 0]), Buffer.from("abc\0", "latin1")]);
+  const dataHead = Buffer.alloc(8);
+  dataHead.write("data", 0, "latin1");
+  dataHead.writeUInt32LE(data.length, 4);
+  const body = Buffer.concat([Buffer.from("WAVE", "latin1"), fmt, list, dataHead, data]);
+  const riff = Buffer.alloc(8);
+  riff.write("RIFF", 0, "latin1");
+  riff.writeUInt32LE(body.length, 4);
+  return Buffer.concat([riff, body]);
+}
+
+export interface FakePiper {
+  runner: CommandRunner;
+  calls: { cmd: string; args: string[] }[];
+  /** Text piper was given, per call. */
+  texts: string[];
+}
+
+/**
+ * Stands in for `piper` (and optionally `ffmpeg`): writes a WAV of 100 ms per
+ * text character where `-f` points; ffmpeg copies a stub mp3.
+ */
+export function fakePiper({ ffmpeg = false, bin = "piper" }: { ffmpeg?: boolean; bin?: string } = {}): FakePiper {
+  const calls: FakePiper["calls"] = [];
+  const texts: string[] = [];
+  const runner: CommandRunner = async (cmd, args) => {
+    calls.push({ cmd, args });
+    if (cmd === bin) {
+      const { readFileSync } = await import("node:fs");
+      const text = readFileSync(args[args.indexOf("-i") + 1]!, "utf8");
+      texts.push(text);
+      writeFileSync(args[args.indexOf("-f") + 1]!, fakeWav(text.trim().length * 100));
+      return { stdout: "", stderr: "" };
+    }
+    if (cmd === "ffmpeg") {
+      if (!ffmpeg) throw new Error("ffmpeg başarısız: spawn ffmpeg ENOENT");
+      if (args[0] === "-version") return { stdout: "ffmpeg version 7", stderr: "" };
+      writeFileSync(args[args.length - 1]!, fakeMp3(3));
+      return { stdout: "", stderr: "" };
+    }
+    throw new Error(`beklenmeyen komut: ${cmd}`);
+  };
+  return { runner, calls, texts };
+}
+
+/** Empty `<name>.onnx` + `<name>.onnx.json` in `dir`; the fake runner never reads them. */
+export function fakePiperModel(dir: string, name: string): string {
+  const file = join(dir, `${name}.onnx`);
+  writeFileSync(file, "onnx");
+  writeFileSync(`${file}.json`, "{}");
+  return file;
+}
+
 /** Small game exercising every voiced beat site and shots with and without characters. */
 export function miniGame(): Game {
   return {

@@ -43,7 +43,7 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--ses tarayici|say|elevenlabs] [--sadece d1,d2]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2]
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap oyna <koşu> [--port N] [--yorumcusuz]
   kitap durum <koşu>
@@ -148,7 +148,7 @@ switch (command) {
   case "uret": {
     const run = open(positional[0]);
     const image = flag("--gorsel") ?? "threejs";
-    const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
+    const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     if (!["threejs", "comfyui", "api"].includes(image) || !voice) fail(USAGE);
     const { produce, checkProduction, UretimHatasi } = await import("@oyun/uretim");
     const gameDir = run.path("oyun");
