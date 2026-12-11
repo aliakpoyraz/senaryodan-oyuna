@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Length } from "./book";
+import { Card, cardEntries, Length, Treatment, World } from "./book";
+import { nameTokens } from "./checks";
 import { INTERPRET_SCHEMA, runLiveAgent, SUMMARY_SCHEMA } from "./canli";
 import type { SummaryOutput } from "./canli";
 import { Run, STEPS } from "./run";
@@ -31,14 +32,15 @@ import type { NodeCheck } from "./stages";
 
 // The orchestrator's only tool besides its agents. Runs from studio/ as ./bin/kitap.
 const USAGE = `Kullanım:
-  kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli] [--ad koşu-adı]
+  kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli] [--kart '<json>'|kart.json] [--ad koşu-adı]
+      kart (hepsi isteğe bağlı, her biri en çok 80 karakter): {"ad","yer","esya","korku","yoldas"}
   kitap kontrol <koşu> <adım> [tur]
       hikâye: fikir | dunya | tretman | kk1 | onay1
       yapı:   yapi | yonetim | onay2
-      içerik: sahneler | kk4 | duzelti | ekler
+      içerik: sahneler | kk4 | duzelti [tur] | ekler
       plan:   gorsel | ses | onay3
       yayın:  kk5 | bot | onay4
-  kitap sec <koşu> <dunya|tretman|yapi>
+  kitap sec <koşu> <dunya|tretman|yapi> [--zorla]   (--zorla: yapıda Onay 2'siz en iyi turu al)
   kitap gruplar <koşu>        sahne yazarlarına düğüm grupları
   kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
@@ -54,7 +56,7 @@ const studio = process.env.KITAP_STUDIO ?? fileURLToPath(new URL("../../../studi
 const runsDir = join(studio, "runs");
 const [command, ...rest] = process.argv.slice(2);
 
-const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--gorsel", "--ses", "--sadece", "--port"]);
+const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--ses", "--sadece", "--port"]);
 const flag = (name: string) => {
   const at = rest.indexOf(name);
   return at >= 0 ? rest[at + 1] : undefined;
@@ -88,8 +90,12 @@ switch (command) {
     const length = Length.safeParse(flag("--uzunluk") ?? "tam");
     if (!idea || !length.success) fail(USAGE);
     const id = flag("--ad") ?? `${stamp()}-${slug(idea)}`;
-    Run.create(runsDir, id, { idea, genre: flag("--tur"), tone: flag("--ton"), length: length.data! });
+    const kart = readCard(flag("--kart"));
+    const kacinilacak = recentRuns(runsDir);
+    Run.create(runsDir, id, { idea, genre: flag("--tur"), tone: flag("--ton"), length: length.data!, ...(kart ? { kart } : {}), ...(kacinilacak ? { kacinilacak } : {}) });
     console.log(`koşu: ${id}\nklasör: runs/${id}`);
+    if (kart) console.log(`kart: ${cardEntries(kart).map(([k, v]) => `${k}=${v}`).join(", ")}`);
+    if (kacinilacak) console.log(`kaçınılacak adlar: ${kacinilacak.adlar.join(", ") || "-"}`);
     break;
   }
   case "kontrol": {
@@ -103,7 +109,7 @@ switch (command) {
       onay2: () => checkJudge(run, "onay2", round),
       sahneler: () => checkScenes(run, round),
       kk4: () => checkContinuity(run, round),
-      duzelti: () => checkEdits(run),
+      duzelti: () => checkEdits(run, round),
       ekler: () => checkExtras(run),
       gorsel: () => checkVisuals(run, round),
       ses: () => checkAudio(run, round),
@@ -119,8 +125,12 @@ switch (command) {
     const [id, base] = positional;
     const run = open(id);
     if (base === "yapi") {
-      const chosen = chooseStructure(run);
-      console.log(chosen.usable ? `yapi: ${chosen.round}. tur seçildi${chosen.passed ? " (onaylı)" : " (onaylanmadı, en iyi sürüm)"} → yapi.json, yonetim.json, iskelet.md` : "yapi: kod kapılarından geçen tur yok; hat durmalı.");
+      const chosen = chooseStructure(run, rest.includes("--zorla"));
+      console.log(
+        chosen.usable
+          ? `yapi: ${chosen.round}. tur seçildi${chosen.passed ? " (onaylı)" : " (onaylanmadı, --zorla ile en iyi sürüm)"} → yapi.json, yonetim.json, iskelet.md`
+          : "yapi: hem kod kapılarından (son dağılımı dahil) hem Onay 2'den geçen tur yok; hat içerik aşamasından önce durmalı.",
+      );
       process.exit(chosen.usable ? 0 : 1);
     }
     if (base !== "dunya" && base !== "tretman") fail(USAGE);
@@ -220,6 +230,61 @@ switch (command) {
   }
   default:
     fail(USAGE);
+}
+
+/** The player card from a JSON string or a JSON file; empty fields are dropped. */
+function readCard(arg: string | undefined): Card | undefined {
+  if (!arg) return undefined;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(arg.trim().startsWith("{") ? arg : readFileSync(arg, "utf8"));
+  } catch (error) {
+    return fail(`--kart okunamadı: ${(error as Error).message}`);
+  }
+  const cleaned = Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([, v]) => typeof v !== "string" || v.trim() !== ""));
+  const card = Card.safeParse(cleaned);
+  if (!card.success) return fail(`--kart geçersiz: ${card.error.issues.map((i) => `${i.path.join(".") || "(kök)"}: ${i.message}`).join("; ")}\nAlanlar: ad, yer, esya, korku, yoldas; her biri en çok 80 karakter.`);
+  return cardEntries(card.data).length ? card.data : undefined;
+}
+
+/** Character names and themes of the last runs: the next run should not reuse them. */
+function recentRuns(dir: string, count = 5): { adlar: string[]; temalar: string[] } | undefined {
+  if (!existsSync(dir)) return undefined;
+  const adlar = new Set<string>();
+  const temalar: string[] = [];
+  const runs = readdirSync(dir).filter((d) => /^\d{8}-\d{4}/.test(d)).sort().reverse();
+  let used = 0;
+  for (const id of runs) {
+    if (used >= count) break;
+    const world = World.safeParse(readJson(join(dir, id, "dunya.json")));
+    // Older runs predate the current world schema; their names still count.
+    const names = world.success ? world.data.characters.map((c) => c.name) : namesOf(readJson(join(dir, id, "dunya.json")));
+    const treatment = Treatment.safeParse(readJson(join(dir, id, "tretman.json")));
+    const theme = treatment.success ? treatment.data.theme : themeOf(readJson(join(dir, id, "tretman.json")));
+    if (names.length === 0 && !theme) continue;
+    used++;
+    for (const name of names) for (const token of nameTokens(name)) adlar.add(token);
+    if (theme) temalar.push(theme);
+  }
+  return adlar.size || temalar.length ? { adlar: [...adlar], temalar } : undefined;
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+function namesOf(world: unknown): string[] {
+  const characters = (world as { characters?: { name?: unknown }[] } | undefined)?.characters;
+  return Array.isArray(characters) ? characters.map((c) => c.name).filter((n): n is string => typeof n === "string") : [];
+}
+
+function themeOf(treatment: unknown): string | undefined {
+  const theme = (treatment as { theme?: unknown } | undefined)?.theme;
+  return typeof theme === "string" ? theme : undefined;
 }
 
 function stamp(): string {

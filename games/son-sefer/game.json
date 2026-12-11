@@ -459,7 +459,7 @@
             "requires": { "type": "flag", "flag": "zarfi_acti" },
             "lockedHint": "Zarfın içinde ne olduğunu görmeden yayımlayamazsın.",
             "effects": [{ "type": "add", "var": "cesaret", "by": 1 }],
-            "next": { "cases": [{ "when": { "type": "var", "var": "cesaret", "op": "gte", "value": 4 }, "to": "e_manset" }], "else": "e_taslak" },
+            "next": { "cases": [{ "when": { "type": "var", "var": "cesaret", "op": "gte", "value": 5 }, "to": "e_manset" }], "else": "e_taslak" },
             "transition": "fade"
           },
           {

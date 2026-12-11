@@ -1,5 +1,14 @@
 import { legalChoices, Session } from "@oyun/engine";
 import type { GameIndex } from "@oyun/engine";
+import { err } from "./findings";
+import type { Finding } from "./findings";
+
+/**
+ * Share of random bots each main ending must get. One constant for the
+ * structure gate (stage 2) and the bot test (stage 5): an ending that almost
+ * nobody reaches, or one that swallows most playthroughs, is a structure bug.
+ */
+export const ENDING_SHARE = { min: 0.1, max: 0.6, runs: 1000 } as const;
 
 export interface SimulationOptions {
   runs?: number;
@@ -73,6 +82,34 @@ export function simulate(index: GameIndex, opts: SimulationOptions = {}): Simula
     };
   }
   return result;
+}
+
+/** Main ending ids with the share of bots that finished there, in game order. */
+export function endingShares(sim: SimulationResult): { id: string; share: number }[] {
+  return Object.entries(sim.endings).map(([id, count]) => ({ id, share: sim.runs ? count / sim.runs : 0 }));
+}
+
+/** "a %12.3, b %40.0": the distribution in one line, for gate notes and outlines. */
+export function formatShares(sim: SimulationResult): string {
+  return endingShares(sim)
+    .map(({ id, share }) => `${id} %${(100 * share).toFixed(1)}`)
+    .join(", ");
+}
+
+/** The distribution gate: every main ending between ENDING_SHARE.min and .max. */
+export function checkEndingShares(sim: SimulationResult): Finding[] {
+  const out: Finding[] = [];
+  const pct = (x: number) => `%${(100 * x).toFixed(1)}`;
+  for (const { id, share } of endingShares(sim)) {
+    if (share === 0) {
+      out.push(err("ENDING_NEVER", `Rastgele oynayan ${sim.runs} bottan hiçbiri bu sona ulaşmadı.`, { node: id }));
+    } else if (share < ENDING_SHARE.min) {
+      out.push(err("ENDING_RARE", `Botların yalnızca ${pct(share)}'i bu sona ulaşıyor; en az ${pct(ENDING_SHARE.min)} olmalı. Sonun koşulunu gevşet (daha az koşul, başlangıca yakın eşik) ya da ona giden son seçimi her yoldan açık tut.`, { node: id }));
+    } else if (share > ENDING_SHARE.max) {
+      out.push(err("ENDING_DOMINANT", `Botların ${pct(share)}'i bu sona düşüyor; en çok ${pct(ENDING_SHARE.max)} olmalı. Bu son, ötekilerin koşulu tutmayınca düşülen bir "geri kalan her şey" sonu gibi çalışıyor; onu da kendi son seçimine bağla.`, { node: id }));
+    }
+  }
+  return out;
 }
 
 /** Small seeded PRNG, so a simulation can be replayed exactly. */

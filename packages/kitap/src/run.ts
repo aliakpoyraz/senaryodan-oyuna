@@ -1,14 +1,16 @@
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import * as z from "zod";
+import type { Personal } from "@oyun/schema";
 import { Approval, Brief, KK1Rubric, Request, Treatment, World } from "./book";
-import { checkTreatment, checkWorld, kk1Passed } from "./checks";
+import { checkBriefCard, checkKK1Quotes, checkTreatment, checkWorld, kk1Passed, worldWarnings } from "./checks";
 
 /**
  * A run folder is the game book on disk:
  *
  *   istek.json          what the user asked for (written by `kitap yeni`)
  *   fikir.json          girdi bekçisi
+ *   kisisel.json        start-screen slots from the player card (written by `kitap sec dunya`)
  *   turlar/dunya-N.json, turlar/tretman-N.json            producers, one file per round
  *   turlar/tretman-N.kk1.json, turlar/tretman-N.onay1.json  gate and judge on round N
  *   turlar/<adım>-N.geri.md   why round N was rejected, for the producer's next round
@@ -147,30 +149,36 @@ export class Run {
           const reason = brief.value.rejectReason || "Girdi bekçisi fikri reddetti.";
           return { passed: false, score: 0, notes: [reason], stop: reason };
         }
-        return { passed: true, score: 1, notes: brief.value.additions.map((a) => `eklendi: ${a}`) };
+        const card = checkBriefCard(brief.value, this.request().kart);
+        if (card.length) return { passed: false, score: 0, notes: card, formatError: true };
+        return {
+          passed: true,
+          score: 1,
+          notes: [...brief.value.additions.map((a) => `eklendi: ${a}`), ...(brief.value.kart ?? []).map((k) => `kart ${k.alan}: ${k.oneri}`)],
+        };
       }
       case "dunya": {
         const world = this.parse(`turlar/dunya-${round}.json`, World);
         if (!world.ok) return world.fail;
         const problems = checkWorld(world.value, this.request());
-        return { passed: problems.length === 0, score: -problems.length, notes: problems };
+        return { passed: problems.length === 0, score: -problems.length, notes: [...problems, ...worldWarnings(world.value, this.request())] };
       }
       case "tretman": {
         const treatment = this.parse(`turlar/tretman-${round}.json`, Treatment);
         if (!treatment.ok) return treatment.fail;
-        const problems = checkTreatment(treatment.value, World.parse(this.read("dunya.json")));
+        const problems = checkTreatment(treatment.value, World.parse(this.read("dunya.json")), this.request().kart);
         return { passed: problems.length === 0, score: 0, notes: problems };
       }
       case "kk1": {
         const rubric = this.parse(`turlar/tretman-${round}.kk1.json`, KK1Rubric);
         if (!rubric.ok) return rubric.fail;
+        const treatment = Treatment.safeParse(this.read(`turlar/tretman-${round}.json`));
+        const quotes = treatment.success ? checkKK1Quotes(rubric.value, treatment.data) : [];
+        if (quotes.length) return { passed: false, score: 0, notes: quotes, formatError: true };
         const { passed, mean } = kk1Passed(rubric.value);
         const scores = Object.entries(rubric.value.scores).map(([k, v]) => `${k} ${v}/5`).join(", ");
-        const notes = passed
-          ? [`puanlar: ${scores}`]
-          : rubric.value.notes.length > 0
-            ? rubric.value.notes
-            : [`KK 1 ortalaması ${mean.toFixed(1)} (${scores}); en az 4 olmalı ve hiçbir ölçüt 3'ün altında kalmamalı.`];
+        const rule = `KK 1 ortalaması ${mean.toFixed(1)} (${scores}); ortalama en az 4, hiçbir ölçüt 3'ün altında değil, tutarlilik ve dallanma ayrı ayrı en az 4 olmalı.`;
+        const notes = passed ? [`puanlar: ${scores}`, ...rubric.value.notes.map((n) => `zayıf yer: ${n}`)] : [rule, ...rubric.value.notes];
         return { passed, score: mean, notes };
       }
       case "onay1": {
@@ -218,12 +226,34 @@ export class Run {
     });
     const chosen = scored.find((s) => s.passed) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
     copyFileSync(this.path(`turlar/${base}-${chosen.round}.json`), this.path(`${base}.json`));
+    if (base === "dunya") this.writePersonal();
     this.note(
       chosen.passed
         ? `${base}: ${chosen.round}. tur onaylandı.`
         : `${base}: ${rounds.length} turda onaylanmadı; en iyi sürüm olan ${chosen.round}. tur ile devam.`,
     );
     return { round: chosen.round, passed: chosen.passed };
+  }
+
+  /**
+   * K1 → K2: the card's name and companion become start-screen slots, with the
+   * card's values as defaults. Written by code, so no agent can drop them.
+   * Without a card (or without those two fields) no file is written.
+   */
+  writePersonal(): Personal | undefined {
+    const card = this.request().kart;
+    if (!card?.ad && !card?.yoldas) return undefined;
+    const world = World.parse(this.read("dunya.json"));
+    const companion = world.characters.find((c) => c.kart === "yoldas");
+    const slot = (id: string, label: string, prompt: string, value: string) => ({ id, label, prompt, default: value, maxLength: Math.min(80, Math.max(24, value.length)) });
+    const slots = [
+      ...(card.ad ? [slot("ad", "Adın", "Hikâyede adın ne olsun?", card.ad)] : []),
+      // The text names the companion by the character's name, so that is the default.
+      ...(card.yoldas ? [slot("yoldas", "Yoldaşın", "Yanında olmasını istediğin kişinin adı ne?", companion?.name ?? card.yoldas)] : []),
+    ];
+    const personal: Personal = { slots };
+    this.write("kisisel.json", personal);
+    return personal;
   }
 
   /** Where a resumed build picks up. */
@@ -267,6 +297,12 @@ export class Run {
     return last.formatError ? last.round : last.round + 1;
   }
 
+  /** The editor is done after one pass with no calques left, or after its second pass. */
+  private editsDone(): boolean {
+    const last = this.gates().findLast((g) => g.step === "duzelti");
+    return Boolean(last && (last.round >= 2 || !last.notes.some((n) => n.startsWith("kalıp "))));
+  }
+
   private laterNext(): string {
     if (!this.has("yapi.json")) {
       const last = this.rounds("yapi").at(-1);
@@ -289,7 +325,7 @@ export class Run {
       [this.has("gruplar.json"), "kitap gruplar"],
       [this.passed("sahneler"), this.nextRound("sahneler") > MAX_ROUNDS ? "DURDU: sahneler 3 turda kapılardan geçmedi" : `sahne-yazari (tur ${this.nextRound("sahneler")}; 1. turda bütün gruplar, sonra yalnızca yeniden yazılacaklar) → kitap kontrol sahneler ${this.nextRound("sahneler")}`],
       [this.passed("kk4") || this.nextRound("kk4") > 2, `kitap yollar → kk4-sureklilik (tur ${this.nextRound("kk4")}) → kitap kontrol kk4 ${this.nextRound("kk4")}`],
-      [this.gates().some((g) => g.step === "duzelti"), "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
+      [this.editsDone(), this.gates().some((g) => g.step === "duzelti") ? "turkce-editor (yalnızca kalıp bulunan düğümler) → kitap kontrol duzelti 2" : "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
       [this.passed("ekler"), "epilog-kodeks → kitap kontrol ekler"],
       [this.passed("gorsel"), `gorsel-yonetmen (genel, sonra gruplar) → kitap kontrol gorsel ${this.nextRound("gorsel")}`],
       [this.passed("ses"), `ses-yonetmeni (genel, sonra gruplar) → kitap kontrol ses ${this.nextRound("ses")}`],

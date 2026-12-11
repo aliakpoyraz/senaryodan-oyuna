@@ -3,9 +3,9 @@ import * as z from "zod";
 import { buildIndex, legalChoices, Session } from "@oyun/engine";
 import type { Beat, Game, GameNode } from "@oyun/schema";
 import { gotoTargets, collectSites } from "@oyun/schema";
-import { runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
-import type { Finding } from "@oyun/gates";
-import { Approval, World } from "./book";
+import { checkEndingShares, ENDING_SHARE, formatShares, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
+import type { Finding, SimulationResult } from "@oyun/gates";
+import { Approval, cardEntries, Treatment, World } from "./book";
 import { ALL_LAYERS, assemble } from "./compose";
 import type { Layers, Problem } from "./compose";
 import {
@@ -23,6 +23,7 @@ import {
 } from "./parts";
 import { MAX_ROUNDS } from "./run";
 import type { CheckResult, Run } from "./run";
+import { findCalques } from "./turkce";
 
 /** A check that also names the nodes whose agent must run again. */
 export type NodeCheck = CheckResult & { redo: string[] };
@@ -88,6 +89,17 @@ function writeGame(run: Run, game: Game): void {
 // Aşama 2 · Yapı
 // ---------------------------------------------------------------------------
 
+/** Size errors only the structure architect can fix, and only by redrawing: they cost no round. */
+const SIZE_CODES = new Set(["TARGET_NODES", "TARGET_LENGTH"]);
+
+/** Random bots on a game that passed KK 3; the distribution is what stage 5 will measure too. */
+function distribution(game: Game): SimulationResult {
+  return simulate(buildIndex(game), { runs: ENDING_SHARE.runs, seed: 1 });
+}
+
+const sharesLine = (sim: SimulationResult) =>
+  `son dağılımı (${sim.runs} rastgele oynanış; her ana son %${100 * ENDING_SHARE.min}-%${100 * ENDING_SHARE.max} arasında olmalı): ${formatShares(sim)}`;
+
 export function checkStructure(run: Run, round: number): CheckResult {
   const file = `turlar/yapi-${round}.json`;
   const parsed = parseFile(run, file, Structure);
@@ -103,16 +115,20 @@ export function checkStructure(run: Run, round: number): CheckResult {
   for (const id of mains) if (!planned.has(id)) notes.push(`"${id}" ana sonu dünyada planlanmamış; yalnızca dünyadaki son kimliklerini kullan.`);
 
   // A flag read only by a remembered line of text is fine: the writers add those lines later.
-  const findings = gates(game, run, true).filter((f) => f.code !== "DRAMATIC_ONLY");
+  const kk3 = runKK3(game, { skeleton: true });
+  const findings = [...kk3.findings, ...(kk3.game ? runKK2(kk3.game, { targets: targetsFor(run) }).findings : [])].filter((f) => f.code !== "DRAMATIC_ONLY");
+  // Reachable is not enough: a 1% ending fails Onay 4 after every later stage ran.
+  const sim = kk3.game ? distribution(kk3.game) : undefined;
+  if (sim) findings.push(...checkEndingShares(sim));
   const { errors, warnings } = errorsAndWarnings(findings.map((f) => (f.code === "FLAG_NEVER_READ" ? { ...f, severity: "warn" as const } : f)));
   notes.push(...errors.map(describe));
+  const info = sim ? [sharesLine(sim)] : [];
+  const all = [...notes, ...info, ...warnings.map((w) => `uyarı ${describe(w)}`)];
+  if (errors.some((f) => SIZE_CODES.has(f.code))) {
+    return run.record("yapi", round, { ...formatFail(all), notes: [...all, "Boyut hatası tur sayılmaz: aynı turu düğüm sayısını ve oynanış uzunluğunu hedefe getirerek yeniden yaz."] });
+  }
   const passed = notes.length === 0;
-  return run.record(
-    "yapi",
-    round,
-    { passed, score: -notes.length, notes: [...notes, ...warnings.map((w) => `uyarı ${describe(w)}`)] },
-    `turlar/yapi-${round}.geri.md`,
-  );
+  return run.record("yapi", round, { passed, score: -notes.length, notes: all }, `turlar/yapi-${round}.geri.md`);
 }
 
 export function checkDirection(run: Run, round: number): CheckResult {
@@ -126,7 +142,7 @@ export function checkDirection(run: Run, round: number): CheckResult {
   notes.push(...kk3.findings.filter((f) => f.code === "DRAMATIC_ONLY" || f.severity === "error").map(describe));
   if (notes.length > 0) return run.record("yonetim", round, formatFail(notes));
 
-  writeFileSync(run.path(`turlar/iskelet-${round}.md`), outline(game, parsed.value));
+  writeFileSync(run.path(`turlar/iskelet-${round}.md`), outline(run, game, parsed.value, kk3.game ? distribution(kk3.game) : undefined));
   return run.record("yonetim", round, { passed: true, score: 0, notes: [`iskelet özeti: turlar/iskelet-${round}.md`] });
 }
 
@@ -141,8 +157,12 @@ export function checkJudge(run: Run, step: "onay2" | "onay3", round: number): Ch
   return run.record(step, round, { passed, score: a.score, notes: passed ? a.reasons : a.fixes.length ? a.fixes : a.reasons }, feedback);
 }
 
-/** Keeps the first approved structure round, else the best one whose graph passed the code gates. */
-export function chooseStructure(run: Run): { round: number; passed: boolean; usable: boolean } {
+/**
+ * Keeps the first round that passed the code gates (distribution included) and
+ * Onay 2. With none, the build stops before the content stage, unless `force`
+ * takes the best round that at least passed the code gates.
+ */
+export function chooseStructure(run: Run, force = false): { round: number; passed: boolean; usable: boolean } {
   const rounds = run.roundsOf("yapi");
   if (rounds.length === 0) throw new Error("Hiç yapı turu yazılmamış.");
   const scored = rounds.map((round) => {
@@ -152,24 +172,29 @@ export function chooseStructure(run: Run): { round: number; passed: boolean; usa
     const usable = Boolean(code?.passed && direction?.passed);
     return { round, usable, passed: usable && Boolean(judge?.passed), score: usable ? 10 + (judge?.score ?? 0) : code?.score ?? -99 };
   });
-  const chosen = scored.find((s) => s.passed) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
-  if (chosen.usable) {
+  const approved = scored.find((s) => s.passed);
+  const best = scored.filter((s) => s.usable).reduce<(typeof scored)[number] | undefined>((a, b) => (!a || b.score > a.score ? b : a), undefined);
+  const chosen = approved ?? (force ? best : undefined);
+  if (chosen) {
     copyFileSync(run.path(`turlar/yapi-${chosen.round}.json`), run.path("yapi.json"));
     copyFileSync(run.path(`turlar/yonetim-${chosen.round}.json`), run.path("yonetim.json"));
     copyFileSync(run.path(`turlar/iskelet-${chosen.round}.md`), run.path("iskelet.md"));
   }
   run.note(
-    chosen.passed ? `yapi: ${chosen.round}. tur onaylandı.`
-    : chosen.usable ? `yapi: ${rounds.length} turda onaylanmadı; kapılardan geçen en iyi tur (${chosen.round}) ile devam.`
-    : `yapi: hiçbir tur kod kapılarından geçmedi; hat durdu.`,
+    approved ? `yapi: ${approved.round}. tur onaylandı.`
+    : chosen ? `yapi: ${rounds.length} turda onaylanmadı; kullanıcının isteğiyle (--zorla) kod kapılarından ve dağılım kapısından geçen en iyi tur (${chosen.round}) ile devam.`
+    : best ? `yapi: ${rounds.length} turda Onay 2'den geçen tur yok; hat içerik aşamasından önce durdu.`
+    : `yapi: hiçbir tur kod kapılarından (dağılım dahil) geçmedi; hat durdu.`,
   );
-  return chosen;
+  return chosen ? { round: chosen.round, passed: chosen.passed, usable: true } : { round: best?.round ?? rounds.at(-1)!, passed: false, usable: false };
 }
 
-function outline(game: Game, direction: Direction): string {
+function outline(run: Run, game: Game, direction: Direction, sim?: SimulationResult): string {
   const notes = new Map(direction.nodes.map((d) => [d.id, d.note]));
   const name = (id: string) => game.nodes.find((n) => n.id === id)?.title ?? id;
   const lines = [`# ${game.meta.title}`, "", `${game.meta.tagline}`, "", `Başlangıç: ${game.start}`, ""];
+  if (sim) lines.push(`Son dağılımı (${sim.runs} rastgele oynanış, kodla ölçüldü): ${formatShares(sim)}`, "");
+  lines.push(...personalLines(run));
   const read = new Set(collectSites(game).conditions.flatMap(({ cond }) => JSON.stringify(cond).match(/"flag":"[a-z0-9_]+"/g) ?? []).map((m) => m.slice(8, -1)));
   const textOnly = game.state.flags.filter((f) => !read.has(f.id));
   if (textOnly.length) {
@@ -192,6 +217,19 @@ function outline(game: Game, direction: Direction): string {
     lines.push(...exitLines(node, name), "");
   }
   return `${lines.join("\n")}\n`;
+}
+
+/** K1: where the player card's items go, from the treatment, for the writers and the judges. */
+function personalLines(run: Run): string[] {
+  const card = cardEntries(run.request().kart);
+  if (card.length === 0 || !run.has("tretman.json")) return [];
+  const treatment = Treatment.parse(run.read("tretman.json"));
+  const out = ["Oyuncu kartı (oyun bu kişiye özel; bu öğeler bağlandıkları anlarda metinde açıkça geçmeli):"];
+  for (const [field, value] of card) {
+    const entry = treatment.kisisel?.find((k) => k.alan === field);
+    out.push(`- ${field}: "${value}"${entry ? ` · ${entry.nasil}` : ""}`, ...(entry?.sahneler ?? []).map((s) => `  - ${s.perde}. perde: ${s.an}`));
+  }
+  return [...out, ""];
 }
 
 function exitLines(node: Extract<GameNode, { type: "scene" }>, name: (id: string) => string): string[] {
@@ -337,8 +375,12 @@ export function checkContinuity(run: Run, round: number): NodeCheck {
   return { ...run.record("kk4", round, { passed: serious.length === 0, score: parsed.value.score, notes }), redo };
 }
 
-/** Türkçe editör: an edit that breaks its node is set aside and the writer's text stays. */
-export function checkEdits(run: Run): CheckResult {
+/**
+ * Türkçe editör: an edit that breaks its node is set aside and the writer's
+ * text stays. Never rejects; nodes that still read as translated go back to
+ * the editor once (round 1 only), with the phrases in `duzelti/<node>.geri.md`.
+ */
+export function checkEdits(run: Run, round = 1): NodeCheck {
   const dir = run.path("duzelti");
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".red.json")) : [];
   const before = nodeErrors(assemble(run, { scenes: true, extras: true }));
@@ -355,8 +397,32 @@ export function checkEdits(run: Run): CheckResult {
   }
   const { game } = assemble(run, { scenes: true, edits: true, extras: true });
   writeGame(run, game);
-  notes.unshift(`${files.length} düğüm düzeltildi, ${notes.length} düzelti geri çevrildi.`);
-  return run.record("duzelti", 1, { passed: true, score: 0, notes });
+  const rejected = notes.length;
+
+  const calques = scanCalques(game);
+  const redo = round < 2 ? [...calques.keys()] : [];
+  for (const [node, found] of calques) {
+    notes.push(`kalıp [${node}] ${found.map((c) => `"${c.text}"`).join("; ")}`);
+    if (round < 2) run.feedback(`duzelti/${node}.geri.md`, found.map((c) => `"${c.text}" → ${c.why}`));
+  }
+  notes.unshift(`${files.length} düğüm düzeltildi, ${rejected} düzelti geri çevrildi, ${calques.size} düğümde çeviri kalıbı kaldı.`);
+  const result = run.record("duzelti", round, { passed: true, score: -calques.size, notes });
+  return { ...result, redo };
+}
+
+/** Node id to the texts in it that match a known calque. */
+function scanCalques(game: Game): Map<string, { text: string; why: string }[]> {
+  const out = new Map<string, { text: string; why: string }[]>();
+  for (const { text, site } of collectSites(game).texts) {
+    if (!site.node) continue;
+    const shown = text.length > 140 ? `${text.slice(0, 137)}…` : text;
+    for (const c of findCalques(text)) {
+      const list = out.get(site.node) ?? [];
+      if (!list.some((x) => x.text === shown && x.why === c.why)) list.push({ text: shown, why: c.why });
+      out.set(site.node, list);
+    }
+  }
+  return out;
 }
 
 function nodeErrors({ game, problems }: { game: Game; problems: Problem[] }): Map<string, number> {
@@ -472,7 +538,7 @@ export function buildGame(run: Run): CheckResult {
 }
 
 /** KK 7 · Bot testi: thousands of random playthroughs, in code. */
-export function botTest(run: Run, runs = 1000): CheckResult {
+export function botTest(run: Run, runs: number = ENDING_SHARE.runs): CheckResult {
   const game = run.read("oyun/game.json") as Game;
   const kk3 = runKK3(game);
   if (!kk3.game) return run.record("bot", 1, { passed: false, score: 0, notes: ["oyun/game.json KK 3'ten geçmiyor; önce kitap derle."] });
@@ -481,12 +547,9 @@ export function botTest(run: Run, runs = 1000): CheckResult {
   const notes: string[] = [];
   const problems: string[] = [];
   if (sim.stuck > 0) problems.push(`${sim.stuck} oynanış takıldı.`);
-  for (const id of mains) {
-    const share = (100 * (sim.endings[id] ?? 0)) / sim.runs;
-    if (share === 0) problems.push(`"${id}" sonuna hiçbir bot ulaşmadı.`);
-    else if (share < 3) notes.push(`uyarı: "${id}" sonuna botların yalnızca %${share.toFixed(1)}'i ulaştı.`);
-    notes.push(`${id}: %${share.toFixed(1)}`);
-  }
+  // Same gate as the structure stage: writers cannot move the distribution.
+  problems.push(...checkEndingShares(sim).map(describe));
+  for (const id of mains) notes.push(`${id}: %${((100 * (sim.endings[id] ?? 0)) / sim.runs).toFixed(1)}`);
   notes.unshift(`${sim.runs} oynanış, ortalama ${sim.scenes.avg.toFixed(1)} sahne (${sim.scenes.min}-${sim.scenes.max})`);
   return run.record("bot", 1, { passed: problems.length === 0, score: -problems.length, notes: [...problems, ...notes] }, "bot.geri.md");
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { buildIndex } from "@oyun/engine";
-import { runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
+import { checkEndingShares, ENDING_SHARE, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
 import type { Finding, GateReport } from "@oyun/gates";
 
 // Usage: npm run check -- <game.json> [--hedef tam|hizli] [--oynanis N] [--tohum N]
@@ -46,6 +46,7 @@ console.log(
     ` · ${stats.states} durum · bir oynanış ${length}`,
 );
 
+let sharesPassed = true;
 if (kk2.passed) {
   const sim = simulate(buildIndex(game), {
     runs: Number(flag("--oynanis") ?? 1000),
@@ -61,9 +62,13 @@ if (kk2.passed) {
   for (const [id, count] of Object.entries(sim.midEndings)) {
     console.log(`  ${id.padEnd(16)} ${count} kez (ara son)`);
   }
+  const shares = checkEndingShares(sim);
+  sharesPassed = shares.length === 0;
+  console.log(`\nSon dağılımı (her ana son %${100 * ENDING_SHARE.min}-%${100 * ENDING_SHARE.max}): ${sharesPassed ? "GEÇTİ" : "RET"}`);
+  for (const finding of shares) printFinding(finding);
 }
 
-process.exit(kk3.passed && kk2.passed ? 0 : 1);
+process.exit(kk3.passed && kk2.passed && sharesPassed ? 0 : 1);
 
 function printReport(title: string, gate: GateReport<unknown>): void {
   const errors = gate.findings.filter((f) => f.severity === "error").length;

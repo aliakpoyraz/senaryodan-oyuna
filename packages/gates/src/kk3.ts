@@ -1,5 +1,5 @@
 import type { Condition, Effect, Game, Goto } from "@oyun/schema";
-import { collectSites, leafConditions, parseGame } from "@oyun/schema";
+import { collectSites, gotoTargets, leafConditions, parseGame } from "@oyun/schema";
 import { err, report, warn } from "./findings";
 import type { Finding, GateReport } from "./findings";
 import { checkIntegrity } from "./integrity";
@@ -30,7 +30,13 @@ export function runKK3(input: unknown, opts: KK3Options = {}): KK3Report {
     );
   }
   const game = parsed.game;
-  const findings = [...checkIntegrity(game), ...checkValues(game), ...checkContent(game, opts), ...checkPersonal(game, opts)];
+  const findings = [
+    ...checkIntegrity(game),
+    ...checkValues(game),
+    ...checkContent(game, opts),
+    ...checkPersonal(game, opts),
+    ...checkEndingEntries(game, Boolean(opts.skeleton)),
+  ];
   return { ...report("KK3", findings), game };
 }
 
@@ -125,6 +131,57 @@ function checkContent(game: Game, opts: KK3Options): Finding[] {
       out.push(...checkExits(interaction.options, node.id, `${ib}.options`, "Seçenek"));
     } else if (interaction.type === "freeText") {
       out.push(...checkExits(interaction.intents, node.id, `${ib}.intents`, "Niyet"));
+    }
+  }
+  return out;
+}
+
+/**
+ * An ending entered from two different exits must say which one the player
+ * took. Otherwise a failed final choice (an `else` branch) drops the player into
+ * an ending whose text contradicts what they just did. What can tell the exits
+ * apart: a flag only some of them raise, or a source scene only some of them
+ * leave from. In a skeleton only the first half is checked: is there anything
+ * for the writers to condition on at all?
+ */
+function checkEndingEntries(game: Game, skeleton: boolean): Finding[] {
+  const out: Finding[] = [];
+  const entries = new Map<string, { node: string; exit: string; flags: Set<string> }[]>();
+  for (const node of game.nodes) {
+    if (node.type !== "scene") continue;
+    const i = node.interaction;
+    const exits: { id: string; effects?: readonly Effect[]; next: Goto }[] =
+      i.type === "choice" ? i.options : i.type === "freeText" ? i.intents : i.type === "explore" ? [{ id: "exit", next: i.exit.next }] : [{ id: "continue", next: i.next }];
+    for (const exit of exits) {
+      const flags = new Set((exit.effects ?? []).flatMap((e) => (e.type === "flag" && (e.value ?? true) ? [e.flag] : [])));
+      for (const target of new Set(gotoTargets(exit.next))) {
+        entries.set(target, [...(entries.get(target) ?? []), { node: node.id, exit: exit.id, flags }]);
+      }
+    }
+  }
+  for (const node of game.nodes) {
+    if (node.type !== "ending" || node.ending !== "main") continue;
+    const from = entries.get(node.id) ?? [];
+    if (from.length < 2) continue;
+    const some = <T>(values: T[][]) => {
+      const all = values.flat();
+      return new Set(all.filter((v) => !values.every((list) => list.includes(v))));
+    };
+    const flags = some(from.map((e) => [...e.flags]));
+    const sources = some(from.map((e) => [e.node]));
+    const path = `nodes[${node.id}].beats`;
+    const exits = from.map((e) => `${e.node}/${e.exit}`).join(", ");
+    if (flags.size === 0 && sources.size === 0) {
+      out.push(warn("ENDING_UNDISTINGUISHED", `Bu sona ${from.length} ayrı seçimden giriliyor (${exits}) ama onları ayıracak bir bayrak yok; son metni oyuncunun hangisini seçtiğini bilemez. Bu seçeneklere birer bayrak ekle ya da koşulu tutmayan dalı seçimi tanıyan başka bir sona gönder.`, { node: node.id, path }));
+      continue;
+    }
+    if (skeleton) continue;
+    const told = node.beats.some((b) =>
+      b.when ? leafConditions(b.when).some((l) => (l.type === "flag" && flags.has(l.flag)) || (l.type === "visited" && sources.has(l.node))) : false,
+    );
+    if (!told) {
+      const hint = [...[...flags].map((f) => `bayrak ${f}`), ...[...sources].map((n) => `visited ${n}`)].join(", ");
+      out.push(warn("ENDING_UNDISTINGUISHED", `Bu sona ${from.length} ayrı seçimden giriliyor (${exits}) ama metninde onları ayıran koşullu cümle yok; oyuncu hangi seçimi yaptıysa son onu tanımalı. Şunlara bakan \`when\` koşullu parçalar ekle: ${hint}.`, { node: node.id, path }));
     }
   }
   return out;

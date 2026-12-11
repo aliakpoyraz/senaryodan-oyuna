@@ -60,7 +60,7 @@ Onaydan sonra güncellenecek: "Teknik kararlar" (LangGraph, "React ya da düz JS
 
 ## Kişiselleştirme (11.12.2026, hocanın isteği)
 
-Hoca, oyuncunun oyunla bağ kurmasını sağlayacak kişisel öğeler istedi. Aşağıdaki beş parçanın hepsi kabul edildi (11.12). K2-K5 kodlandı (11.12, commit yok); K1 bekliyor.
+Hoca, oyuncunun oyunla bağ kurmasını sağlayacak kişisel öğeler istedi. Aşağıdaki beş parçanın hepsi kabul edildi (11.12). K1-K5 kodlandı (11.12). K1: kart `kitap yeni --kart '<json>'` ile verilir; `kisisel.json`'u (ad ve yoldaş yer tutucuları) `kitap sec dunya` kodla yazar.
 
 Zaten var olanlar: seçeneklerdeki `remember` bildirimi (oynatıcıda toast), oyun sonunda `ozet` ajanının yazdığı kişisel özet ve koşullu `epilogues`. Aşağıdakiler bunların üstüne kurulur.
 

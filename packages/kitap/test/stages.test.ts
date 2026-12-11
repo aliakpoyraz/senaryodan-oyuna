@@ -16,6 +16,7 @@ import {
   checkScenes,
   checkStructure,
   checkVisuals,
+  chooseStructure,
   makeGroups,
   Run,
   writePaths,
@@ -71,12 +72,12 @@ function sampleRun(): Run {
     locations: sample.world.locations.map((l) => ({ id: l.id, name: l.name, description: l.description, visual: l.visual ?? "v", ambience: l.ambience ?? "a" })),
     variables: sample.state.variables.map((v) => ({ ...v, description: v.description ?? "d", hidden: v.hidden ?? false })),
     flags: sample.state.flags.map((f) => ({ ...f, description: f.description ?? "d" })),
-    endings: mains.map((n) => ({ id: n.id, title: n.title, condition: "koşul", uses: [sample.state.variables[0]!.id] })),
+    endings: mains.map((n) => ({ id: n.id, title: n.title, choice: n.title, condition: "koşul", requires: [{ type: "var" as const, var: sample.state.variables[0]!.id, op: "gte" as const, value: 2 }] })),
   };
   run.write("dunya.json", world);
   run.write("tretman.json", {
     title: sample.meta.title, tagline: sample.meta.tagline, theme: "t", conflict: "c",
-    acts: [1, 2, 3].map((act) => ({ act, summary: "s", dilemma: "d" })),
+    acts: [1, 2, 3].map((act) => ({ act, summary: "s", dilemma: "d", ...(act < 3 ? { ifA: "a", ifB: "b" } : {}) })),
     arcs: [{ character: world.characters[0]!.id, arc: "a" }],
     endings: mains.map((n) => ({ id: n.id, summary: "s" })),
   });
@@ -96,14 +97,44 @@ function approveStructure(run: Run): void {
 }
 
 describe("stage 2-5 checks on the sample game", () => {
-  it("passes the structure gates except the size targets of a full game", () => {
+  it("passes the structure gates except the size targets of a full game, which cost no round", () => {
     const run = sampleRun();
     const result = checkStructure(run, 1);
-    const blocking = result.notes.filter((n) => !n.startsWith("uyarı"));
+    expect(result.formatError).toBe(true);
+    const blocking = result.notes.filter((n) => !n.startsWith("uyarı") && !n.startsWith("son dağılımı") && !n.startsWith("Boyut hatası"));
     expect(blocking.length).toBeGreaterThan(0);
     expect(blocking.filter((n) => !n.includes("TARGET_"))).toEqual([]);
+    expect(result.notes.find((n) => n.startsWith("son dağılımı"))).toContain("e_taslak %10.8");
     expect(checkDirection(run, 1).notes).toEqual(["iskelet özeti: turlar/iskelet-1.md"]);
-    expect(existsSync(run.path("turlar/iskelet-1.md"))).toBe(true);
+    expect(readFileSync(run.path("turlar/iskelet-1.md"), "utf8")).toContain("Son dağılımı (1000 rastgele oynanış, kodla ölçüldü): e_manset %15.6");
+  });
+
+  it("measures how likely each ending is, not only whether it is reachable", () => {
+    const run = sampleRun();
+    const skeleton = run.read("turlar/yapi-1.json") as { nodes: GameNode[] };
+    const karar = skeleton.nodes.find((n) => n.id === "n07_karar")!;
+    if (karar.type !== "scene" || karar.interaction.type !== "choice") throw new Error("n07_karar");
+    // Manşet now needs a courage only the boldest path has: reachable, but rare.
+    const yayimla = karar.interaction.options[0]!;
+    if (typeof yayimla.next === "string") throw new Error("yayimla");
+    yayimla.next.cases[0]!.when = { type: "all", of: [{ type: "var", var: "cesaret", op: "gte", value: 5 }, { type: "flag", flag: "kenani_sakladi" }] };
+    run.write("turlar/yapi-1.json", skeleton);
+    const notes = checkStructure(run, 1).notes.join("\n");
+    expect(notes).toContain("[e_manset] ENDING_RARE");
+    expect(notes).not.toContain("ENDING_UNREACHABLE");
+  });
+
+  it("stops before the content stage when no round passed Onay 2, unless forced", () => {
+    const run = sampleRun();
+    run.record("yapi", 1, { passed: true, score: 0, notes: [] });
+    run.record("yonetim", 1, { passed: true, score: 0, notes: [] });
+    run.record("onay2", 1, { passed: false, score: 3, notes: ["x"] });
+    checkDirection(run, 1);
+    run.record("yonetim", 1, { passed: true, score: 0, notes: [] });
+    expect(chooseStructure(run)).toMatchObject({ usable: false });
+    expect(existsSync(run.path("yapi.json"))).toBe(false);
+    expect(chooseStructure(run, true)).toMatchObject({ round: 1, usable: true, passed: false });
+    expect(existsSync(run.path("yapi.json"))).toBe(true);
   });
 
   it("rebuilds the sample from structure + scene files and passes KK 3", () => {
@@ -160,6 +191,30 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(assemble(run, { scenes: true, edits: true }).game.nodes[0]!.title).toBe("Yeni başlık");
   });
 
+  it("sends translated-sounding text back to the editor once, without rejecting", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    mkdirSync(run.path("duzelti"));
+    const patch = patchOf(sample.nodes[0]!);
+    patch.beats = [...patch.beats, { type: "narration", text: "Bir şey yanlış. Gülümsemesi gözlerine ulaşmıyor." }];
+    run.write(`duzelti/${patch.node}.json`, patch);
+    const first = checkEdits(run, 1);
+    expect(first.passed).toBe(true);
+    expect(first.redo).toEqual([patch.node]);
+    const feedback = readFileSync(run.path(`duzelti/${patch.node}.geri.md`), "utf8");
+    expect(feedback).toContain("Bir terslik var");
+    expect(feedback).toContain("gözleri gülmüyor");
+    run.write("fikir.json", { verdict: "accept", rejectReason: "", idea: "Fikir.", genre: "g", tone: "t", additions: [] });
+    run.check("fikir");
+    run.write("gruplar.json", []);
+    run.record("sahneler", 1, { passed: true, score: 0, notes: [] });
+    run.record("kk4", 1, { passed: true, score: 5, notes: [] });
+    expect(run.next()).toContain("kitap kontrol duzelti 2");
+    const second = checkEdits(run, 2);
+    expect(second.passed).toBe(true);
+    expect(second.redo).toEqual([]);
+  });
+
   it("runs extras, visual and audio plans, pilot, build, bot test and report", () => {
     const run = sampleRun();
     approveStructure(run);
@@ -200,7 +255,7 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(runKK3(game).findings.filter((f) => f.severity === "error")).toEqual([]);
     expect(game.world.locations[0]!.set?.terrain).toBe("water");
     expect(game.nodes[0]!.beats[0]!.shot).toBe("genis");
-    expect(botTest(run, 200).passed).toBe(true);
+    expect(botTest(run).passed).toBe(true);
     writeReport(run);
     expect(readFileSync(run.path("rapor.md"), "utf8")).toContain("bot tur 1");
   });

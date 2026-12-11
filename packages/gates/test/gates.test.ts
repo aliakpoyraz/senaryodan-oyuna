@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "@oyun/engine";
 import type { ChoiceOption, Game, SceneNode } from "@oyun/schema";
-import { runKK2, runKK3, simulate, TARGETS } from "../src";
+import { checkEndingShares, ENDING_SHARE, runKK2, runKK3, simulate, TARGETS } from "../src";
 
 const raw = readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8");
 
@@ -53,6 +53,32 @@ describe("the sample game", () => {
   });
 });
 
+describe("ending distribution gate", () => {
+  it("passes the sample: every main ending between the shared bounds", () => {
+    const sim = simulate(buildIndex(sample()), { runs: ENDING_SHARE.runs, seed: 1 });
+    expect(checkEndingShares(sim)).toEqual([]);
+  });
+
+  it("fails a reachable but rare ending and one that swallows the rest", () => {
+    const game = sample((g) => {
+      // Waiting now always ends with the partner; the scoop needs a rare mix.
+      const bekle = option(g, "n07_karar", "bekle");
+      bekle.next = "e_ortak";
+      const yayimla = option(g, "n07_karar", "yayimla");
+      if (typeof yayimla.next === "string") throw new Error("yayimla");
+      yayimla.next.cases[0]!.when = { type: "all", of: [{ type: "var", var: "cesaret", op: "gte", value: 5 }, { type: "flag", flag: "kenani_sakladi" }] };
+    });
+    const kk2 = runKK2(game);
+    expect(codes(kk2)).toContain("NODE_ORPHAN"); // nothing leads to e_kayip any more
+    const findings = checkEndingShares(simulate(buildIndex(game), { runs: ENDING_SHARE.runs, seed: 1 }));
+    expect(findings.map((f) => [f.code, f.node])).toEqual([
+      ["ENDING_RARE", "e_manset"],
+      ["ENDING_DOMINANT", "e_ortak"],
+      ["ENDING_NEVER", "e_kayip"],
+    ]);
+  });
+});
+
 describe("KK 3 rejects", () => {
   it("a misspelled field, pointing at the node and option", () => {
     const report = runKK3(
@@ -86,7 +112,7 @@ describe("KK 3 rejects", () => {
         option(g, "n07_karar", "bekle").next = option(g, "n07_karar", "yayimla").next;
       }),
     );
-    expect(codes(report)).toEqual(["OPTION_NO_EFFECT", "FAKE_BRANCH"]);
+    expect(report.findings.filter((f) => f.severity === "error").map((f) => f.code)).toEqual(["OPTION_NO_EFFECT", "FAKE_BRANCH"]);
   });
 
   it("an empty scene, unless it is a skeleton", () => {
@@ -188,6 +214,34 @@ describe("KK 3 personal text", () => {
     );
     expect(report.findings).toMatchObject([{ code: "REMEMBER_ACT", severity: "warn" }]);
     expect(report.passed).toBe(true);
+  });
+});
+
+describe("KK 3 warns", () => {
+  const twoWays = (g: Game) => {
+    const bekle = option(g, "n07_karar", "bekle");
+    if (typeof bekle.next === "string") throw new Error("bekle");
+    bekle.next.else = "e_taslak";
+    g.nodes.find((n) => n.id === "e_taslak")!.beats.forEach((b) => delete b.when);
+  };
+  const undistinguished = (game: Game, skeleton = false) =>
+    runKK3(game, { skeleton }).findings.filter((f) => f.code === "ENDING_UNDISTINGUISHED").map((f) => f.node);
+
+  it("about an ending two choices enter with nothing to tell them apart, even in a skeleton", () => {
+    const game = sample(twoWays);
+    expect(undistinguished(game)).toEqual(["e_taslak"]);
+    expect(undistinguished(game, true)).toEqual(["e_taslak"]);
+  });
+
+  it("about an ending whose text ignores the flag that tells the choices apart", () => {
+    const game = sample((g) => {
+      twoWays(g);
+      option(g, "n07_karar", "bekle").effects.push({ type: "flag", flag: "sessiz_kaldi" });
+    });
+    expect(undistinguished(game, true)).toEqual([]);
+    expect(undistinguished(game)).toEqual(["e_taslak"]);
+    game.nodes.find((n) => n.id === "e_taslak")!.beats[0]!.when = { type: "flag", flag: "sessiz_kaldi" };
+    expect(undistinguished(game)).toEqual([]);
   });
 });
 
