@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "choice": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "transition": {
+            "type": "string",
+            "enum": [
+              "cut",
+              "dissolve",
+              "fade",
+              "flashback",
+              "shock"
+            ]
+          }
+        },
+        "required": [
+          "node",
+          "choice",
+          "transition"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "nodes",
+    "transitions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "tension": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "time": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "id",
+        "tension",
+        "time",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

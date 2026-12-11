@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "conflict": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "dilemmas": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "endings": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "fidelity": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "theme",
+        "conflict",
+        "dilemmas",
+        "endings",
+        "fidelity"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "scores",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    }
+  }
+}

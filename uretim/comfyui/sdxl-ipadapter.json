@@ -1,0 +1,74 @@
+{
+  "_comment": "SDXL + IPAdapter (ComfyUI_IPAdapter_plus). {{reference}} karakter portresidir; sağlayıcı önce /upload/image ile yükler. Yer tutucular: {{prompt}} {{negative}} {{seed}} {{width}} {{height}} {{reference}}. weight 0.6-0.8 arası yüz ve kıyafeti korur, isteme yer bırakır.",
+  "3": {
+    "class_type": "KSampler",
+    "_meta": { "title": "KSampler" },
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 28,
+      "cfg": 6,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1,
+      "model": ["12", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": { "title": "Checkpoint" },
+    "inputs": { "ckpt_name": "sd_xl_base_1.0.safetensors" }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "_meta": { "title": "Boyut" },
+    "inputs": { "width": "{{width}}", "height": "{{height}}", "batch_size": 1 }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Olumlu istem" },
+    "inputs": { "text": "{{prompt}}", "clip": ["4", 1] }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Olumsuz istem" },
+    "inputs": { "text": "{{negative}}", "clip": ["4", 1] }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "VAE çöz" },
+    "inputs": { "samples": ["3", 0], "vae": ["4", 2] }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "Kaydet" },
+    "inputs": { "filename_prefix": "senaryodan-oyuna/img", "images": ["8", 0] }
+  },
+  "10": {
+    "class_type": "IPAdapterUnifiedLoader",
+    "_meta": { "title": "IPAdapter yükleyici" },
+    "inputs": { "preset": "PLUS (high strength)", "model": ["4", 0] }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Referans portre" },
+    "inputs": { "image": "{{reference}}" }
+  },
+  "12": {
+    "class_type": "IPAdapterAdvanced",
+    "_meta": { "title": "IPAdapter" },
+    "inputs": {
+      "model": ["10", 0],
+      "ipadapter": ["10", 1],
+      "image": ["11", 0],
+      "weight": 0.7,
+      "weight_type": "linear",
+      "combine_embeds": "concat",
+      "start_at": 0,
+      "end_at": 1,
+      "embeds_scaling": "V only"
+    }
+  }
+}

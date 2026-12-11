@@ -1,0 +1,20 @@
+{
+  "$comment": "Tüm görsellerin ortak stili. suffix her isteme eklenir; seed değişirse bütün oyun yeniden çizilir. Boyutlar SDXL'in sevdiği ~1 MP oranlarıdır.",
+  "suffix": "cinematic illustration, painterly digital art, muted colors, soft volumetric light, film grain, high detail",
+  "negative": "text, letters, caption, watermark, logo, signature, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
+  "seed": 0,
+  "portrait": {
+    "template": "character reference sheet of {name}, single person, full body, standing, front view, neutral expression, {appearance}, plain neutral grey background, even soft studio lighting",
+    "width": 832,
+    "height": 1216
+  },
+  "shot": { "width": 1344, "height": 768 },
+  "cover": { "width": 832, "height": 1216 },
+  "framing": {
+    "wide": "wide establishing shot",
+    "medium": "medium shot",
+    "close": "close-up shot, face in focus",
+    "detail": "extreme close-up detail shot",
+    "pov": "first-person point of view shot"
+  }
+}

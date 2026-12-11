@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "idea": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "genre": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tone": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "length": {
+      "type": "string",
+      "enum": [
+        "tam",
+        "hizli"
+      ]
+    }
+  },
+  "required": [
+    "idea",
+    "length"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "reject"
+      ]
+    },
+    "rejectReason": {
+      "type": "string"
+    },
+    "idea": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "genre": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tone": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "additions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    }
+  },
+  "required": [
+    "verdict",
+    "rejectReason",
+    "idea",
+    "genre",
+    "tone",
+    "additions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
