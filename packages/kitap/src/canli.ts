@@ -62,9 +62,26 @@ export const INTERPRET_SCHEMA = {
   additionalProperties: false,
 };
 
+/** ozet: the final summary plus a short player profile for the share card. */
 export const SUMMARY_SCHEMA = {
   type: "object",
-  properties: { text: { type: "string", minLength: 1 } },
-  required: ["text"],
+  properties: {
+    text: { type: "string", minLength: 1 },
+    profil: {
+      type: "object",
+      properties: {
+        baslik: { type: "string", minLength: 1, maxLength: 48 },
+        cizgiler: { type: "array", items: { type: "string", minLength: 1, maxLength: 90 }, minItems: 3, maxItems: 3 },
+      },
+      required: ["baslik", "cizgiler"],
+      additionalProperties: false,
+    },
+  },
+  required: ["text", "profil"],
   additionalProperties: false,
 };
+
+export interface SummaryOutput {
+  text: string;
+  profil: { baslik: string; cizgiler: string[] };
+}

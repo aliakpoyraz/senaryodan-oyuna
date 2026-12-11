@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
+import { Personal } from "@oyun/schema";
 import type { Beat, Game, GameNode } from "@oyun/schema";
 import { Brief, Treatment, World } from "./book";
 import { AudioGlobal, AudioNode, Direction, Extras, ScenePatch, Structure, VisualGlobal, VisualNode } from "./parts";
@@ -70,6 +71,13 @@ export function assemble(run: Run, layers: Layers = {}): { game: Game; problems:
     start: structure.start,
     nodes: structuredClone(structure.nodes),
   };
+  // Start-screen slots ({ad} and the like). Written before the structure stage;
+  // writers see them in iskelet.md.
+  if (run.has("kisisel.json")) {
+    const personal = Personal.safeParse(run.read("kisisel.json"));
+    if (personal.success) game.personal = personal.data;
+    else problems.push({ message: `kisisel.json biçim hatası: ${personal.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` });
+  }
   const nodes = new Map(game.nodes.map((n) => [n.id, n]));
 
   const direction = layers.direction === null ? undefined : layers.direction ?? (run.has("yonetim.json") ? "yonetim.json" : undefined);

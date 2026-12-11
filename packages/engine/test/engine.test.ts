@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Game } from "@oyun/schema";
-import { buildIndex, codexFor, epiloguesFor, legalChoices, Session } from "../src";
+import { buildIndex, cleanSaid, codexFor, epiloguesFor, legalChoices, resolveSlots, Session, stateKey } from "../src";
 
 const sample = Game.parse(JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")));
 
@@ -101,5 +101,97 @@ describe("engine on the sample game", () => {
       "ep_tarik_plaka",
     ]);
     expect(codexFor(session.index, session.state).map((e) => e.id)).toEqual(["cx_kenan", "cx_zarf", "cx_tarik"]);
+  });
+});
+
+describe("personal text", () => {
+  const index = buildIndex(sample);
+  const lineOf = (session: Session, speaker: string) =>
+    session.view().beats.filter((b) => b.type === "line" && b.speaker === speaker).map((b) => b.text);
+
+  it("fills slots with the defaults when the player gives nothing", () => {
+    const session = new Session(index);
+    expect(lineOf(session, "kenan")[0]).toContain("Siz Defne olmalısınız");
+    expect(session.view().beats.map((b) => b.text).join(" ")).not.toContain("{");
+  });
+
+  it("uses the player's values, trimmed to the slot's limit, empty meaning default", () => {
+    expect(resolveSlots(index, { ad: "  Ali  ", yakin: "" })).toEqual({ ad: "Ali", yakin: "Ece" });
+    expect(resolveSlots(index, { ad: "Çok uzun bir ad soyad burada" }).ad).toBe("Çok uzun bir ad");
+    const session = new Session(index, { ad: "Ali", yakin: "Zeynep" });
+    expect(lineOf(session, "kenan")[0]).toBe("Siz Ali olmalısınız. Yazılarınızı okuyorum. Bunu sizden başkasına veremem.");
+    session.choose("al");
+    session.choose("exit");
+    expect(session.view().beats[0]!.text).toContain("Bir an Zeynep sanıyorsun");
+    expect(lineOf(session, "sibel")[0]).toMatch(/^Ali, neredesin\?/);
+  });
+
+  it("fills outcomes and the remember notice", () => {
+    const session = new Session(index, { ad: "Ali" });
+    for (const c of ["al", "exit", "sus", "durust"]) session.choose(c);
+    const step = session.choose("yuzles");
+    expect(step.outcome[0]!.text).toBe("Yanlış kişiyle yolculuk ediyorsunuz, Ali.");
+  });
+
+  it("keeps an accepted free-text answer and quotes it later", () => {
+    const session = new Session(index);
+    for (const c of ["al", "exit", "sus"]) session.choose(c);
+    const step = session.choose("durust", "  Korkuyorum ama susamam.  ");
+    expect(step.said).toBe("Korkuyorum ama susamam");
+    expect(session.state.said).toEqual({ n04_guven: "Korkuyorum ama susamam" });
+    for (const c of ["sakla", "continue"]) session.choose(c);
+    expect(lineOf(session, "kenan").join(" ")).toContain("Alt salonda bana “Korkuyorum ama susamam” demiştiniz.");
+  });
+
+  it("shows the fallback when nothing was kept, and rewinding forgets the words", () => {
+    const silent = play(["al", "exit", "sus", "durust", "sakla", "continue"]);
+    expect(lineOf(silent, "kenan").join(" ")).toContain("Alt salonda bana bir şey demiştiniz.");
+
+    const session = new Session(index);
+    for (const c of ["al", "exit", "sus"]) session.choose(c);
+    session.choose("durust", "Korkuyorum");
+    session.rewind();
+    expect(session.state.said).toEqual({});
+    session.choose("durust");
+    expect(session.state.said).toEqual({});
+  });
+
+  it("never lets the words or the slots change the state key", () => {
+    const a = new Session(index, { ad: "Ali" });
+    const b = new Session(index);
+    for (const c of ["al", "exit", "sus"]) {
+      a.choose(c);
+      b.choose(c);
+    }
+    a.choose("durust", "Korkuyorum");
+    b.choose("durust");
+    expect(a.state.said).not.toEqual(b.state.said);
+    expect(stateKey(index, a.state)).toBe(stateKey(index, b.state));
+  });
+
+  it("cleans what it quotes", () => {
+    expect(cleanSaid(" “Bilmiyorum...” ")).toBe("Bilmiyorum");
+    expect(cleanSaid("Neden ben?")).toBe("Neden ben?");
+    expect(cleanSaid("  ...  ")).toBeNull();
+    const long = cleanSaid("kelime ".repeat(60))!;
+    expect(long.length).toBeLessThanOrEqual(141);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("lists the remember notices of the current timeline", () => {
+    const session = play(["al", "exit", "sus", "durust"]);
+    expect(session.remembered().map((r) => r.text)).toEqual([
+      "Kenan tereddüt etmediğini fark etti.",
+      "Sibel bu sessizliği unutmayacak.",
+      "Kenan bu cevabı unutmayacak.",
+    ]);
+    session.rewind();
+    expect(session.remembered()).toHaveLength(2);
+  });
+
+  it("fills epilogues and codex entries through the session", () => {
+    const session = new Session(index, { ad: "Ali" });
+    expect(session.codex().map((e) => e.id)).toEqual(codexFor(index, session.state).map((e) => e.id));
+    expect(session.epilogues()).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
-import { buildIndex, codexFor, epiloguesFor, evalCondition, Session } from "@oyun/engine";
+import { buildIndex, Session } from "@oyun/engine";
 import type { GameIndex, StepResult, View } from "@oyun/engine";
 import type { Beat, Character, Game, GameNode, Location, Shot, StageSet, Transition } from "@oyun/schema";
 import { AudioDirector } from "./audio/audio";
@@ -16,10 +16,11 @@ import {
 } from "./logic/defaults";
 import { luminance, mix } from "./logic/hash";
 import { matchIntent } from "./logic/intent";
-import { fallbackSummary, type SummaryRequest, type SummaryStep } from "./logic/summary";
+import { fallbackProfile, fallbackSummary, readSummary, type Summary, type SummaryRequest, type SummaryStep } from "./logic/summary";
 import { Stage, type Framing, type Motion } from "./stage/stage";
 import { depths, renderMap } from "./ui/map";
-import { esc, renderCodex, renderSettings, type PlayerSettings, type TextSpeed } from "./ui/panels";
+import { drawCard, saveCard } from "./ui/card";
+import { esc, renderCodex, renderMemories, renderSettings, type PlayerSettings, type TextSpeed } from "./ui/panels";
 
 // ---------------------------------------------------------------------------
 // DOM
@@ -53,6 +54,7 @@ const ui = {
   freeInput: $<HTMLInputElement>("#free-input"),
   toast: $("#toast"),
   title: $("#title"),
+  personal: $<HTMLFormElement>(".title-personal"),
   final: $("#final"),
   finalInner: $(".final-inner"),
   sheet: $("#sheet"),
@@ -87,6 +89,10 @@ interface SaveData {
   typed: Record<string, string>;
   seen: string[];
   edges: string[];
+  /** Start-screen values the playthrough began with. */
+  slots?: Record<string, string>;
+  /** Step position to the free text the interpreter accepted there. */
+  said?: Record<string, string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,11 +193,49 @@ async function boot(): Promise<void> {
   const saved = loadSave();
   const resume = $<HTMLButtonElement>('[data-act="resume"]');
   resume.hidden = !saved || saved.choices.length === 0;
+  renderPersonal();
   app.dataset.screen = "title";
 
   $('[data-act="start"]').addEventListener("click", () => begin(null));
+  ui.personal.addEventListener("submit", (e) => {
+    e.preventDefault();
+    begin(null);
+  });
   resume.addEventListener("click", () => begin(saved));
   bindInput();
+}
+
+// Start-screen questions for the game's personal slots; the last answers are offered again.
+function personalKey(): string {
+  return `oynatici:${game.meta.id}:kisisel`;
+}
+
+function renderPersonal(): void {
+  const slots = game.personal?.slots ?? [];
+  ui.personal.hidden = slots.length === 0;
+  if (slots.length === 0) return;
+  let last: Record<string, string> = {};
+  try {
+    last = JSON.parse(localStorage.getItem(personalKey()) ?? "{}") as Record<string, string>;
+  } catch {
+    /* private mode */
+  }
+  ui.personal.innerHTML = `${slots
+    .map(
+      (slot) => `<p class="title-field"><label for="slot-${esc(slot.id)}">${esc(slot.prompt)}</label><input id="slot-${esc(slot.id)}" name="${esc(slot.id)}" maxlength="${slot.maxLength}" placeholder="${esc(slot.default)}" value="${esc(last[slot.id] ?? "")}" autocomplete="off" enterkeyhint="go" /></p>`,
+    )
+    .join("")}<button type="submit" hidden></button>`;
+}
+
+function readPersonal(): Record<string, string> {
+  const values: Record<string, string> = {};
+  for (const input of ui.personal.querySelectorAll<HTMLInputElement>("input[name]")) values[input.name] = input.value.trim();
+  try {
+    localStorage.setItem(personalKey(), JSON.stringify(values));
+  } catch {
+    /* ignore */
+  }
+  return values;
 }
 
 function fail(message: string): void {
@@ -211,7 +255,11 @@ function loadSave(): SaveData | null {
 
 function persist(): void {
   try {
-    localStorage.setItem(saveKey, JSON.stringify({ choices: session.choices(), typed, seen, edges } satisfies SaveData));
+    const said: Record<string, string> = {};
+    session.log().forEach((step, i) => {
+      if (step.said !== undefined) said[String(i)] = step.said;
+    });
+    localStorage.setItem(saveKey, JSON.stringify({ choices: session.choices(), typed, seen, edges, slots: { ...session.slots }, said } satisfies SaveData));
   } catch {
     /* ignore */
   }
@@ -221,24 +269,25 @@ function begin(saved: SaveData | null): void {
   audio.unlock();
   stage.orbit = false;
   hideStill();
-  session = new Session(index);
+  const slots = saved?.slots ?? readPersonal();
+  session = new Session(index, slots);
   seen = [];
   edges = [];
   typed = {};
-  codexSeen = new Set(codexFor(index, session.state).map((e) => e.id));
+  codexSeen = new Set(session.codex().map((e) => e.id));
   codexFresh = new Set();
   if (saved) {
     try {
-      for (const entry of saved.choices) {
+      saved.choices.forEach((entry, i) => {
         const choice = entry.slice(entry.indexOf(":") + 1);
-        session.choose(choice);
-      }
+        session.choose(choice, saved.said?.[String(i)]);
+      });
       seen = saved.seen ?? [];
       edges = saved.edges ?? [];
       typed = saved.typed ?? {};
-      codexSeen = new Set(codexFor(index, session.state).map((e) => e.id));
+      codexSeen = new Set(session.codex().map((e) => e.id));
     } catch {
-      session = new Session(index);
+      session = new Session(index, slots);
     }
   }
   ui.title.hidden = true;
@@ -367,7 +416,7 @@ function setupNode(node: GameNode): void {
     if (!edges.includes(e)) edges.push(e);
   }
   // Codex: newly unlocked entries get a dot.
-  for (const entry of codexFor(index, session.state)) {
+  for (const entry of session.codex()) {
     if (!codexSeen.has(entry.id)) {
       codexSeen.add(entry.id);
       codexFresh.add(entry.id);
@@ -613,10 +662,6 @@ async function playBeats(g: number, node: GameNode, beats: IndexedBeat[], opts: 
   stage.setSpeaker(null);
 }
 
-function visibleIndexed(beats: readonly Beat[], state = session.state): IndexedBeat[] {
-  return beats.flatMap((beat, index) => (!beat.when || evalCondition(beat.when, state) ? [{ beat, index }] : []));
-}
-
 // ---------------------------------------------------------------------------
 // The loop
 // ---------------------------------------------------------------------------
@@ -653,7 +698,7 @@ async function playNode(g: number, kind: Transition | "fade", opts: { recap?: bo
     stage.setSpeaker(null);
   } else {
     ui.line.textContent = "";
-    await playBeats(g, node, visibleIndexed(node.beats));
+    await playBeats(g, node, v.beats.map((beat, k) => ({ beat, index: v.beatIndexes[k]! })));
   }
   guard(g);
 
@@ -668,7 +713,7 @@ async function interact(g: number, v: View): Promise<void> {
   const node = v.node;
   let result: StepResult;
   try {
-    result = session.choose(pick.id);
+    result = session.choose(pick.id, pick.said);
   } catch (error) {
     // Should not happen: the engine only offered legal choices.
     console.error(error);
@@ -697,6 +742,8 @@ async function interact(g: number, v: View): Promise<void> {
 interface Pick {
   id: string;
   typed?: string;
+  /** The typed text, only when the interpreter accepted it: it may be quoted back later. */
+  said?: string;
 }
 
 let timerRaf = 0;
@@ -736,9 +783,9 @@ function ask(g: number, v: View): Promise<Pick> {
         if (!text || ui.free.classList.contains("is-busy")) return;
         ui.free.classList.add("is-busy");
         ui.freeInput.disabled = true;
-        const intent = await interpret(v, text);
+        const { intent, accepted } = await interpret(v, text);
         if (g !== generation) return;
-        done({ id: intent, typed: text });
+        done({ id: intent, typed: text, said: accepted ? text : undefined });
       };
       return;
     }
@@ -793,9 +840,14 @@ function ask(g: number, v: View): Promise<Pick> {
 
 let choiceHandler: ((id: string) => void) | null = null;
 
-async function interpret(v: View, text: string): Promise<string> {
+/**
+ * `accepted` only when the interpreter agent itself matched an intent. A text
+ * it refused (intent null), or one matched locally while it was unreachable,
+ * is never quoted back to the player.
+ */
+async function interpret(v: View, text: string): Promise<{ intent: string; accepted: boolean }> {
   const node = v.node;
-  if (node.type !== "scene" || node.interaction.type !== "freeText") return v.freeText!.fallback;
+  if (node.type !== "scene" || node.interaction.type !== "freeText") return { intent: v.freeText!.fallback, accepted: false };
   const inter = node.interaction;
   const intents = inter.intents.map((i) => ({ id: i.id, description: i.description, examples: i.examples ?? [] }));
   const ids = new Set(intents.map((i) => i.id));
@@ -810,15 +862,15 @@ async function interpret(v: View, text: string): Promise<string> {
     });
     if (res.ok) {
       const body = (await res.json()) as { intent?: string | null };
-      if (body.intent === null) return inter.fallback;
-      if (typeof body.intent === "string" && ids.has(body.intent)) return body.intent;
+      if (body.intent === null) return { intent: inter.fallback, accepted: false };
+      if (typeof body.intent === "string" && ids.has(body.intent)) return { intent: body.intent, accepted: true };
     }
   } catch {
     /* offline or slow: local match below */
   } finally {
     clearTimeout(timeout);
   }
-  return matchIntent(text, intents).intent ?? inter.fallback;
+  return { intent: matchIntent(text, intents).intent ?? inter.fallback, accepted: false };
 }
 
 // ---------------------------------------------------------------------------
@@ -865,25 +917,32 @@ function choiceLabel(nodeId: string, choiceId: string, position: number): string
   const i = node.interaction;
   switch (i.type) {
     case "choice":
-      return i.options.find((o) => o.id === choiceId)?.text ?? choiceId;
+      return session.fill(i.options.find((o) => o.id === choiceId)?.text ?? choiceId);
     case "freeText": {
       const t = typed[`${position}|${nodeId}|${choiceId}`];
       return t ?? i.intents.find((o) => o.id === choiceId)?.description ?? choiceId;
     }
     case "explore":
-      return choiceId === "exit" ? i.exit.text : `İncele: ${i.spots.find((s) => s.id === choiceId)?.label ?? choiceId}`;
+      return session.fill(choiceId === "exit" ? i.exit.text : `İncele: ${i.spots.find((s) => s.id === choiceId)?.label ?? choiceId}`);
     case "continue":
-      return i.text ?? "Devam";
+      return session.fill(i.text ?? "Devam");
   }
 }
 
+/**
+ * What the summarizer reads. Free text appears only as the interpreter accepted
+ * it (else as the intent's description), so a refused text never reaches the
+ * summary or the share card.
+ */
 function summaryRequest(): SummaryRequest {
   const node = session.view().node;
-  const path: SummaryStep[] = session.choices().map((entry, position) => {
-    const at = entry.indexOf(":");
-    const nodeId = entry.slice(0, at);
-    const choiceId = entry.slice(at + 1);
-    return { node: nodeId, title: index.nodes.get(nodeId)?.title ?? nodeId, choice: choiceLabel(nodeId, choiceId, position) };
+  const title = (id: string) => index.nodes.get(id)?.title ?? id;
+  const log = session.log();
+  const path: SummaryStep[] = log.map((step, position) => {
+    const at = index.nodes.get(step.node);
+    const free = at?.type === "scene" && at.interaction.type === "freeText" ? at.interaction : undefined;
+    const choice = free ? (step.said ?? free.intents.find((i) => i.id === step.choice)?.description ?? step.choice) : choiceLabel(step.node, step.choice, position);
+    return { node: step.node, title: title(step.node), choice };
   });
   path.push({ node: node.id, title: node.title, choice: null });
   return {
@@ -891,13 +950,15 @@ function summaryRequest(): SummaryRequest {
     path,
     ending: { id: node.id, title: node.title },
     variables: game.state.variables.map((v) => ({ id: v.id, label: v.label, value: session.state.vars[v.id] ?? v.initial, min: v.min, max: v.max })),
+    said: log.flatMap((step) => (step.said !== undefined ? [{ node: step.node, title: title(step.node), text: step.said }] : [])),
+    personal: (game.personal?.slots ?? []).map((slot) => ({ id: slot.id, label: slot.label, value: session.slots[slot.id] ?? slot.default })),
   };
 }
 
 function showFinal(): void {
   const v = session.view();
   const node = v.node;
-  const epilogues = epiloguesFor(index, session.state);
+  const epilogues = session.epilogues();
   const req = summaryRequest();
   const beats = v.beats
     .map((b) => `<p class="${b.type === "line" ? "is-dialogue" : ""}">${esc(b.text)}</p>`)
@@ -918,11 +979,13 @@ function showFinal(): void {
         : ""
     }
     <h3>Senin hikâyen</h3>
+    <div class="profile is-loading" aria-live="polite"><p class="profile-title">Profilin çıkarılıyor…</p><ul class="profile-lines"></ul></div>
     <p class="summary is-loading">Özet yazılıyor…</p>
     <h3>İzlediğin yol</h3>
     <ol class="route">${route}</ol>
     <div class="final-actions">
       <button type="button" class="cta" data-act="again">Baştan oyna</button>
+      <button type="button" class="cta cta-quiet" data-act="card" disabled>Kartı indir</button>
       <button type="button" class="cta cta-quiet" data-act="undo">Son kararı geri al</button>
     </div>`;
   ui.final.hidden = false;
@@ -937,7 +1000,7 @@ function showFinal(): void {
     } catch {
       /* ignore */
     }
-    session = new Session(index);
+    session = new Session(index, session.slots);
     seen = [];
     edges = [];
     typed = {};
@@ -951,9 +1014,42 @@ function showFinal(): void {
   ($("h2", ui.finalInner) as HTMLElement).focus({ preventScroll: true });
 
   const summaryEl = $(".summary", ui.finalInner);
-  void summarize(req).then((text) => {
-    summaryEl.textContent = text;
+  const profileEl = $(".profile", ui.finalInner);
+  const cardBtn = $<HTMLButtonElement>('[data-act="card"]', ui.finalInner);
+  // Grab the stage now, before the final card's own frames move on.
+  let backdrop: string | undefined;
+  try {
+    backdrop = stage.capture();
+  } catch {
+    /* no backdrop on the card */
+  }
+  void summarize(req).then((summary) => {
+    summaryEl.textContent = summary.text;
     summaryEl.classList.remove("is-loading");
+    $(".profile-title", profileEl).textContent = summary.profil.baslik;
+    $(".profile-lines", profileEl).innerHTML = summary.profil.cizgiler.map((line) => `<li>${esc(line)}</li>`).join("");
+    profileEl.classList.remove("is-loading");
+    cardBtn.disabled = false;
+    cardBtn.onclick = async () => {
+      cardBtn.disabled = true;
+      try {
+        const canvas = await drawCard({
+          gameTitle: game.meta.title,
+          endingTitle: node.title,
+          profile: summary.profil,
+          summary: summary.text,
+          personal: req.personal?.map((p) => ({ label: p.label, value: p.value })) ?? [],
+          accent: getComputedStyle(app).getPropertyValue("--accent").trim() || "#f0b35a",
+          backdrop,
+        });
+        await saveCard(canvas, `${game.meta.id}-${node.id}.png`, game.meta.title);
+      } catch (error) {
+        console.error(error);
+        toast("Kart kaydedilemedi");
+      } finally {
+        cardBtn.disabled = false;
+      }
+    };
   });
 }
 
@@ -964,7 +1060,8 @@ function closeFinal(): void {
   stage.orbit = false;
 }
 
-async function summarize(req: SummaryRequest): Promise<string> {
+/** The ozet agent's summary and profile; each falls back to local templates on its own. */
+async function summarize(req: SummaryRequest): Promise<Summary> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
@@ -975,15 +1072,15 @@ async function summarize(req: SummaryRequest): Promise<string> {
       signal: controller.signal,
     });
     if (res.ok) {
-      const body = (await res.json()) as { text?: string };
-      if (body.text && body.text.trim()) return body.text.trim();
+      const body = readSummary(await res.json());
+      if (body.text) return { text: body.text, profil: body.profil ?? fallbackProfile(req) };
     }
   } catch {
     /* fall back */
   } finally {
     clearTimeout(timeout);
   }
-  return fallbackSummary(req);
+  return { text: fallbackSummary(req), profil: fallbackProfile(req) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1001,7 +1098,7 @@ function rewind(): void {
   void run("fade", { recap: true });
 }
 
-let sheetTab: "codex" | "map" | "settings" = "codex";
+let sheetTab: "codex" | "memory" | "map" | "settings" = "codex";
 function openSheet(tab: typeof sheetTab): void {
   sheetTab = tab;
   ui.sheet.hidden = false;
@@ -1025,7 +1122,9 @@ function renderSheet(): void {
     b.setAttribute("aria-selected", String(b.dataset.tab === sheetTab));
   }
   if (sheetTab === "codex") {
-    ui.sheetBody.innerHTML = renderCodex(game, codexFor(index, session.state), codexFresh, session.state.vars, session.state.flags);
+    ui.sheetBody.innerHTML = renderCodex(game, session.codex(), codexFresh, session.state.vars, session.state.flags);
+  } else if (sheetTab === "memory") {
+    ui.sheetBody.innerHTML = renderMemories(session.remembered().map((m) => ({ scene: index.nodes.get(m.node)?.title ?? m.node, text: m.text })));
   } else if (sheetTab === "map") {
     const width = Math.min(720, ui.sheetBody.clientWidth - 32 || 340);
     ui.sheetBody.innerHTML = renderMap({ game, depth: mapDepth, seen, edges, path: session.nodePath(), current: session.state.node }, width);

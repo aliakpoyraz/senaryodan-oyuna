@@ -51,4 +51,5 @@ cd ~/Desktop/studio && claude                        # fikri yaz; ilk açılış
 - Koşullar ve etkiler düz JSON'dur, metin olarak yazılıp çalıştırılmaz. Değişkenler tam sayıdır ve tanımlı aralığa sıkıştırılır.
 - Bir adımın sırası: seçimin etkileri, sonra yönlendirme (koşullu çıkış yeni değerleri görür), sonra hedef düğümün `onEnter` etkileri.
 - Grafikte döngü yoktur. Geri dönüş gereken yerde keşif sahnesi ya da kontrol noktalı ara son kullanılır; oynanış süresi böyle ölçülebilir kalır.
+- Kişisel metin: `personal.slots` oyuncunun ilk ekranda verdiği değerlerdir, metinde yalın hâlde `{ad}` diye geçer. `{soz.<sahne>|yedek metin}` oyuncunun o serbest metin sahnesinde yazdığı ve yorumcunun kabul ettiği cümleyi tırnak içinde geri getirir; cümle yoksa yedek metin görünür. Bu değerler durumu değiştirmez, KK 2'yi etkilemez. Yapı aşaması alıntının yerini düğümün `quotes` alanıyla belirler.
 - `visual`, `audio` ve `assets` alanları pilot onayına kadar geçicidir; mantık ve metin katmanı önce dondurulur.

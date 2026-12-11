@@ -175,13 +175,20 @@ function outline(game: Game, direction: Direction): string {
   if (textOnly.length) {
     lines.push("Metinde hatırlanacak bayraklar (hiçbir koşul okumuyor; sonraki sahnelerin yazarları `when` koşullu bir cümleyle kullanmalı):", ...textOnly.map((f) => `- ${f.id}: ${f.label}`), "");
   }
+  const slots = game.personal?.slots ?? [];
+  if (slots.length) {
+    lines.push("Yer tutucular (oyuncu ilk ekranda verir; metinde yalın hâlde `{kimlik}` diye yazılır):", ...slots.map((s) => `- {${s.id}}: ${s.label} (boş bırakılırsa "${s.default}")`), "");
+  }
+  const quoteLines = (node: GameNode) =>
+    (node.quotes ?? []).map((target) => `Oyuncunun sözü: ${target} sahnesinde yazdığı cevap bu düğümün metninde geçmeli → {soz.${target}|yedek metin}`);
   for (const node of game.nodes) {
     if (node.type === "ending") {
-      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", "");
+      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", ...quoteLines(node), "");
       continue;
     }
     lines.push(`## ${node.id} · ${node.title}`, `Perde ${node.act} · ${node.location} · ${node.time ?? ""} · gerilim ${node.tension}`, node.summary ?? "");
     if (notes.get(node.id)) lines.push(`Yönetmen notu: ${notes.get(node.id)}`);
+    lines.push(...quoteLines(node));
     lines.push(...exitLines(node, name), "");
   }
   return `${lines.join("\n")}\n`;

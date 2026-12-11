@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Length } from "./book";
 import { INTERPRET_SCHEMA, runLiveAgent, SUMMARY_SCHEMA } from "./canli";
+import type { SummaryOutput } from "./canli";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
 import {
@@ -197,7 +198,7 @@ switch (command) {
       api: live
         ? {
             interpret: (body: unknown) => runLiveAgent<{ intent: string | null }>(studio, "yorumcu", body, INTERPRET_SCHEMA, 15_000),
-            summarize: (body: unknown) => runLiveAgent<{ text: string }>(studio, "ozet", body, SUMMARY_SCHEMA, 40_000),
+            summarize: (body: unknown) => runLiveAgent<SummaryOutput>(studio, "ozet", body, SUMMARY_SCHEMA, 40_000),
           }
         : undefined,
     });

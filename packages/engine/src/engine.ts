@@ -7,9 +7,11 @@ import type {
   Game,
   GameNode,
   Goto,
+  Slot,
   Transition,
   VariableDef,
 } from "@oyun/schema";
+import { replacePlaceholders } from "@oyun/schema/text";
 import { collectSites, leafConditions } from "@oyun/schema/walk";
 
 /**
@@ -30,7 +32,12 @@ export interface GameIndex {
   readonly flagOrder: readonly string[];
   /** Nodes whose "was visited" fact some condition or checkpoint depends on. */
   readonly trackedVisits: readonly string[];
+  /** Personal slots the player fills on the start screen. */
+  readonly slots: readonly Slot[];
 }
+
+/** Slot id to the value shown in text. Never part of the state key. */
+export type SlotValues = Readonly<Record<string, string>>;
 
 export interface PlayState {
   readonly node: string;
@@ -40,6 +47,12 @@ export interface PlayState {
   readonly visited: readonly string[];
   /** Spots already examined in the current explore node. */
   readonly examined: readonly string[];
+  /**
+   * Free-text node id to what the player typed there, kept only when the
+   * interpreter accepted it. Rewinding drops it with the state; the state key
+   * ignores it, so it can colour text but never change the graph.
+   */
+  readonly said: Readonly<Record<string, string>>;
 }
 
 export type ChoiceKind = "option" | "intent" | "spot" | "exit" | "continue";
@@ -59,7 +72,10 @@ export interface ChoiceView {
 export interface View {
   node: GameNode;
   mode: "choice" | "freeText" | "explore" | "continue" | "ending";
+  /** Visible beats with placeholders filled. */
   beats: Beat[];
+  /** Position of each visible beat in `node.beats` (sound cues are keyed by it). */
+  beatIndexes: number[];
   prompt?: string;
   choices: ChoiceView[];
   timer?: { seconds: number; onTimeout: string };
@@ -79,6 +95,14 @@ export interface StepResult {
   /** Which branch a conditional exit took; absent for a plain node id. */
   routedCase?: number | "else";
   remember?: string;
+  /** The free text kept for this node, after cleaning. */
+  said?: string;
+}
+
+export interface ChooseOptions {
+  /** What the player typed in a free-text node; pass it only when the interpreter accepted it. */
+  said?: string;
+  slots?: SlotValues;
 }
 
 export function buildIndex(game: Game): GameIndex {
@@ -96,7 +120,65 @@ export function buildIndex(game: Game): GameIndex {
     varOrder: game.state.variables.map((v) => v.id),
     flagOrder: game.state.flags.map((f) => f.id),
     trackedVisits: [...tracked].sort(),
+    slots: game.personal?.slots ?? [],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Personal text: slots and echoes
+// ---------------------------------------------------------------------------
+
+/** Longest echo kept; a longer answer is cut at a word. */
+export const SAID_MAX = 140;
+
+/** The player's values with defaults for empty or missing ones, trimmed to each slot's maxLength. */
+export function resolveSlots(index: GameIndex, input: Readonly<Record<string, string | undefined>> = {}): SlotValues {
+  const out: Record<string, string> = {};
+  for (const slot of index.slots) {
+    const given = (input[slot.id] ?? "").replace(/\s+/g, " ").trim().slice(0, slot.maxLength).trim();
+    out[slot.id] = given || slot.default;
+  }
+  return out;
+}
+
+/** Normalises what the player typed for quoting; null when nothing is left. */
+export function cleanSaid(text: string): string | null {
+  let out = text.replace(/\s+/g, " ").trim();
+  out = out.replace(/^["“”'‘’«»]+|["“”'‘’«»]+$/gu, "").trim();
+  out = out.replace(/[.,;:…]+$/u, "").trim();
+  if (out.length > SAID_MAX) {
+    const cut = out.slice(0, SAID_MAX);
+    const space = cut.lastIndexOf(" ");
+    out = `${(space > SAID_MAX / 2 ? cut.slice(0, space) : cut).trim()}…`;
+  }
+  return out || null;
+}
+
+/**
+ * The single place placeholders are filled: `{slot}` with the slot's value
+ * (defaults when no values are given), `{soz.node|fallback}` with the player's
+ * kept words in quotes, else the fallback.
+ */
+export function fillText(index: GameIndex, text: string, state: PlayState, slots?: SlotValues): string {
+  if (!text.includes("{")) return text;
+  const values = slots ?? resolveSlots(index);
+  return replacePlaceholders(text, (p) => {
+    if (p.kind === "slot") return values[p.id] ?? p.raw;
+    if (p.kind === "echo") {
+      const said = state.said[p.node];
+      return said ? `“${said}”` : (p.fallback ?? "");
+    }
+    return p.raw;
+  });
+}
+
+function fillBeat(index: GameIndex, beat: Beat, state: PlayState, slots?: SlotValues): Beat {
+  const text = fillText(index, beat.text, state, slots);
+  return text === beat.text ? beat : { ...beat, text };
+}
+
+function fillOptional(index: GameIndex, text: string | undefined, state: PlayState, slots?: SlotValues): string | undefined {
+  return text === undefined ? undefined : fillText(index, text, state, slots);
 }
 
 export function evalCondition(cond: Condition, state: PlayState): boolean {
@@ -175,20 +257,28 @@ export function start(index: GameIndex): PlayState {
   for (const def of index.game.state.variables) vars[def.id] = def.initial;
   const flags: Record<string, boolean> = {};
   for (const id of index.flagOrder) flags[id] = false;
-  return enter(index, { node: "", vars, flags, visited: [], examined: [] }, index.game.start);
+  return enter(index, { node: "", vars, flags, visited: [], examined: [], said: {} }, index.game.start);
 }
 
 export function visibleBeats(beats: readonly Beat[] | undefined, state: PlayState): Beat[] {
   return (beats ?? []).filter((beat) => !beat.when || evalCondition(beat.when, state));
 }
 
-/** What the player sees and can do in the current state. */
-export function view(index: GameIndex, state: PlayState): View {
+/** What the player sees and can do in the current state, with placeholders filled. */
+export function view(index: GameIndex, state: PlayState, slots?: SlotValues): View {
   const node = getNode(index, state.node);
-  const beats = visibleBeats(node.beats, state);
+  const beatIndexes: number[] = [];
+  const beats: Beat[] = [];
+  node.beats.forEach((beat, i) => {
+    if (beat.when && !evalCondition(beat.when, state)) return;
+    beatIndexes.push(i);
+    beats.push(fillBeat(index, beat, state, slots));
+  });
+  const fill = (text: string) => fillText(index, text, state, slots);
+  const fillMaybe = (text: string | undefined) => fillOptional(index, text, state, slots);
 
   if (node.type === "ending") {
-    return { node, mode: "ending", beats, choices: [], ending: { kind: node.ending, returnTo: node.returnTo } };
+    return { node, mode: "ending", beats, beatIndexes, choices: [], ending: { kind: node.ending, returnTo: node.returnTo } };
   }
 
   const interaction = node.interaction;
@@ -198,14 +288,15 @@ export function view(index: GameIndex, state: PlayState): View {
         node,
         mode: "choice",
         beats,
-        prompt: interaction.prompt,
+        beatIndexes,
+        prompt: fillMaybe(interaction.prompt),
         timer: interaction.timer,
         choices: interaction.options.map((option) => ({
           id: option.id,
           kind: "option",
-          text: option.text,
+          text: fill(option.text),
           locked: option.requires ? !evalCondition(option.requires, state) : false,
-          lockedHint: option.lockedHint,
+          lockedHint: fillMaybe(option.lockedHint),
           hidden: option.hidden ?? false,
           conditional: option.requires !== undefined,
         })),
@@ -215,8 +306,9 @@ export function view(index: GameIndex, state: PlayState): View {
         node,
         mode: "freeText",
         beats,
-        prompt: interaction.prompt,
-        freeText: { placeholder: interaction.placeholder, fallback: interaction.fallback },
+        beatIndexes,
+        prompt: fill(interaction.prompt),
+        freeText: { placeholder: fillMaybe(interaction.placeholder), fallback: interaction.fallback },
         choices: interaction.intents.map((intent) => ({
           id: intent.id,
           kind: "intent",
@@ -231,7 +323,8 @@ export function view(index: GameIndex, state: PlayState): View {
         node,
         mode: "explore",
         beats,
-        prompt: interaction.prompt,
+        beatIndexes,
+        prompt: fillMaybe(interaction.prompt),
         choices: [
           ...interaction.spots
             .filter((spot) => !state.examined.includes(spot.id))
@@ -239,13 +332,13 @@ export function view(index: GameIndex, state: PlayState): View {
               (spot): ChoiceView => ({
                 id: spot.id,
                 kind: "spot",
-                text: spot.label,
+                text: fill(spot.label),
                 locked: spot.requires ? !evalCondition(spot.requires, state) : false,
                 hidden: false,
                 conditional: spot.requires !== undefined,
               }),
             ),
-          { id: EXIT_ID, kind: "exit", text: interaction.exit.text, locked: false, hidden: false, conditional: false },
+          { id: EXIT_ID, kind: "exit", text: fill(interaction.exit.text), locked: false, hidden: false, conditional: false },
         ],
       };
     case "continue":
@@ -253,11 +346,12 @@ export function view(index: GameIndex, state: PlayState): View {
         node,
         mode: "continue",
         beats,
+        beatIndexes,
         choices: [
           {
             id: CONTINUE_ID,
             kind: "continue",
-            text: interaction.text ?? "Devam",
+            text: fillMaybe(interaction.text) ?? "Devam",
             locked: false,
             hidden: false,
             conditional: false,
@@ -286,9 +380,10 @@ interface ExitDef {
 /**
  * Order of a step: the pick's effects, then routing (conditional exits see the
  * new values), then the target node's onEnter effects. Outcome beats are also
- * filtered against the state after the pick's effects.
+ * filtered against the state after the pick's effects, so they can already
+ * quote what the player just said.
  */
-function takeExit(index: GameIndex, state: PlayState, exit: ExitDef, choice: string): StepResult {
+function takeExit(index: GameIndex, state: PlayState, exit: ExitDef, choice: string, slots?: SlotValues): StepResult {
   const after = applyEffects(index, state, exit.effects);
   const routed = resolveGoto(exit.next, after);
   return {
@@ -296,14 +391,24 @@ function takeExit(index: GameIndex, state: PlayState, exit: ExitDef, choice: str
     to: routed.to,
     choice,
     state: enter(index, after, routed.to),
-    outcome: visibleBeats(exit.outcome, after),
+    outcome: visibleBeats(exit.outcome, after).map((beat) => fillBeat(index, beat, after, slots)),
     transition: exit.transition ?? "cut",
     routedCase: routed.routedCase,
-    remember: exit.remember,
+    remember: fillOptional(index, exit.remember, after, slots),
   };
 }
 
-export function choose(index: GameIndex, state: PlayState, choiceId: string): StepResult {
+/** Keeps (or, without an accepted text, forgets) what the player said in this free-text node. */
+function withSaid(state: PlayState, node: string, text: string | undefined): PlayState {
+  const said = text === undefined ? null : cleanSaid(text);
+  if (said === null && !(node in state.said)) return state;
+  const next = { ...state.said };
+  if (said === null) delete next[node];
+  else next[node] = said;
+  return { ...state, said: next };
+}
+
+export function choose(index: GameIndex, state: PlayState, choiceId: string, opts: ChooseOptions = {}): StepResult {
   const current = view(index, state);
   const node = current.node;
   if (node.type === "ending") throw new Error(`Oyun bitti: ${node.id}`);
@@ -312,18 +417,24 @@ export function choose(index: GameIndex, state: PlayState, choiceId: string): St
   }
 
   const interaction = node.interaction;
+  const slots = opts.slots;
   switch (interaction.type) {
     case "choice":
-      return takeExit(index, state, interaction.options.find((o) => o.id === choiceId)!, choiceId);
-    case "freeText":
-      return takeExit(index, state, interaction.intents.find((i) => i.id === choiceId)!, choiceId);
+      return takeExit(index, state, interaction.options.find((o) => o.id === choiceId)!, choiceId, slots);
+    case "freeText": {
+      const before = withSaid(state, node.id, opts.said);
+      const result = takeExit(index, before, interaction.intents.find((i) => i.id === choiceId)!, choiceId, slots);
+      const said = before.said[node.id];
+      return said === undefined ? result : { ...result, said };
+    }
     case "continue":
-      return takeExit(index, state, interaction, choiceId);
+      return takeExit(index, state, interaction, choiceId, slots);
     case "explore": {
-      if (choiceId === EXIT_ID) return takeExit(index, state, interaction.exit, choiceId);
+      if (choiceId === EXIT_ID) return takeExit(index, state, interaction.exit, choiceId, slots);
       const spot = interaction.spots.find((s) => s.id === choiceId)!;
       const after = applyEffects(index, { ...state, examined: [...state.examined, spot.id] }, spot.effects);
-      return { from: node.id, to: node.id, choice: choiceId, state: after, outcome: visibleBeats(spot.beats, after) };
+      const outcome = visibleBeats(spot.beats, after).map((beat) => fillBeat(index, beat, after, slots));
+      return { from: node.id, to: node.id, choice: choiceId, state: after, outcome };
     }
   }
 }
@@ -331,6 +442,7 @@ export function choose(index: GameIndex, state: PlayState, choiceId: string): St
 /**
  * Identity of a state for search: two states with the same key behave the same
  * from here on. Visits are included only where some rule depends on them.
+ * `said` and slot values are left out on purpose: they only change words.
  */
 export function stateKey(index: GameIndex, state: PlayState): string {
   const vars = index.varOrder.map((id) => state.vars[id] ?? 0).join(",");
@@ -340,10 +452,14 @@ export function stateKey(index: GameIndex, state: PlayState): string {
   return `${state.node}|${vars}|${flags}|${visits}|${examined}`;
 }
 
-export function epiloguesFor(index: GameIndex, state: PlayState): Epilogue[] {
-  return (index.game.epilogues ?? []).filter((e) => !e.when || evalCondition(e.when, state));
+export function epiloguesFor(index: GameIndex, state: PlayState, slots?: SlotValues): Epilogue[] {
+  return (index.game.epilogues ?? [])
+    .filter((e) => !e.when || evalCondition(e.when, state))
+    .map((e) => ({ ...e, title: fillText(index, e.title, state, slots), text: fillText(index, e.text, state, slots) }));
 }
 
-export function codexFor(index: GameIndex, state: PlayState): CodexEntry[] {
-  return (index.game.codex ?? []).filter((e) => !e.unlock || evalCondition(e.unlock, state));
+export function codexFor(index: GameIndex, state: PlayState, slots?: SlotValues): CodexEntry[] {
+  return (index.game.codex ?? [])
+    .filter((e) => !e.unlock || evalCondition(e.unlock, state))
+    .map((e) => ({ ...e, title: fillText(index, e.title, state, slots), text: fillText(index, e.text, state, slots) }));
 }

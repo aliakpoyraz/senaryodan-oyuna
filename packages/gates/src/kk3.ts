@@ -3,6 +3,7 @@ import { collectSites, leafConditions, parseGame } from "@oyun/schema";
 import { err, report, warn } from "./findings";
 import type { Finding, GateReport } from "./findings";
 import { checkIntegrity } from "./integrity";
+import { checkPersonal } from "./personal";
 
 export interface KK3Options {
   /** Structure-stage output: beats may still be empty. */
@@ -17,7 +18,8 @@ const OPTION_TEXT_MAX = 90;
 
 /**
  * KK 3 · Şema ve mantık: the file has the right shape, references resolve,
- * values stay in range, scenes have content and choices are real choices.
+ * values stay in range, scenes have content and choices are real choices,
+ * placeholders and echoes resolve, and every act remembers something.
  */
 export function runKK3(input: unknown, opts: KK3Options = {}): KK3Report {
   const parsed = parseGame(input);
@@ -28,7 +30,7 @@ export function runKK3(input: unknown, opts: KK3Options = {}): KK3Report {
     );
   }
   const game = parsed.game;
-  const findings = [...checkIntegrity(game), ...checkValues(game), ...checkContent(game, opts)];
+  const findings = [...checkIntegrity(game), ...checkValues(game), ...checkContent(game, opts), ...checkPersonal(game, opts)];
   return { ...report("KK3", findings), game };
 }
 

@@ -80,6 +80,7 @@ function sampleRun(): Run {
     arcs: [{ character: world.characters[0]!.id, arc: "a" }],
     endings: mains.map((n) => ({ id: n.id, summary: "s" })),
   });
+  run.write("kisisel.json", sample.personal);
   run.write("turlar/yapi-1.json", { start: sample.start, nodes: sample.nodes.map((n) => ({ ...n, beats: [] })) });
   run.write("turlar/yonetim-1.json", {
     nodes: sample.nodes.filter((n) => n.type === "scene").map((n) => ({ id: n.id, tension: n.type === "scene" ? n.tension : 1, time: "gece", note: "yavaş" })),

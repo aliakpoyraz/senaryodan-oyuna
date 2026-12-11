@@ -120,7 +120,7 @@
       "beats": [
         { "type": "narration", "text": "Kadıköy İskelesi'nde turnikeler birer birer kapanıyor. 23.45 vapuru gecenin son seferi; kaçırırsan karşıya geçmenin başka yolu yok." },
         { "type": "narration", "text": "Rampaya adım atarken biri kolunu tutuyor. Elli yaşlarında bir adam; yağmurluğu sırılsıklam, gözü sürekli arkasında." },
-        { "type": "line", "speaker": "kenan", "emotion": "tedirgin", "text": "Defne Hanım, değil mi? Yazılarınızı okuyorum. Bunu sizden başkasına veremem." },
+        { "type": "line", "speaker": "kenan", "emotion": "tedirgin", "text": "Siz {ad} olmalısınız. Yazılarınızı okuyorum. Bunu sizden başkasına veremem." },
         { "type": "narration", "text": "Göğsüne bastırdığı sarı zarfı sana uzatıyor. Üzerinde tek kelime yok." }
       ],
       "interaction": {
@@ -218,8 +218,8 @@
       "time": "23.55",
       "tension": 4,
       "beats": [
-        { "type": "narration", "text": "Telefonun titriyor. Ekranda Sibel'in adı. Gece yarısına beş kala aramaz; aradıysa bir şey biliyordur. Açıyorsun." },
-        { "type": "line", "speaker": "sibel", "emotion": "gergin", "text": "Defne, neredesin? Halit Bey'in ofisinden evrak çıkmış diyorlar. Sana ulaşmaya çalışan oldu mu?" },
+        { "type": "narration", "text": "Telefonun titriyor. Bir an {yakin} sanıyorsun; değil. Ekranda Sibel'in adı. Gece yarısına beş kala aramaz; aradıysa bir şey biliyordur. Açıyorsun." },
+        { "type": "line", "speaker": "sibel", "emotion": "gergin", "text": "{ad}, neredesin? Halit Bey'in ofisinden evrak çıkmış diyorlar. Sana ulaşmaya çalışan oldu mu?" },
         { "type": "narration", "text": "Kenan başını iki yana sallıyor. Hattın öbür ucunda Sibel bekliyor." }
       ],
       "interaction": {
@@ -299,6 +299,7 @@
             "examples": ["Korkuyorum ama susarsam aynaya bakamam.", "Bilmiyorum. Doğru olanı yapmak istiyorum, o kadar."],
             "effects": [{ "type": "add", "var": "guven", "by": 2 }],
             "outcome": [{ "type": "line", "speaker": "kenan", "text": "Korkan insan dikkatli olur. Bu işime gelir." }],
+            "remember": "Kenan bu cevabı unutmayacak.",
             "next": "n05_takip",
             "transition": "cut"
           },
@@ -365,7 +366,7 @@
             "text": "Tarık'ın karşısına dikil, kim olduğunu yüksek sesle sor.",
             "effects": [{ "type": "add", "var": "cesaret", "by": 2 }],
             "outcome": [
-              { "type": "line", "speaker": "tarik", "text": "Yanlış kişiyle yolculuk ediyorsunuz Defne Hanım." },
+              { "type": "line", "speaker": "tarik", "text": "Yanlış kişiyle yolculuk ediyorsunuz, {ad}." },
               { "type": "narration", "fx": "pulse", "text": "Salondaki üç beş yolcu başını kaldırıyor. Tarık bir adım geri çekiliyor ama gözünü Kenan'dan ayırmıyor." }
             ],
             "next": { "cases": [{ "when": { "type": "flag", "flag": "sibele_soyledi" }, "to": "n06_baskin" }], "else": "n06_yanasma" },
@@ -437,6 +438,7 @@
       "id": "n07_karar",
       "title": "Rampa",
       "summary": "Son karar: haberi şimdi yayımlamak ya da Kenan'a iki gün vermek.",
+      "quotes": ["n04_guven"],
       "act": 3,
       "location": "karakoy",
       "time": "00.21",
@@ -444,6 +446,7 @@
       "beats": [
         { "type": "narration", "text": "Rampa iniyor. Telefonun elinde. Haberin taslağı üç cümle, gönder tuşu bir parmak uzağında." },
         { "type": "line", "speaker": "kenan", "text": "Şimdi yayımlarsanız yarın sabah hepsini yalanlarlar, belgelere de sahte derler. Bana iki gün verin. Bankadaki arkadaşım asıllarını getirecek." },
+        { "type": "line", "speaker": "kenan", "text": "Alt salonda bana {soz.n04_guven|bir şey} demiştiniz. Bakalım arkasında duracak mısınız?" },
         { "type": "narration", "text": "İki gün. Tarık'ın sizi bu iskeleden çıkarıp çıkarmayacağı bile belli değil." }
       ],
       "interaction": {
@@ -463,6 +466,7 @@
             "id": "bekle",
             "text": "Yayını beklet; önce Kenan'ı bu iskeleden çıkar.",
             "effects": [{ "type": "add", "var": "guven", "by": 1 }],
+            "remember": "Kenan bu iki günü unutmayacak.",
             "next": { "cases": [{ "when": { "type": "var", "var": "guven", "op": "gte", "value": 4 }, "to": "e_ortak" }], "else": "e_kayip" },
             "transition": "fade"
           }
@@ -479,6 +483,7 @@
       "beats": [
         { "type": "narration", "text": "00.23'te gönder tuşuna basıyorsun. Sabaha kadar haber dört yüz bin kez okunuyor." },
         { "type": "narration", "text": "Öğlen Halit Aras yalanlıyor. Akşam savcılık dosyayı istiyor. Gazetedeki masan boşaltılmış; kartın turnikede ötmüyor." },
+        { "type": "narration", "text": "Telefon sabaha kadar susmuyor. Arayanlardan yalnızca birini açıyorsun: {yakin}." },
         { "type": "narration", "text": "İşin yok. Ama adın var." }
       ]
     },
@@ -593,5 +598,11 @@
       "unlock": { "type": "visited", "node": "n05_takip" },
       "text": "Aras Holding'in güvenlik müdürü. Gri paltosunu ve kibarlığını hiç çıkarmaz."
     }
-  ]
+  ],
+  "personal": {
+    "slots": [
+      { "id": "ad", "label": "Adın", "prompt": "Hikâyede adın ne olsun?", "default": "Defne", "maxLength": 16 },
+      { "id": "yakin", "label": "Yakının", "prompt": "Zor bir gecede ilk aradığın kişinin adı ne?", "default": "Ece", "maxLength": 20 }
+    ]
+  }
 }

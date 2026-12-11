@@ -1,7 +1,7 @@
 import type { CodexEntry, Game } from "@oyun/schema";
 import type { AudioSettings, VoiceMode } from "../audio/audio";
 
-/** Codex and settings panels (the map lives in map.ts). Plain HTML strings. */
+/** Codex, memory and settings panels (the map lives in map.ts). Plain HTML strings. */
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -52,6 +52,17 @@ export function renderCodex(
   }
   if (parts.length === 0) parts.push(`<p class="empty">Henüz bir şey kaydedilmedi. Hikâye ilerledikçe burası dolacak.</p>`);
   return parts.join("");
+}
+
+/** "Hatırlananlar": the remember notices of this playthrough, newest first. */
+export function renderMemories(items: readonly { scene: string; text: string }[]): string {
+  if (items.length === 0) {
+    return `<p class="empty">Henüz hatırlanan bir şey yok. Önemli kararların burada birikecek.</p>`;
+  }
+  return `<section class="sheet-section"><ul class="entries">${[...items]
+    .reverse()
+    .map((m) => `<li><b>${esc(m.text)}</b>${esc(m.scene)}</li>`)
+    .join("")}</ul></section>`;
 }
 
 export type TextSpeed = "slow" | "normal" | "fast" | "instant";

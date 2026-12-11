@@ -12,7 +12,8 @@ import {
   resolveSet,
 } from "../src/logic/defaults";
 import { matchIntent, similarity, wordScore } from "../src/logic/intent";
-import { fallbackSummary } from "../src/logic/summary";
+import { fallbackProfile, fallbackSummary, readSummary } from "../src/logic/summary";
+import type { SummaryRequest } from "../src/logic/summary";
 
 const game = Game.parse(JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")));
 const loc = (id: string) => game.world.locations.find((l) => l.id === id)!;
@@ -146,5 +147,44 @@ describe("summary fallback", () => {
   it("copes with a path without choices", () => {
     const text = fallbackSummary({ title: "T", path: [{ node: "a", title: "A", choice: null }], ending: { id: "a", title: "A" }, variables: [] });
     expect(text).toContain("“A” sonuyla");
+  });
+});
+
+describe("player profile", () => {
+  const base: SummaryRequest = {
+    title: "Son Sefer",
+    path: [
+      { node: "n01", title: "Son vapur", choice: "Zarfı al, soru sorma." },
+      { node: "n04", title: "Neden siz?", choice: "Korkuyorum ama susamam" },
+      { node: "e_ortak", title: "İki gün", choice: null },
+    ],
+    ending: { id: "e_ortak", title: "İki gün" },
+    variables: [
+      { id: "guven", label: "Güven", value: 5, min: 0, max: 5 },
+      { id: "cesaret", label: "Cesaret", value: 1, min: 0, max: 5 },
+    ],
+  };
+
+  it("names the strongest and the weakest value and gives exactly three lines", () => {
+    const profile = fallbackProfile(base);
+    expect(profile.baslik).toBe("Güven önde, cesaret geride");
+    expect(profile.cizgiler).toEqual(["Güven doruktaydı.", "Cesaret dibe vurdu.", "2 karar verdin, 3 duraktan geçtin."]);
+  });
+
+  it("quotes the player's kept words and copes with no variables", () => {
+    const quoted = fallbackProfile({ ...base, said: [{ node: "n04", title: "Neden siz?", text: "Korkuyorum ama susamam" }] });
+    expect(quoted.cizgiler[2]).toBe("Kendi sözünle konuştun: “Korkuyorum ama susamam”");
+    const bare = fallbackProfile({ ...base, variables: [] });
+    expect(bare.baslik).toBe("Kendi yolunu çizen");
+    expect(bare.cizgiler).toHaveLength(3);
+  });
+
+  it("accepts the summarizer's profile only when it is complete", () => {
+    expect(readSummary({ text: " Özet. ", profil: { baslik: "Merhametli ama tedbirsiz", cizgiler: ["a", "b", "c"] } })).toEqual({
+      text: "Özet.",
+      profil: { baslik: "Merhametli ama tedbirsiz", cizgiler: ["a", "b", "c"] },
+    });
+    expect(readSummary({ text: "Özet.", profil: { baslik: "X", cizgiler: ["a"] } })).toEqual({ text: "Özet.", profil: undefined });
+    expect(readSummary(null)).toEqual({});
   });
 });

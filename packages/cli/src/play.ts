@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { buildIndex, codexFor, epiloguesFor, Session } from "@oyun/engine";
+import { buildIndex, Session } from "@oyun/engine";
 import type { View } from "@oyun/engine";
 import { runKK3 } from "@oyun/gates";
 import type { Beat, Game } from "@oyun/schema";
@@ -21,7 +21,6 @@ if (!checked.game) {
 }
 
 const game: Game = checked.game;
-const session = new Session(buildIndex(game));
 const names = new Map(game.world.characters.map((c) => [c.id, c.name]));
 const locations = new Map(game.world.locations.map((l) => [l.id, l.name]));
 
@@ -41,7 +40,16 @@ const printBeats = (beats: readonly Beat[]) => {
 
 console.log(`\n${game.meta.title.toUpperCase()}\n${game.meta.tagline}`);
 
+// Start-screen slots; an empty answer keeps the default.
+const slotValues: Record<string, string> = {};
+for (const slot of game.personal?.slots ?? []) {
+  const answer = await ask(`\n${slot.prompt} (boş: ${slot.default}) > `);
+  if (answer) slotValues[slot.id] = answer;
+}
+const session = new Session(buildIndex(game), slotValues);
+
 let shown: string | null = null;
+let matched = false;
 for (;;) {
   const current = session.view();
   const node = current.node;
@@ -56,7 +64,7 @@ for (;;) {
 
   if (current.ending?.kind === "main") {
     console.log(`\nSON: ${node.title}`);
-    for (const card of epiloguesFor(session.index, session.state)) console.log(`\n  [${card.title}] ${card.text}`);
+    for (const card of session.epilogues()) console.log(`\n  [${card.title}] ${card.text}`);
     console.log(`\n${describeState()}`);
     break;
   }
@@ -88,7 +96,7 @@ for (;;) {
     continue;
   }
   if (answer === "k") {
-    for (const entry of codexFor(session.index, session.state)) console.log(`  [${entry.title}] ${entry.text}`);
+    for (const entry of session.codex()) console.log(`  [${entry.title}] ${entry.text}`);
     continue;
   }
   if (answer === "d") {
@@ -101,13 +109,16 @@ for (;;) {
     console.log("Geçersiz seçim.");
     continue;
   }
-  const step = session.choose(choiceId);
+  // The terminal has no interpreter; a text that matched an intent stands in for an accepted one.
+  const said = current.mode === "freeText" && answer && matched ? answer : undefined;
+  const step = session.choose(choiceId, said);
   printBeats(step.outcome);
   if (step.remember) console.log(`\n  » ${step.remember}`);
 }
 process.exit(0);
 
 function pick(current: View, listed: View["choices"], answer: string): string | undefined {
+  matched = false;
   if (current.mode === "freeText") return answer ? matchIntent(answer) : current.freeText?.fallback;
   if (answer === "") return current.timer?.onTimeout ?? (listed.length === 1 ? listed[0]!.id : undefined);
   const choice = listed[Number(answer) - 1];
@@ -126,6 +137,7 @@ function matchIntent(text: string): string {
     const score = [...typed].filter((w) => known.has(w)).length;
     if (score > best.score) best = { id: intent.id, score };
   }
+  matched = best.score > 0;
   console.log(`(eşleşen niyet: ${best.id})`);
   return best.id;
 }

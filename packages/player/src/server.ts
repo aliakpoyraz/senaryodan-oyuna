@@ -15,7 +15,8 @@ import { renderUnicodeCompact } from "uqr";
 
 export interface PlayerApi {
   interpret(body: unknown): Promise<{ intent: string | null }>;
-  summarize(body: unknown): Promise<{ text: string }>;
+  /** The ozet agent: summary text and a profile (`baslik`, three `cizgiler`) for the share card. */
+  summarize(body: unknown): Promise<{ text: string; profil?: { baslik: string; cizgiler: string[] } }>;
 }
 
 export interface ServerOptions {

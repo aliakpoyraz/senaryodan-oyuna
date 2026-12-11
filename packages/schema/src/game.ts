@@ -322,6 +322,11 @@ const nodeCommon = {
   onEnter: z.array(Effect).optional(),
   visual: VisualPlan.optional(),
   audio: AudioPlan.optional(),
+  /**
+   * Free-text nodes whose answer this node's text quotes back with
+   * `{soz.<node>|fallback}`. Set by the structure stage; the writer fulfils it.
+   */
+  quotes: z.array(Id).optional(),
 };
 
 export const SceneNode = z.strictObject({
@@ -425,6 +430,26 @@ export const CodexEntry = z.strictObject({
 });
 export type CodexEntry = z.infer<typeof CodexEntry>;
 
+/**
+ * A value the player gives on the start screen (their name, someone close to
+ * them). Text refers to it as `{id}`, in bare form only. Values are presentation:
+ * they never enter conditions or the state key, so KK 2 is unaffected.
+ */
+export const Slot = z.strictObject({
+  id: Id,
+  /** Short name of the value, e.g. "Adın". */
+  label: Text,
+  /** The question on the start screen. */
+  prompt: Text,
+  /** Used when the player leaves the field empty. */
+  default: Text,
+  maxLength: z.int().min(1).max(80),
+});
+export type Slot = z.infer<typeof Slot>;
+
+export const Personal = z.strictObject({ slots: z.array(Slot).min(1).max(6) });
+export type Personal = z.infer<typeof Personal>;
+
 export const Meta = z.strictObject({
   id: Id,
   title: Text,
@@ -456,6 +481,7 @@ export const Game = z.strictObject({
   nodes: z.array(GameNode).min(2),
   epilogues: z.array(Epilogue).optional(),
   codex: z.array(CodexEntry).optional(),
+  personal: Personal.optional(),
   assets: z.record(AssetId, Asset).optional(),
 });
 export type Game = z.infer<typeof Game>;

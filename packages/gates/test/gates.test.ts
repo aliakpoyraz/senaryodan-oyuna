@@ -107,6 +107,90 @@ describe("KK 3 rejects", () => {
   });
 });
 
+describe("KK 3 personal text", () => {
+  it("an undefined placeholder, a suffix and a malformed one", () => {
+    const report = runKK3(
+      sample((g) => {
+        scene(g, "n06_baskin").beats[0]!.text = "{isim} iskeleye bakıyor.";
+        scene(g, "n06_baskin").beats[1]!.text = "{ad|in} sesi titriyor.";
+        scene(g, "n06_baskin").beats[4]!.text = "{Ad} halatı tutuyor.";
+      }),
+    );
+    expect(codes(report)).toEqual(["PLACEHOLDER_UNKNOWN", "PLACEHOLDER_SUFFIX", "PLACEHOLDER_BAD"]);
+    expect(report.findings[0]!.path).toBe("nodes[n06_baskin].beats[0].text");
+  });
+
+  it("a default longer than its limit", () => {
+    const report = runKK3(
+      sample((g) => {
+        g.personal!.slots[0]!.maxLength = 3;
+      }),
+    );
+    expect(codes(report)).toEqual(["SLOT_DEFAULT_LONG"]);
+  });
+
+  it("a voiced beat that says the player's name", () => {
+    const report = runKK3(
+      sample((g) => {
+        scene(g, "n01_iskele").beats[2]!.voice = "ses/n01_2";
+      }),
+    );
+    expect(codes(report)).toEqual(["PLACEHOLDER_VOICE"]);
+  });
+
+  it("an echo of a scene that takes no free text, and one without a fallback", () => {
+    const report = runKK3(
+      sample((g) => {
+        scene(g, "n06_baskin").beats[0]!.text = "Aklında {soz.n03_telefon|bir ses} var.";
+        scene(g, "n06_yanasma").beats[0]!.text = "{soz.n04_guven} Karaköy boş.";
+      }),
+    );
+    expect(codes(report)).toEqual(["ECHO_TARGET", "ECHO_FALLBACK"]);
+  });
+
+  it("a quote the structure asked for but the writer left out", () => {
+    const report = runKK3(
+      sample((g) => {
+        const beats = scene(g, "n07_karar").beats;
+        scene(g, "n07_karar").beats = beats.filter((b) => !b.text.includes("{soz."));
+      }),
+    );
+    expect(codes(report)).toEqual(["QUOTE_MISSING", "ECHO_UNUSED"]);
+    expect(report.findings[0]!.node).toBe("n07_karar");
+  });
+
+  it("in a skeleton, a free-text answer no node quotes", () => {
+    const report = runKK3(
+      sample((g) => {
+        delete scene(g, "n07_karar").quotes;
+      }),
+      { skeleton: true },
+    );
+    expect(codes(report)).toEqual(["QUOTE_NONE"]);
+  });
+
+  it("an act without a remember notice, sent to a scene that can carry one", () => {
+    const report = runKK3(
+      sample((g) => {
+        delete option(g, "n07_karar", "bekle").remember;
+      }),
+    );
+    expect(codes(report)).toEqual(["REMEMBER_ACT"]);
+    expect(report.findings[0]).toMatchObject({ severity: "error", node: "n07_karar" });
+  });
+
+  it("only warns when an act has nowhere to put one", () => {
+    const report = runKK3(
+      sample((g) => {
+        for (const id of ["n06_baskin", "n06_yanasma"]) scene(g, id).act = 3;
+        scene(g, "n07_karar").act = 2;
+      }),
+    );
+    expect(report.findings).toMatchObject([{ code: "REMEMBER_ACT", severity: "warn" }]);
+    expect(report.passed).toBe(true);
+  });
+});
+
 describe("KK 2 rejects", () => {
   it("a dead end, with the choices that lead there", () => {
     const report = runKK2(
