@@ -1,0 +1,1727 @@
+<title>Barsız Altyazı Prototipi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout: the game screen is the page; the controls sit under it like a director's slate. */
+:root {
+  --bg: #0d0e11;
+  --fg: #e9e6df;
+  --dim: #9b978e;
+  --faint: #66635c;
+  --line: rgba(233, 230, 223, 0.12);
+  --chip: #1a1b1f;
+  --f-ui: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --f-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+  display: grid;
+  gap: 20px;
+}
+
+.intro {
+  display: grid;
+  gap: 6px;
+  max-width: 78ch;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--dim);
+}
+
+.intro kbd {
+  font-family: var(--f-code);
+  font-size: 12px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------ device */
+
+.device {
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  container: stage / inline-size;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: min(100%, calc(62vh * 1.6));
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  background: var(--ui-ink);
+  color: var(--ui-paper);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.device[data-device="phone"] .stage {
+  width: min(100%, 390px, calc(72vh * 390 / 844));
+  aspect-ratio: 390 / 844;
+  border-radius: 34px;
+  box-shadow: 0 0 0 8px #1b1c20, 0 0 0 9px #2a2b30;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: filter 700ms var(--ease), transform 1400ms var(--ease);
+}
+
+.stage[data-open] .frame {
+  filter: brightness(0.92);
+}
+
+.vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* textures */
+.tex,
+.tex::before,
+.tex::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tex::before,
+.tex::after {
+  content: "";
+}
+
+.tex::after {
+  inset: -50%;
+  background-image: var(--noise);
+  opacity: 0;
+  animation: grain 0.9s steps(4) infinite;
+}
+
+.stage[data-texture="gren"] .tex::after { opacity: 0.07; }
+
+.stage[data-texture="tarama"] .tex::before {
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.34) 0 1px, transparent 1px 3px);
+  opacity: 0.6;
+}
+.stage[data-texture="tarama"] .tex::after { opacity: 0.09; }
+
+.stage[data-texture="kagit"] .tex::before {
+  background: radial-gradient(ellipse 100% 80% at 50% 40%, transparent 50%, rgba(58, 30, 12, 0.42) 100%);
+}
+.stage[data-texture="kagit"] .tex::after {
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ------------------------------------------------------------ theme tokens */
+
+.stage {
+  --ui-ink: #07090d;
+  --ui-paper: #ece6da;
+  --ui-accent: #f0b35a;
+  --ui-dim: color-mix(in srgb, var(--ui-paper) 64%, transparent);
+  --ui-faint: color-mix(in srgb, var(--ui-paper) 40%, transparent);
+  --ui-rule: color-mix(in srgb, var(--ui-paper) 16%, transparent);
+  --alarm: #e2553e;
+}
+
+.stage[data-type="klasik"] {
+  --f-text: "Literata", "Iowan Old Style", Georgia, serif;
+  --f-label: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.stage[data-type="daktilo"] {
+  --f-text: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --f-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+.stage[data-type="roman"] {
+  --f-text: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-label: "Instrument Sans", system-ui, sans-serif;
+}
+
+/* caption styles: size, measure, label treatment, dialogue mark */
+.stage[data-caption="sinema"] {
+  --cap-size: clamp(16px, 1.9cqi, 28px);
+  --cap-lh: 1.42;
+  --col: 50ch;
+  --label-size: clamp(10px, 0.78cqi, 12px);
+  --label-track: 0.16em;
+  --label-case: uppercase;
+  --dlg-style: italic;
+  --dlg-mark: "— ";
+  --gap: 0.42em;
+}
+.stage[data-caption="kayit"] {
+  --cap-size: clamp(14px, 1.5cqi, 22px);
+  --cap-lh: 1.55;
+  --col: 60ch;
+  --label-size: clamp(10px, 0.8cqi, 12px);
+  --label-track: 0.12em;
+  --label-case: uppercase;
+  --dlg-style: normal;
+  --dlg-mark: "";
+  --gap: 0.5em;
+}
+.stage[data-caption="anlati"] {
+  --cap-size: clamp(17px, 2.05cqi, 30px);
+  --cap-lh: 1.38;
+  --col: 52ch;
+  --label-size: clamp(11px, 0.85cqi, 13px);
+  --label-track: 0.02em;
+  --label-case: none;
+  --dlg-style: italic;
+  --dlg-mark: "";
+  --gap: 0.38em;
+}
+
+/* alignment comes from the shot (captionAlign) */
+.stage[data-align="sol"] { --cap-align: left; --cap-justify: flex-start; }
+.stage[data-align="orta"] { --cap-align: center; --cap-justify: center; }
+.stage[data-align="sag"] { --cap-align: right; --cap-justify: flex-end; }
+.stage[data-caption="anlati"][data-align="orta"] { --cap-align: left; --cap-justify: flex-start; }
+
+
+/* ------------------------------------------------------------ HUD */
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: max(10px, 1.5cqi) max(14px, 2.6cqi) max(28px, 5cqi);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ui-ink) 64%, transparent), transparent);
+  cursor: default;
+}
+
+.slate {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+  font-family: var(--f-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--ui-dim);
+  white-space: nowrap;
+}
+
+.slate b {
+  font-weight: 500;
+  color: var(--ui-paper);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slate i {
+  font-style: normal;
+  color: var(--ui-accent);
+}
+
+.tools {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tool {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ui-dim);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tool:hover { color: var(--ui-paper); }
+
+#auto-tool[aria-pressed="true"] { color: var(--ui-paper); }
+#auto-tool[aria-pressed="true"] .i-play,
+#auto-tool[aria-pressed="false"] .i-pause { display: none; }
+
+.tool svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ scrim + reel */
+
+.scrim {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: var(--scrim, 36%);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--ui-ink) 94%, transparent) 0%,
+    color-mix(in srgb, var(--ui-ink) 80%, transparent) 36%,
+    color-mix(in srgb, var(--ui-ink) 34%, transparent) 72%,
+    transparent 100%
+  );
+  transition: height 650ms var(--ease);
+}
+
+.reel {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  padding: 0 max(16px, 4cqi) max(18px, 3.4cqi);
+}
+
+.col {
+  position: relative;
+  width: min(100%, var(--col));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  font-family: var(--f-text);
+  font-size: var(--cap-size);
+  line-height: var(--cap-lh);
+}
+
+.stage[data-align="sol"] .col { margin-right: auto; }
+.stage[data-align="orta"] .col { margin-inline: auto; }
+.stage[data-align="sag"] .col { margin-left: auto; }
+
+.who {
+  margin: 0;
+  display: flex;
+  gap: 0.8em;
+  align-items: baseline;
+  justify-content: var(--cap-justify);
+  font-family: var(--f-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  line-height: 1.3;
+}
+
+.who-name {
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+
+.who-mood { color: var(--ui-faint); }
+
+.line {
+  margin: 0;
+  text-align: var(--cap-align);
+  text-wrap: pretty;
+}
+
+.line.is-dialogue { font-style: var(--dlg-style); }
+
+.line.is-dialogue::before {
+  content: var(--dlg-mark);
+  color: var(--ui-accent);
+  font-style: normal;
+}
+
+.line.is-outcome { color: var(--ui-dim); }
+
+.stage[data-caption="sinema"] .line {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 22px rgba(0, 0, 0, 0.5);
+}
+
+.measure {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.caret {
+  display: inline-block;
+  margin-left: 0.12em;
+  color: var(--ui-accent);
+  font-style: normal;
+  animation: blink 1.1s steps(2) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.w {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(2px);
+  animation: word 560ms var(--ease) forwards;
+  animation-delay: calc(var(--k) * 42ms);
+}
+
+.line.is-done .w {
+  animation: none;
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+@keyframes word { to { opacity: 1; filter: blur(0); transform: none; } }
+
+.fade { animation: fade 520ms var(--ease); }
+@keyframes fade { from { opacity: 0; } }
+
+.foot {
+  display: flex;
+  justify-content: var(--cap-justify);
+  align-items: center;
+  gap: 12px;
+  min-height: 1.3em;
+  font-family: var(--f-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--ui-faint);
+  line-height: 1.3;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ui-faint);
+}
+
+.dots span.on { background: var(--ui-paper); }
+
+/* auto advance: a hairline fills while the line is held, a tap skips it */
+.hold {
+  position: relative;
+  width: 2.6em;
+  height: 1px;
+  background: var(--ui-rule);
+  overflow: hidden;
+}
+
+.hold i {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-dim);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.hold.run i { animation: hold var(--hold, 3s) linear forwards; }
+
+@keyframes hold { to { transform: scaleX(1); } }
+
+.stage:not([data-auto]) .hold,
+.stage[data-auto] .hint { display: none; }
+
+.stage[data-caption="kayit"] .dots span { border-radius: 0; width: 8px; height: 2px; }
+
+/* ------------------------------------------------------------ choice moment */
+/* The image stays sharp. The subtitle turns into the question and the options
+   open under it as boxes made from an object in the story (meta.ui.box). */
+
+.ask { margin: 0; }
+
+.stage[data-caption="anlati"] .ask:not(.is-dialogue) { font-style: italic; }
+
+.stage[data-open][data-pick="yan"] .col { width: min(100%, 86cqi); }
+
+.opts {
+  list-style: none;
+  margin: 0.55em 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px 18px;
+  font-size: 0.86em;
+}
+
+.stage[data-pick="yan"] .opts { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.stage[data-pick="alt"] .opts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(100%, 32em);
+  align-self: var(--cap-justify);
+}
+
+.opts li {
+  display: flex;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: rise 480ms var(--ease) forwards;
+  animation-delay: calc(var(--i) * 90ms + 220ms);
+}
+
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+.box {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 0.4em;
+  padding: 0.7em 0.95em 0.9em;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 280ms var(--ease), box-shadow 280ms, filter 280ms, opacity 360ms, background-color 280ms;
+}
+
+.box.is-active { transform: translateY(-4px) rotate(0deg); }
+
+.box:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 4px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  min-height: 1.6em;
+}
+
+.key {
+  font-family: var(--f-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.txt { display: block; }
+.spot { opacity: 0.62; }
+.opt.is-exit .txt::before { content: "→ "; }
+
+.opts.has-pick .box:not(.is-picked) {
+  opacity: 0;
+  transform: translateY(14px) rotate(var(--tilt, 0deg));
+}
+
+/* ---- kart: the plain box for games without a theme */
+.stage[data-box="kart"] .box {
+  background: color-mix(in srgb, var(--ui-ink) 74%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--ui-rule);
+  border-radius: 6px;
+  color: var(--ui-paper);
+  font-family: var(--f-text);
+  line-height: 1.38;
+}
+.stage[data-box="kart"] .key { color: var(--ui-faint); }
+.stage[data-box="kart"] .box.is-active { border-color: var(--ui-accent); }
+.stage[data-box="kart"] .box.is-active .key { color: var(--ui-accent); }
+
+/* ---- kaset: the label on the father's cassette, written by hand */
+.stage[data-box="kaset"] .box {
+  --label: #efe8d8;
+  --pen: #1f2c46;
+  --band: #b9533a;
+  --rule-blue: rgba(64, 104, 150, 0.26);
+  color: var(--pen);
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 1.36em;
+  font-weight: 500;
+  line-height: 1.12;
+  padding: 0.55em 0.8em 0.6em;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--band), var(--band)) 0 0 / 100% 6px no-repeat,
+    linear-gradient(#2d5f86, #2d5f86) 0 8px / 100% 2px no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.12em - 1px), var(--rule-blue) calc(1.12em - 1px) 1.12em) 0 0.3em / 100% 100% no-repeat,
+    var(--label);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 10px 22px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.stage[data-box="kaset"] .head { min-height: 1.3em; }
+.stage[data-box="kaset"] .key {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--pen);
+}
+.stage[data-box="kaset"] .reels { width: 3.2em; height: 1.05em; flex-shrink: 0; overflow: visible; }
+.stage[data-box="kaset"] .reels rect,
+.stage[data-box="kaset"] .reels circle,
+.stage[data-box="kaset"] .reels path { fill: none; stroke: var(--pen); stroke-width: 1.3; }
+.stage[data-box="kaset"] .reel { transform-box: fill-box; transform-origin: center; }
+.stage[data-box="kaset"] .box.is-active {
+  --band: #d9623f;
+  box-shadow: 0 0 0 2px var(--ui-accent), 0 16px 30px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.stage[data-box="kaset"] .box.is-active .reel { animation: spin 1.8s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- telsiz: the phosphor screen of the radio room */
+.stage[data-box="telsiz"] .box {
+  --ph: #a6f0c0;
+  color: var(--ph);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.94em;
+  line-height: 1.45;
+  border-radius: 10px;
+  background: radial-gradient(ellipse 120% 100% at 50% 35%, #0f2b1e, #051109 82%);
+  text-shadow: 0 0 6px rgba(120, 230, 160, 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgba(166, 240, 192, 0.16),
+    inset 0 0 26px rgba(0, 0, 0, 0.85),
+    0 0 0 4px #191c1b,
+    0 0 0 5px #2d3230,
+    0 12px 26px rgba(0, 0, 0, 0.55);
+}
+.stage[data-box="telsiz"] .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+}
+.stage[data-box="telsiz"] .head {
+  padding-bottom: 0.35em;
+  border-bottom: 1px dashed rgba(166, 240, 192, 0.3);
+}
+.stage[data-box="telsiz"] .key { font-family: inherit; font-size: 11px; color: var(--ph); opacity: 0.75; }
+.stage[data-box="telsiz"] .bars { width: 1.1em; height: 0.85em; flex-shrink: 0; fill: var(--ph); }
+.stage[data-box="telsiz"] .bars rect { opacity: 0.25; }
+.stage[data-box="telsiz"] .bars rect:first-child { opacity: 1; }
+.stage[data-box="telsiz"] .box.is-active {
+  background: radial-gradient(ellipse 120% 100% at 50% 35%, #15402b, #07180e 82%);
+  text-shadow: 0 0 9px rgba(140, 245, 180, 0.75);
+}
+.stage[data-box="telsiz"] .box.is-active .bars rect { animation: signal 1.2s steps(1) infinite; }
+.stage[data-box="telsiz"] .box.is-active .bars rect:nth-child(2) { animation-delay: 0.15s; }
+.stage[data-box="telsiz"] .box.is-active .bars rect:nth-child(3) { animation-delay: 0.3s; }
+.stage[data-box="telsiz"] .box.is-active .bars rect:nth-child(4) { animation-delay: 0.45s; }
+.stage[data-box="telsiz"] .box.is-active .txt::after {
+  content: "▍";
+  margin-left: 0.15em;
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes signal { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.25; } }
+
+/* ---- harita: a torn piece of the hide-and-seek map, squared notebook paper, taped to the wall */
+.stage[data-box="harita"] .box {
+  --sheet: #f4efe2;
+  --pencil: #2f2d2a;
+  --grid: rgba(74, 112, 160, 0.2);
+  color: var(--pencil);
+  font-family: var(--f-text);
+  font-size: 1.02em;
+  line-height: 1.3;
+  padding: 0.85em 1em 1.25em;
+  background: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.stage[data-box="harita"] .box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 14px 14px,
+    radial-gradient(ellipse 140% 120% at 30% 20%, var(--sheet) 60%, #e5dcc6 100%);
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 7px), 96% calc(100% - 2px), 91% calc(100% - 8px), 85% 100%, 79% calc(100% - 6px),
+    72% calc(100% - 1px), 66% calc(100% - 7px), 59% calc(100% - 2px), 53% calc(100% - 8px), 46% 100%, 40% calc(100% - 6px),
+    33% calc(100% - 1px), 27% calc(100% - 7px), 20% calc(100% - 2px), 14% calc(100% - 8px), 8% 100%, 3% calc(100% - 5px), 0 calc(100% - 2px)
+  );
+}
+.stage[data-box="harita"] .box::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 58px;
+  height: 17px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(236, 226, 192, 0.62);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+.stage[data-box="harita"] .key {
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--pencil);
+  border-radius: 50% 46% 52% 48%;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--pencil);
+  transition: background-color 280ms, color 280ms;
+}
+.stage[data-box="harita"] .box.is-active {
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.stage[data-box="harita"] .box.is-active .key {
+  background: var(--ui-accent);
+  border-color: #23496a;
+  color: #10263a;
+}
+.stage[data-box="harita"] .box.is-active .txt {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ui-accent) 80%, #23496a);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---- oyun: a panel from Tuz Kalesi, the game Berk plays */
+.stage[data-box="oyun"] .box {
+  --edge: color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  color: #e6eef7;
+  font-family: "Chakra Petch", "Instrument Sans", sans-serif;
+  font-weight: 500;
+  font-size: 0.98em;
+  line-height: 1.3;
+  background:
+    linear-gradient(135deg, var(--edge) 0 9px, transparent 9px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgba(22, 38, 58, 0.9), rgba(8, 15, 25, 0.94));
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 -18px 30px rgba(0, 0, 0, 0.35);
+}
+.stage[data-box="oyun"] .key {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  min-width: 1.9em;
+  padding: 0.3em 0.45em;
+  text-align: center;
+  color: var(--ui-accent);
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: rgba(143, 192, 232, 0.08);
+}
+.stage[data-box="oyun"] .tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ui-accent) 70%, transparent);
+}
+.stage[data-box="oyun"] .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(190, 225, 255, 0.16) 50%, transparent 70%) -120% 0 / 60% 100% no-repeat;
+}
+.stage[data-box="oyun"] .box.is-active {
+  --edge: var(--ui-accent);
+  background:
+    linear-gradient(135deg, var(--edge) 0 9px, transparent 9px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgba(34, 58, 88, 0.94), rgba(10, 20, 34, 0.96));
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 26px rgba(143, 192, 232, 0.22);
+}
+.stage[data-box="oyun"] .box.is-active::after { animation: sweep 1.1s var(--ease) forwards; }
+.stage[data-box="oyun"] .box.is-active .key { background: var(--ui-accent); color: #0b1520; }
+
+@keyframes sweep { to { background-position: 220% 0; } }
+
+/* timer: a short wick under the question, burning from both ends to the middle */
+.fuse {
+  position: relative;
+  align-self: var(--cap-justify);
+  width: min(100%, 12em);
+  height: 2px;
+  margin-top: 0.1em;
+  background: var(--ui-rule);
+  overflow: hidden;
+  animation: rise 480ms var(--ease) 160ms backwards;
+}
+
+.fuse i {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-accent);
+  transform-origin: center;
+  animation: fuse var(--dur, 15s) linear forwards;
+}
+
+.fuse.is-late i { background: var(--alarm); }
+
+@keyframes fuse { to { transform: scaleX(0); } }
+
+/* free text: the same object, with a line to write on */
+.free {
+  width: min(100%, 30em);
+  align-self: var(--cap-justify);
+  cursor: default;
+  margin-top: 0.55em;
+  font-size: 0.86em;
+  animation: rise 480ms var(--ease) 200ms backwards;
+}
+
+.stage[data-caption="anlati"] .free { align-self: flex-start; }
+
+.free .row {
+  display: flex;
+  align-items: end;
+  gap: 0.8em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.free input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3em 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font: inherit;
+  color: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.free input::placeholder { color: inherit; opacity: 0.45; }
+
+.free button {
+  min-height: 40px;
+  padding: 0 0 0 0.6em;
+  border: 0;
+  background: none;
+  font-family: var(--f-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stage[data-box="kart"] .free button { color: var(--ui-accent); }
+.stage[data-box="oyun"] .free button { color: var(--ui-accent); font-family: inherit; }
+
+/* phone: three caption lines, boxes stacked, no slate time */
+@container stage (max-width: 560px) {
+  .screen {
+    --label-size: 11px;
+    --col: 100%;
+  }
+  .stage[data-caption="sinema"] .screen { --cap-size: 17px; }
+  .stage[data-caption="kayit"] .screen { --cap-size: 15px; }
+  .stage[data-caption="anlati"] .screen { --cap-size: 19px; }
+  .hud { padding-top: 46px; }
+  .slate i,
+  .slate .act { display: none; }
+  .hint { display: none; }
+  .reel { padding-bottom: 30px; }
+  .stage[data-open][data-pick="yan"] .col { width: 100%; }
+  .stage[data-pick] .opts { grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
+  .box { min-height: 0; }
+}
+
+/* ------------------------------------------------------------ controls */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  padding-bottom: 4px;
+}
+
+.ctl {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ctl-l {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.seg button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 160ms, background 160ms, border-color 160ms;
+}
+
+.seg button:hover:not(:disabled) { color: var(--fg); border-color: rgba(233, 230, 223, 0.28); }
+
+.seg button[aria-pressed="true"] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.seg button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.seg button:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ contract */
+
+.contract {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.contract h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.contract p {
+  margin: 0 0 8px;
+  color: var(--dim);
+  font-size: 14px;
+  max-width: 62ch;
+}
+
+.contract code {
+  font-family: var(--f-code);
+  font-size: 12.5px;
+  color: var(--fg);
+}
+
+.contract pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--chip);
+  border-radius: 6px;
+  font-family: var(--f-code);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+.lists {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.lists div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.lists dt {
+  font-family: var(--f-code);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.lists dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--f-code);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.lists dd .on { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+.score {
+  font-family: var(--f-code);
+  font-size: 13px;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.score .ok { color: #8fd19e; }
+.score .bad { color: #e2553e; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tex::after { animation: none; }
+}
+</style>
+
+<main class="wrap" lang="tr">
+  <header class="intro">
+    <h1>Barsız altyazı, oyuna özgü tema</h1>
+    <p>Seçim anında soru altyazının yerine geçer, seçenekler altında hikâyeden bir nesne gibi kutular halinde açılır: bilgisayarda yan yana, telefonda alt alta. Yazılar kendiliğinden ilerler; dokunmak ya da <kbd>Boşluk</kbd> beklemeyi atlar, sağ üstteki ilk düğme durdurur. Kareler bugünkü Three.js çiziminden.</p>
+  </header>
+
+  <section class="controls" id="controls" aria-label="Deneme ayarları"></section>
+
+  <section class="device" id="device" data-device="wide" aria-label="Oyun ekranı">
+    <div class="stage" id="stage" data-align="orta">
+      <div class="screen">
+        <img class="frame" id="frame" alt="">
+        <div class="vig" aria-hidden="true"></div>
+        <div class="tex" aria-hidden="true"></div>
+        <div class="scrim" aria-hidden="true"></div>
+        <header class="hud">
+          <p class="slate" id="slate"></p>
+          <nav class="tools" aria-label="Oyun araçları">
+            <button type="button" class="tool" id="auto-tool" aria-pressed="true" aria-label="Otomatik ilerleme" title="Otomatik ilerleme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+            <button type="button" class="tool" aria-label="Son kararı geri al"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-4"/></svg></button>
+            <button type="button" class="tool" aria-label="Hikâye haritası"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M7.6 6.2 16.4 10.8M16.4 13.2 7.6 17.8"/></svg></button>
+            <button type="button" class="tool" aria-label="Kodeks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h7"/></svg></button>
+            <button type="button" class="tool" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+          </nav>
+        </header>
+        <section class="reel">
+          <div class="col" id="col" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="contract">
+    <div>
+      <h2>Görsel yönetmenin yazdığı</h2>
+      <p>Derlemede <code>meta.ui</code> olarak pakete girer; hiza her plan için ayrı yazılır.</p>
+      <pre id="json"></pre>
+    </div>
+    <div>
+      <h2>Seçebileceği değerler</h2>
+      <p>Ajan CSS yazmaz, bu listelerden seçer. Altı çizili olan bu oyunun seçimi. Seçim kutusu (<code>box</code>) hikâyedeki bir nesneden seçilir.</p>
+      <dl class="lists" id="lists"></dl>
+    </div>
+    <div>
+      <h2>Okunurluk kontrolü</h2>
+      <p><code>kitap kontrol</code> altyazı rengini karartmanın en koyu yeriyle karşılaştırır; 4,5:1 altı tema reddedilir.</p>
+      <p class="score" id="score"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const IMG = {
+    "kuzgun-bekci-evi": "{{IMG:kuzgun-bekci-evi}}",
+    "kuzgun-kayaliklar": "{{IMG:kuzgun-kayaliklar}}",
+    "pusula-firin": "{{IMG:pusula-firin}}",
+    "pusula-oda": "{{IMG:pusula-oda}}",
+  };
+
+  const DEFAULT_THEME = {
+    palette: { ink: "#07090d", paper: "#ece6da", accent: "#f0b35a" },
+    type: "klasik",
+    caption: "sinema",
+    reveal: "harf",
+    texture: "gren",
+    box: "kart",
+  };
+
+  const GAMES = {
+    kuzgun: {
+      title: "Kuzgun Burnu",
+      theme: {
+        palette: { ink: "#091015", paper: "#d8e0e2", accent: "#94d6ae" },
+        type: "daktilo",
+        caption: "kayit",
+        reveal: "harf",
+        texture: "tarama",
+        box: "kaset",
+      },
+      boxes: [["kaset", "Kaset etiketi"], ["telsiz", "Telsiz ekranı"]],
+      scenes: [
+        {
+          name: "Bekçi Evi",
+          img: "kuzgun-bekci-evi",
+          slate: ["Bekçi Evi", "sonbahar akşamı", "Perde I"],
+          align: "orta",
+          narration: { text: "Fırtına kasaba yolunu kapatınca arabayı bırakıp son yüz metreyi koşuyorsun. Bekçi evinin kapısı hâlâ eskisi gibi, omzunla itince açılıyor." },
+          dialogue: { speaker: "Sefer", mood: "babacan", text: "Kızım, benim, Sefer. Yolda arabanı gördüm, bu havada seni yalnız bırakır mıyım? Aç şu kapıyı, evladım." },
+          long: { text: "Başçavuş Sefer Taşkın. Kasabanın karakol komutanı, babanın otuz yıllık arkadaşı; cenaze günü omzuna elini koyan adam. 'Bir dakika!' diye sesleniyorsun. 'Üstüm başım su içinde, bir toparlanayım.' Neden böyle dediğini kendin de bilmiyorsun." },
+          choice: {
+            prompt: "Ev, babanın bıraktığı gibi değil. Sefer kapıda bekliyor; neye bakarsın?",
+            options: [
+              { spot: true, text: "Döküm soba" },
+              { spot: true, text: "Çatlak aile fotoğrafı" },
+              { spot: true, text: "Eşikteki çamurlu izler" },
+              { exit: true, text: "Kapıdaki Sefer'i içeri al, telsiz odasına in" },
+            ],
+          },
+        },
+        {
+          name: "Kuzgun Kayalıkları",
+          img: "kuzgun-kayaliklar",
+          slate: ["Kuzgun Kayalıkları", "karanlık basarken, fırtına", "Perde II"],
+          align: "orta",
+          narration: { text: "Kayalıklara inen patika kayganlaşmış. Rüzgâr parkanın kapüşonunu başından söküp alıyor. Aşağıda deniz kurşuni bir et gibi kabarıp çöküyor." },
+          dialogue: { speaker: "Kemal", mood: "fısıltı", text: "Yıldız kayalara bindi... Işığı bilerek söndürdüler yavrum. Bilerek." },
+          long: { text: "Sonra enkaz. Mavi-beyaz boyası soyulmuş, kayalara sıkışmış bir tekne gövdesi. Her dalgayla tahtaları inliyor, sanki hâlâ eve dönmeye çalışıyor." },
+          choice: {
+            prompt: "Dalgalar enkazı dövüyor; izler yağmurda siliniyor.",
+            options: [
+              { text: "Dalgaları göze alıp pruvaya tırman, künyedeki üç adı oku" },
+              { text: "Enkazı bırak, silinmeden çamurlu izleri sis düdüğüne kadar sür" },
+            ],
+          },
+        },
+      ],
+      timed: {
+        prompt: "Sefer elini uzatmış, bekliyor.",
+        seconds: 15,
+        onTimeout: 3,
+        options: [
+          { text: "'DOKUNMA' kâğıdını sök, feneri yak ve kaseti telsizden kasabaya çal" },
+          { text: "Babanı kurtarmak için kaseti Sefer'in avucuna bırak" },
+          { text: "Kaseti denize attığını söyle, Sefer'i eli boş kayalıklara gönder" },
+          { text: "Sefer'in karşısında donup kal" },
+        ],
+      },
+      free: {
+        ctx: { speaker: "Nermin", text: "Kuzgun Feneri, burası sahil istasyonu. Fener kapalı görünüyor. Kimsiniz? Tamam." },
+        prompt: null,
+        placeholder: "Ne söylüyorsun?",
+      },
+    },
+    pusula: {
+      title: "Pusula",
+      theme: {
+        palette: { ink: "#160e0a", paper: "#f4e7d6", accent: "#8fc0e8" },
+        type: "roman",
+        caption: "anlati",
+        reveal: "kelime",
+        texture: "kagit",
+        box: "harita",
+      },
+      boxes: [["harita", "Saklambaç haritası"], ["oyun", "Tuz Kalesi arayüzü"]],
+      scenes: [
+        {
+          name: "Feride'nin fırını",
+          img: "pusula-firin",
+          slate: ["Feride'nin fırını", "gece üçten dörde", "Perde I"],
+          align: "sol",
+          narration: { text: "Dört kat iniyorsun. İki yıldır bu merdiveni geceleyin inmemiştin; basamaklar ayağının altında tanımadığın bir sesle gıcırdıyor." },
+          dialogue: { speaker: "Feride", mood: "sakin", text: "Tut şunu. Sıcak, dikkat et." },
+          long: { speaker: "Feride", mood: "dolaysız", text: "Sesini iki yıldır bacadan duyuyorum. Eller de çabuk. Yarın gece, maçından sonra, üçte başlıyoruz. Gelirsen yan kapı açık. Gelmezsen de anlarım." },
+          choice: {
+            prompt: "Feride cevabı beklemeden arkasını dönmüş, kürekle tepsi çekiyor.",
+            options: [
+              { text: "Feride'ye yarın ablanın nişanı olduğunu, gidip gidemeyeceğini bilmediğini söyle" },
+              { text: "Bir şey deme; son tepsiyi çek, Onur'a yetişmek için yukarı çık" },
+            ],
+          },
+        },
+        {
+          name: "Berk'in odası",
+          img: "pusula-oda",
+          slate: ["Berk'in odası", "akşam, 19.40", "Perde III"],
+          align: "orta",
+          narration: { text: "Dört kat aşağıda fırının ışığı yanıyor; kapı koluna asılı, notsuz simit aklından çıkmıyor." },
+          dialogue: { speaker: "Onur", mood: "titrek", text: "Abi gelmezsen anlarım. Kanalı ben yönetirim. Ama gelirsen senin sesinle oynamak istiyorum." },
+          long: { text: "Açık perdenin önündesin. Arkanda monitörler, önünde şehir. Duvarda kenarları kıvrılmış saklambaç haritası; çocukken herkesin yerini bu kâğıda çizen sendin." },
+          choice: {
+            prompt: "Bu gece kimi bulmak için hangi yöne koşacaksın?",
+            options: [
+              { text: "Kulaklığı tak, telefonu ters çevir, finali kaptan olarak sonuna kadar oyna" },
+              { text: "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git" },
+              { text: "Dizüstünü çantaya koy, nişana git, finali çocukluk odanda kapı aralık oyna" },
+            ],
+          },
+        },
+      ],
+      timed: null,
+      free: {
+        ctx: { speaker: "Onur", text: "Benim bin üç yüz saatim var abi. Seninki kaçtır? Patates bile senden az çalışmıştır." },
+        prompt: "Onur'a ne yazarsın?",
+        placeholder: "Onur'a cevabın...",
+      },
+    },
+  };
+
+  const LISTS = {
+    type: ["klasik", "daktilo", "roman"],
+    caption: ["sinema", "kayit", "anlati"],
+    reveal: ["harf", "kelime", "sol"],
+    texture: ["yok", "gren", "tarama", "kagit"],
+    box: ["kart", "kaset", "telsiz", "harita", "oyun"],
+  };
+
+  const MOMENTS = [
+    ["flow", "Akış"],
+    ["narration", "Anlatım"],
+    ["dialogue", "Konuşma"],
+    ["long", "Uzun parça"],
+    ["choice", "Seçim"],
+    ["timed", "Süreli seçim"],
+    ["free", "Yazma"],
+  ];
+
+  // Boxes sit side by side on a wide screen and stack on a phone (container query).
+  const state = { game: "kuzgun", theme: "oyun", scene: 0, moment: "flow", pick: "yan", box: null, align: "orta", device: "wide", auto: true };
+
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const device = $("#device");
+  const col = $("#col");
+  const frame = $("#frame");
+  const autoTool = $("#auto-tool");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const game = () => GAMES[state.game];
+  const scene = () => game().scenes[state.scene];
+  const theme = () => (state.theme === "oyun" ? game().theme : DEFAULT_THEME);
+  const boxOf = () => (state.theme === "oyun" ? state.box ?? game().theme.box : "kart");
+  const PAPER = new Set(["kaset", "harita"]);
+  const TILT = [-1.2, 0.9, -0.6, 1.1];
+  const COMPASS = ["K", "D", "G", "B"];
+  const REELS = `<svg class="reels" viewBox="0 0 56 18" aria-hidden="true"><rect x="1" y="1" width="54" height="16" rx="8"/><g class="reel"><circle cx="15" cy="9" r="5"/><path d="M15 4.5v9M10.5 9h9"/></g><g class="reel"><circle cx="41" cy="9" r="5"/><path d="M41 4.5v9M36.5 9h9"/></g></svg>`;
+  const BARS = `<svg class="bars" viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4"/><rect x="4" y="5.5" width="3" height="6.5"/><rect x="8" y="3" width="3" height="9"/><rect x="12" y="0" width="3" height="12"/></svg>`;
+
+  // What the box writes in its corner: real keys where they are keys, the object's own marks elsewhere.
+  function boxKey(box, o, n) {
+    if (o.exit) return "→";
+    if (box === "kaset") return `A${n}`;
+    if (box === "telsiz") return `KNL ${n}`;
+    if (box === "harita") return COMPASS[n - 1] ?? String(n);
+    return String(n);
+  }
+  const boxDeco = (box) => (box === "kaset" ? REELS : box === "telsiz" ? BARS : "");
+  const freeKey = (box) => ({ telsiz: "VERİCİ", oyun: "SOHBET" })[box] ?? "";
+  const isPhone = () => stage.clientWidth < 560;
+
+  /* ---------------------------------------------------------------- timers */
+  let timers = [];
+  let tick = null;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearInterval(tick);
+    tick = null;
+    revealing = false;
+    revealFinish = null;
+  }
+
+  /* ---------------------------------------------------------------- theme */
+  function applyTheme() {
+    const t = theme();
+    Object.assign(stage.dataset, { type: t.type, caption: t.caption, reveal: t.reveal, texture: t.texture, align: state.align, pick: state.pick, box: boxOf() });
+    stage.toggleAttribute("data-auto", state.auto);
+    stage.style.setProperty("--ui-ink", t.palette.ink);
+    stage.style.setProperty("--ui-paper", t.palette.paper);
+    stage.style.setProperty("--ui-accent", t.palette.accent);
+    frame.src = IMG[scene().img];
+    const [place, time, act] = scene().slate;
+    $("#slate").innerHTML = `<b>${esc(place)}</b><i>${esc(time)}</i><span class="act">${esc(act)}</span>`;
+    renderContract({ ...t, box: boxOf() });
+  }
+
+  /* ---------------------------------------------------------------- pagination */
+  function fitsFactory(dialogue) {
+    const m = document.createElement("p");
+    m.className = "line measure" + (dialogue ? " is-dialogue" : "");
+    m.setAttribute("aria-hidden", "true");
+    col.append(m);
+    const lh = parseFloat(getComputedStyle(m).fontSize) * parseFloat(getComputedStyle(stage).getPropertyValue("--cap-lh"));
+    const max = isPhone() ? 3 : 2;
+    const fits = (t) => {
+      m.textContent = t;
+      return Math.round(m.offsetHeight / lh) <= max;
+    };
+    return { fits, done: () => m.remove() };
+  }
+
+  function paginate(text, dialogue) {
+    const { fits, done } = fitsFactory(dialogue);
+    const levels = [/(?<=[.!?…]['’"»]?)\s+/, /(?<=[,;:])\s+/, /\s+/];
+    const greedy = (units) => {
+      const out = [];
+      let cur = "";
+      for (const u of units) {
+        const t = cur ? cur + " " + u : u;
+        if (fits(t)) cur = t;
+        else {
+          if (cur) out.push(cur);
+          cur = u;
+        }
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+    const split = (t, l) => {
+      if (fits(t) || l >= levels.length) return [t];
+      const units = t.split(levels[l]).filter(Boolean);
+      if (units.length < 2) return split(t, l + 1);
+      return greedy(units).flatMap((c) => (fits(c) ? [c] : split(c, l + 1)));
+    };
+    const pages = split(text.trim(), 0);
+    done();
+    return pages;
+  }
+
+  /* ---------------------------------------------------------------- reveal */
+  let revealing = false;
+  let revealFinish = null;
+
+  function reveal(el, text, done) {
+    const mode = theme().reveal;
+    el.classList.remove("is-done", "fade");
+    let over = false;
+    const end = () => {
+      if (over) return;
+      over = true;
+      revealing = false;
+      revealFinish = null;
+      done();
+    };
+    revealing = true;
+    if (reduced || mode === "sol") {
+      el.textContent = text;
+      void el.offsetWidth;
+      el.classList.add("fade");
+      revealFinish = end;
+      later(end, reduced ? 0 : 520);
+      return;
+    }
+    if (mode === "kelime") {
+      const words = text.split(/\s+/);
+      el.innerHTML = words.map((w, k) => `<span class="w" style="--k:${k}">${esc(w)}</span>`).join(" ");
+      revealFinish = () => {
+        el.classList.add("is-done");
+        end();
+      };
+      later(revealFinish, words.length * 42 + 560);
+      return;
+    }
+    // harf: typed out, the caret stays at the end
+    const node = document.createTextNode("");
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    caret.setAttribute("aria-hidden", "true");
+    caret.textContent = "▍";
+    el.replaceChildren(node, caret);
+    let i = 0;
+    revealFinish = () => {
+      i = text.length;
+      node.data = text;
+      end();
+    };
+    const step = () => {
+      if (over) return;
+      i = Math.min(text.length, i + 2);
+      node.data = text.slice(0, i);
+      if (i < text.length) later(step, 26);
+      else end();
+    };
+    step();
+  }
+
+  /* ---------------------------------------------------------------- caption + auto advance */
+  let cap = null; // { pages, page, tok, ready, outcome, onEnd }
+
+  // Without a voice line the hold is reading time; with one, the line's own length.
+  const holdFor = (t) => Math.min(7000, Math.max(1300, t.length * 48));
+
+  function showCaption(beat, opts = {}) {
+    stage.removeAttribute("data-open");
+    const outcome = Boolean(opts.outcome);
+    const dialogue = Boolean(beat.speaker) && !outcome;
+    const label = beat.label ?? beat.speaker;
+    col.innerHTML = `
+      <p class="who"${label ? "" : " hidden"}>
+        <span class="who-name">${esc(label ?? "")}</span>
+        <span class="who-mood">${esc(beat.mood ?? "")}</span>
+      </p>
+      <p class="line${dialogue ? " is-dialogue" : ""}${outcome ? " is-outcome" : ""}"></p>
+      <div class="foot"><span class="dots"></span><span class="hold" aria-hidden="true"><i></i></span><span class="hint">Devam için dokun</span></div>`;
+    cap = { pages: paginate(beat.text, dialogue), page: 0, tok: 0, ready: false, outcome, onEnd: opts.onEnd ?? null };
+    showPage();
+  }
+
+  function showPage() {
+    const c = cap;
+    c.tok += 1;
+    c.ready = false;
+    resetHold();
+    const dots = col.querySelector(".dots");
+    dots.innerHTML = c.pages.length > 1 ? c.pages.map((_, i) => `<span class="${i === c.page ? "on" : ""}"></span>`).join("") : "";
+    reveal(col.querySelector(".line"), c.pages[c.page], () => {
+      if (cap !== c) return;
+      c.ready = true;
+      if (state.auto) armHold(c);
+    });
+  }
+
+  function resetHold() {
+    col.querySelector(".hold")?.classList.remove("run");
+  }
+
+  function armHold(c) {
+    const tok = c.tok;
+    const ms = holdFor(c.pages[c.page]);
+    const bar = col.querySelector(".hold");
+    if (bar) {
+      bar.style.setProperty("--hold", `${ms}ms`);
+      bar.classList.remove("run");
+      void bar.offsetWidth;
+      bar.classList.add("run");
+    }
+    later(() => {
+      if (cap === c && c.tok === tok) next();
+    }, ms);
+  }
+
+  function next() {
+    const c = cap;
+    if (!c) return;
+    if (c.page < c.pages.length - 1) {
+      c.page += 1;
+      showPage();
+    } else if (c.onEnd) {
+      c.onEnd();
+    } else {
+      c.page = 0;
+      showPage();
+    }
+  }
+
+  function advance() {
+    if (stage.hasAttribute("data-open") || !cap) return;
+    if (revealing) return revealFinish?.();
+    if (cap.ready) next();
+  }
+
+  /* ---------------------------------------------------------------- choice */
+  let choice = null; // { data, kind, active, locked }
+
+  function askHtml(data) {
+    if (data.prompt) return `<p class="line ask">${esc(data.prompt)}</p>`;
+    if (!data.ctx) return "";
+    const who = data.ctx.speaker ? `<p class="who"><span class="who-name">${esc(data.ctx.speaker)}</span></p>` : "";
+    return `${who}<p class="line ask${data.ctx.speaker ? " is-dialogue" : ""}">${esc(data.ctx.text)}</p>`;
+  }
+
+  function openChoice(data, kind) {
+    clearTimers();
+    cap = null;
+    stage.setAttribute("data-open", "");
+    choice = { data, kind, active: -1, locked: false };
+    const box = boxOf();
+    if (kind === "free") {
+      const fk = freeKey(box);
+      const head = fk || boxDeco(box) ? `<span class="head"><span class="key">${esc(fk)}</span>${boxDeco(box)}</span>` : "";
+      col.innerHTML = `${askHtml(data)}
+        <form class="box free" autocomplete="off" style="--tilt:${PAPER.has(box) ? "-0.6deg" : "0deg"}">
+          ${head}
+          <span class="row">
+            <input id="free-input" name="text" maxlength="240" aria-label="Ne söylüyorsun?" placeholder="${esc(data.placeholder)}">
+            <button type="submit">Söyle</button>
+          </span>
+        </form>`;
+      const form = col.querySelector("form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = form.elements.text.value.trim();
+        if (!v) return form.elements.text.focus();
+        choice = null;
+        showCaption({ label: "Sen", text: v }, { outcome: true, onEnd: () => openChoice(data, kind) });
+      });
+      return;
+    }
+    let n = 0;
+    const items = data.options.map((o, i) => {
+      const key = boxKey(box, o, o.exit ? 0 : ++n);
+      const tilt = PAPER.has(box) ? TILT[i % TILT.length] : 0;
+      const txt = o.spot ? `<span class="spot">İncele: </span>${esc(o.text)}` : esc(o.text);
+      return `<li style="--i:${i}"><button type="button" class="opt box${o.exit ? " is-exit" : ""}" data-i="${i}" style="--tilt:${tilt}deg"><span class="head"><span class="key" aria-hidden="true">${key}</span>${boxDeco(box)}</span><span class="txt">${txt}</span></button></li>`;
+    });
+    const cols = data.options.length === 4 ? 2 : data.options.length;
+    const fuse = data.seconds ? `<div class="fuse" style="--dur:${data.seconds}s" aria-hidden="true"><i></i></div>` : "";
+    col.innerHTML = `${askHtml(data)}${fuse}<ol class="opts" style="--n:${cols}">${items.join("")}</ol>`;
+    col.querySelectorAll(".opt").forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.addEventListener("mouseenter", () => setActive(i));
+      b.addEventListener("focus", () => setActive(i));
+      b.addEventListener("click", () => pick(i));
+    });
+    if (data.seconds) startFuse(data);
+  }
+
+  function setActive(i) {
+    if (!choice || choice.locked || choice.active === i) return;
+    choice.active = i;
+    col.querySelectorAll(".opt").forEach((b, k) => b.classList.toggle("is-active", k === i));
+  }
+
+  function startFuse(data) {
+    const fuse = col.querySelector(".fuse");
+    let left = data.seconds;
+    tick = setInterval(() => {
+      left -= 1;
+      if (left <= 5) fuse.classList.add("is-late");
+      if (left <= 0) {
+        clearInterval(tick);
+        pick(data.onTimeout, true);
+      }
+    }, 1000);
+  }
+
+  function pick(i, timeout = false) {
+    if (!choice || choice.locked) return;
+    const { data, kind } = choice;
+    const o = data.options[i];
+    if (!o) return;
+    choice.locked = true;
+    clearInterval(tick);
+    col.querySelectorAll(".opt")[i].classList.add("is-picked");
+    col.querySelector(".opts").classList.add("has-pick");
+    col.querySelector(".fuse")?.remove();
+    later(() => {
+      choice = null;
+      const text = (o.spot ? "İncele: " : "") + o.text;
+      showCaption({ label: timeout ? "Süre doldu" : null, text }, { outcome: true, onEnd: () => openChoice(data, kind) });
+    }, 700);
+  }
+
+  /* ---------------------------------------------------------------- scrim follows the text */
+  const ro = new ResizeObserver(() => {
+    const H = stage.clientHeight;
+    const pad = parseFloat(getComputedStyle(col.parentElement).paddingBottom) || 0;
+    const want = Math.max(H * (isPhone() ? 0.4 : 0.34), col.offsetHeight + pad + H * 0.16);
+    stage.style.setProperty("--scrim", `${Math.min(want, H * 0.96)}px`);
+  });
+  ro.observe(col);
+  ro.observe(stage);
+
+  /* ---------------------------------------------------------------- render */
+  function playFlow() {
+    const sc = scene();
+    const beats = [sc.narration, sc.dialogue, sc.long];
+    let k = 0;
+    const step = () => {
+      if (k < beats.length) showCaption(beats[k++], { onEnd: step });
+      else openChoice(sc.choice, "choice");
+    };
+    step();
+  }
+
+  function renderMoment() {
+    clearTimers();
+    choice = null;
+    cap = null;
+    applyTheme();
+    const id = state.moment;
+    if (id === "flow") return playFlow();
+    if (id === "choice") return openChoice(scene().choice, "choice");
+    if (id === "timed") {
+      if (!game().timed) {
+        state.moment = "choice";
+        return render();
+      }
+      return openChoice(game().timed, "choice");
+    }
+    if (id === "free") return openChoice(game().free, "free");
+    showCaption(scene()[id]);
+  }
+
+  /* ---------------------------------------------------------------- controls */
+  function seg(key, label, options, current = state[key]) {
+    const opts = options
+      .map(([v, l, disabled]) => `<button type="button" data-key="${key}" data-v="${v}" aria-pressed="${String(current) === String(v)}"${disabled ? ` disabled title="${esc(disabled)}"` : ""}>${esc(l)}</button>`)
+      .join("");
+    return `<div class="ctl" role="group" aria-label="${esc(label)}"><span class="ctl-l">${esc(label)}</span><div class="seg">${opts}</div></div>`;
+  }
+
+  function renderControls() {
+    const g = game();
+    $("#controls").innerHTML = [
+      seg("game", "Oyun", Object.entries(GAMES).map(([k, v]) => [k, v.title])),
+      seg("theme", "Tema", [["oyun", "Oyunun teması"], ["varsayilan", "Temasız (eski koşu)"]]),
+      seg("scene", "Sahne", g.scenes.map((s, i) => [i, s.name])),
+      seg("moment", "An", MOMENTS.map(([k, l]) => [k, l, k === "timed" && !g.timed ? "Bu oyunda süreli seçim yok" : ""])),
+      seg("box", "Seçim kutusu", [...g.boxes, ["kart", "Sade kart"]].map(([v, l]) => [v, l, state.theme !== "oyun" && v !== "kart" ? "Temasız koşuda kutu sade kart" : ""]), boxOf()),
+      seg("align", "Altyazı hizası", [["sol", "Sol"], ["orta", "Orta"], ["sag", "Sağ"]]),
+      seg("device", "Ekran", [["wide", "Geniş"], ["phone", "Telefon"]]),
+    ].join("");
+  }
+
+  $("#controls").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-key]");
+    if (!b || b.disabled) return;
+    const key = b.dataset.key;
+    state[key] = key === "scene" ? Number(b.dataset.v) : b.dataset.v;
+    if (key === "game") {
+      state.box = null;
+      state.scene = 0;
+      state.align = scene().align;
+      if (state.moment === "timed" && !game().timed) state.moment = "choice";
+    }
+    if (key === "scene") state.align = scene().align;
+    if (key === "device") device.dataset.device = state.device;
+    // Layout-only switches keep the moment where it is.
+    if (key === "box" || key === "align") {
+      renderControls();
+      applyTheme();
+      if (choice && !choice.locked) openChoice(choice.data, choice.kind);
+      return;
+    }
+    render();
+  });
+
+  autoTool.addEventListener("click", () => {
+    state.auto = !state.auto;
+    autoTool.setAttribute("aria-pressed", String(state.auto));
+    stage.toggleAttribute("data-auto", state.auto);
+    if (!cap) return;
+    cap.tok += 1;
+    resetHold();
+    if (state.auto && cap.ready) armHold(cap);
+  });
+
+  function renderContract(t) {
+    const ui = JSON.stringify(t, null, 2);
+    $("#json").textContent = `"meta": {\n  "ui": ${ui.replace(/\n/g, "\n  ")}\n}\n\n"shots": [{ "id": "…", "captionAlign": "${state.align}" }]`;
+    $("#lists").innerHTML = Object.entries(LISTS)
+      .map(([k, vals]) => `<div><dt>${k}</dt><dd>${vals.map((v) => `<span class="${t[k] === v ? "on" : ""}">${v}</span>`).join("")}</dd></div>`)
+      .join("");
+    const r1 = ratio(t.palette.paper, t.palette.ink);
+    const r2 = ratio(t.palette.accent, t.palette.ink);
+    const mark = (r) => `<span class="${r >= 4.5 ? "ok" : "bad"}">${r.toFixed(1).replace(".", ",")}:1</span>`;
+    $("#score").innerHTML = `Yazı / zemin ${mark(r1)}<br>Vurgu / zemin ${mark(r2)}<br>${r1 >= 4.5 && r2 >= 4.5 ? "Geçti" : "Reddedilir"}`;
+  }
+
+  function lum(hex) {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  function render() {
+    renderControls();
+    renderMoment();
+  }
+
+  /* ---------------------------------------------------------------- input */
+  stage.addEventListener("click", (e) => {
+    if (e.target.closest("button, input, form, .hud")) return;
+    advance();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea")) return;
+    if (/^[1-9]$/.test(e.key) && choice && !choice.locked && choice.kind === "choice") {
+      const order = choice.data.options.map((o, i) => (o.exit ? -1 : i)).filter((i) => i >= 0);
+      const i = order[Number(e.key) - 1];
+      if (i !== undefined) {
+        setActive(i);
+        pick(i);
+      }
+      return;
+    }
+    if ((e.key === " " || e.key === "ArrowRight" || e.key === "Enter") && !e.target.closest("button")) {
+      e.preventDefault();
+      advance();
+    }
+  });
+
+  state.align = scene().align;
+  // Pages are measured, so wait for the faces (at most a moment) before the first render.
+  const fontsReady = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+  fontsReady.then(render);
+})();
+</script>

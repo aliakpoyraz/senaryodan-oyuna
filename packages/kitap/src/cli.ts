@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
+import { checkUi, checkUiJudge } from "./arayuz";
 import { INTERPRET_SCHEMA, runLiveAgent, SUMMARY_SCHEMA } from "./canli";
 import type { SummaryOutput } from "./canli";
 import { Run, STEPS } from "./run";
@@ -38,7 +39,7 @@ const USAGE = `Kullanım:
       hikâye: fikir | dunya | tretman | kk1 | onay1
       yapı:   yapi | yonetim | onay2
       içerik: sahneler | kk4 | duzelti [tur] | ekler
-      plan:   gorsel | ses | onay3
+      plan:   gorsel | ses | arayuz | onayarayuz | onay3
       yayın:  kk5 | bot | onay4
   kitap sec <koşu> <dunya|tretman|yapi> [--zorla]   (--zorla: yapıda Onay 2'siz en iyi turu al)
   kitap gruplar <koşu>        sahne yazarlarına düğüm grupları
@@ -103,6 +104,8 @@ switch (command) {
     const run = open(id);
     const round = Number(roundArg ?? 1);
     if (STEPS.includes(step as Step)) print(step!, round, run.check(step as Step, round));
+    // Downloads fonts and takes screenshots, so it is the one asynchronous check.
+    if (step === "arayuz") print(step, round, await checkUi(run, round));
     const later: Record<string, () => CheckResult | NodeCheck> = {
       yapi: () => checkStructure(run, round),
       yonetim: () => checkDirection(run, round),
@@ -113,6 +116,7 @@ switch (command) {
       ekler: () => checkExtras(run),
       gorsel: () => checkVisuals(run, round),
       ses: () => checkAudio(run, round),
+      onayarayuz: () => checkUiJudge(run, round),
       onay3: () => checkJudge(run, "onay3", round),
       kk5: () => checkVisualReview(run, round),
       bot: () => botTest(run),

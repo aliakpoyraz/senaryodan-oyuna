@@ -69,6 +69,8 @@ export type TextSpeed = "slow" | "normal" | "fast" | "instant";
 
 export interface PlayerSettings extends AudioSettings {
   speed: TextSpeed;
+  /** Lines move on by themselves once read (and heard); a tap still moves them sooner. */
+  auto: boolean;
 }
 
 function seg<T extends string>(name: string, value: T, options: [T, string][]): string {
@@ -83,8 +85,9 @@ export function renderSettings(s: PlayerSettings): string {
     <li><label for="music-level">Müzik düzeyi</label><input id="music-level" type="range" min="0" max="1" step="0.05" value="${s.music}" data-set="music" /></li>
     <li><span>Seslendirme</span>${seg<VoiceMode>("voice", s.voice, [["off", "Kapalı"], ["lines", "Yalnız konuşmalar"], ["all", "Anlatım dahil"]])}</li>
     <li><span>Metin hızı</span>${seg<TextSpeed>("speed", s.speed, [["slow", "Yavaş"], ["normal", "Orta"], ["fast", "Hızlı"], ["instant", "Anında"]])}</li>
+    <li><span>Otomatik ilerleme</span>${seg("auto", s.auto ? "on" : "off", [["on", "Açık"], ["off", "Kapalı"]])}</li>
   </ul></section>
   <section class="sheet-section"><h4>Kısayollar</h4><ul class="entries">
-    <li>Boşluk ya da Enter: devam · 1–5: seçenek · Z: geri al · K: kodeks · H: harita · Esc: kapat</li>
+    <li>Boşluk ya da Enter: devam · A: otomatik ilerleme · 1–5: seçenek · Z: geri al · K: kodeks · H: harita · Esc: kapat</li>
   </ul></section>`;
 }

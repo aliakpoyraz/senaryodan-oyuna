@@ -32,7 +32,7 @@ npm run typecheck
 Hat, Claude Code'un kendi ajan sistemiyle çalışır. Stüdyo bu repodan ayrı bir köktür (`~/Desktop/studio`); orada açılan oturum orkestratördür. Kod bu repoda kalır; stüdyodaki `bin/kitap` onu `OYUN_REPO` (varsayılan `~/senaryodan-oyuna`) üzerinden çalıştırır.
 
 - `CLAUDE.md`: orkestratör talimatı. Beş aşama (hikâye, yapı, içerik, görsel ve ses planı, üretim ve yayın), tur sınırları, paralel çağrılar, durma kuralları.
-- `.claude/agents/`: 19 ajan. Her biri girdisini koşu klasöründen okur, JSON dosyası yazar. `yorumcu` ve `ozet` oynatma anında çalışır.
+- `.claude/agents/`: 21 ajan. Her biri girdisini koşu klasöründen okur, JSON dosyası yazar. `yorumcu` ve `ozet` oynatma anında çalışır.
 - `bin/kitap`: geçti ya da ret kararını veren kod (`packages/kitap`). Koşu açar, ajan çıktısını şemaya ve kapılara (KK 1-7) göre denetler, katmanları `oyun/game.json`'da birleştirir, oyunu üretir ve oynatır.
 - `runs/<koşu>/`: oyun kitabı; `kapilar.jsonl`, `gunluk.md`, `rapor.md`, bitmiş oyun `oyun/`.
 - `schemas/`: ajanların çıktı sözleşmeleri; `npm run semalar` ile buradan üretilir.
@@ -53,3 +53,12 @@ cd ~/Desktop/studio && claude                        # fikri yaz; ilk açılış
 - Grafikte döngü yoktur. Geri dönüş gereken yerde keşif sahnesi ya da kontrol noktalı ara son kullanılır; oynanış süresi böyle ölçülebilir kalır.
 - Kişisel metin: `personal.slots` oyuncunun ilk ekranda verdiği değerlerdir, metinde yalın hâlde `{ad}` diye geçer. `{soz.<sahne>|yedek metin}` oyuncunun o serbest metin sahnesinde yazdığı ve yorumcunun kabul ettiği cümleyi tırnak içinde geri getirir; cümle yoksa yedek metin görünür. Bu değerler durumu değiştirmez, KK 2'yi etkilemez. Yapı aşaması alıntının yerini düğümün `quotes` alanıyla belirler.
 - `visual`, `audio` ve `assets` alanları pilot onayına kadar geçicidir; mantık ve metin katmanı önce dondurulur.
+- `meta.ui`: oyunun kendi arayüzü. `arayuz-tasarimci` ajanı altyazının görünüşünü (palet, yazı tipleri, `sinema`/`kayit`/`anlati`, yazının gelişi, doku) ve seçim kutusunu hikâyedeki bir nesneden bir **tarif** olarak yazar (`box`: yüzey, renkler, desen, kenar, ekler, köşe işaretleri, kendi çizdiği küçük SVG süs). CSS yazmaz; oynatıcı tarifi çizer. `kitap kontrol arayuz` kontrastı ölçer, SVG'yi temizler, Google Fonts'tan Türkçe harfli yazı tiplerini `oyun/fonts/`'a indirir ve oyunun gerçek metinleriyle ekran görüntüsü alır (`arayuz/onizleme/`, Chrome ya da Edge gerekir; başka tarayıcı için `KITAP_TARAYICI=<yol>`). `onay-arayuz` hakemi görüntülere bakıp karar verir. Örnek tarifler: `packages/schema/examples/ui-*.json`. `meta.ui` yoksa oynatıcı sade görünümle açılır.
+- Planın `captionAlign` alanı (`sol`, `orta`, `sag`): o plan ekrandayken altyazının alt kenarda duracağı yer; görsel yönetmen özneden uzağa koyar.
+
+## Oynatıcı
+
+- Bar yok: görüntü ekranı kaplar, altyazı altta görüntünün üstünde, kendi karartmasıyla durur. Uzun parça cümle sonlarından sayfalara bölünür (geniş ekranda 2, telefonda 3 satır).
+- Yazılar kendiliğinden ilerler: sayfa okunacak kadar (son sayfada seslendirme bitene kadar) bekler, dokunuş beklemeyi atlar. Sağ üstteki düğme, `A` tuşu ve Ayarlar'daki "Otomatik ilerleme" kapatır.
+- Seçimde soru altyazının yerine geçer, seçenekler oyunun kutularıyla altında açılır: bilgisayarda yan yana, telefonda alt alta.
+- `onizleme.html?an=altyazi|secim|yazma&dugum=<id>`: oyunun arayüzünden tek bir kare; kitap ekran görüntülerini bununla alır.

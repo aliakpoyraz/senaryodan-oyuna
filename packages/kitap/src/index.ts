@@ -1,3 +1,4 @@
+export * from "./arayuz";
 export * from "./book";
 export * from "./checks";
 export * from "./compose";

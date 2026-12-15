@@ -399,7 +399,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   return game;
 }
 
-const KIND_LABEL: Record<Asset["kind"], string> = { image: "görsel", audio: "ses", video: "video" };
+const KIND_LABEL: Record<Asset["kind"], string> = { image: "görsel", audio: "ses", video: "video", font: "yazı tipi" };
 
 /** Image-to-video prompt when the visual director wrote no `motionPrompt`. */
 const MOTION: Record<"static" | "subtle" | "full", string> = {

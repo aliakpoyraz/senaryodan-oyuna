@@ -24,12 +24,15 @@
       <div class="grain" aria-hidden="true"></div>
       <div id="veil" aria-hidden="true"></div>
 
-      <header class="bar bar-top">
+      <header class="hud">
         <p class="slate" aria-live="off">
           <span class="slate-place"></span>
           <span class="slate-time"></span>
         </p>
         <nav class="tools" aria-label="Oyun araçları">
+          <button type="button" class="tool" data-tool="auto" aria-pressed="true" aria-label="Otomatik ilerleme" title="Otomatik ilerleme (A)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12" /><path class="i-play" d="M8 5.5v13l10.5-6.5z" /></svg>
+          </button>
           <button type="button" class="tool" data-tool="rewind" aria-label="Son kararı geri al" title="Geri al (Z)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-4" /></svg>
           </button>
@@ -46,20 +49,28 @@
         </nav>
       </header>
 
-      <section class="bar bar-bottom">
-        <div class="timer" hidden><i></i></div>
-        <div class="reel">
+      <section class="reel" aria-label="Altyazı">
+        <div class="col">
           <p class="speaker" hidden><span class="speaker-name"></span><span class="speaker-mood"></span></p>
           <p class="line" aria-hidden="true"></p>
           <p class="sr-only" aria-live="polite"></p>
-          <p class="prompt" hidden></p>
-          <ol class="choices" hidden></ol>
-          <form class="free" hidden autocomplete="off">
-            <label class="sr-only" for="free-input">Ne söylüyorsun?</label>
-            <input id="free-input" name="text" maxlength="240" enterkeyhint="send" />
-            <button type="submit">Söyle</button>
+          <p class="ask" hidden></p>
+          <div class="timer" hidden><i></i></div>
+          <ol class="opts" hidden></ol>
+          <form class="free box" hidden autocomplete="off">
+            <span class="lit" aria-hidden="true"></span>
+            <span class="box-head"></span>
+            <span class="free-row">
+              <label class="sr-only" for="free-input">Ne söylüyorsun?</label>
+              <input id="free-input" name="text" maxlength="240" enterkeyhint="send" />
+              <button type="submit">Söyle</button>
+            </span>
           </form>
-          <p class="hint" aria-hidden="true">Devam için dokun</p>
+          <div class="foot" aria-hidden="true">
+            <span class="dots"></span>
+            <span class="hold"><i></i></span>
+            <span class="hint">Devam için dokun</span>
+          </div>
         </div>
       </section>
 

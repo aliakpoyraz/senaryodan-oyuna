@@ -1,0 +1,26 @@
+{
+  "palette": { "ink": "#160e0a", "paper": "#f4e7d6", "accent": "#8fc0e8" },
+  "fonts": {
+    "text": { "family": "Newsreader", "fallback": "serif" },
+    "label": { "family": "Instrument Sans", "fallback": "sans" },
+    "box": { "family": "Newsreader", "fallback": "serif" }
+  },
+  "caption": "anlati",
+  "reveal": "kelime",
+  "texture": "kagit",
+  "box": {
+    "object": "Berk'in çocukken çizdiği saklambaç haritasından yırtılmış kareli defter kâğıdı, duvara bantlı",
+    "surface": "kagit",
+    "fill": "#f4efe2",
+    "ink": "#2f2d2a",
+    "accent": "#3d6d98",
+    "pattern": "kareli",
+    "edge": "yirtik",
+    "extras": ["bant"],
+    "keys": ["K", "D", "G", "B"],
+    "keyStyle": "daire",
+    "tilt": true,
+    "active": "alti-cizili",
+    "freeLabel": "NOT"
+  }
+}

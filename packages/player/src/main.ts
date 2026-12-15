@@ -21,6 +21,8 @@ import { Stage, type Framing, type Motion } from "./stage/stage";
 import { depths, renderMap } from "./ui/map";
 import { drawCard, saveCard } from "./ui/card";
 import { esc, renderCodex, renderMemories, renderSettings, type PlayerSettings, type TextSpeed } from "./ui/panels";
+import { holdMs, lineMeasure, paginate, reveal, type RevealMode } from "./ui/caption";
+import { applyTheme, boxesHtml, freeHeadHtml, PLAIN_BOX, type BoxItem } from "./ui/theme";
 
 // ---------------------------------------------------------------------------
 // DOM
@@ -41,7 +43,8 @@ const ui = {
   time: $(".slate-time"),
   tools: $(".tools"),
   codexDot: $(".tool-dot"),
-  bottom: $(".bar-bottom"),
+  autoTool: $<HTMLButtonElement>('[data-tool="auto"]'),
+  reel: $(".reel"),
   timer: $(".timer"),
   timerFill: $(".timer i"),
   speaker: $(".speaker"),
@@ -49,10 +52,13 @@ const ui = {
   speakerMood: $(".speaker-mood"),
   line: $(".line"),
   live: $(".reel .sr-only"),
-  prompt: $(".prompt"),
-  choices: $<HTMLOListElement>(".choices"),
+  ask: $(".ask"),
+  opts: $<HTMLOListElement>(".opts"),
   free: $<HTMLFormElement>(".free"),
+  freeHead: $(".free .box-head"),
   freeInput: $<HTMLInputElement>("#free-input"),
+  dots: $(".foot .dots"),
+  hold: $(".foot .hold"),
   toast: $("#toast"),
   title: $("#title"),
   personal: $<HTMLFormElement>(".title-personal"),
@@ -71,7 +77,7 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 // ---------------------------------------------------------------------------
 
 const SETTINGS_KEY = "oynatici:ayarlar";
-const settings: PlayerSettings = { sound: true, music: 0.7, voice: "all", speed: "normal" };
+const settings: PlayerSettings = { sound: true, music: 0.7, voice: "all", speed: "normal", auto: true };
 try {
   Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"));
 } catch {
@@ -157,6 +163,8 @@ async function boot(): Promise<void> {
   }
   document.title = game.meta.title;
   saveKey = `oynatici:${game.meta.id}:kayit`;
+  applyTheme(app, game.meta.ui, (id) => assetUrl(id));
+  syncAuto();
   game.world.characters.forEach((c, i) => {
     characters.set(c.id, c);
     voices.set(c.id, deriveVoice(c, i));
@@ -169,10 +177,9 @@ async function boot(): Promise<void> {
   mapDepth = depths(game);
 
   stage = new Stage(ui.canvas, reducedMotion);
-  const topBar = $(".bar-top");
-  const insets = () => stage.setInsets(topBar.offsetHeight, ui.bottom.offsetHeight);
-  new ResizeObserver(insets).observe(topBar);
-  new ResizeObserver(insets).observe(ui.bottom);
+  // The subject rises a little as the subtitles (and later the options) take the bottom.
+  const insets = () => stage.setInsets(0, Math.min(ui.reel.offsetHeight, innerHeight * 0.6) * 0.5);
+  new ResizeObserver(insets).observe(ui.reel);
   audio = new AudioDirector((id) => assetUrl(id));
   audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
 
@@ -306,11 +313,13 @@ function showLocation(id: string): void {
   if (!loc || !set) return;
   currentLocation = id;
   stage.setLocation(id, set);
-  // UI accent follows the key light, kept readable on ink.
-  let accent = set.light.color;
-  if (luminance(accent) < 0.55) accent = mix(accent, "#ece6da", 0.45);
-  if (luminance(accent) > 0.92) accent = mix(accent, "#f0b35a", 0.5);
-  app.style.setProperty("--accent", accent);
+  // Without a theme the UI accent follows the key light, kept readable on ink.
+  if (!game.meta.ui) {
+    let accent = set.light.color;
+    if (luminance(accent) < 0.55) accent = mix(accent, "#ece6da", 0.45);
+    if (luminance(accent) > 0.92) accent = mix(accent, "#f0b35a", 0.5);
+    app.style.setProperty("--accent", accent);
+  }
   app.style.setProperty("--scene", set.fog.color);
   ui.place.textContent = loc.name;
 }
@@ -401,6 +410,7 @@ class Director {
     else framing = this.lastFraming === "close" ? "medium" : this.lastFraming;
     if (!this.shot?.framing && speaker && cast.includes(speaker) && framing === "medium" && cast.length === 1) framing = "close";
     this.lastFraming = framing;
+    app.dataset.align = this.shot?.captionAlign ?? "orta";
     stage.setShot({ framing, motion: this.shot?.motion ?? this.motion, focus: speaker ?? cast[0] }, instant);
     stage.setSpeaker(speaker ?? null);
   }
@@ -559,17 +569,31 @@ function toast(text: string): void {
 // ---------------------------------------------------------------------------
 
 const SPEED: Record<TextSpeed, number> = { slow: 26, normal: 48, fast: 110, instant: Infinity };
+/** Reading time scales with the text speed the player chose. */
+const HOLD: Record<TextSpeed, number> = { slow: 1.35, normal: 1, fast: 0.75, instant: 0.75 };
+const phone = matchMedia("(max-width: 640px)");
 let typing: { finish(): void } | null = null;
 
 function clearInteraction(): void {
-  ui.choices.hidden = true;
-  ui.choices.innerHTML = "";
+  ui.opts.hidden = true;
+  ui.opts.innerHTML = "";
+  ui.opts.classList.remove("has-pick");
   ui.free.hidden = true;
-  ui.prompt.hidden = true;
+  ui.ask.hidden = true;
   ui.timer.hidden = true;
+  app.classList.remove("is-asking", "has-ask");
 }
 
-function showText(beat: Beat, outcome: boolean): Promise<void> {
+function setDots(page: number, pages: number): void {
+  ui.dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<span class="${i === page ? "on" : ""}"></span>`).join("") : "";
+}
+
+/**
+ * One beat as subtitles: cut into pages that fit two lines (three on a phone),
+ * each revealed the theme's way, then held for reading (and, on the last page,
+ * for the voice) or waited on for a tap.
+ */
+async function showBeat(g: number, beat: Beat, outcome: boolean, voice: Promise<void>): Promise<void> {
   const dialogue = beat.type === "line";
   ui.speaker.hidden = !dialogue;
   if (dialogue) {
@@ -580,36 +604,22 @@ function showText(beat: Beat, outcome: boolean): Promise<void> {
   }
   ui.line.className = `line${dialogue ? " is-dialogue" : ""}${outcome ? " is-outcome" : ""}`;
   ui.live.textContent = dialogue ? `${characters.get(beat.speaker)?.name ?? beat.speaker}: ${beat.text}` : beat.text;
-  const text = beat.text;
-  const cps = SPEED[settings.speed];
-  return new Promise<void>((done) => {
-    if (!Number.isFinite(cps) || reducedMotion) {
-      ui.line.textContent = text;
-      typing = null;
-      return done();
-    }
-    let shown = 0;
-    const start = performance.now();
-    let raf = 0;
-    const finish = () => {
-      cancelAnimationFrame(raf);
-      ui.line.textContent = text;
-      typing = null;
-      done();
-    };
-    typing = { finish };
-    const tick = (now: number) => {
-      const n = Math.min(text.length, Math.floor(((now - start) / 1000) * cps));
-      if (n !== shown) {
-        shown = n;
-        ui.line.textContent = text.slice(0, n);
-      }
-      if (n >= text.length) finish();
-      else raf = requestAnimationFrame(tick);
-    };
-    ui.line.textContent = "";
-    raf = requestAnimationFrame(tick);
-  });
+  const measure = lineMeasure(ui.line, phone.matches ? 3 : 2);
+  const pages = paginate(beat.text, measure.fits);
+  measure.done();
+  const mode = (app.dataset.reveal ?? "harf") as RevealMode;
+  for (let p = 0; p < pages.length; p++) {
+    guard(g);
+    setDots(p, pages.length);
+    const shown = reveal(ui.line, pages[p]!, mode, reducedMotion ? Infinity : SPEED[settings.speed]);
+    typing = shown;
+    await shown.done;
+    typing = null;
+    guard(g);
+    if (mode === "harf") addCaret();
+    await hold(g, pages[p]!, p === pages.length - 1 ? voice : undefined);
+  }
+  setDots(0, 0);
 }
 
 function addCaret(): void {
@@ -652,6 +662,75 @@ function advance(): void {
   w?.resolve();
 }
 
+// ---------------------------------------------------------------------------
+// Auto advance: a page moves on by itself once read; a tap moves it sooner.
+// ---------------------------------------------------------------------------
+
+interface Holding {
+  waiter: { resolve(): void } | null;
+  text: string;
+  voice?: Promise<void>;
+  token: number;
+}
+let holding: Holding | null = null;
+let holdTokens = 0;
+
+function hold(g: number, text: string, voice?: Promise<void>): Promise<void> {
+  const tap = waitAdvance(g);
+  const h: Holding = { waiter: advanceWaiter, text, voice, token: 0 };
+  holding = h;
+  if (settings.auto) armHold(h);
+  return tap.finally(() => {
+    if (holding === h) holding = null;
+    ui.hold.classList.remove("run");
+  });
+}
+
+function armHold(h: Holding): void {
+  const token = ++holdTokens;
+  h.token = token;
+  const ms = holdMs(h.text, HOLD[settings.speed]);
+  ui.hold.style.setProperty("--hold", `${ms}ms`);
+  ui.hold.classList.remove("run");
+  void ui.hold.offsetWidth;
+  ui.hold.classList.add("run");
+  let timeUp = false;
+  let voiceDone = !h.voice;
+  const go = () => {
+    if (holding !== h || h.token !== token || !settings.auto || !timeUp || !voiceDone) return;
+    // A panel open or the tab hidden: wait, the player is not reading.
+    if (!ui.sheet.hidden || document.hidden) {
+      setTimeout(go, 400);
+      return;
+    }
+    if (advanceWaiter === h.waiter) advance();
+  };
+  setTimeout(() => {
+    timeUp = true;
+    go();
+  }, ms);
+  void h.voice?.then(() => {
+    voiceDone = true;
+    go();
+  });
+}
+
+function syncAuto(): void {
+  app.dataset.auto = settings.auto ? "1" : "0";
+  ui.autoTool.setAttribute("aria-pressed", String(settings.auto));
+  ui.autoTool.title = settings.auto ? "Otomatik ilerleme açık (A)" : "Otomatik ilerleme kapalı (A)";
+}
+
+function setAuto(on: boolean): void {
+  settings.auto = on;
+  saveSettings();
+  syncAuto();
+  if (!holding) return;
+  holding.token = -1;
+  ui.hold.classList.remove("run");
+  if (on) armHold(holding);
+}
+
 interface IndexedBeat {
   beat: Beat;
   index: number;
@@ -674,11 +753,8 @@ async function playBeats(g: number, node: GameNode, beats: IndexedBeat[], opts: 
     beatFx(beat.fx);
     const speaker = beat.type === "line" ? beat.speaker : null;
     const voice = speaker ? (voices.get(speaker) ?? NARRATOR) : NARRATOR;
-    void audio.speak(beat.text, speaker, voice, beat.voice && assetUrl(beat.voice) ? beat.voice : undefined);
-    await showText(beat, Boolean(opts.outcome));
-    guard(g);
-    addCaret();
-    await waitAdvance(g);
+    const spoken = audio.speak(beat.text, speaker, voice, beat.voice && assetUrl(beat.voice) ? beat.voice : undefined);
+    await showBeat(g, beat, Boolean(opts.outcome), spoken);
     audio.stopVoice();
   }
   stage.setSpeaker(null);
@@ -789,10 +865,10 @@ function ask(g: number, v: View): Promise<Pick> {
       resolve(p);
     };
 
-    ui.prompt.hidden = !v.prompt;
-    ui.prompt.textContent = v.prompt ?? "";
+    showAsk(v.prompt);
 
     if (v.mode === "freeText") {
+      ui.freeHead.innerHTML = freeHeadHtml(themeBox());
       ui.free.hidden = false;
       ui.freeInput.value = "";
       ui.freeInput.placeholder = v.freeText?.placeholder ?? "Kendi cümlenle yaz…";
@@ -813,22 +889,26 @@ function ask(g: number, v: View): Promise<Pick> {
     }
 
     const listed = v.choices.filter((c) => !c.hidden);
-    ui.choices.innerHTML = listed
-      .map((c, i) => {
-        const key = c.kind === "exit" ? "→" : String(i + 1);
-        const hint = c.locked && c.lockedHint ? `<span class="choice-hint">${esc(c.lockedHint)}</span>` : "";
-        const label = c.kind === "spot" ? `İncele: ${esc(c.text)}` : esc(c.text);
-        return `<li style="--i:${i}"><button type="button" class="choice${c.kind === "exit" ? " is-exit" : ""}" data-choice="${esc(c.id)}" ${c.locked ? "disabled" : ""}><span class="choice-key">${key}</span><span>${label}${c.locked && !hint ? ' <span class="choice-hint">Şimdilik kapalı</span>' : hint}</span></button></li>`;
-      })
-      .join("");
-    ui.choices.hidden = false;
+    renderBoxes(
+      listed.map((c) => ({
+        id: c.id,
+        text: c.text,
+        exit: c.kind === "exit",
+        spot: c.kind === "spot",
+        locked: c.locked,
+        hint: c.locked ? c.lockedHint : undefined,
+      })),
+    );
     choiceHandler = (id: string) => {
-      const btn = ui.choices.querySelector<HTMLButtonElement>(`[data-choice="${CSS.escape(id)}"]`);
+      const btn = ui.opts.querySelector<HTMLButtonElement>(`[data-choice="${CSS.escape(id)}"]`);
       if (!btn || btn.disabled) return;
-      btn.classList.add("is-picked");
+      clearTimer();
+      btn.classList.add("is-picked", "is-active");
+      ui.opts.classList.add("has-pick");
       audio.sfx("click");
       choiceHandler = null;
-      done({ id });
+      // Let the other boxes fall away before the outcome starts.
+      setTimeout(() => done({ id }), reducedMotion ? 0 : 420);
     };
 
     if (v.timer) {
@@ -861,6 +941,35 @@ function ask(g: number, v: View): Promise<Pick> {
 }
 
 let choiceHandler: ((id: string) => void) | null = null;
+
+/** The game's box recipe, or the plain box following the scene's accent. */
+function themeBox() {
+  return game.meta.ui?.box ?? { ...PLAIN_BOX, accent: "var(--accent)" };
+}
+
+/** The question takes the subtitle's place; without one the last line stays as the question. */
+function showAsk(prompt: string | undefined): void {
+  app.classList.add("is-asking");
+  app.classList.toggle("has-ask", Boolean(prompt));
+  ui.ask.hidden = !prompt;
+  ui.ask.textContent = prompt ?? "";
+}
+
+function renderBoxes(items: BoxItem[]): void {
+  ui.opts.innerHTML = boxesHtml(items, themeBox());
+  const n = items.length;
+  ui.opts.style.setProperty("--n", String(n <= 3 ? n : n === 4 ? 2 : 3));
+  ui.opts.classList.remove("has-pick");
+  ui.opts.hidden = false;
+  for (const b of ui.opts.querySelectorAll<HTMLButtonElement>(".box")) {
+    const on = () => {
+      if (b.disabled || ui.opts.classList.contains("has-pick")) return;
+      for (const x of ui.opts.querySelectorAll(".box")) x.classList.toggle("is-active", x === b);
+    };
+    b.addEventListener("pointerenter", on);
+    b.addEventListener("focus", on);
+  }
+}
 
 /**
  * `accepted` only when the interpreter agent itself matched an intent. A text
@@ -902,10 +1011,8 @@ async function interpret(v: View, text: string): Promise<{ intent: string; accep
 async function ending(g: number, v: View): Promise<void> {
   if (v.ending?.kind === "mid") {
     const back = v.ending.returnTo ? index.nodes.get(v.ending.returnTo) : undefined;
-    ui.prompt.hidden = false;
-    ui.prompt.textContent = "Bu bir son değil";
-    ui.choices.innerHTML = `<li style="--i:0"><button type="button" class="choice is-exit" data-choice="back"><span class="choice-key">↺</span><span>${back ? `Geri dön: ${esc(back.title)}` : "Geri dön"}</span></button></li>`;
-    ui.choices.hidden = false;
+    showAsk("Bu bir son değil");
+    renderBoxes([{ id: "back", text: back ? `Geri dön: ${back.title}` : "Geri dön", exit: true }]);
     await new Promise<void>((resolve, reject) => {
       const w = { reject };
       waiters.add(w);
@@ -1160,6 +1267,7 @@ function applySetting(name: string, value: string): void {
   else if (name === "music") settings.music = Number(value);
   else if (name === "voice") settings.voice = value as PlayerSettings["voice"];
   else if (name === "speed") settings.speed = value as TextSpeed;
+  else if (name === "auto") setAuto(value === "on");
   audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
   audio.applySettings();
   saveSettings();
@@ -1180,7 +1288,8 @@ function bindInput(): void {
     const tool = target.closest<HTMLButtonElement>("[data-tool]");
     if (tool) {
       const t = tool.dataset.tool!;
-      if (t === "rewind") rewind();
+      if (t === "auto") setAuto(!settings.auto);
+      else if (t === "rewind") rewind();
       else if (!ui.sheet.hidden && sheetTab === t) closeSheet();
       else openSheet(t as typeof sheetTab);
       return;
@@ -1222,12 +1331,14 @@ function bindInput(): void {
       if ((e.target as HTMLElement).closest("button")) return;
       e.preventDefault();
       advance();
-    } else if (/^[1-9]$/.test(e.key) && !ui.choices.hidden) {
-      const buttons = [...ui.choices.querySelectorAll<HTMLButtonElement>("[data-choice]")].filter((b) => !b.classList.contains("is-exit"));
+    } else if (/^[1-9]$/.test(e.key) && !ui.opts.hidden) {
+      const buttons = [...ui.opts.querySelectorAll<HTMLButtonElement>("[data-choice]")].filter((b) => !b.classList.contains("is-exit"));
       const btn = buttons[Number(e.key) - 1];
       if (btn) choiceHandler?.(btn.dataset.choice!);
     } else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
       rewind();
+    } else if (e.key === "a" || e.key === "A") {
+      setAuto(!settings.auto);
     } else if (e.key === "k" || e.key === "K") {
       openSheet("codex");
     } else if (e.key === "h" || e.key === "H") {

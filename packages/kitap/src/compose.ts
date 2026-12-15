@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
-import { Personal } from "@oyun/schema";
-import type { Beat, Game, GameNode } from "@oyun/schema";
+import { Personal, UiTheme } from "@oyun/schema";
+import type { Asset, Beat, Game, GameNode } from "@oyun/schema";
 import { Brief, Treatment, World } from "./book";
 import { AudioGlobal, AudioNode, Direction, Extras, ScenePatch, Structure, VisualGlobal, VisualNode } from "./parts";
 import type { Run } from "./run";
@@ -25,9 +25,24 @@ export interface Layers {
   extras?: boolean;
   visuals?: boolean;
   audio?: boolean;
+  /** The interface theme that passed `kitap kontrol arayuz` (arayuz/secili.json). */
+  ui?: boolean;
 }
 
-export const ALL_LAYERS: Layers = { scenes: true, edits: true, extras: true, visuals: true, audio: true };
+export const ALL_LAYERS: Layers = { scenes: true, edits: true, extras: true, visuals: true, audio: true, ui: true };
+
+/** The interface recipe that passed the code checks, with its downloaded font files. */
+export interface Chosen {
+  ui: UiTheme;
+  assets: Record<string, Asset>;
+}
+
+export function readChosen(run: Run): Chosen | undefined {
+  if (!run.has("arayuz/secili.json")) return undefined;
+  const raw = run.read("arayuz/secili.json") as { ui?: unknown; assets?: Record<string, Asset> };
+  const ui = UiTheme.safeParse(raw.ui);
+  return ui.success ? { ui: ui.data, assets: raw.assets ?? {} } : undefined;
+}
 
 export function assemble(run: Run, layers: Layers = {}): { game: Game; problems: Problem[] } {
   const problems: Problem[] = [];
@@ -109,6 +124,13 @@ export function assemble(run: Run, layers: Layers = {}): { game: Game; problems:
 
   if (layers.visuals) applyVisuals(run, game, nodes, problems);
   if (layers.audio) applyAudio(run, game, nodes, problems);
+  if (layers.ui) {
+    const chosen = readChosen(run);
+    if (chosen) {
+      game.meta.ui = chosen.ui;
+      if (Object.keys(chosen.assets).length) game.assets = { ...game.assets, ...chosen.assets };
+    }
+  }
 
   return { game, problems };
 }

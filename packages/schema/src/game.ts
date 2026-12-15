@@ -278,6 +278,11 @@ export const Shot = z.strictObject({
   asset: AssetId.optional(),
   /** A short clip made from `asset`; the player shows it instead of the still. */
   video: AssetId.optional(),
+  /**
+   * Where the subtitles sit across the bottom while this shot is on: away from
+   * the subject and the detail that matters. Absent: centre.
+   */
+  captionAlign: z.enum(["sol", "orta", "sag"]).optional(),
 });
 export type Shot = z.infer<typeof Shot>;
 
@@ -309,7 +314,7 @@ export const AudioPlan = z.strictObject({
 export type AudioPlan = z.infer<typeof AudioPlan>;
 
 export const Asset = z.strictObject({
-  kind: z.enum(["image", "video", "audio"]),
+  kind: z.enum(["image", "video", "audio", "font"]),
   src: Text,
   durationMs: z.int().min(0).optional(),
   hash: Text.optional(),
@@ -458,6 +463,86 @@ export type Slot = z.infer<typeof Slot>;
 export const Personal = z.strictObject({ slots: z.array(Slot).min(1).max(6) });
 export type Personal = z.infer<typeof Personal>;
 
+// ---------------------------------------------------------------------------
+// Interface theme: how this game's subtitles and choices look
+// ---------------------------------------------------------------------------
+
+/** A Google Fonts family; `kitap kontrol arayuz` downloads it into the package. */
+export const UiFont = z.strictObject({
+  family: z.string().regex(/^[A-Za-z0-9 ]{2,40}$/, "Google Fonts aile adı: harf, rakam ve boşluk (ör. \"IBM Plex Mono\")"),
+  /** What shows while the font loads, and if it could not be downloaded. */
+  fallback: z.enum(["serif", "sans", "mono", "hand"]),
+});
+export type UiFont = z.infer<typeof UiFont>;
+
+/** One downloaded font file: one face, one character subset. Written by `kitap kontrol arayuz`. */
+export const UiFace = z.strictObject({
+  family: Text,
+  style: z.enum(["normal", "italic"]),
+  weight: z.int().min(100).max(900),
+  unicodeRange: z.string().regex(/^[uU]\+[0-9a-fA-F?\-]+(, *[uU]\+[0-9a-fA-F?\-]+)*$/),
+  asset: AssetId,
+});
+export type UiFace = z.infer<typeof UiFace>;
+
+/**
+ * The choice box as an object from the story (a label on a cassette, a scrap
+ * of a hand-drawn map), written as a recipe the player draws. The designer
+ * agent composes it; it never writes CSS.
+ */
+export const ChoiceBox = z.strictObject({
+  /** What the box is in the story, in Turkish, e.g. "babanın kaset etiketi". */
+  object: Text,
+  surface: z.enum(["kagit", "ekran", "cam", "metal", "kumas", "ahsap"]),
+  /** Surface colour. */
+  fill: Color,
+  /** Text colour on the surface. */
+  ink: Color,
+  /** Marks and the option under the hand. */
+  accent: Color,
+  pattern: z.enum(["yok", "cizgili", "kareli", "noktali", "tarama", "gren"]),
+  edge: z.enum(["duz", "yuvarlak", "yirtik", "pahli", "pul"]),
+  /** bant and raptiye are alternatives: at most one of them. */
+  extras: z.array(z.enum(["bant", "raptiye", "serit", "cerceve", "dikis"])).max(3),
+  /** Band colours across the top, for `serit`. */
+  stripe: z.array(Color).min(1).max(3).optional(),
+  /** Corner marks of the options in order: numbers, letters, or the object's own (A1, K, KNL 1). */
+  keys: z.union([z.enum(["sayi", "harf"]), z.array(z.string().min(1).max(6)).min(2).max(8)]),
+  keyStyle: z.enum(["etiket", "daire", "tus", "damga", "sekme"]),
+  /** A small drawing on the box (cassette reels, a compass rose): SVG in currentColor. */
+  ornament: z
+    .strictObject({
+      svg: z.string().min(20).max(2400),
+      /** don: parts with class="don" turn; nabiz: it pulses; salinim: it rocks. Only on the option under the hand. */
+      motion: z.enum(["yok", "don", "nabiz", "salinim"]),
+    })
+    .optional(),
+  /** Paper lying slightly crooked. */
+  tilt: z.boolean(),
+  /** The option under the hand: lifts, glows, gets underlined, or fills with the accent. */
+  active: z.enum(["kalk", "parla", "alti-cizili", "dolgu"]),
+  /** The head of the free-text box (e.g. "VERİCİ", "NOT"). */
+  freeLabel: z.string().min(1).max(16).optional(),
+});
+export type ChoiceBox = z.infer<typeof ChoiceBox>;
+
+export const UiTheme = z.strictObject({
+  /** Subtitle colours: the dark of the scrim, the text, the marks. */
+  palette: z.strictObject({ ink: Color, paper: Color, accent: Color }),
+  /** text: subtitles; label: speaker names and small marks; box: the options. */
+  fonts: z.strictObject({ text: UiFont, label: UiFont, box: UiFont }),
+  /** sinema: centred film subtitles; kayit: a transcript, wide and even; anlati: book prose, left. */
+  caption: z.enum(["sinema", "kayit", "anlati"]),
+  /** How a line appears: letter by letter, word by word, or fading in whole. */
+  reveal: z.enum(["harf", "kelime", "sol"]),
+  /** Over the whole picture. */
+  texture: z.enum(["yok", "gren", "tarama", "kagit"]),
+  box: ChoiceBox,
+  /** Downloaded font files; filled by the check, never by the agent. */
+  faces: z.array(UiFace).optional(),
+});
+export type UiTheme = z.infer<typeof UiTheme>;
+
 export const Meta = z.strictObject({
   id: Id,
   title: Text,
@@ -470,6 +555,8 @@ export const Meta = z.strictObject({
   coverPrompt: Text.optional(),
   /** Location the player draws behind the title when there is no cover image. */
   coverLocation: Id.optional(),
+  /** This game's own subtitles and choice boxes. Absent: the player's plain look. */
+  ui: UiTheme.optional(),
 });
 export type Meta = z.infer<typeof Meta>;
 

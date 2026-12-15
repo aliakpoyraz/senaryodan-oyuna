@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import * as z from "zod";
+import { UiDesign } from "../src/arayuz";
 import { Approval, Brief, KK1Rubric, Request, Treatment, World } from "../src/book";
 import {
   AudioGlobal,
@@ -38,6 +39,8 @@ const schemas: Record<string, z.ZodType> = {
   "gorsel-dugum": VisualNode,
   "ses-genel": AudioGlobal,
   "ses-dugum": AudioNode,
+  arayuz: UiDesign,
+  "onay-arayuz": Approval,
   onay3: Approval,
   kk5: VisualReview,
   onay4: ReleaseApproval,

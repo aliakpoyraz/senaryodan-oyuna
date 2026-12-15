@@ -297,6 +297,17 @@ export class Run {
     return last.formatError ? last.round : last.round + 1;
   }
 
+  /**
+   * The interface round in progress: a format error repeats the round; a
+   * rejection by the code or by the judge opens the next one.
+   */
+  private uiRound(): number {
+    const last = this.gates().findLast((g) => g.step === "arayuz" || g.step === "onayarayuz");
+    if (!last) return 1;
+    if (last.formatError || (last.step === "arayuz" && last.passed)) return last.round;
+    return last.round + 1;
+  }
+
   /** The editor is done after one pass with no calques left, or after its second pass. */
   private editsDone(): boolean {
     const last = this.gates().findLast((g) => g.step === "duzelti");
@@ -329,6 +340,7 @@ export class Run {
       [this.passed("ekler"), "epilog-kodeks → kitap kontrol ekler"],
       [this.passed("gorsel"), `gorsel-yonetmen (genel, sonra gruplar) → kitap kontrol gorsel ${this.nextRound("gorsel")}`],
       [this.passed("ses"), `ses-yonetmeni (genel, sonra gruplar) → kitap kontrol ses ${this.nextRound("ses")}`],
+      [this.passed("onayarayuz") || this.uiRound() > MAX_ROUNDS, `arayuz-tasarimci (tur ${this.uiRound()}) → kitap kontrol arayuz ${this.uiRound()} → onay-arayuz (tur ${this.uiRound()}) → kitap kontrol onayarayuz ${this.uiRound()}`],
       [this.passed("onay3") || this.nextRound("onay3") > 2, `kitap pilot → onay3-hakem (tur ${this.nextRound("onay3")}) → kitap kontrol onay3 ${this.nextRound("onay3")}`],
       [this.passed("derleme"), "kitap derle"],
       [this.gates().some((g) => g.step === "kk6"), "kitap uret"],

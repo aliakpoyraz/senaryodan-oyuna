@@ -15,6 +15,8 @@ import {
   checkExtras,
   checkScenes,
   checkStructure,
+  checkUi,
+  checkUiJudge,
   checkVisuals,
   chooseStructure,
   makeGroups,
@@ -228,7 +230,7 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(second.redo).toEqual([]);
   });
 
-  it("runs extras, visual and audio plans, pilot, build, bot test and report", () => {
+  it("runs extras, visual and audio plans, the interface, pilot, build, bot test and report", async () => {
     const run = sampleRun();
     approveStructure(run);
     checkScenes(run, 1);
@@ -257,17 +259,31 @@ describe("stage 2-5 checks on the sample game", () => {
       locations: sample.world.locations.map((l) => ({ id: l.id, soundscape: ["sea", "rain"] })),
     });
     for (const node of sample.nodes) {
-      run.write(`gorsel/${node.id}.json`, { node: node.id, shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck" }], beatShots: [{ beat: 0, shot: "genis" }] });
+      run.write(`gorsel/${node.id}.json`, { node: node.id, shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }] });
       run.write(`ses/${node.id}.json`, { node: node.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [{ id: "dalga", description: "Dalga", kind: "splash", atBeat: 0 }] });
     }
     expect(checkVisuals(run, 1).notes).toEqual([]);
     expect(checkAudio(run, 1).passed).toBe(true);
+
+    // Interface: designer → code check (fonts from a stand-in, no screenshots) → judge.
+    run.write("arayuz.json", JSON.parse(readFileSync(new URL("../../schema/examples/ui-harita.json", import.meta.url), "utf8")));
+    const fonts = (async (input: string | URL | Request) =>
+      String(input).startsWith("https://fonts.gstatic.com/")
+        ? new Response(new Uint8Array([1, 2, 3]))
+        : new Response("/* latin-ext */\n@font-face { font-style: normal; font-weight: 400; src: url(https://fonts.gstatic.com/x.woff2) format('woff2'); unicode-range: U+0100-02BA; }")) as typeof fetch;
+    expect((await checkUi(run, 1, { fetch: fonts, screenshots: false })).passed).toBe(true);
+    run.write("turlar/onay-arayuz-1.json", { decision: "pass", score: 4, reasons: ["Harita kâğıdı hikâyeden."], fixes: [] });
+    expect(checkUiJudge(run, 1).passed).toBe(true);
+
     expect(writePilot(run)).toHaveLength(3);
     expect(buildGame(run).passed).toBe(true);
     const game = run.read("oyun/game.json") as Game;
     expect(runKK3(game).findings.filter((f) => f.severity === "error")).toEqual([]);
     expect(game.world.locations[0]!.set?.terrain).toBe("water");
     expect(game.nodes[0]!.beats[0]!.shot).toBe("genis");
+    expect(game.nodes[0]!.visual?.shots[0]?.captionAlign).toBe("sol");
+    expect(game.meta.ui?.box.edge).toBe("yirtik");
+    expect(game.meta.ui?.faces?.[0]?.asset).toMatch(/^font\//);
     expect(botTest(run).passed).toBe(true);
     writeReport(run);
     expect(readFileSync(run.path("rapor.md"), "utf8")).toContain("bot tur 1");

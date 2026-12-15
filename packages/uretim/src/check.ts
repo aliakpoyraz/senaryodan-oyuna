@@ -35,6 +35,7 @@ function references(game: Game): Ref[] {
   for (const { beat, site } of collectSites(game).beats) {
     if (beat.voice) out.push({ id: beat.voice, kind: "audio", path: `${site.path}.voice`, node: site.node });
   }
+  (game.meta.ui?.faces ?? []).forEach((face, i) => out.push({ id: face.asset, kind: "font", path: `meta.ui.faces[${i}].asset` }));
   return out;
 }
 
@@ -64,7 +65,7 @@ export function checkProduction(
       continue;
     }
     if (asset.kind !== ref.kind) {
-      const label = { image: "görsel", audio: "ses", video: "video" }[ref.kind];
+      const label = { image: "görsel", audio: "ses", video: "video", font: "yazı tipi" }[ref.kind];
       add("error", "ASSET_KIND", `${ref.id} ${label} olmalı, kayıtta ${asset.kind}.`, where);
     }
     if (fileChecked.has(ref.id)) continue;
