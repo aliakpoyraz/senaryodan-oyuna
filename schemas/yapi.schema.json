@@ -656,7 +656,13 @@
         "prompt": {
           "$ref": "#/$defs/__schema2"
         },
+        "motionPrompt": {
+          "$ref": "#/$defs/__schema2"
+        },
         "asset": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "video": {
           "$ref": "#/$defs/__schema11"
         }
       },

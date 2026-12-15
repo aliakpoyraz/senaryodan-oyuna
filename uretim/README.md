@@ -7,6 +7,8 @@
 | görsel | `threejs` | Dosya üretmez (varsayılan) |
 | görsel | `comfyui` | Yerel ComfyUI (SDXL; IPAdapter varsa karakter tutarlılığı) |
 | görsel | `api` | OpenAI images uyumlu HTTP API |
+| video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
+| video | `comfyui` | Her çekimin görselini ilk kare alıp 5 sn'lik klip üretir (Wan 2.2, aynı ComfyUI) |
 | ses | `browser` | Dosya üretmez (varsayılan) |
 | ses | `say` | macOS `say`, Türkçe ses (Yelda), m4a; ücretsiz |
 | ses | `elevenlabs` | ElevenLabs, `eleven_multilingual_v2`, mp3 |
@@ -30,7 +32,9 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | `KITAP_STUDIO` | `<repo>/studio` | Bu klasörün (`uretim/`) bulunduğu studio kökü; `produce({ configDir })` ile de verilebilir |
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | Başka makinedeki ComfyUI için `http://<ip>:8188` |
 | `COMFYUI_WORKFLOW` | `comfyui/sdxl-txt2img.json` | |
-| `COMFYUI_WORKFLOW_REF` | `comfyui/sdxl-ipadapter.json` | Boş verilirse referans kapanır |
+| `COMFYUI_WORKFLOW_REF` | `comfyui/sdxl-ipadapter.json` | Boş ya da `yok` verilirse referans kapanır |
+| `COMFYUI_VIDEO_WORKFLOW` | `comfyui/wan22-ti2v-5b.json` | Son çıktı için `comfyui/wan22-i2v-14b.json` |
+| `COMFYUI_VIDEO_TIMEOUT_MS` | `1800000` | Bir klip için kuyruk dahil bekleme |
 | `COMFYUI_TIMEOUT_MS` | `600000` | Bir görsel için kuyruk dahil bekleme; aşılırsa iş kuyruktan silinir |
 | `IMAGE_API_URL` | | `https://api.openai.com/v1` gibi taban ya da tam `/images/generations` |
 | `IMAGE_API_KEY` | | `Authorization: Bearer` |
@@ -50,6 +54,26 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
    - `models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors`
    Düğüm adları sürüme göre değişebilir; `curl $COMFYUI_URL/object_info/IPAdapterAdvanced` ile girişleri denetleyin. IPAdapter kurmak istemezseniz `COMFYUI_WORKFLOW_REF=` verin; çekimler referanssız üretilir.
 4. Kendi iş akışınızı kullanmak için ComfyUI'de "Save (API)" ile dışa aktarın, metin/tohum/boyut/referans alanlarına `"{{prompt}}"`, `"{{negative}}"`, `"{{seed}}"`, `"{{width}}"`, `"{{height}}"`, `"{{reference}}"` yazın. Tek başına duran yer tutucu sayıya dönüşür (`"{{seed}}"` → `1234`). Çıktıyı bir `SaveImage` düğümü vermeli.
+
+## Video (görselden klip)
+
+`kitap uret <koşu> --gorsel comfyui --video comfyui`: önce görseller, sonra her çekimin görseli ilk kare olarak ComfyUI'ye yüklenir ve 5 saniyelik klip üretilir. Klip `assets/vid/shot/<düğüm>/<çekim>.<hash>.mp4` olur, çekimin `video` alanına yazılır; oynatıcı görselin yerine onu döngüde oynatır (hareket azaltma açıksa görsel kalır). Görseller daha önce üretildiyse `--gorsel threejs --video comfyui` yalnız klipleri üretir.
+
+Hareketin tarifi çekimin `motionPrompt`'u (görsel yönetmen yazar). Yoksa `motion` alanından (`static`/`subtle`/`full`) ve görsel promptundan türetilir.
+
+İş akışının `_defaults` anahtarı klip boyutunu, kare sayısını (Wan için 4n+1) ve fps'i verir; iş akışı dosyası değişince bunlar da değişir. Yer tutucular: `{{image}}` (LoadImage), `{{prompt}}`, `{{negative}}`, `{{seed}}`, `{{width}}`, `{{height}}`, `{{frames}}`, `{{fps}}`. Çıktıyı `SaveVideo` (ya da mp4/webm yazan başka bir düğüm) vermeli.
+
+| Dosya | Model | VRAM | Klip |
+| --- | --- | --- | --- |
+| `wan22-ti2v-5b.json` (varsayılan) | Wan 2.2 TI2V 5B | 8 GB (ComfyUI kendi boşaltmasıyla) | 1280x704, 121 kare, 24 fps |
+| `wan22-i2v-14b.json` | Wan 2.2 I2V 14B (yüksek + düşük gürültü) | 24 GB | 1280x720, 81 kare, 16 fps |
+
+Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kodlayıcı `Comfy-Org/Wan_2.1_ComfyUI_repackaged`, `split_files/` altında):
+
+- 5B: `diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan2.2_vae.safetensors`
+- 14B: `diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors`, aynı metin kodlayıcı, `vae/wan_2.1_vae.safetensors`
+
+ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri indirmeyi önerir; bu da aynı dosyaları kurar.
 
 ## ElevenLabs kurulumu
 

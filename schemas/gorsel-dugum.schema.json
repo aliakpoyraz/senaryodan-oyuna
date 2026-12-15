@@ -81,6 +81,9 @@
         },
         "prompt": {
           "$ref": "#/$defs/__schema2"
+        },
+        "motionPrompt": {
+          "$ref": "#/$defs/__schema2"
         }
       },
       "required": [
