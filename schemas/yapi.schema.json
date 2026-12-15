@@ -664,6 +664,14 @@
         },
         "video": {
           "$ref": "#/$defs/__schema11"
+        },
+        "captionAlign": {
+          "type": "string",
+          "enum": [
+            "sol",
+            "orta",
+            "sag"
+          ]
         }
       },
       "required": [

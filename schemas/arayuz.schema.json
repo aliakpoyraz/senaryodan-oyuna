@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "palette": {
+      "type": "object",
+      "properties": {
+        "ink": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "paper": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "accent": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "ink",
+        "paper",
+        "accent"
+      ],
+      "additionalProperties": false
+    },
+    "fonts": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "label": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "box": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "text",
+        "label",
+        "box"
+      ],
+      "additionalProperties": false
+    },
+    "caption": {
+      "type": "string",
+      "enum": [
+        "sinema",
+        "kayit",
+        "anlati"
+      ]
+    },
+    "reveal": {
+      "type": "string",
+      "enum": [
+        "harf",
+        "kelime",
+        "sol"
+      ]
+    },
+    "texture": {
+      "type": "string",
+      "enum": [
+        "yok",
+        "gren",
+        "tarama",
+        "kagit"
+      ]
+    },
+    "box": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "kagit",
+            "ekran",
+            "cam",
+            "metal",
+            "kumas",
+            "ahsap"
+          ]
+        },
+        "fill": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "ink": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "accent": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "pattern": {
+          "type": "string",
+          "enum": [
+            "yok",
+            "cizgili",
+            "kareli",
+            "noktali",
+            "tarama",
+            "gren"
+          ]
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "duz",
+            "yuvarlak",
+            "yirtik",
+            "pahli",
+            "pul"
+          ]
+        },
+        "extras": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "stripe": {
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "keys": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sayi",
+                "harf"
+              ]
+            },
+            {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema3"
+              }
+            }
+          ]
+        },
+        "keyStyle": {
+          "type": "string",
+          "enum": [
+            "etiket",
+            "daire",
+            "tus",
+            "damga",
+            "sekme"
+          ]
+        },
+        "ornament": {
+          "type": "object",
+          "properties": {
+            "svg": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2400
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "yok",
+                "don",
+                "nabiz",
+                "salinim"
+              ]
+            }
+          },
+          "required": [
+            "svg",
+            "motion"
+          ],
+          "additionalProperties": false
+        },
+        "tilt": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "string",
+          "enum": [
+            "kalk",
+            "parla",
+            "alti-cizili",
+            "dolgu"
+          ]
+        },
+        "freeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        }
+      },
+      "required": [
+        "object",
+        "surface",
+        "fill",
+        "ink",
+        "accent",
+        "pattern",
+        "edge",
+        "extras",
+        "keys",
+        "keyStyle",
+        "tilt",
+        "active"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "palette",
+    "fonts",
+    "caption",
+    "reveal",
+    "texture",
+    "box"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$"
+    },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9 ]{2,40}$"
+        },
+        "fallback": {
+          "type": "string",
+          "enum": [
+            "serif",
+            "sans",
+            "mono",
+            "hand"
+          ]
+        }
+      },
+      "required": [
+        "family",
+        "fallback"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "string",
+      "enum": [
+        "bant",
+        "raptiye",
+        "serit",
+        "cerceve",
+        "dikis"
+      ]
+    },
+    "__schema3": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6
+    }
+  }
+}

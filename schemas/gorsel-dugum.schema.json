@@ -84,6 +84,14 @@
         },
         "motionPrompt": {
           "$ref": "#/$defs/__schema2"
+        },
+        "captionAlign": {
+          "type": "string",
+          "enum": [
+            "sol",
+            "orta",
+            "sag"
+          ]
         }
       },
       "required": [

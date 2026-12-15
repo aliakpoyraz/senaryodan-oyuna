@@ -54,7 +54,8 @@ Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla b
 1. `gorsel-yonetmen` (görev: genel) ve `ses-yonetmeni` (görev: genel) — ikisi tek mesajda, paralel.
 2. `gruplar.json`'daki her grup için bir `gorsel-yonetmen` ve bir `ses-yonetmeni` — hepsi tek mesajda, paralel.
 3. `kitap kontrol <koşu> gorsel N` ve `kitap kontrol <koşu> ses N`. RET ise yalnızca "yeniden yazılacak" dosyalar için ilgili yönetmeni yeniden çağır ("genel" yazıyorsa genel görev), sonra N + 1. En çok 3 tur; sonra dur ve bildir.
-4. **Pilot:** `kitap pilot <koşu>` → `onay3-hakem` (tur N) → `kitap kontrol <koşu> onay3 N`. RET ise iki yönetmeni genel görev ve pilot düğümlerle yeniden çağır (geri bildirim `pilot.geri.md`'de), planları yeniden kontrol et, sonra Onay 3 tur N + 1. En çok 2 tur; ikinci RET'te not düşüp devam et.
+4. **Arayüz:** N = 1'den. `arayuz-tasarimci` (tur N) → `kitap kontrol <koşu> arayuz N`. Bu kontrol yazı tiplerini indirir ve oyunun gerçek metinleriyle ekran görüntüsü alır; bir iki dakika sürebilir. BİÇİM HATASI ise aynı tur, tasarımcı hata satırlarıyla yeniden yazar. RET ise N + 1 (geri bildirim `arayuz.geri.md`'de). GEÇTİ ise `onay-arayuz` (tur N) → `kitap kontrol <koşu> onayarayuz N`; RET ise N + 1. En çok 3 tur; sonra not düşüp devam et: oyun, kod kontrolünden geçen son tasarımla (hiç geçen yoksa oynatıcının sade görünümüyle) derlenir.
+5. **Pilot:** `kitap pilot <koşu>` → `onay3-hakem` (tur N) → `kitap kontrol <koşu> onay3 N`. RET ise iki yönetmeni genel görev ve pilot düğümlerle yeniden çağır (geri bildirim `pilot.geri.md`'de), planları yeniden kontrol et, sonra Onay 3 tur N + 1. En çok 2 tur; ikinci RET'te not düşüp devam et.
 
 ## Aşama 5 · Üretim ve yayın
 
