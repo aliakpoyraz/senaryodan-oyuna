@@ -158,6 +158,22 @@ button {
   animation: kenburns 22s linear forwards;
 }
 
+/* A shot's clip: it moves by itself, so no Ken Burns on top. */
+#still video {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#still.is-video video {
+  display: block;
+}
+
+#still.is-video img {
+  display: none;
+}
+
 @keyframes kenburns {
   from {
     transform: scale(1.02);

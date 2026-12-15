@@ -3,7 +3,11 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ComfyUIProvider,
+  ComfyUIVideoProvider,
+  createVideoProvider,
   createVoiceProvider,
+  DEFAULT_VIDEO,
+  loadVideoDefaults,
   defaultConfigDir,
   ElevenLabsVoiceProvider,
   fillWorkflow,
@@ -118,6 +122,79 @@ async function fakeComfy(opts: { pendingPolls?: number; never?: boolean; status?
   });
   return { server, queued, polls: () => polls };
 }
+
+describe("ComfyUIVideoProvider", () => {
+  const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypisom"), Buffer.from("fake-mp4")]);
+  const I2V: Workflow = {
+    "7": { class_type: "LoadImage", inputs: { image: "{{image}}" } },
+    "8": { class_type: "Wan22ImageToVideoLatent", inputs: { width: "{{width}}", height: "{{height}}", length: "{{frames}}" } },
+    "9": { class_type: "KSampler", inputs: { seed: "{{seed}}", p: "{{prompt}}", n: "{{negative}}" } },
+    "11": { class_type: "CreateVideo", inputs: { fps: "{{fps}}" } },
+  };
+
+  it("uploads the still, fills the clip settings and downloads the video from SaveVideo's output", async () => {
+    const queued: Workflow[] = [];
+    const server = await serve((req, res) => {
+      const path = req.url.split("?")[0]!;
+      if (path === "/prompt") {
+        queued.push((JSON.parse(req.body.toString()) as { prompt: Workflow }).prompt);
+        return json(res, { prompt_id: "v1", node_errors: {} });
+      }
+      if (path === "/upload/image") return json(res, { name: /filename="([^"]+)"/.exec(req.body.toString("latin1"))?.[1], subfolder: "", type: "input" });
+      if (path.startsWith("/history/")) {
+        // SaveVideo reports its file under `images` with `animated`; a preview PNG must not be taken for it.
+        return json(res, {
+          v1: {
+            outputs: {
+              "5": { images: [{ filename: "preview.png", subfolder: "", type: "temp" }] },
+              "12": { images: [{ filename: "video_00001_.mp4", subfolder: "oyun", type: "output" }], animated: [true] },
+            },
+            status: { status_str: "success", completed: true },
+          },
+        });
+      }
+      if (path === "/view") {
+        res.writeHead(200, { "content-type": "video/mp4" });
+        return res.end(MP4);
+      }
+      res.statusCode = 404;
+      res.end();
+    });
+    const dir = tmp();
+    const still = join(dir, "still.png");
+    writeFileSync(still, PNG);
+    const provider = new ComfyUIVideoProvider({ url: server.url, workflow: I2V, settings: DEFAULT_VIDEO, pollMs: 5 });
+    const result = await provider.generate({ id: "vid/x", image: still, prompt: "waves", width: 1280, height: 704, frames: 121, fps: 24, seed: 3, outBase: join(dir, "x") });
+    expect(result).toEqual({ file: join(dir, "x.mp4"), mime: "video/mp4" });
+    expect(readFileSync(result.file)).toEqual(MP4);
+    const w = queued[0] as Record<string, { inputs: Record<string, unknown> }>;
+    expect(w["7"]!.inputs.image).toMatch(/^oyun-ref-[0-9a-f]{16}\.png$/);
+    expect(w["8"]!.inputs).toEqual({ width: 1280, height: 704, length: 121 });
+    expect(w["11"]!.inputs.fps).toBe(24);
+    expect(server.requests.find((r) => r.url.startsWith("/view"))!.url).toContain("filename=video_00001_.mp4");
+  });
+
+  it("refuses a workflow without {{image}}", () => {
+    expect(() => new ComfyUIVideoProvider({ workflow: TXT2IMG, settings: DEFAULT_VIDEO })).toThrow(/\{\{image\}\}/);
+  });
+
+  it.skipIf(!existsSync(join(studioWorkflows, "wan22-ti2v-5b.json")))("shipped Wan 2.2 workflows fill completely and carry their own clip settings", () => {
+    const five = join(studioWorkflows, "wan22-ti2v-5b.json");
+    const fourteen = join(studioWorkflows, "wan22-i2v-14b.json");
+    expect(loadVideoDefaults(five, DEFAULT_VIDEO)).toMatchObject({ width: 1280, height: 704, frames: 121, fps: 24 });
+    expect(loadVideoDefaults(fourteen, DEFAULT_VIDEO)).toMatchObject({ width: 1280, height: 720, frames: 81, fps: 16 });
+    for (const file of [five, fourteen]) {
+      const filled = fillWorkflow(loadWorkflow(file), { prompt: "p", negative: "n", seed: 1, width: 1280, height: 704, image: "a.png", frames: 81, fps: 16 });
+      expect(JSON.stringify(filled)).not.toContain("{{");
+      expect(Object.values(filled).some((n) => (n as { class_type: string }).class_type === "SaveVideo")).toBe(true);
+      // (frames - 1) divisible by 4: what Wan accepts.
+      expect((loadVideoDefaults(file, DEFAULT_VIDEO).frames - 1) % 4).toBe(0);
+    }
+    const env = { COMFYUI_VIDEO_WORKFLOW: fourteen };
+    expect(createVideoProvider("comfyui", { env, configDir: defaultConfigDir() })!.settings.frames).toBe(81);
+    expect(createVideoProvider("none")).toBeUndefined();
+  });
+});
 
 describe("ComfyUIProvider", () => {
   it("queues the filled workflow, polls history and downloads the output", async () => {

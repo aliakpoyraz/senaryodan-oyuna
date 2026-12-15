@@ -137,6 +137,19 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(existsSync(run.path("yapi.json"))).toBe(true);
   });
 
+  it("chooses the latest approved round when a later round replaced an approved one", () => {
+    const run = sampleRun();
+    checkDirection(run, 1);
+    for (const file of ["yapi", "yonetim"]) copyFileSync(run.path(`turlar/${file}-1.json`), run.path(`turlar/${file}-2.json`));
+    copyFileSync(run.path("turlar/iskelet-1.md"), run.path("turlar/iskelet-2.md"));
+    for (const round of [1, 2]) {
+      run.record("yapi", round, { passed: true, score: 0, notes: [] });
+      run.record("yonetim", round, { passed: true, score: 0, notes: [] });
+      run.record("onay2", round, { passed: true, score: round === 1 ? 5 : 4, notes: [] });
+    }
+    expect(chooseStructure(run)).toMatchObject({ round: 2, passed: true });
+  });
+
   it("rebuilds the sample from structure + scene files and passes KK 3", () => {
     const run = sampleRun();
     approveStructure(run);

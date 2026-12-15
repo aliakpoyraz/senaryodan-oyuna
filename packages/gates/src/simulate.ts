@@ -28,6 +28,11 @@ export interface SimulationResult {
   scenes: { min: number; avg: number; max: number };
   /** Runs that hit a dead end or the step cap. */
   stuck: number;
+  /**
+   * Where stuck runs stopped: the scene with no legal choice, or the checkpoint
+   * a bot kept bouncing back to from mid endings.
+   */
+  stuckAt: Record<string, number>;
 }
 
 /**
@@ -48,12 +53,14 @@ export function simulate(index: GameIndex, opts: SimulationOptions = {}): Simula
     midEndings: {},
     scenes: { min: 0, avg: 0, max: 0 },
     stuck: 0,
+    stuckAt: {},
   };
   const lengths: number[] = [];
 
   for (let run = 0; run < runs; run++) {
     const session = new Session(index);
     let finished = false;
+    let checkpoint: string | undefined;
     for (let step = 0; step < maxSteps; step++) {
       const current = session.view();
       if (current.ending?.kind === "main") {
@@ -65,13 +72,21 @@ export function simulate(index: GameIndex, opts: SimulationOptions = {}): Simula
       if (current.ending?.kind === "mid") {
         result.midEndings[current.node.id] = (result.midEndings[current.node.id] ?? 0) + 1;
         if (!session.returnToCheckpoint()) break;
+        checkpoint = session.view().node.id;
         continue;
       }
       const legal = legalChoices(current);
-      if (legal.length === 0) break;
+      if (legal.length === 0) {
+        checkpoint = undefined; // a dead end: report the scene itself
+        break;
+      }
       session.choose(legal[Math.floor(random() * legal.length)]!);
     }
-    if (!finished) result.stuck++;
+    if (!finished) {
+      result.stuck++;
+      const at = checkpoint ?? session.view().node.id;
+      result.stuckAt[at] = (result.stuckAt[at] ?? 0) + 1;
+    }
   }
 
   if (lengths.length > 0) {
@@ -96,10 +111,23 @@ export function formatShares(sim: SimulationResult): string {
     .join(", ");
 }
 
-/** The distribution gate: every main ending between ENDING_SHARE.min and .max. */
+/**
+ * The distribution gate: no bot may get stuck, and every main ending lies
+ * between ENDING_SHARE.min and .max.
+ */
 export function checkEndingShares(sim: SimulationResult): Finding[] {
   const out: Finding[] = [];
   const pct = (x: number) => `%${(100 * x).toFixed(1)}`;
+  // A share can look healthy while some states lead nowhere: check this first.
+  for (const [node, count] of Object.entries(sim.stuckAt).sort((a, b) => b[1] - a[1])) {
+    out.push(
+      err(
+        "ENDING_STUCK",
+        `${sim.runs} rastgele oynanıştan ${count}'i bu düğümde takıldı ve hiçbir ana sona ulaşamadı. Ya seçilebilir seçenek kalmıyor ya da her seçenek bir ara sona düşüp buraya geri dönüyor (ör. bütün ana sonların koşulu aynı anda tutmuyor). Her durumda en az bir seçeneğin bir ana sona açık kalmasını sağla: bir seçeneğin koşulsuz bir ana son dalı olsun ya da ara sonların koşullarını birbirini kapatmayacak biçimde kur.`,
+        { node },
+      ),
+    );
+  }
   for (const { id, share } of endingShares(sim)) {
     if (share === 0) {
       out.push(err("ENDING_NEVER", `Rastgele oynayan ${sim.runs} bottan hiçbiri bu sona ulaşmadı.`, { node: id }));

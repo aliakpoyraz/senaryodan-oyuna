@@ -15,6 +15,8 @@ import {
   VoiceConfig,
   voiceAssetId,
   type ImageProvider,
+  type VideoProvider,
+  type VideoRequest,
   type VoiceProvider,
   type Workflow,
 } from "../src";
@@ -313,6 +315,74 @@ describe("produce", () => {
     const out = await produce(miniGame(), { gameDir, image: "api", voice: "browser", configDir, providers: { image } });
     expect(seen.every((r) => r === undefined)).toBe(true);
     expect(checkProduction(out, gameDir, { image: "api", voice: "browser" }).passed).toBe(true);
+  });
+});
+
+/** Records requests and writes a tiny MP4 (just an `ftyp` box). */
+function fakeVideo(): VideoProvider & { calls: VideoRequest[] } {
+  const calls: VideoRequest[] = [];
+  return {
+    name: "fake-video",
+    settings: { width: 1280, height: 704, frames: 121, fps: 24, negative: "static" },
+    calls,
+    cacheKey: () => "fake-video|1",
+    async generate(req) {
+      calls.push(req);
+      const file = `${req.outBase}.mp4`;
+      writeFileSync(file, Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypisom"), Buffer.from(req.prompt)]));
+      return { file, mime: "video/mp4" };
+    },
+  };
+}
+
+describe("produce: video", () => {
+  it("turns every shot still into a clip, after the stills, and caches it", async () => {
+    const video = fakeVideo();
+    const p = providers();
+    const { out, lines } = await full(miniGame(), p, { voice: "browser", video: "comfyui", providers: { image: p.image, video } });
+    const shots = out.nodes.flatMap((n) => n.visual?.shots.map((s) => ({ node: n.id, s })) ?? []);
+    expect(shots.map(({ s }) => s.video)).toEqual(["vid/shot/n1/s1", "vid/shot/n1/s2", "vid/shot/n2/s1"]);
+    expect(video.calls).toHaveLength(3);
+    for (const { node, s } of shots) {
+      const call = video.calls.find((c) => c.id === s.video)!;
+      // The still of this very shot is the first frame.
+      expect(call.image).toBe(join(gameDir, out.assets![s.asset!]!.src));
+      expect(call).toMatchObject({ width: 1280, height: 704, frames: 121, fps: 24, negative: "static" });
+      expect(out.assets![s.video!]).toMatchObject({ kind: "video", durationMs: 5042 });
+      expect(out.assets![s.video!]!.src).toMatch(new RegExp(`^assets/vid/shot/${node}/${s.id}\\.[0-9a-f]{16}\\.mp4$`));
+    }
+    // No motionPrompt: derived from motion (default subtle) and the image prompt.
+    expect(video.calls[0]!.prompt).toMatch(/^subtle natural movement.*ferry deck at night, no text$/);
+    expect(lines.some((l) => l.startsWith("video: 3 klip"))).toBe(true);
+    expect(parseGame(out).ok).toBe(true);
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui" })).toEqual({ passed: true, findings: [] });
+
+    // Second run: everything from cache.
+    const again = fakeVideo();
+    await full(out, providers(), { voice: "browser", video: "comfyui", providers: { image: providers().image, video: again } });
+    expect(again.calls).toHaveLength(0);
+  });
+
+  it("uses motionPrompt when the director wrote one, and reuses stills from an earlier run", async () => {
+    const p = providers();
+    const { out: withStills } = await full(miniGame(), p, { voice: "browser" });
+    withStills.nodes[0]!.visual!.shots[0]!.motionPrompt = "waves roll, slow pan left";
+    const video = fakeVideo();
+    const out = await produce(withStills, { gameDir, image: "threejs", voice: "browser", video: "comfyui", configDir, providers: { video } });
+    expect(video.calls.find((c) => c.id === "vid/shot/n1/s1")!.prompt).toBe("waves roll, slow pan left, no text");
+    expect(out.nodes[0]!.visual!.shots[0]!.video).toBe("vid/shot/n1/s1");
+  });
+
+  it("fails shots without a still and KK 6 asks for the missing clips", async () => {
+    const video = fakeVideo();
+    const err = await produce(miniGame(), { gameDir, image: "threejs", voice: "browser", video: "comfyui", configDir, providers: { video } }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UretimHatasi);
+    expect((err as UretimHatasi).failures.map((f) => f.id)).toEqual(["vid/shot/n1/s1", "vid/shot/n1/s2", "vid/shot/n2/s1"]);
+    expect(video.calls).toHaveLength(0);
+
+    const { out } = await full(miniGame(), providers(), { voice: "browser" });
+    const codes = checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui" }).findings.map((f) => f.code);
+    expect(codes).toEqual(["SHOT_VIDEO_MISSING", "SHOT_VIDEO_MISSING", "SHOT_VIDEO_MISSING"]);
   });
 });
 

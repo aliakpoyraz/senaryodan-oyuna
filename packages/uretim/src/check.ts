@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { collectSites, type Asset, type Game } from "@oyun/schema";
-import type { Finding, ImageMode, ProductionReport, VoiceMode } from "./types";
+import type { Finding, ImageMode, ProductionReport, VideoMode, VoiceMode } from "./types";
 import { hasPlaceholder } from "./util";
 
 interface Ref {
@@ -23,6 +23,7 @@ function references(game: Game): Ref[] {
     const base = `nodes[${node.id}]`;
     for (const shot of node.visual?.shots ?? []) {
       if (shot.asset) out.push({ id: shot.asset, kind: "image", path: `${base}.visual.shots[${shot.id}].asset`, node: node.id });
+      if (shot.video) out.push({ id: shot.video, kind: "video", path: `${base}.visual.shots[${shot.id}].video`, node: node.id });
     }
     const audio = node.audio;
     if (audio?.ambience) out.push({ id: audio.ambience, kind: "audio", path: `${base}.audio.ambience`, node: node.id });
@@ -45,7 +46,7 @@ function references(game: Game): Ref[] {
 export function checkProduction(
   game: Game,
   gameDir: string,
-  { image, voice }: { image: ImageMode; voice: VoiceMode },
+  { image, voice, video = "none" }: { image: ImageMode; voice: VoiceMode; video?: VideoMode },
 ): ProductionReport {
   const root = resolve(gameDir);
   const findings: Finding[] = [];
@@ -63,7 +64,8 @@ export function checkProduction(
       continue;
     }
     if (asset.kind !== ref.kind) {
-      add("error", "ASSET_KIND", `${ref.id} ${ref.kind === "image" ? "görsel" : "ses"} olmalı, kayıtta ${asset.kind}.`, where);
+      const label = { image: "görsel", audio: "ses", video: "video" }[ref.kind];
+      add("error", "ASSET_KIND", `${ref.id} ${label} olmalı, kayıtta ${asset.kind}.`, where);
     }
     if (fileChecked.has(ref.id)) continue;
     fileChecked.add(ref.id);
@@ -128,6 +130,16 @@ export function checkProduction(
     }
     if (game.meta.coverPrompt && !game.meta.cover) {
       add("error", "COVER_MISSING", "Kapak istemi var ama kapak görseli üretilmemiş.", { path: "meta.cover" });
+    }
+  }
+
+  if (video !== "none") {
+    for (const node of game.nodes) {
+      for (const shot of node.visual?.shots ?? []) {
+        if (shot.asset && !shot.video) {
+          add("error", "SHOT_VIDEO_MISSING", `Çekimin videosu üretilmemiş: ${shot.id}`, { node: node.id, path: `nodes[${node.id}].visual.shots[${shot.id}]` });
+        }
+      }
     }
   }
 

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname } from "node:path";
-import type { ImageProvider, ImageRequest, ImageResult } from "../types";
-import { expectOk, fetchWithTimeout, sha256, sleep, sniffImage, stableJson, tempOutBase } from "../util";
+import type { ImageProvider, ImageRequest, ImageResult, VideoProvider, VideoRequest, VideoResult, VideoSettings } from "../types";
+import { expectOk, fetchWithTimeout, sha256, sleep, sniffImage, sniffVideo, stableJson, tempOutBase } from "../util";
 
 /** ComfyUI API-format workflow: `{ [nodeId]: { class_type, inputs } }`. */
 export type Workflow = Record<string, unknown>;
@@ -27,6 +27,10 @@ export interface PlaceholderValues {
   width: number;
   height: number;
   reference?: string;
+  /** Video workflows: the uploaded first frame, clip length and frame rate. */
+  image?: string;
+  frames?: number;
+  fps?: number;
 }
 
 const PLACEHOLDER = /\{\{(\w+)\}\}/g;
@@ -71,6 +75,23 @@ export function loadWorkflow(file: string): Workflow {
   return Object.fromEntries(Object.entries(parsed).filter(([k]) => !k.startsWith("_")));
 }
 
+/**
+ * The `_defaults` key of a video workflow: the size, length and frame rate the
+ * model is tuned for, so switching the workflow file switches them too.
+ */
+export function loadVideoDefaults(file: string, fallback: VideoSettings): VideoSettings {
+  const parsed = JSON.parse(readFileSync(file, "utf8")) as { _defaults?: Partial<VideoSettings> };
+  const d = parsed._defaults ?? {};
+  const int = (v: unknown, f: number) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : f);
+  return {
+    width: int(d.width, fallback.width),
+    height: int(d.height, fallback.height),
+    frames: int(d.frames, fallback.frames),
+    fps: int(d.fps, fallback.fps),
+    negative: typeof d.negative === "string" ? d.negative : fallback.negative,
+  };
+}
+
 interface HistoryImage {
   filename: string;
   subfolder?: string;
@@ -78,27 +99,41 @@ interface HistoryImage {
 }
 
 interface HistoryEntry {
-  outputs?: Record<string, { images?: HistoryImage[] }>;
+  /** Output nodes put files under `images`, `gifs`, `videos`… depending on the node. */
+  outputs?: Record<string, Record<string, unknown>>;
   status?: { status_str?: string; completed?: boolean; messages?: unknown[] };
 }
 
-export class ComfyUIProvider implements ImageProvider {
-  readonly name = "comfyui";
-  readonly supportsReference: boolean;
-  private readonly url: string;
+const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
+const VIDEO_EXT = /\.(mp4|webm|mov|mkv|gif)$/i;
+
+function outputFiles(entry: HistoryEntry): HistoryImage[] {
+  return Object.values(entry.outputs ?? {}).flatMap((o) =>
+    Object.values(o ?? {})
+      .filter(Array.isArray)
+      .flat()
+      .filter((x): x is HistoryImage => !!x && typeof (x as HistoryImage).filename === "string"),
+  );
+}
+
+interface ClientOptions {
+  url?: string;
+  timeoutMs?: number;
+  pollMs?: number;
+  requestTimeoutMs?: number;
+}
+
+/** HTTP side shared by the image and video providers: upload, queue, poll, download, cancel. */
+class ComfyUIClient {
+  protected readonly url: string;
   private readonly clientId = randomUUID();
 
-  constructor(private readonly opts: ComfyUIOptions) {
-    this.url = (opts.url ?? "http://127.0.0.1:8188").replace(/\/+$/, "");
-    this.supportsReference = !!opts.referenceWorkflow && workflowUses(opts.referenceWorkflow, "reference");
+  constructor(private readonly client: ClientOptions) {
+    this.url = (client.url ?? "http://127.0.0.1:8188").replace(/\/+$/, "");
   }
 
-  cacheKey(): string {
-    return `comfyui|${sha256(stableJson([this.opts.workflow, this.opts.referenceWorkflow ?? null]))}`;
-  }
-
-  private get requestTimeout(): number {
-    return this.opts.requestTimeoutMs ?? 30_000;
+  protected get requestTimeout(): number {
+    return this.client.requestTimeoutMs ?? 30_000;
   }
 
   /** POST /upload/image (multipart, field `image`); returns the name LoadImage expects. */
@@ -118,34 +153,16 @@ export class ComfyUIProvider implements ImageProvider {
     return json.subfolder ? `${json.subfolder}/${json.name}` : json.name;
   }
 
-  async generate(req: ImageRequest): Promise<ImageResult> {
-    const useRef = !!req.reference && this.supportsReference;
-    const template = useRef ? this.opts.referenceWorkflow! : this.opts.workflow;
-    const reference = useRef ? await this.upload(req.reference!) : undefined;
-    const prompt = fillWorkflow(template, {
-      prompt: req.prompt,
-      negative: req.negative ?? "",
-      seed: req.seed ?? Math.floor(Math.random() * 2 ** 32),
-      width: req.width,
-      height: req.height,
-      reference,
-    });
-
-    const promptId = await this.queue(prompt);
-    const image = await this.waitFor(promptId, req.id);
-
-    const params = new URLSearchParams({ filename: image.filename, subfolder: image.subfolder ?? "", type: image.type ?? "output" });
-    const res = await fetchWithTimeout(`${this.url}/view?${params}`, { method: "GET" }, this.requestTimeout);
-    await expectOk(res, `ComfyUI görsel indirme (${req.id})`);
+  protected async download(file: HistoryImage, id: string): Promise<{ bytes: Uint8Array; contentType: string | null }> {
+    const params = new URLSearchParams({ filename: file.filename, subfolder: file.subfolder ?? "", type: file.type ?? "output" });
+    const res = await fetchWithTimeout(`${this.url}/view?${params}`, { method: "GET" }, Math.max(this.requestTimeout, 120_000));
+    await expectOk(res, `ComfyUI dosya indirme (${id})`);
     const bytes = new Uint8Array(await res.arrayBuffer());
-    if (bytes.length === 0) throw new Error(`ComfyUI boş görsel döndürdü: ${req.id}`);
-    const kind = sniffImage(bytes) ?? { mime: res.headers.get("content-type") ?? "image/png", ext: extname(image.filename) || ".png" };
-    const file = `${req.outBase ?? tempOutBase(req.id)}${kind.ext}`;
-    writeFileSync(file, bytes);
-    return { file, mime: kind.mime };
+    if (bytes.length === 0) throw new Error(`ComfyUI boş dosya döndürdü: ${id}`);
+    return { bytes, contentType: res.headers.get("content-type") };
   }
 
-  private async queue(prompt: Workflow): Promise<string> {
+  protected async queue(prompt: Workflow): Promise<string> {
     const res = await fetchWithTimeout(
       `${this.url}/prompt`,
       { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt, client_id: this.clientId }) },
@@ -161,9 +178,9 @@ export class ComfyUIProvider implements ImageProvider {
   }
 
   /** Polls GET /history/{id}; on timeout removes the job from the queue and interrupts it if running. */
-  private async waitFor(promptId: string, id: string): Promise<HistoryImage> {
-    const timeoutMs = this.opts.timeoutMs ?? 10 * 60_000;
-    const pollMs = this.opts.pollMs ?? 1000;
+  protected async waitFor(promptId: string, id: string, want: "image" | "video"): Promise<HistoryImage> {
+    const timeoutMs = this.client.timeoutMs ?? 10 * 60_000;
+    const pollMs = this.client.pollMs ?? 1000;
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
       const res = await fetchWithTimeout(`${this.url}/history/${encodeURIComponent(promptId)}`, { method: "GET" }, this.requestTimeout);
@@ -173,10 +190,13 @@ export class ComfyUIProvider implements ImageProvider {
         if (entry.status?.status_str === "error") {
           throw new Error(`ComfyUI üretimi hata verdi (${id}): ${JSON.stringify(entry.status.messages ?? []).slice(0, 400)}`);
         }
-        const images = Object.values(entry.outputs ?? {}).flatMap((o) => o.images ?? []);
-        const image = images.find((i) => (i.type ?? "output") === "output") ?? images[0];
-        if (image) return image;
-        if (entry.status?.completed) throw new Error(`ComfyUI iş akışı görsel üretmedi (${id}); SaveImage düğümü var mı?`);
+        const files = outputFiles(entry).filter((f) => (want === "video" ? VIDEO_EXT : IMAGE_EXT).test(f.filename));
+        const file = files.find((i) => (i.type ?? "output") === "output") ?? files[0];
+        if (file) return file;
+        if (entry.status?.completed) {
+          const node = want === "video" ? "SaveVideo" : "SaveImage";
+          throw new Error(`ComfyUI iş akışı ${want === "video" ? "video" : "görsel"} üretmedi (${id}); ${node} düğümü var mı?`);
+        }
       }
       await sleep(Math.min(pollMs, Math.max(0, deadline - Date.now())));
     }
@@ -184,7 +204,7 @@ export class ComfyUIProvider implements ImageProvider {
     throw new Error(`ComfyUI ${Math.round(timeoutMs / 1000)} sn içinde bitirmedi (${id}); iş kuyruktan silindi.`);
   }
 
-  private async cancel(promptId: string): Promise<void> {
+  protected async cancel(promptId: string): Promise<void> {
     const post = (path: string, body: unknown) =>
       fetchWithTimeout(
         `${this.url}${path}`,
@@ -198,5 +218,87 @@ export class ComfyUIProvider implements ImageProvider {
     if (queue.queue_running?.some((item) => Array.isArray(item) && item[1] === promptId)) {
       await post("/interrupt", { prompt_id: promptId });
     }
+  }
+}
+
+export class ComfyUIProvider extends ComfyUIClient implements ImageProvider {
+  readonly name = "comfyui";
+  readonly supportsReference: boolean;
+
+  constructor(private readonly opts: ComfyUIOptions) {
+    super(opts);
+    this.supportsReference = !!opts.referenceWorkflow && workflowUses(opts.referenceWorkflow, "reference");
+  }
+
+  cacheKey(): string {
+    return `comfyui|${sha256(stableJson([this.opts.workflow, this.opts.referenceWorkflow ?? null]))}`;
+  }
+
+  async generate(req: ImageRequest): Promise<ImageResult> {
+    const useRef = !!req.reference && this.supportsReference;
+    const template = useRef ? this.opts.referenceWorkflow! : this.opts.workflow;
+    const reference = useRef ? await this.upload(req.reference!) : undefined;
+    const prompt = fillWorkflow(template, {
+      prompt: req.prompt,
+      negative: req.negative ?? "",
+      seed: req.seed ?? Math.floor(Math.random() * 2 ** 32),
+      width: req.width,
+      height: req.height,
+      reference,
+    });
+
+    const promptId = await this.queue(prompt);
+    const image = await this.waitFor(promptId, req.id, "image");
+    const { bytes, contentType } = await this.download(image, req.id);
+    const kind = sniffImage(bytes) ?? { mime: contentType ?? "image/png", ext: extname(image.filename) || ".png" };
+    const file = `${req.outBase ?? tempOutBase(req.id)}${kind.ext}`;
+    writeFileSync(file, bytes);
+    return { file, mime: kind.mime };
+  }
+}
+
+export interface ComfyUIVideoOptions extends ClientOptions {
+  /** Image-to-video workflow; must read `{{image}}` (a LoadImage input). */
+  workflow: Workflow;
+  settings: VideoSettings;
+}
+
+/** Image-to-video: uploads the shot's still, runs the workflow, downloads the clip. */
+export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider {
+  readonly name = "comfyui";
+  readonly settings: VideoSettings;
+
+  constructor(private readonly opts: ComfyUIVideoOptions) {
+    // A clip takes minutes, not seconds: default wait 30 min.
+    super({ ...opts, timeoutMs: opts.timeoutMs ?? 30 * 60_000 });
+    if (!workflowUses(opts.workflow, "image")) {
+      throw new Error("Video iş akışı {{image}} yer tutucusunu kullanmıyor (LoadImage düğümünün image girişine yazılmalı).");
+    }
+    this.settings = opts.settings;
+  }
+
+  cacheKey(): string {
+    return `comfyui-video|${sha256(stableJson(this.opts.workflow))}`;
+  }
+
+  async generate(req: VideoRequest): Promise<VideoResult> {
+    const image = await this.upload(req.image);
+    const prompt = fillWorkflow(this.opts.workflow, {
+      prompt: req.prompt,
+      negative: req.negative ?? "",
+      seed: req.seed ?? Math.floor(Math.random() * 2 ** 32),
+      width: req.width,
+      height: req.height,
+      image,
+      frames: req.frames,
+      fps: req.fps,
+    });
+    const promptId = await this.queue(prompt);
+    const out = await this.waitFor(promptId, req.id, "video");
+    const { bytes, contentType } = await this.download(out, req.id);
+    const kind = sniffVideo(bytes) ?? { mime: contentType ?? "video/mp4", ext: extname(out.filename) || ".mp4" };
+    const file = `${req.outBase ?? tempOutBase(req.id)}${kind.ext}`;
+    writeFileSync(file, bytes);
+    return { file, mime: kind.mime };
   }
 }

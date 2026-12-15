@@ -147,7 +147,7 @@ export const VisualGlobal = z.strictObject({
 });
 export type VisualGlobal = z.infer<typeof VisualGlobal>;
 
-const PlannedShot = Shot.omit({ asset: true });
+const PlannedShot = Shot.omit({ asset: true, video: true });
 
 export const VisualNode = z.strictObject({
   node: Id,

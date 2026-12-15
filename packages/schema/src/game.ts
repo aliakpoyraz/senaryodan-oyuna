@@ -269,7 +269,15 @@ export const Shot = z.strictObject({
   motion: z.enum(["static", "subtle", "full"]).optional(),
   /** Image-generation prompt (English works best for most models). */
   prompt: Text.optional(),
+  /**
+   * Image-to-video prompt: what moves in the shot and how the camera moves, in
+   * English. The still (`asset`) is the first frame; without this the pipeline
+   * derives a prompt from `prompt` and `motion`.
+   */
+  motionPrompt: Text.optional(),
   asset: AssetId.optional(),
+  /** A short clip made from `asset`; the player shows it instead of the still. */
+  video: AssetId.optional(),
 });
 export type Shot = z.infer<typeof Shot>;
 

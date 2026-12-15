@@ -109,6 +109,21 @@ export function sniffImage(bytes: Uint8Array): { mime: string; ext: string } | u
   return undefined;
 }
 
+/** MP4/MOV (`ftyp` box), WebM/MKV (EBML) or GIF; undefined for anything else. */
+export function sniffVideo(bytes: Uint8Array): { mime: string; ext: string } | undefined {
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.subarray(4, 8)) === "ftyp") {
+    const brand = String.fromCharCode(...bytes.subarray(8, 12));
+    return brand === "qt  " ? { mime: "video/quicktime", ext: ".mov" } : { mime: "video/mp4", ext: ".mp4" };
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    return { mime: "video/webm", ext: ".webm" };
+  }
+  if (bytes.length >= 6 && String.fromCharCode(...bytes.subarray(0, 4)) === "GIF8") {
+    return { mime: "image/gif", ext: ".gif" };
+  }
+  return undefined;
+}
+
 /** Runs `fn` over `items` with at most `limit` in flight; never rejects, returns settled results. */
 export async function mapLimit<T, R>(
   items: readonly T[],

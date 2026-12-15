@@ -77,6 +77,24 @@ describe("ending distribution gate", () => {
       ["ENDING_NEVER", "e_kayip"],
     ]);
   });
+
+  it("fails states where every option falls into a mid ending, even with a healthy distribution", () => {
+    const game = sample((g) => {
+      // A timid, untrusted reporter now bounces off the decision forever.
+      const dalgalar = g.nodes.find((n) => n.id === "e_dalgalar");
+      if (dalgalar?.type !== "ending") throw new Error("e_dalgalar");
+      g.nodes.push({ ...dalgalar, id: "e_tereddut", returnTo: "n07_karar" });
+      for (const id of ["yayimla", "bekle"]) {
+        const next = option(g, "n07_karar", id).next;
+        if (typeof next === "string") throw new Error(id);
+        next.else = "e_tereddut";
+      }
+    });
+    const sim = simulate(buildIndex(game), { runs: ENDING_SHARE.runs, seed: 1 });
+    expect(sim.stuck).toBeGreaterThan(0);
+    expect(sim.stuckAt).toEqual({ n07_karar: sim.stuck });
+    expect(checkEndingShares(sim).map((f) => [f.code, f.node])).toContainEqual(["ENDING_STUCK", "n07_karar"]);
+  });
 });
 
 describe("KK 3 rejects", () => {

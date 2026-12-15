@@ -172,7 +172,8 @@ export function chooseStructure(run: Run, force = false): { round: number; passe
     const usable = Boolean(code?.passed && direction?.passed);
     return { round, usable, passed: usable && Boolean(judge?.passed), score: usable ? 10 + (judge?.score ?? 0) : code?.score ?? -99 };
   });
-  const approved = scored.find((s) => s.passed);
+  // The latest approved round: a later round exists only because an earlier approval was overturned.
+  const approved = scored.findLast((s) => s.passed);
   const best = scored.filter((s) => s.usable).reduce<(typeof scored)[number] | undefined>((a, b) => (!a || b.score > a.score ? b : a), undefined);
   const chosen = approved ?? (force ? best : undefined);
   if (chosen) {
@@ -322,9 +323,13 @@ export function writePaths(run: Run, count = 3): string {
     const session = new Session(index);
     const lines: string[] = [];
     let steps = 0;
+    let shown: string | undefined;
     while (steps++ < 80) {
       const v = session.view();
-      lines.push(`### ${v.node.title} (${v.node.id})`, ...v.beats.map(text));
+      // An exploration scene stays on the same node while spots are opened: show its
+      // beats once, or the reader sees one line repeated as if every path said it.
+      if (v.node.id !== shown) lines.push(`### ${v.node.title} (${v.node.id})`, ...v.beats.map(text));
+      shown = v.node.id;
       if (v.mode === "ending") {
         if (v.ending?.kind === "mid" && session.returnToCheckpoint()) {
           lines.push("_(ara son; kontrol noktasına dönülüyor)_", "");
@@ -336,6 +341,15 @@ export function writePaths(run: Run, count = 3): string {
       if (legal.length === 0) break;
       const pick = legal[Math.floor(rand() * legal.length)]!;
       const choice = v.choices.find((c) => c.id === pick)!;
+      if (v.mode === "freeText" && v.node.type === "scene" && v.node.interaction.type === "freeText") {
+        // The player types here; an intent's description is for the interpreter, never shown.
+        // Typing its first example keeps `{soz.…}` echoes real for the continuity reader.
+        const intent = v.node.interaction.intents.find((i) => i.id === pick)!;
+        const said = intent.examples?.[0] ?? intent.description;
+        const result = session.choose(pick, said);
+        lines.push(`> **Oyuncu yazdı:** “${said}” _(niyet: ${pick}; niyet açıklaması oyuncuya gösterilmez)_`, ...result.outcome.map(text), "");
+        continue;
+      }
       const result = session.choose(pick);
       lines.push(`> **Seçim:** ${choice.hidden ? "(süre doldu)" : choice.text}`, ...result.outcome.map(text), "");
     }
@@ -546,8 +560,7 @@ export function botTest(run: Run, runs: number = ENDING_SHARE.runs): CheckResult
   const mains = kk3.game.nodes.filter((n) => n.type === "ending" && n.ending === "main").map((n) => n.id);
   const notes: string[] = [];
   const problems: string[] = [];
-  if (sim.stuck > 0) problems.push(`${sim.stuck} oynanış takıldı.`);
-  // Same gate as the structure stage: writers cannot move the distribution.
+  // Same gate as the structure stage (stuck runs included): writers cannot move the distribution.
   problems.push(...checkEndingShares(sim).map(describe));
   for (const id of mains) notes.push(`${id}: %${((100 * (sim.endings[id] ?? 0)) / sim.runs).toFixed(1)}`);
   notes.unshift(`${sim.runs} oynanış, ortalama ${sim.scenes.avg.toFixed(1)} sahne (${sim.scenes.min}-${sim.scenes.max})`);
@@ -585,9 +598,19 @@ export function writeReport(run: Run): string {
   }
   lines.push("## Kapılar (her adımın son sonucu)", "");
   const seen = new Map<string, ReturnType<Run["gates"]>[number]>();
-  for (const g of run.gates()) seen.set(`${g.step}#${g.round}`, g);
-  for (const g of seen.values()) {
-    lines.push(`- ${g.step} tur ${g.round}: ${g.passed ? "geçti" : g.formatError ? "biçim hatası" : "ret"} (puan ${Number.isInteger(g.score) ? g.score : g.score.toFixed(1)})`);
+  const history = new Map<string, string[]>();
+  const verdict = (g: ReturnType<Run["gates"]>[number]) => (g.passed ? "geçti" : g.formatError ? "biçim hatası" : "ret");
+  for (const g of run.gates()) {
+    const key = `${g.step}#${g.round}`;
+    seen.set(key, g);
+    history.set(key, [...(history.get(key) ?? []), verdict(g)]);
+  }
+  for (const [key, g] of seen) {
+    // Single-round steps (derleme, bot, ...) rerun after a fix under the same round: say so, or the
+    // decision log's earlier "ret" reads as if it were still the current result.
+    const runs = history.get(key)!;
+    const rerun = runs.length > 1 ? `; ${runs.length}. çalıştırma, öncekiler: ${runs.slice(0, -1).join(", ")}` : "";
+    lines.push(`- ${g.step} tur ${g.round}: ${verdict(g)} (puan ${Number.isInteger(g.score) ? g.score : g.score.toFixed(1)}${rerun})`);
     if (!g.passed || g.step === "bot") lines.push(...g.notes.slice(0, 8).map((n) => `  - ${n}`));
   }
   lines.push("", "## Karar günlüğü", "", run.has("gunluk.md") ? run.text("gunluk.md") : "-");

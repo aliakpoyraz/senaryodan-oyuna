@@ -2,8 +2,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { AssetId, collectSites, type Asset, type Beat, type Character, type Game } from "@oyun/schema";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
-import { createImageProvider, createVoiceProvider } from "./providers";
-import type { ImageMode, ImageProvider, VoiceMode, VoiceProvider, VoiceRequest, VoiceSpec } from "./types";
+import { createImageProvider, createVideoProvider, createVoiceProvider } from "./providers";
+import type { ImageMode, ImageProvider, VideoMode, VideoProvider, VoiceMode, VoiceProvider, VoiceRequest, VoiceSpec } from "./types";
 import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson } from "./util";
 
 export interface ProduceOptions {
@@ -11,6 +11,11 @@ export interface ProduceOptions {
   gameDir: string;
   image: ImageMode;
   voice: VoiceMode;
+  /**
+   * Image-to-video: turns every shot still into a short clip. Needs the stills,
+   * from this run's image provider or from an earlier run. Default "none".
+   */
+  video?: VideoMode;
   /** Only these node ids (plus the portraits their shots need). Add "cover" for the cover. */
   only?: string[];
   /** Requests in flight per provider. Default 1 for ComfyUI, 3 otherwise. */
@@ -20,7 +25,7 @@ export interface ProduceOptions {
   configDir?: string;
   env?: NodeJS.ProcessEnv;
   /** Ready-made providers; override what `image` / `voice` would build (tests, custom setups). */
-  providers?: { image?: ImageProvider; voice?: VoiceProvider };
+  providers?: { image?: ImageProvider; voice?: VoiceProvider; video?: VideoProvider };
 }
 
 export interface ProductionFailure {
@@ -113,7 +118,7 @@ interface JobOutput {
 interface Job {
   id: string;
   node?: string;
-  kind: "image" | "audio";
+  kind: Asset["kind"];
   /** Everything that changes the output. */
   key: unknown;
   run(outBase: string): Promise<JobOutput>;
@@ -134,9 +139,11 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
 
   const imageProvider = opts.image === "threejs" ? undefined : (opts.providers?.image ?? createImageProvider(opts.image, providerEnv));
   const voiceProvider = opts.voice === "browser" ? undefined : (opts.providers?.voice ?? createVoiceProvider(opts.voice, providerEnv));
-  if (!imageProvider && !voiceProvider) return game;
+  const videoMode = opts.video ?? "none";
+  const videoProvider = videoMode === "none" ? undefined : (opts.providers?.video ?? createVideoProvider(videoMode, providerEnv));
+  if (!imageProvider && !voiceProvider && !videoProvider) return game;
 
-  const style = imageProvider ? loadStyle(configDir) : undefined;
+  const style = imageProvider || videoProvider ? loadStyle(configDir) : undefined;
   const voices = voiceProvider ? loadVoices(configDir) : undefined;
   const manifest = loadManifest(gameDir);
   const failures: ProductionFailure[] = [];
@@ -152,7 +159,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     const cached = manifest.entries[hash] ?? (existing?.hash === hash ? existing : undefined);
     if (cached && nonEmptyFile(join(gameDir, cached.src)) && (job.kind !== "audio" || cached.durationMs !== undefined)) {
       register(job, { src: cached.src, hash, durationMs: cached.durationMs });
-      log(`${job.kind === "image" ? "görsel" : "ses"} ${job.id}: önbellekte`);
+      log(`${KIND_LABEL[job.kind]} ${job.id}: önbellekte`);
       return { file: join(gameDir, cached.src), hash };
     }
 
@@ -173,7 +180,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     manifest.entries[hash] = { src, kind: job.kind, ...(out.durationMs !== undefined ? { durationMs: out.durationMs } : {}) };
     saveManifest(gameDir, manifest);
     register(job, { src, hash, durationMs: out.durationMs });
-    log(`${job.kind === "image" ? "görsel" : "ses"} ${job.id}: üretildi (${((Date.now() - started) / 1000).toFixed(1)} sn)`);
+    log(`${KIND_LABEL[job.kind]} ${job.id}: üretildi (${((Date.now() - started) / 1000).toFixed(1)} sn)`);
     return { file, hash };
   };
 
@@ -338,13 +345,68 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     await runAll(jobs, defaultLimit(voiceProvider.name));
   };
 
-  const settled = await Promise.allSettled([images(), speech()]);
+  // -------------------------------------------------------------------------
+  // Videos: each shot's still is the first frame of its clip, so after images.
+  // -------------------------------------------------------------------------
+  const videos = async () => {
+    if (!videoProvider || !style) return;
+    const providerKey = videoProvider.cacheKey();
+    const v = videoProvider.settings;
+    const jobs: Job[] = [];
+    for (const node of game.nodes) {
+      if (!selected(node.id)) continue;
+      for (const shot of node.visual?.shots ?? []) {
+        const still = shot.asset ? game.assets?.[shot.asset] : undefined;
+        const id = checkedId(`vid/shot/${node.id}/${shot.id}`);
+        if (!still || still.kind !== "image" || !still.hash || !nonEmptyFile(join(gameDir, still.src))) {
+          if (shot.prompt) failures.push({ id, node: node.id, message: "çekimin görseli yok; önce görseli üretin (--gorsel comfyui)" });
+          continue;
+        }
+        const req = {
+          prompt: joinPrompt(shot.motionPrompt ?? joinPrompt(MOTION[shot.motion ?? "subtle"], shot.prompt), "no text"),
+          negative: v.negative,
+          width: v.width,
+          height: v.height,
+          frames: v.frames,
+          fps: v.fps,
+          seed: seedFrom(`video/${node.id}/${shot.id}`, style.seed),
+        };
+        const image = join(gameDir, still.src);
+        const durationMs = Math.round((1000 * v.frames) / v.fps);
+        const shotId = shot.id;
+        jobs.push({
+          id,
+          node: node.id,
+          kind: "video",
+          key: { p: providerKey, ...req, image: still.hash },
+          run: async (outBase) => ({ ...(await videoProvider.generate({ id, image, ...req, outBase })), durationMs }),
+          apply: (g, assetId) => {
+            const target = g.nodes.find((n) => n.id === node.id)?.visual?.shots.find((s) => s.id === shotId);
+            if (target) target.video = assetId;
+          },
+        });
+      }
+    }
+    log(`video: ${jobs.length} klip (${v.width}x${v.height}, ${v.frames} kare, ${v.fps} fps)`);
+    await runAll(jobs, opts.concurrency ?? 1);
+  };
+
+  const settled = await Promise.allSettled([images().then(videos), speech()]);
   for (const s of settled) {
     if (s.status === "rejected") failures.push({ id: "(hat)", message: (s.reason as Error)?.message ?? String(s.reason) });
   }
   if (failures.length > 0) throw new UretimHatasi(game, failures);
   return game;
 }
+
+const KIND_LABEL: Record<Asset["kind"], string> = { image: "görsel", audio: "ses", video: "video" };
+
+/** Image-to-video prompt when the visual director wrote no `motionPrompt`. */
+const MOTION: Record<"static" | "subtle" | "full", string> = {
+  static: "almost still scene, only slight natural movement such as breathing, drifting dust and flickering light, locked-off camera",
+  subtle: "subtle natural movement, people move slightly and naturally, gentle slow camera push-in, smooth motion",
+  full: "dynamic natural movement, people move and react expressively, smooth tracking camera motion",
+};
 
 function joinPrompt(...parts: (string | undefined)[]): string {
   return parts
@@ -378,7 +440,7 @@ function speakerOf(beat: Beat, characters: Map<string, Character>, narrator: Voi
 // ---------------------------------------------------------------------------
 
 /**
- * Deletes files under `<gameDir>/assets/{img,voice}` that no entry of
+ * Deletes files under `<gameDir>/assets/{img,voice,vid}` that no entry of
  * `game.assets` points to (old versions left by regenerations) and drops their
  * cache entries. Returns the removed paths, relative to gameDir.
  */
@@ -396,6 +458,7 @@ export function pruneAssets(game: Game, gameDir: string, { dryRun = false } = {}
   };
   walk(join(root, "assets", "img"));
   walk(join(root, "assets", "voice"));
+  walk(join(root, "assets", "vid"));
   if (!dryRun) {
     for (const src of removed) rmSync(join(root, src), { force: true });
     const manifest = loadManifest(root);

@@ -34,6 +34,7 @@ const ui = {
   canvas: $<HTMLCanvasElement>("#stage"),
   still: $("#still"),
   stillImg: $<HTMLImageElement>("#still img"),
+  stillVideo: $<HTMLVideoElement>("#still video"),
   snap: $<HTMLImageElement>("#snap"),
   veil: $("#veil"),
   place: $(".slate-place"),
@@ -314,7 +315,24 @@ function showLocation(id: string): void {
   ui.place.textContent = loc.name;
 }
 
-function showStill(url: string): void {
+/** What `#still` shows now; a shot's clip replaces its still when there is one. */
+let stillSrc: string | undefined;
+
+function showStill(url: string, video?: string): void {
+  // Reduced motion: keep the still, skip the clip.
+  const clip = video && !reducedMotion ? video : undefined;
+  stillSrc = clip ?? url;
+  ui.still.classList.toggle("is-video", !!clip);
+  if (clip) {
+    ui.stillVideo.poster = url;
+    if (ui.stillVideo.getAttribute("src") !== clip) ui.stillVideo.src = clip;
+    ui.stillVideo.currentTime = 0;
+    void ui.stillVideo.play().catch(() => {
+      /* autoplay refused: the poster still shows */
+    });
+  } else {
+    ui.stillVideo.pause();
+  }
   ui.stillImg.src = url;
   ui.still.style.setProperty("--kb-x", `${30 + Math.random() * 40}%`);
   ui.still.style.setProperty("--kb-y", `${30 + Math.random() * 40}%`);
@@ -328,6 +346,8 @@ function showStill(url: string): void {
 
 function hideStill(): void {
   ui.still.classList.remove("is-on");
+  ui.stillVideo.pause();
+  stillSrc = undefined;
   stage.paused = false;
 }
 
@@ -366,8 +386,10 @@ class Director {
     const cast = this.cast();
     stage.setCast(cast.map((id) => ({ id, look: resolveLook(characters.get(id)!) })));
     const imageUrl = this.shot?.asset && game.assets?.[this.shot.asset]?.kind === "image" ? assetUrl(this.shot.asset) : undefined;
+    const videoUrl = this.shot?.video && game.assets?.[this.shot.video]?.kind === "video" ? assetUrl(this.shot.video) : undefined;
     if (imageUrl) {
-      if (ui.stillImg.src !== imageUrl || !ui.still.classList.contains("is-on")) showStill(imageUrl);
+      const wanted = videoUrl && !reducedMotion ? videoUrl : imageUrl;
+      if (stillSrc !== wanted || !ui.still.classList.contains("is-on")) showStill(imageUrl, videoUrl);
     } else hideStill();
 
     const speaker = beat?.type === "line" ? beat.speaker : undefined;

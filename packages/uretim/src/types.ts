@@ -35,6 +35,46 @@ export interface ImageProvider {
   generate(req: ImageRequest): Promise<ImageResult>;
 }
 
+/** Image-to-video: "none" makes no clips; the player animates the still itself. */
+export type VideoMode = "none" | "comfyui";
+
+/** Clip settings a video workflow is tuned for; read from its `_defaults` key. */
+export interface VideoSettings {
+  width: number;
+  height: number;
+  /** Frame count the model accepts (Wan: 4n+1). */
+  frames: number;
+  fps: number;
+  negative: string;
+}
+
+export interface VideoRequest {
+  id: string;
+  /** Absolute path of the first frame (the shot's still). */
+  image: string;
+  prompt: string;
+  negative?: string;
+  width: number;
+  height: number;
+  frames: number;
+  fps: number;
+  seed?: number;
+  outBase?: string;
+}
+
+export interface VideoResult {
+  file: string;
+  mime: string;
+}
+
+export interface VideoProvider {
+  readonly name: string;
+  /** The settings the workflow file is tuned for. */
+  readonly settings: VideoSettings;
+  cacheKey(): string;
+  generate(req: VideoRequest): Promise<VideoResult>;
+}
+
 /** Same shape as `Character.voice`; the narrator comes from `sesler.json`. */
 export type VoiceSpec = NonNullable<Character["voice"]>;
 

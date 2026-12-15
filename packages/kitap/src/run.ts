@@ -224,7 +224,7 @@ export class Run {
       const score = code?.passed ? (kk1?.score ?? 0) + (onay?.score ?? 0) : 0;
       return { round, passed: onay?.passed ?? false, score };
     });
-    const chosen = scored.find((s) => s.passed) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
+    const chosen = scored.findLast((s) => s.passed) ?? scored.reduce((a, b) => (b.score > a.score ? b : a));
     copyFileSync(this.path(`turlar/${base}-${chosen.round}.json`), this.path(`${base}.json`));
     if (base === "dunya") this.writePersonal();
     this.note(
