@@ -24,7 +24,6 @@ Ayrıntılı anlatım [README.md](README.md)'de. Eski plan ve tasarım gerekçel
 | `packages/kitap` | `kitap` komutu: koşu açar, denetler, derler, üretir, oynatır. |
 | `packages/player` | Three.js oynatıcı. |
 | `packages/uretim` | Görsel, video ve ses sağlayıcıları. |
-| `packages/pipeline` | **Eski**, kullanılmıyor. Reddedilen ilk TS orkestratörü; silinebilir. |
 | `docs/prototip/altyazi/` | Altyazı ve seçim kutusu prototipi (`python3 build.py` ile kareler gömülür). |
 
 ## Kurulum
@@ -79,7 +78,7 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 3. **Oynatma anında Claude çağrısı kalmamalı.** Alınan karar: oyun oynanırken anlık işlem olmayacak, her şey derlemede üretilip pakete girecek. Şu an iki ajan buna uymuyor: `yorumcu` (serbest metni niyete eşliyor) ve `ozet` (son özeti ve profili yazıyor) oynatma anında `claude` çağırıyor. İkisinin işi derleme anına taşınmalı (ör. serbest metin için önceden hazırlanmış örnek cevap kümeleri ve eşleme, özet için değişkenlere göre önceden yazılmış kalıplar). `kitap oyna --yorumcusuz` bugün de bu ajanlar olmadan oynatır.
 4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir.
 5. **Windows'ta gerçek deneme.** `kitap.cmd`, `claude.exe` ve Piper yolu yalnızca kodda hazır.
-6. **Temizlik.** `packages/pipeline` ve ona bağlı `npm run derle` betiği kaldırılabilir. PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
+6. **Temizlik.** `packages/pipeline` ve `npm run derle` kaldırıldı (`temizlik` dalı). PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
 
 ## Bilinmesi gerekenler
 
