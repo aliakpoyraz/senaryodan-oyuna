@@ -91,7 +91,7 @@ Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. 
 set COMFYUI_GORSEL=klein
 ```
 
-Modeller (Z-Image kuruluysa metin kodlayıcı zaten var):
+Modeller: `studio\uretim\klein-kur.cmd` çift tıklanınca ComfyUI'nin model klasörünü bulup eksikleri indirir. Elle (Z-Image kuruluysa metin kodlayıcı zaten var):
 
 - `diffusion_models/flux-2-klein-4b-fp8.safetensors` (~4 GB): black-forest-labs/FLUX.2-klein-4b-fp8
 - `text_encoders/qwen_3_4b.safetensors`: Comfy-Org/flux2-klein-4B (Z-Image ile aynı dosya)
