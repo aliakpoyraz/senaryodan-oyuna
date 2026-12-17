@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Bash(./bin/kitap *)",
+      "Read(./**)",
+      "Edit(./runs/**)"
+    ],
+    "deny": [
+      "Edit(./.claude/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./schemas/**)",
+      "Edit(./bin/**)"
+    ]
+  }
+}

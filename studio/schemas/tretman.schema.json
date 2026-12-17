@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tagline": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "theme": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "conflict": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "acts": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema1"
+      }
+    },
+    "arcs": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    },
+    "endings": {
+      "minItems": 2,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema4"
+      }
+    },
+    "kisisel": {
+      "description": "Yalnızca oyuncu kartı varsa: kartın her dolu alanı için bir kayıt ve o öğenin geçtiği anlar.",
+      "$ref": "#/$defs/__schema5"
+    }
+  },
+  "required": [
+    "title",
+    "tagline",
+    "theme",
+    "conflict",
+    "acts",
+    "arcs",
+    "endings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "act": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "summary": {
+          "description": "Perdenin ortak omurgası: önceki perdede hangi taraf seçilmiş olursa olsun yaşanan olaylar. Önceki ikilemin bir tarafını varsaymaz.",
+          "$ref": "#/$defs/__schema0"
+        },
+        "dilemma": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "ifA": {
+          "description": "1. ve 2. perdede zorunlu: oyuncu ikilemin A tarafını seçerse sonraki perde nasıl sürer. Oyun burada bitmez.",
+          "$ref": "#/$defs/__schema0"
+        },
+        "ifB": {
+          "description": "1. ve 2. perdede zorunlu: oyuncu ikilemin B tarafını seçerse sonraki perde nasıl sürer. Oyun burada bitmez.",
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "act",
+        "summary",
+        "dilemma"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "character": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "arc": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "character",
+        "arc"
+      ],
+      "additionalProperties": false
+    },
+    "__schema3": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "summary": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "id",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "__schema5": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alan": {
+            "type": "string",
+            "enum": [
+              "ad",
+              "yer",
+              "esya",
+              "korku",
+              "yoldas"
+            ]
+          },
+          "nasil": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "sahneler": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema6"
+            }
+          }
+        },
+        "required": [
+          "alan",
+          "nasil",
+          "sahneler"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "perde": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "an": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "perde",
+        "an"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

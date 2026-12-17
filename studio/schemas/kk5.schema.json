@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "shot": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "problem": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "fix": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        "required": [
+          "node",
+          "shot",
+          "problem",
+          "fix"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "issues"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

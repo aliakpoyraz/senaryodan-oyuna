@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "reject"
+      ]
+    },
+    "rejectReason": {
+      "type": "string"
+    },
+    "idea": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "genre": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tone": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "additions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "kart": {
+      "description": "Yalnızca istek.json'da kart varsa: kartın her dolu alanı için bir kayıt; değer aynen kalır.",
+      "$ref": "#/$defs/__schema1"
+    }
+  },
+  "required": [
+    "verdict",
+    "rejectReason",
+    "idea",
+    "genre",
+    "tone",
+    "additions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema1": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alan": {
+            "type": "string",
+            "enum": [
+              "ad",
+              "yer",
+              "esya",
+              "korku",
+              "yoldas"
+            ]
+          },
+          "deger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "oneri": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "required": [
+          "alan",
+          "deger",
+          "oneri"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

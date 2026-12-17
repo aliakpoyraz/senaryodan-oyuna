@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "idea": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "genre": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tone": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "length": {
+      "type": "string",
+      "enum": [
+        "tam",
+        "hizli"
+      ]
+    },
+    "kart": {
+      "type": "object",
+      "properties": {
+        "ad": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "yer": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "esya": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "korku": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "yoldas": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "additionalProperties": false
+    },
+    "kacinilacak": {
+      "type": "object",
+      "properties": {
+        "adlar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "temalar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      },
+      "required": [
+        "adlar",
+        "temalar"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "idea",
+    "length"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  }
+}

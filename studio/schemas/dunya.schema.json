@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "characters": {
+      "minItems": 2,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "locations": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema4"
+      }
+    },
+    "variables": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema6"
+      }
+    },
+    "flags": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "endings": {
+      "minItems": 2,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema8"
+      }
+    }
+  },
+  "required": [
+    "characters",
+    "locations",
+    "variables",
+    "flags",
+    "endings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "role": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "goal": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "secret": {
+          "description": "İsteğe bağlı. En çok iki karakterin sırrı olur; oyuncu karakterinin sırrı şart değil.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "appearance": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "speechStyle": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "voice": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "description": {
+              "$ref": "#/$defs/__schema2"
+            }
+          },
+          "required": [
+            "profile",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "isPlayer": {
+          "type": "boolean"
+        },
+        "kart": {
+          "description": "Yalnızca oyuncu kartından gelen karakterde: oyuncu karakteri için \"ad\", karttaki yoldaş için \"yoldas\".",
+          "$ref": "#/$defs/__schema3"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "description",
+        "goal",
+        "appearance",
+        "speechStyle",
+        "voice",
+        "isPlayer"
+      ],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema3": {
+      "type": "string",
+      "enum": [
+        "ad",
+        "yoldas"
+      ]
+    },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "visual": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "ambience": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "kart": {
+          "description": "Yalnızca oyuncu kartındaki yerden kurulan mekânda: \"yer\".",
+          "$ref": "#/$defs/__schema5"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "visual",
+        "ambience"
+      ],
+      "additionalProperties": false
+    },
+    "__schema5": {
+      "type": "string",
+      "const": "yer"
+    },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "label": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "max": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "initial": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "hidden": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description",
+        "min",
+        "max",
+        "initial",
+        "hidden"
+      ],
+      "additionalProperties": false
+    },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "label": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "__schema8": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "title": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "choice": {
+          "description": "Bu sona götüren 3. perde seçimi, oyuncunun eylemi olarak tek cümle. Her sonun kendi seçimi olur.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "condition": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema9"
+          },
+          "description": "Son seçimin yanında aranan durum koşulları: en çok 2. Eşik, değişkenin başlangıç değerinden en çok 2 uzakta olur. Boş dizi: yalnızca son seçim belirler."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "choice",
+        "condition",
+        "requires"
+      ],
+      "additionalProperties": false
+    },
+    "__schema9": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "flag"
+            },
+            "flag": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "is": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "flag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "var"
+            },
+            "var": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gte",
+                "lte"
+              ]
+            },
+            "value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "type",
+            "var",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

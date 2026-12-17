@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "characters": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "locations": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema4"
+      }
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "location": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "prompt",
+        "location"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "characters",
+    "locations",
+    "cover"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "look": {
+          "type": "object",
+          "properties": {
+            "skin": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "hair": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "hairStyle": {
+              "type": "string",
+              "enum": [
+                "short",
+                "long",
+                "bald",
+                "bun",
+                "curly",
+                "hat",
+                "hood"
+              ]
+            },
+            "top": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "bottom": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "accent": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "build": {
+              "type": "string",
+              "enum": [
+                "slim",
+                "average",
+                "broad"
+              ]
+            },
+            "height": {
+              "type": "string",
+              "enum": [
+                "short",
+                "average",
+                "tall"
+              ]
+            },
+            "accessory": {
+              "type": "string",
+              "enum": [
+                "none",
+                "glasses",
+                "scarf",
+                "bag",
+                "cap",
+                "beard",
+                "cane",
+                "coat"
+              ]
+            }
+          },
+          "required": [
+            "skin",
+            "hair",
+            "hairStyle",
+            "top",
+            "bottom",
+            "accent",
+            "build",
+            "height",
+            "accessory"
+          ],
+          "additionalProperties": false
+        },
+        "appearancePrompt": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "presence": {
+          "type": "string",
+          "enum": [
+            "body",
+            "voice"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "look",
+        "appearancePrompt",
+        "presence"
+      ],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema2": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$"
+    },
+    "__schema3": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "set": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "indoor",
+                "outdoor"
+              ]
+            },
+            "terrain": {
+              "type": "string",
+              "enum": [
+                "grass",
+                "sand",
+                "snow",
+                "rock",
+                "dirt",
+                "street",
+                "floor",
+                "deck",
+                "water"
+              ]
+            },
+            "sky": {
+              "type": "object",
+              "properties": {
+                "top": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "bottom": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "top",
+                "bottom"
+              ],
+              "additionalProperties": false
+            },
+            "fog": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "density": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "color",
+                "density"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "above",
+                    "left",
+                    "right",
+                    "behind",
+                    "front",
+                    "low"
+                  ]
+                }
+              },
+              "required": [
+                "color",
+                "intensity",
+                "from"
+              ],
+              "additionalProperties": false
+            },
+            "ambient": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "props": {
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema5"
+              }
+            },
+            "weather": {
+              "type": "string",
+              "enum": [
+                "none",
+                "rain",
+                "snow",
+                "dust",
+                "embers",
+                "stars",
+                "fireflies",
+                "mist"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "terrain",
+            "sky",
+            "fog",
+            "light",
+            "ambient",
+            "props",
+            "weather"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "set"
+      ],
+      "additionalProperties": false
+    },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tree",
+            "pine",
+            "bush",
+            "rock",
+            "mountain",
+            "cliff",
+            "house",
+            "building",
+            "tower",
+            "ruin",
+            "wall",
+            "fence",
+            "door",
+            "window",
+            "arch",
+            "column",
+            "lamp",
+            "bench",
+            "table",
+            "chair",
+            "bed",
+            "shelf",
+            "crate",
+            "barrel",
+            "statue",
+            "car",
+            "boat",
+            "balloon",
+            "tent",
+            "fire",
+            "pier",
+            "bridge",
+            "well",
+            "screen",
+            "desk"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "color": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "place": {
+          "type": "string",
+          "enum": [
+            "near",
+            "around",
+            "far",
+            "line"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "place"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

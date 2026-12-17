@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "node": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "mood": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "none",
+            "calm",
+            "tense",
+            "dark",
+            "sad",
+            "hopeful",
+            "mystery",
+            "action",
+            "wonder"
+          ]
+        },
+        "intensity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "mood",
+        "kind",
+        "intensity"
+      ],
+      "additionalProperties": false
+    },
+    "sfx": {
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    }
+  },
+  "required": [
+    "node",
+    "music",
+    "sfx"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "impact",
+            "door",
+            "footsteps",
+            "heartbeat",
+            "whoosh",
+            "glass",
+            "bell",
+            "thunder",
+            "phone",
+            "click",
+            "alarm",
+            "paper",
+            "engine",
+            "burner",
+            "splash",
+            "crowd_gasp",
+            "shot",
+            "wind_gust"
+          ]
+        },
+        "atBeat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "kind",
+        "atBeat"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

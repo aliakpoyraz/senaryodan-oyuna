@@ -1,0 +1,25 @@
+{
+  "$comment": "Ses eşlemesi. profiles anahtarı karakter kimliği ya da voice.profile metninin aynısıdır. Karakterde voice.providerVoice varsa ElevenLabs için o kullanılır. say: macOS Türkçe ses adı (say -v '?' | grep tr_TR). piper: model adı (PIPER_MODEL_DIR/<ad>.onnx), .onnx yolu ya da çok konuşmacılı model için {\"model\": \"...\", \"speaker\": 3}.",
+  "narrator": {
+    "profile": "anlatıcı",
+    "say": "Yelda",
+    "elevenlabs": "",
+    "piper": "tr_TR-fahrettin-medium",
+    "rate": 0.95
+  },
+  "profiles": {},
+  "say": {
+    "baseRate": 175,
+    "preferred": ["Yelda"]
+  },
+  "elevenlabs": {
+    "model": "eleven_multilingual_v2",
+    "outputFormat": "mp3_44100_128",
+    "defaultVoice": ""
+  },
+  "piper": {
+    "defaultModel": "tr_TR-fettah-medium",
+    "output": "auto",
+    "cuda": false
+  }
+}

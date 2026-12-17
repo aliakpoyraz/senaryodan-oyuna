@@ -1,0 +1,6 @@
+#!/bin/sh
+# Orkestratörün araç kutusu: koşu açar, ajan çıktısını denetler, oyunu derler ve oynatır.
+# Stüdyo bu dosyanın bir üst klasörüdür; kod OYUN_REPO'dadır (varsayılan ~/senaryodan-oyuna).
+studio="$(cd "$(dirname "$0")/.." && pwd)"
+repo="${OYUN_REPO:-$HOME/senaryodan-oyuna}"
+KITAP_STUDIO="$studio" exec "$repo/node_modules/.bin/tsx" "$repo/packages/kitap/src/cli.ts" "$@"

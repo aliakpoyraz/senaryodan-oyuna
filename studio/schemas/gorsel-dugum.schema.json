@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "node": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "shots": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema1"
+      }
+    },
+    "beatShots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "shot": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "required": [
+          "beat",
+          "shot"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "node",
+    "shots",
+    "beatShots"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "framing": {
+          "type": "string",
+          "enum": [
+            "wide",
+            "medium",
+            "close",
+            "detail",
+            "pov"
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "static",
+            "subtle",
+            "full"
+          ]
+        },
+        "prompt": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "motionPrompt": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "captionAlign": {
+          "type": "string",
+          "enum": [
+            "sol",
+            "orta",
+            "sag"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
