@@ -1,0 +1,22 @@
+{
+  "node": "dagilan_kale",
+  "music": {
+    "mood": "Final coşkusuyla başlayıp raund raund dağılan, sonunda yalnızlığa ve hüzne dönen bir çözülme.",
+    "kind": "sad",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "tuz_ruzgari",
+      "description": "Tuz düzlüğünde final başlarken esen sert rüzgâr.",
+      "kind": "wind_gust",
+      "atBeat": 0
+    },
+    {
+      "id": "surdan_dusus",
+      "description": "Berk'in karakteri surdan düşerken ağır, boğuk bir çarpma.",
+      "kind": "impact",
+      "atBeat": 7
+    }
+  ]
+}

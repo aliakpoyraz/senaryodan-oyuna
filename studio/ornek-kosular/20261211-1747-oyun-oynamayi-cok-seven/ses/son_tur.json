@@ -1,0 +1,28 @@
+{
+  "node": "son_tur",
+  "music": {
+    "mood": "Kupa coşkusu sessiz kalan kanalda yavaşça hüzne döner; kaybetme dalında ise baştan boş odanın yavaş ve hüzünlü sessizliği.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    {
+      "id": "final_alkisi",
+      "description": "Yalnızca kupayı kazanma dalında (takim_bagi >= 7): yayında yükselen kalabalık coşkusu ve nefes kesilmesi",
+      "kind": "crowd_gasp",
+      "atBeat": 0
+    },
+    {
+      "id": "kuyruk_dugmesi",
+      "description": "Berk'in kuyruk düğmesine basarken fare tıkı",
+      "kind": "click",
+      "atBeat": 2
+    },
+    {
+      "id": "baca_motoru",
+      "description": "Gece üçte bacadan gelen fırın havalandırma motorunun boğuk vınlaması",
+      "kind": "engine",
+      "atBeat": 5
+    }
+  ]
+}

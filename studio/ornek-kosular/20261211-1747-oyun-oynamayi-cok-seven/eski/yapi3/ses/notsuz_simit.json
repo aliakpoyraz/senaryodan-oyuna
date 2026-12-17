@@ -1,0 +1,8 @@
+{
+  "node": "notsuz_simit",
+  "music": { "mood": "Boşalmış bir sabahın sessizliği; söylenmemiş bir şeyin yanında durmak.", "kind": "none", "intensity": 1 },
+  "sfx": [
+    { "id": "posetin_hisirtisi", "description": "Kâğıt simit poşetinin açılırken hışırtısı", "kind": "paper", "atBeat": 2 },
+    { "id": "poset_kenari", "description": "Parmakların poşetin kenarını yoklarken ince kâğıt sesi", "kind": "paper", "atBeat": 3 }
+  ]
+}

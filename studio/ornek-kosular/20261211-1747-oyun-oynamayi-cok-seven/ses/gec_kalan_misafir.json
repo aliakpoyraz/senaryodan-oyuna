@@ -1,0 +1,14 @@
+{
+  "node": "gec_kalan_misafir",
+  "music": {
+    "mood": "Kalabalığın ortasında yabancı kalmanın tedirgin, kıpırtısız ve kırılgan sessizliği.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "kadro_onayi", "description": "Taksinin içinde telefon ekranına basılırken kısa dokunma tıkı", "kind": "click", "atBeat": 0 },
+    { "id": "sofra_kasik", "description": "Salona girerken kaşıkların ince bardaklara çarpması", "kind": "glass", "atBeat": 3 },
+    { "id": "tuvalet_musluk", "description": "Kilitli tuvalette damlayan musluk", "kind": "splash", "atBeat": 6 },
+    { "id": "tuvalet_kapisi", "description": "Dışarıdan tuvalet kapısına vurulması", "kind": "door", "atBeat": 6 }
+  ]
+}

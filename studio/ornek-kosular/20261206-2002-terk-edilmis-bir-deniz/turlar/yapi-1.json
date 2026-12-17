@@ -1,0 +1,386 @@
+{
+  "start": "kaset_bulunur",
+  "nodes": [
+    {
+      "type": "scene",
+      "id": "kaset_bulunur",
+      "title": "Tahtanın Altındaki Kaset",
+      "summary": "Deniz telsiz odasında gevşek tahtanın altındaki konserve kutusunda babasının kasetini bulur, ışığın bilerek söndürüldüğünü fısıldayan sesi duyar ve koridorda Sefer'in çizmelerinin yaklaştığını işitir.",
+      "beats": [],
+      "act": 1,
+      "location": "telsiz_odasi",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer'in çizmeleri kapıya yaklaşıyor. Ne yaparsın?",
+        "options": [
+          {
+            "id": "izleri_goster",
+            "text": "Kaydı durdur, Sefer'e kapı eşiğindeki çamurlu izleri göster",
+            "effects": [
+              { "type": "add", "var": "sefer_suphesi", "by": -1 },
+              { "type": "add", "var": "baba_guveni", "by": -1 }
+            ],
+            "next": "kayalik_enkaz",
+            "remember": "Deniz yabancı ayak izlerini Sefer'e gösterdi ve aramayı ona bıraktı."
+          },
+          {
+            "id": "kaydi_dinle",
+            "text": "Kapıyı sürgüle, kaydı sonuna kadar dinle; izleri sonra tek başına sür",
+            "effects": [
+              { "type": "flag", "flag": "kaydi_dinledi" },
+              { "type": "add", "var": "sefer_suphesi", "by": 2 },
+              { "type": "add", "var": "baba_guveni", "by": 1 }
+            ],
+            "next": "sarnic_baba",
+            "remember": "Deniz Sefer'i kapıda bekletip babasının kaydını sonuna kadar dinledi."
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "kayalik_enkaz",
+      "title": "Yıldız'ın Enkazı",
+      "summary": "Sefer evi ve kuleyi davetsiz misafir için ararken Deniz fırtınada Kuzgun Kayalıkları'na iner, kayıttaki batan teknenin enkazını ve kaçakçıların numarası kazınmış sandıklarını bulur.",
+      "beats": [],
+      "act": 2,
+      "location": "kuzgun_kayaliklari",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Dalgalar enkazı dövüyor; dönüş yolunda çamurlu izler var.",
+        "options": [
+          {
+            "id": "kunyeyi_oku",
+            "text": "Dalgaları göze alıp pruvaya tırman, künyedeki üç adı oku",
+            "effects": [
+              { "type": "flag", "flag": "enkazi_gordu" },
+              { "type": "add", "var": "sefer_suphesi", "by": 1 }
+            ],
+            "next": "nermin_telsiz",
+            "remember": "Deniz Yıldız'da boğulan üç balıkçının adını künyeden okudu."
+          },
+          {
+            "id": "izleri_sur",
+            "text": "Enkazı bırak, dönüş yolundaki çamurlu izleri sis düdüğüne kadar sür",
+            "effects": [
+              { "type": "add", "var": "baba_guveni", "by": 1 },
+              { "type": "add", "var": "sefer_suphesi", "by": 1 }
+            ],
+            "next": "sarnic_baba",
+            "remember": "Deniz enkaza sırtını dönüp izlerin peşine düştü."
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "sarnic_baba",
+      "title": "Sarnıçtaki Adam",
+      "summary": "Deniz sis düdüğü binasındaki demir kapağı kaldırıp sarnıçta yaralı babasını bulur; Kemal ışığı kendi eliyle söndürdüğünü, Sefer'in tehdidini ve eksik seyir defteri sayfasını çatlak aile fotoğrafının arkasına sakladığını itiraf eder.",
+      "beats": [],
+      "act": 2,
+      "location": "sis_dudugu_evi",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Babanın itirafına nasıl karşılık verirsin?",
+        "options": [
+          {
+            "id": "babayi_anla",
+            "text": "Babanın sargılı elini tut, onu suçlamadan sonuna kadar dinle",
+            "effects": [
+              { "type": "flag", "flag": "babayi_buldu" },
+              { "type": "add", "var": "baba_guveni", "by": 2 }
+            ],
+            "next": "nermin_telsiz",
+            "remember": "Deniz sarnıçta babasının elini tuttu ve onu suçlamadı."
+          },
+          {
+            "id": "babayi_sucla",
+            "text": "Üç ölünün hesabını sor, ona sırtını dönüp çabucak fenere dön",
+            "effects": [
+              { "type": "flag", "flag": "babayi_buldu" },
+              { "type": "add", "var": "baba_guveni", "by": -2 },
+              { "type": "add", "var": "sefer_suphesi", "by": -1 }
+            ],
+            "next": "nermin_telsiz",
+            "remember": "Deniz babasını üç ölüyle yüzleştirip sarnıçta bıraktı."
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "nermin_telsiz",
+      "title": "Açık Kanal",
+      "summary": "Deniz eski lambalı telsizle sahil istasyonuna ulaşır; o geceyi sorar sormaz resmî dile sığınan Nermin ancak karşısındakinin bütün gerçeği söylediğine inanırsa konuşacaktır.",
+      "beats": [],
+      "act": 2,
+      "location": "telsiz_odasi",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Kanal açık, Sefer her an kapıda belirebilir. Nermin'e ne verirsin?",
+        "options": [
+          {
+            "id": "kaseti_cal",
+            "text": "Kaseti telsizden Nermin'e çal; babanın itirafını kanalı dinleyen herkes duysun",
+            "effects": [
+              { "type": "flag", "flag": "kaydi_dinledi" },
+              { "type": "add", "var": "nermin_bagi", "by": 2 },
+              { "type": "add", "var": "sefer_suphesi", "by": 2 }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz babasının kaydını açık kanaldan Nermin'e çaldı."
+          },
+          {
+            "id": "adlari_say",
+            "text": "Babanı anma; künyedeki üç balıkçının adını Nermin'e tek tek say",
+            "requires": { "type": "flag", "flag": "enkazi_gordu" },
+            "lockedHint": "Boğulanların adlarını bilmiyorsun.",
+            "effects": [
+              { "type": "add", "var": "nermin_bagi", "by": 2 },
+              { "type": "add", "var": "sefer_suphesi", "by": 1 }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz boğulan balıkçıların adlarını Nermin'e saydı."
+          },
+          {
+            "id": "sirri_sakla",
+            "text": "Babanın sırrını sakla, Nermin'e yalnızca yolun ne zaman açılacağını sor",
+            "effects": [
+              { "type": "add", "var": "baba_guveni", "by": 1 },
+              { "type": "add", "var": "nermin_bagi", "by": -1 }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz babasının sırrını Nermin'den sakladı."
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "bekci_evi_arama",
+      "title": "Oda Oda",
+      "summary": "Fırtına doruğa çıkarken Sefer'in babacan maskesi incelir ve odaları tek tek aramaya başlar; Deniz'in ya çatlak fotoğrafın arkasındaki sayfayı ya da kaseti kurtaracak kadar vakti vardır.",
+      "beats": [],
+      "act": 3,
+      "location": "bekci_evi",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer odaları tek tek arıyor. Hangisini kurtarırsın?",
+        "options": [
+          {
+            "id": "sayfayi_al",
+            "text": "Çatlak aile fotoğrafını çerçevesinden sök, arkasındaki sayfayı al",
+            "effects": [
+              { "type": "flag", "flag": "seyir_defterini_buldu" },
+              { "type": "add", "var": "sefer_suphesi", "by": 1 }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz Sefer'in imzalı talimatını taşıyan sayfayı fotoğrafın arkasından aldı."
+          },
+          {
+            "id": "kaseti_mercege",
+            "text": "Sefer'in arkasından kuleye kay, kaseti merceğin içine sakla",
+            "effects": [
+              { "type": "flag", "flag": "kaseti_sakladi" }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz kaseti lamba odasındaki merceğin içine sakladı."
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "lamba_odasi",
+      "title": "Lamba Odasında Pazarlık",
+      "summary": "Gece yarısı Sefer lamba odasında Deniz'in karşısına dikilir ve sesini hiç yükseltmeden pazarlık önerir: kaset ona verilirse Kemal ölü sayılmaya devam edecek, baba kız burundan sessizce ayrılabilecektir.",
+      "beats": [],
+      "act": 3,
+      "location": "fener_kulesi",
+      "tension": 5,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer elini uzatmış, bekliyor.",
+        "timer": { "seconds": 15, "onTimeout": "donup_kal" },
+        "options": [
+          {
+            "id": "isigi_yak",
+            "text": "'DOKUNMA' kâğıdını sök, feneri yak ve kaseti telsizden kasabaya çal",
+            "effects": [
+              { "type": "add", "var": "nermin_bagi", "by": 1 },
+              { "type": "add", "var": "baba_guveni", "by": -1 }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "kaydi_dinledi" },
+                      { "type": "flag", "flag": "seyir_defterini_buldu" },
+                      { "type": "var", "var": "nermin_bagi", "op": "gte", "value": 5 },
+                      { "type": "var", "var": "sefer_suphesi", "op": "lt", "value": 7 }
+                    ]
+                  },
+                  "to": "isik_yeniden"
+                },
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "babayi_buldu" },
+                      { "type": "var", "var": "baba_guveni", "op": "gte", "value": 6 }
+                    ]
+                  },
+                  "to": "sessiz_pazarlik"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            }
+          },
+          {
+            "id": "kaseti_ver",
+            "text": "Babanı kurtarmak için kaseti Sefer'in avucuna bırak",
+            "effects": [
+              { "type": "add", "var": "baba_guveni", "by": 2 },
+              { "type": "add", "var": "nermin_bagi", "by": -2 }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "kaydi_dinledi" },
+                      { "type": "flag", "flag": "seyir_defterini_buldu" },
+                      { "type": "var", "var": "nermin_bagi", "op": "gte", "value": 5 },
+                      { "type": "var", "var": "sefer_suphesi", "op": "lt", "value": 7 }
+                    ]
+                  },
+                  "to": "isik_yeniden"
+                },
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "babayi_buldu" },
+                      { "type": "var", "var": "baba_guveni", "op": "gte", "value": 6 }
+                    ]
+                  },
+                  "to": "sessiz_pazarlik"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            }
+          },
+          {
+            "id": "blof",
+            "text": "Kaseti denize attığını söyle, Sefer'i boş eliyle kayalıklara gönder",
+            "requires": { "type": "flag", "flag": "kaseti_sakladi" },
+            "lockedHint": "Kaset hâlâ üstünde; Sefer yalanı anlar.",
+            "effects": [
+              { "type": "add", "var": "sefer_suphesi", "by": -1 },
+              { "type": "add", "var": "baba_guveni", "by": -1 }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "kaydi_dinledi" },
+                      { "type": "flag", "flag": "seyir_defterini_buldu" },
+                      { "type": "var", "var": "nermin_bagi", "op": "gte", "value": 5 },
+                      { "type": "var", "var": "sefer_suphesi", "op": "lt", "value": 7 }
+                    ]
+                  },
+                  "to": "isik_yeniden"
+                },
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "babayi_buldu" },
+                      { "type": "var", "var": "baba_guveni", "op": "gte", "value": 6 }
+                    ]
+                  },
+                  "to": "sessiz_pazarlik"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            }
+          },
+          {
+            "id": "donup_kal",
+            "text": "Sefer'in karşısında donup kal",
+            "hidden": true,
+            "effects": [
+              { "type": "add", "var": "sefer_suphesi", "by": 2 },
+              { "type": "add", "var": "nermin_bagi", "by": -1 }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "kaydi_dinledi" },
+                      { "type": "flag", "flag": "seyir_defterini_buldu" },
+                      { "type": "var", "var": "nermin_bagi", "op": "gte", "value": 5 },
+                      { "type": "var", "var": "sefer_suphesi", "op": "lt", "value": 7 }
+                    ]
+                  },
+                  "to": "isik_yeniden"
+                },
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "babayi_buldu" },
+                      { "type": "var", "var": "baba_guveni", "op": "gte", "value": 6 }
+                    ]
+                  },
+                  "to": "sessiz_pazarlik"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "ending",
+      "id": "isik_yeniden",
+      "title": "Işığı Yeniden Yakmak",
+      "summary": "Deniz feneri altı hafta sonra ilk kez yakar, kaset Nermin aracılığıyla kasabaya ulaşır ve imzalı sayfa Sefer'e inkâr edecek yer bırakmaz; Kemal ya kızının elini tutup kendini teslim eder ya da ışığı uzaktan seyreden bir siluet olarak kalır.",
+      "beats": [],
+      "ending": "main",
+      "location": "fener_kulesi"
+    },
+    {
+      "type": "ending",
+      "id": "sessiz_pazarlik",
+      "title": "Fırtınadan Sonra Sessizlik",
+      "summary": "Deniz babasını kurtarmak için kaseti Sefer'e bırakır; fırtına dindiğinde baba kız sahte bir adla burundan ayrılır ve Yıldız'ın aileleri gerçeği hiç öğrenmez.",
+      "beats": [],
+      "ending": "main",
+      "location": "fener_kulesi"
+    },
+    {
+      "type": "ending",
+      "id": "karanlikta_kalan",
+      "title": "Karanlıkta Kalan",
+      "summary": "Deniz ne babasını ne de gerçeği tutabilir; kaset ya Sefer'in elinde denize gider ya da kimin dinleyeceği belirsiz tek kanıt olarak Deniz'le burnu terk eder, sarnıç ise sabah boş bulunur.",
+      "beats": [],
+      "ending": "main",
+      "location": "sis_dudugu_evi"
+    }
+  ]
+}

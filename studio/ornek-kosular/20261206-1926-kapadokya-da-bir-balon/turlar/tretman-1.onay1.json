@@ -1,0 +1,13 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Sadakat: Fikrin özü, yani Kapadokya'da bir balon pilotunun kalkıştan önce yolculardan birinin kayıp kardeşi olduğunu fark etmesi, ilk perdenin açılışında birebir kuruluyor. Bileklik, Ürgüp ağzı ve tanıdık ses gibi tanıma ipuçları fikri somutlaştırıyor. Kullanıcı bu metne 'benim fikrim bu' der.",
+    "Eklenen katmanlar (Ayla, Halil'in sırrı, Zelve göçüğü) fikri saptırmıyor, derinleştiriyor. Hepsi ağabey ile kız kardeşin yüzleşmesine ve 'sepetten kaçış yok' durumuna hizmet ediyor.",
+    "Dallanma: Üç perdenin her birinde, iki tarafı da bedel taşıyan gerçek bir ikilem var. Birinci perdede iptal ile kalkış, ikinci perdede itirafa izin vermek ile konuşmayı kesip rol yapmak, üçüncü perdede bağa inmek ile Halil'in tarlasına inmek arasında seçim yapılıyor. Bunlar doğrudan oyuncu seçimine dönüşebilir.",
+    "Sonlar dünyadaki değişkenlere ve bayraklara anlamlı biçimde bağlanıyor. ucusu_iptal_etti birinci perdeye, magarayi_gosterdi ile ayla_suphe ikinci perdeye, halil_itiraf_etti ile guven üçüncü perdeye karşılık geliyor. ucus_guvenligi ise dikkat ve duygu arasındaki gerilimi oynanır bir bedele çeviriyor.",
+    "Seçimler sonucu gerçekten değiştiriyor. Teslim, sırrın ortağı olma, yeniden kaybolma ve sert iniş birbirinden belirgin biçimde ayrışan dört son. Sert iniş, sürekli açık kalan bir risk olarak her perdeye ağırlık katıyor.",
+    "Küçük not (ret gerekçesi değil): İkinci ve üçüncü perdelerin özetlerinde Ayla'nın kimliğinin açığa çıkması, Halil'in itirafı, mektubun verilmesi ve Deniz'in kendi itirafı sabit olaylar gibi yazılmış. Oysa bunlar ilgili bayrakları ve guven değişkenini besleyen koşullu anlar olmalı. Yapı aşamasında bu anlar oyuncunun tutumuna bağlı olarak gerçekleşen ya da gerçekleşmeyen olaylar olarak kurgulanmalı."
+  ],
+  "fixes": []
+}

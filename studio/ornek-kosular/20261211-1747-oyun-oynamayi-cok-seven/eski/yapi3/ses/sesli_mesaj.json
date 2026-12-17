@@ -1,0 +1,8 @@
+{
+  "node": "sesli_mesaj",
+  "music": { "mood": "Raundun ortasında yarısı kulaklıkta yarısı masada kalmış bir karar; yarım kalan bir ağırlık.", "kind": "tense", "intensity": 4 },
+  "sfx": [
+    { "id": "merdiven_cikis", "description": "Dört kat çıkan, nefesi kesilen ayak sesleri", "kind": "footsteps", "atBeat": 0 },
+    { "id": "kuyruk_dugmesi", "description": "Fare ile kuyruk düğmesine tıklanır, maç bulunur", "kind": "click", "atBeat": 0 }
+  ]
+}

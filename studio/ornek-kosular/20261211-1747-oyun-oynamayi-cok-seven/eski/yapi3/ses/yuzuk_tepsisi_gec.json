@@ -1,0 +1,34 @@
+{
+  "node": "yuzuk_tepsisi_gec",
+  "music": {
+    "mood": "Yabancı kalabalıkta tedirgin bir bekleyiş, sonunda uzun bir sarılmanın içinde yumuşayan buruk bir sıcaklık.",
+    "kind": "calm",
+    "intensity": 2
+  },
+  "sfx": [
+    {
+      "id": "taksi_gec",
+      "description": "Taksinin telaşsız ama yavaş akan motor sesi",
+      "kind": "engine",
+      "atBeat": 0
+    },
+    {
+      "id": "cay_bardaklari",
+      "description": "Kalabalık sofrada çay bardaklarının ve kaşıkların ince tıngırtısı",
+      "kind": "glass",
+      "atBeat": 1
+    },
+    {
+      "id": "tuvalet_kilidi",
+      "description": "Tuvalet kapısının kilidinin çevrilmesi, ardından telefon ekranının tıkı",
+      "kind": "click",
+      "atBeat": 3
+    },
+    {
+      "id": "firin_kapisi_vurus",
+      "description": "Gece üçe doğru fırının yan kapısına hafif bir vuruş",
+      "kind": "door",
+      "atBeat": 9
+    }
+  ]
+}

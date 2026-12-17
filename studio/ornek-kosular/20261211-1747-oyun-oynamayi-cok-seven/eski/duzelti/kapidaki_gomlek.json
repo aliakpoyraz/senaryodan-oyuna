@@ -1,0 +1,35 @@
+{
+  "node": "kapidaki_gomlek",
+  "title": "Sandalyen Boş",
+  "beats": [
+    { "type": "narration", "text": "Kapıya yöneliyorsun; kulaklığın kablosu masanın köşesine takılıyor. Sen çekiştirirken kapının ardından Melis'in sesi geliyor." },
+    { "type": "line", "speaker": "melis", "text": "Sen önce işini bitir, Pusula. Neyse, uzatmayayım.", "emotion": "yumuşak" },
+    { "type": "narration", "text": "Ayak sesleri merdiven boşluğunda iki kat aşağıya iner, incelir; apartman kapısı kapanır." },
+    { "type": "narration", "text": "Kulaklıkta ısınma son raundunu bitirir. Onur 'abi, tamam mı?' diye sorar; kanal bir an susar." },
+    { "type": "narration", "text": "Kapıyı açıyorsun. Kapı kolunda Feride'nin simit poşeti asılı. Yanında, askıda ütülü beyaz bir gömlek duruyor.", "when": { "type": "not", "of": { "type": "visited", "node": "notsuz_simit" } } },
+    { "type": "narration", "text": "Kapıyı açıyorsun. Kapı kolunda yalnızca askıda bir beyaz gömlek var; sabahki poşet zaten içeride.", "when": { "type": "visited", "node": "notsuz_simit" } },
+    { "type": "narration", "text": "Yakasına küçük bir kâğıt iğnelenmiş. Melis'in acele yazısı: 'Dokuzda. Sandalyen boş.'" },
+    { "type": "narration", "text": "Gömleği bir süre eşikte tutuyorsun. Kumaş hafif, ama kolun aşağı sarkıyor. Masada ters duran telefonda dört dakikalık mesaj hâlâ dinlenmeyi bekliyor.", "fx": "pulse" },
+    { "type": "narration", "text": "Aşağıdan fırının motoru vınlıyor. Kulaklıkta takım senin sesini bekliyor." }
+  ],
+  "prompt": "Gömlek elinde; takım analiz için kanalda bekliyor.",
+  "options": [
+    {
+      "id": "mesaji_dinle",
+      "text": "Kapıyı kapat, analizi bırak, sesli mesajı sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı masaya bırakıyorsun. Kanaldan Onur'un 'abi?' sesi kısılıp kayboluyor." },
+        { "type": "line", "speaker": "melis", "text": "Neyse, uzatmayayım...", "emotion": "sıcak" }
+      ],
+      "remember": "Onur analiz için seni boşuna bekledi. Melis'in mesajını ise dinledin."
+    },
+    {
+      "id": "analize_don",
+      "text": "Gömleği askıda bırak, takımla ısınmanın kaydını izle",
+      "outcome": [
+        { "type": "narration", "text": "Gömleği kapının arkasındaki çiviye asıyorsun. Kayıtta Onur'un sağ kanat hatası dönüp duruyor; mesaj, ters telefonun altında bekliyor." },
+        { "type": "line", "speaker": "onur", "text": "Abi, tam şurada dönmem lazımmış, gördün mü?", "emotion": "heyecanlı" }
+      ]
+    }
+  ]
+}

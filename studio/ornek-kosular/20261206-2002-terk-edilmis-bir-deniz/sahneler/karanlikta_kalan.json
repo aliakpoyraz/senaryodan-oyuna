@@ -1,0 +1,66 @@
+{
+  "node": "karanlikta_kalan",
+  "title": "Karanlıkta Kalan",
+  "beats": [
+    {
+      "type": "narration",
+      "text": "Fırtına sabaha doğru yoruluyor; sağanak dağılıyor, yalnızca çatıdan damlayan su kalıyor. Merceğin pirinç çerçevesinin arkasından kaseti çıkarıyorsun. Konserve kutusunun kokusunu hâlâ taşıyor. Parkanın iç cebine, kalbinin hizasına koyuyorsun. Elinde artık tek bir şey var: bir ses. Onu kimin dinleyeceğini bilmiyorsun.",
+      "when": { "type": "flag", "flag": "kaseti_sakladi" }
+    },
+    {
+      "type": "narration",
+      "text": "Fırtına sabaha doğru yoruluyor. Sefer kaseti avucunda tartıyor, sonra kayalıkların kenarına yürüyüp bir kez bile bakmadan karanlığa fırlatıyor. Bant, dalgaların arasında bir çakıl kadar bile ses çıkarmıyor. Anteni kesilmiş telsiz, arkanda ölü bir demir gibi duruyor.",
+      "fx": "shake",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "flag", "flag": "kaseti_sakladi", "is": false },
+          { "type": "var", "var": "sefer_suphesi", "op": "gte", "value": 7 }
+        ]
+      }
+    },
+    {
+      "type": "line",
+      "speaker": "sefer",
+      "text": "Denizin tuzu her şeyi yer, kızım. Bant da, söz de, insan da.",
+      "emotion": "soğuk",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "flag", "flag": "kaseti_sakladi", "is": false },
+          { "type": "var", "var": "sefer_suphesi", "op": "gte", "value": 7 }
+        ]
+      }
+    },
+    {
+      "type": "narration",
+      "text": "Fırtına sabaha doğru yoruluyor. Kaset Sefer'in cebinde kaldı; onu bir daha ne gördün ne duydun. Elini açtığın o saniyeyi aklından çıkaramıyorsun; verdiğine pişmansın, ama geri alacak bir elin kalmadı.",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "flag", "flag": "kaseti_sakladi", "is": false },
+          { "type": "var", "var": "sefer_suphesi", "op": "lt", "value": 7 }
+        ]
+      }
+    },
+    {
+      "type": "narration",
+      "text": "Sayfa hâlâ kazağının altında, teninde. Sefer'in imzası gerçek, ama kasetsiz, tanıksız ve Nermin'siz tek başına bir kâğıt; karakolunda kimse bir kâğıda karşı onun sözünü seçmez. Yine de yakmıyorsun, katlayıp cebine koyuyorsun. Tek başına işe yaramayacağını biliyorsun.",
+      "when": { "type": "flag", "flag": "seyir_defterini_buldu" }
+    },
+    {
+      "type": "narration",
+      "text": "Sabah yol açıldığında biri sis düdüğü binasındaki demir kapağı kaldırıyor. Sarnıç boş: ıslak battaniyeler, söndürülmüş bir mum, kömürle çizilmiş gün çentikleri; son çentik yarıda kalmış. Sefer sarnıca hiç inmedi, kimse ona orayı söylememişti. Kemal, kızının yaptıklarından ve yapamadıklarından habersiz, fırtına dinmeden kendi başına çekip gitmiş. Arkandan gelmedi; onu bir daha gören olmadı.",
+      "when": { "type": "flag", "flag": "babayi_buldu" }
+    },
+    {
+      "type": "narration",
+      "text": "Sabah yol açıldığında biri sis düdüğü binasındaki demir kapağı kaldırıyor. Sarnıç boş. Altı haftadır orada kimin yattığını, kimin kaçtığını sen hiç öğrenemeyeceksin. Çamurlu izler çoktan silinmiş, yalnızca yağmurun kokusu kalmış.",
+      "when": { "type": "flag", "flag": "babayi_buldu", "is": false }
+    },
+    {
+      "type": "narration",
+      "text": "Valizini alıp burundan yürüyerek ayrılıyorsun. Dönüp bakmıyorsun; zaten bakacak bir ışık yok. Kuzgun Feneri arkanda sabahın gri sisine karışıyor ve ışığı söndüren el de, onu yakacak el de ortada görünmüyor."
+    }
+  ]
+}

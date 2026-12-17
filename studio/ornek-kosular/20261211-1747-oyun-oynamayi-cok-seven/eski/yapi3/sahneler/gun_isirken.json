@@ -1,0 +1,36 @@
+{
+  "node": "gun_isirken",
+  "title": "Gün Işırken",
+  "beats": [
+    { "type": "narration", "text": "Perdenin kenarından gri bir çizgi sızıyor. Kaç raund oynadığınızı bilmiyorsun; Onur'un son iki raundu kusursuzdu, ve bir süredir tek bir şaka yapmıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi... bir şey diyeceğim. Şaka değil bu sefer.", "emotion": "çekingen" },
+    { "type": "narration", "text": "Klavye sesi kesiliyor. Kulaklıkta yalnızca onun nefesi var." },
+    { "type": "line", "speaker": "onur", "text": "Karakış yazdı bana. Finali izleyecekler. İyi oynarsam beni alacaklar abi. Beni. Yani... sadece beni.", "emotion": "kırılgan" },
+    { "type": "line", "speaker": "onur", "text": "Sana söyleyemedim, çünkü ben bunu sende öğrendim. Her şeyi sende öğrendim. Hani şimdi bu... bu nasıl bir şey, bilmiyorum.", "emotion": "kırılgan", "fx": "pulse" },
+    { "type": "narration", "text": "Duruyorsun. Herkesten önce sana söylemiş. Kızamıyorsun; kızacak bir yer bulamıyorsun." },
+    { "type": "narration", "text": "Kupayı kazanırsanız o gidecek. Kaybederseniz de gidecek, belki bir yıl sonra. Hangi yoldan bakarsan bak, bu kanal senden sonra aynı kanal olmayacak." },
+    { "type": "narration", "text": "Cevap veremeden geçen saniyeler uzuyor. Onur'un sessizliği her saniyede biraz daha ağırlaşıyor." }
+  ],
+  "prompt": "Onur susuyor; cevabını bekliyor.",
+  "options": [
+    {
+      "id": "git_de",
+      "text": "Kızma. 'Git, o yer senin' de, finalde onu sahneye taşıyacağına söz ver",
+      "outcome": [
+        { "type": "narration", "text": "'Kızgın değilim,' diyorsun, ve bunun doğru olduğunu söylerken fark ediyorsun. 'Git. O yer senin. Finalde seni oraya ben götüreceğim, söz.'" },
+        { "type": "line", "speaker": "onur", "text": "Abi... tamam. Tamam. Patates ağlıyor şu an, biliyorsun değil mi.", "emotion": "titrek" },
+        { "type": "narration", "text": "Gülüyorsun, ikiniz de. Sesi çatallanıyor, sen kimsenin duymadığı bir yerde burnunu çekiyorsun." }
+      ],
+      "remember": "Onur, ona verdiğin sözü unutmayacak."
+    },
+    {
+      "id": "sessiz_kal",
+      "text": "Bir şey diyemeden kanaldan çık, ablanın mesajını yeniden aç",
+      "outcome": [
+        { "type": "narration", "text": "Ağzını açıyorsun; ne çıkacağını bilmiyorsun. Çıkmıyor. Fareyi çıkış tuşuna götürüyorsun ve Onur'un 'abi?' demesini duymadan kanalı kapatıyorsun." },
+        { "type": "narration", "text": "Telefonu çeviriyorsun. Melis'in mesajı hâlâ en üstte: 'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Bu kez bir kez daha, yavaşça okuyorsun." }
+      ],
+      "remember": "Onur kanaldan sessizce çıkışını hatırlayacak."
+    }
+  ]
+}

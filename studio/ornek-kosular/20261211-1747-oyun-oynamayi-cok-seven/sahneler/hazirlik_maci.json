@@ -1,0 +1,35 @@
+{
+  "node": "hazirlik_maci",
+  "title": "Son Hazırlık",
+  "beats": [
+    { "type": "narration", "text": "Gece ikiye on var. Tuz Kalesi'nin beyaz zemini ekranında parlıyor, ufukta gün batımı hiç bitmeyen bir turuncuda asılı kalmış." },
+    { "type": "line", "speaker": "berk", "text": "Sağdan dön. Bekle. Şimdi.", "emotion": "keskin" },
+    { "type": "narration", "text": "Dört ses aynı anda cevap veriyor. Kimse itiraz etmiyor, kimse sormuyor. Komutların her biri yerini buluyor; saat gibi işliyor bu oda, bu gece." },
+    { "type": "line", "speaker": "onur", "text": "Abi sensiz bu takım yok, yemin ederim. Sen sus desen rüzgâr susar.", "emotion": "coşkulu" },
+    { "type": "narration", "text": "Masanın altında geçen kışın eleme maçlarını sırtlamış eski dizüstü hâlâ duruyor. Onur ona 'patates' diye takılmayı bırakmıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi patates bile bu haritayı senden iyi biliyor da sen ona hakkını vermiyorsun.", "emotion": "şakacı" },
+    { "type": "narration", "text": "Güldüğünü fark etmeden son raunda giriyorsun. Sonra masanın kenarında bir titreşim: ekranı aşağı dönük telefon, tahtanın üstünde küçük bir böcek gibi kıpırdıyor.", "fx": "pulse" }
+  ],
+  "prompt": "Son raund sürerken telefon masada titriyor.",
+  "options": [
+    {
+      "id": "telefona_bak",
+      "text": "Raundun ortasında telefonu çevir, kimin yazdığına bak",
+      "outcome": [
+        { "type": "narration", "text": "Bir saniyeliğine gözünü ekrandan ayırıyorsun. Kulaklıkta Onur'un sesi inceliyor." },
+        { "type": "line", "speaker": "onur", "text": "Abi? Sağ koridor boş kaldı, abi!", "emotion": "şaşkın" },
+        { "type": "narration", "text": "Raundu kıl payı kurtarıyorsunuz. Telefonun ekranı hâlâ yanıyor." }
+      ],
+      "remember": "Onur, raundun ortasında sesinin kesildiği anı unutmayacak."
+    },
+    {
+      "id": "telefonu_birak",
+      "text": "Telefona dokunma, raundu Onur'la birlikte kapat",
+      "outcome": [
+        { "type": "narration", "text": "Telefon bir kez daha titreyip susuyor. Sen sağ koridoru tutuyorsun, Onur sol kanadı." },
+        { "type": "line", "speaker": "onur", "text": "Temiz! Abi, bu gece bir başka oynuyorsun.", "emotion": "sevinçli" },
+        { "type": "narration", "text": "Raund bitiyor. Telefon masada ters duruyor, ne olduğunu hâlâ bilmiyorsun." }
+      ]
+    }
+  ]
+}

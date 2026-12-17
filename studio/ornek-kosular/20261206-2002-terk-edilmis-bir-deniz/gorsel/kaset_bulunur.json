@@ -1,0 +1,55 @@
+{
+  "node": "kaset_bulunur",
+  "shots": [
+    {
+      "id": "telsiz_odasi_genis",
+      "description": "Penceresiz telsiz odası; sallanan çıplak ampul, yeşil kadranlı lambalı telsiz, Deniz masanın yanında.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a cramped windowless radio room, swinging bare yellow bulb, old valve radio with glowing green and orange dials, burn-marked wooden desk, yellowed papers, pinned frequency charts, damp peeling green painted walls, a slim tall young woman in a dark green parka with a loose low bun standing by the desk, flickering shadows, claustrophobic moody thriller, 1980s, cinematic, film grain"
+    },
+    {
+      "id": "tahta_kutu",
+      "description": "Gevşek tahta kaldırılmış; altında konserve kutusu ve silik el yazılı kaset.",
+      "characters": ["deniz"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a lifted loose floorboard under a desk, a rusty tin can opened, inside a cassette tape with faint handwritten label 'Yildiz', a woman's hand with pale fingers reaching in, green radio glow and warm bulb light, dust, tense discovery mood, macro cinematic, film grain"
+    },
+    {
+      "id": "kaset_calar",
+      "description": "Kaset çalara takılıyor; makaralar dönüyor, yeşil ışık yüzüne vuruyor.",
+      "characters": ["deniz"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of an old cassette recorder with spinning reels, a woman's finger frozen on the play button, green dial glow reflecting, tape hiss feel, slight glitch distortion, dark room, moody cinematic, film grain"
+    },
+    {
+      "id": "deniz_dinler",
+      "description": "Deniz'in donmuş yüzü, sesi dinliyor; ağzı kapalı, gözleri dolu.",
+      "characters": ["deniz"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close portrait of a young woman listening in silence, mouth closed, light olive skin with faint freckles, small pale crescent scar above the left eyebrow, wet dark hair strands, eyes wide and glistening, green radio glow on one side and warm bulb on the other, grief and fear, shallow depth of field, cinematic, film grain"
+    },
+    {
+      "id": "kapi_alti_cizme",
+      "description": "Kapı altından koridorun ışığı; ağır çizme gölgeleri yaklaşıyor.",
+      "characters": ["sefer"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Low angle detail at the bottom of a heavy wooden door in a stone corridor, light seeping underneath, the shadows of two polished black boots approaching slowly, stone floor with damp puddles, ominous slow suspense, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "telsiz_odasi_genis" },
+    { "beat": 1, "shot": "telsiz_odasi_genis" },
+    { "beat": 2, "shot": "tahta_kutu" },
+    { "beat": 3, "shot": "kaset_calar" },
+    { "beat": 4, "shot": "deniz_dinler" },
+    { "beat": 5, "shot": "deniz_dinler" },
+    { "beat": 6, "shot": "kapi_alti_cizme" },
+    { "beat": 7, "shot": "kapi_alti_cizme" }
+  ]
+}

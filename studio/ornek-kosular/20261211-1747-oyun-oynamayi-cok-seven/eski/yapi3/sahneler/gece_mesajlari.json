@@ -1,0 +1,49 @@
+{
+  "node": "gece_mesajlari",
+  "title": "Gece İkide",
+  "beats": [
+    { "type": "narration", "text": "Maç bitiyor. Kulaklıkta önce Onur'un 'iyi geceler abi' demesi, sonra bağlantının kesilmesi, sonra sessizlik." },
+    { "type": "narration", "text": "Fan uğulduyor. İki monitörün mavisi tozlu masaya, boş kutulara vuruyor. Perdeler iki yıldır olduğu gibi kapalı." },
+    { "type": "narration", "text": "Telefonu raundun ortasında çevirmiştin. O mesaj bir saattir ekranda bekliyor.", "when": { "type": "var", "var": "aile_bagi", "op": "gte", "value": 4 } },
+    { "type": "narration", "text": "Telefon maç boyunca ters kaldı. Kaç kez titrediğini saymadın bile.", "when": { "type": "var", "var": "aile_bagi", "op": "lt", "value": 4 } },
+    { "type": "narration", "text": "Melis'ten altı gündür dinlenmemiş, dört dakikalık bir sesli mesaj ve bir de nişan mesajı bekliyor. İkisini de biliyorsun; açmadan bile ağırlığını biliyorsun." },
+    { "type": "narration", "text": "Üç ayrı ses aynı anda seninle konuşmak istiyor. Hiçbirine hemen cevap vermek zorunda değilsin. Bunu kendine söylüyorsun." }
+  ],
+  "prompt": "Oda karanlık; yalnızca monitörler yanıyor.",
+  "spots": [
+    {
+      "id": "melisin_mesaji",
+      "label": "Ekranı aşağı dönük telefon",
+      "beats": [
+        { "type": "narration", "text": "Melis: 'Yarın dokuzda. Tepsi sende, kimseye vermedim.'" },
+        { "type": "narration", "text": "Altında o sesli mesaj duruyor. Süresine bakıyorsun; dört dakika, senin için bir raunttan kısa." }
+      ]
+    },
+    {
+      "id": "onurun_ozeli",
+      "label": "Onur'un özel mesajı",
+      "beats": [
+        { "type": "narration", "text": "Onur: 'abi yarın sana bir şey söylemem lazım.' Berk 'ne?' yazınca cevap hemen geliyor:" },
+        { "type": "line", "speaker": "onur", "emotion": "kaçamak", "text": "şaka şaka, patates." },
+        { "type": "narration", "text": "Onur'un şaka dediği şeyin şaka olmadığını, onu tanıdığın kadarıyla biliyorsun." }
+      ]
+    },
+    {
+      "id": "simit_notu",
+      "label": "Simit poşetinden çıkan not",
+      "beats": [
+        { "type": "narration", "text": "Sabah kapı kolundaki poşetten simitle birlikte buruşuk bir kâğıt çıkmıştı, açmaya vaktin olmamıştı." },
+        { "type": "narration", "text": "Feride'nin dik, köşeli el yazısı: 'Yarın gecen dolu, bacadan duydum. Bu gece üçte yan kapı açık, konuşacağımız bir iş var.'" }
+      ]
+    },
+    {
+      "id": "saklambac_haritasi",
+      "label": "Duvardaki saklambaç haritası",
+      "beats": [
+        { "type": "narration", "text": "Kenarları kıvrılmış mahalle haritası monitörün ışığında sararmış. Çocukken herkesin nerede saklandığını bu kâğıda çizmiştin." },
+        { "type": "narration", "text": "Kurşun kalemle çizilmiş küçük oklar hâlâ seçiliyor. Birinin ucunda, kendi el yazınla: 'Abla burada.'" }
+      ]
+    }
+  ],
+  "exitText": "Saat üçe doğru bacadan yükselen sese kulak ver"
+}

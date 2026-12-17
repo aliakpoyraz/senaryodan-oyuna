@@ -1,0 +1,42 @@
+{
+  "node": "aralik_kapi_esik",
+  "title": "Aralık Kapı: Eşikte",
+  "beats": [
+    {
+      "type": "narration",
+      "text": "Dizüstünü çocukluk odasının eski çalışma masasında açarsın. Fan uğuldar, abajurun turuncu ışığı ranzanın mavi boyasına vurur. Kapının arkasında kalem çizgileri var: Melis'le boy ölçtüğünüz yıllardan kalma. Kapıyı kapatmazsın. Altından koridorun sarı ışığı ince bir şerit olup masaya uzanır."
+    },
+    {
+      "type": "line",
+      "speaker": "berk",
+      "text": "Sağdan dön. Bekle. Şimdi.",
+      "emotion": "keskin"
+    },
+    {
+      "type": "narration",
+      "text": "Kulaklığı takınca Tuz Kalesi'nin rüzgârı kulaklarını doldurur, salon uzaklaşır. Onur kanalda her zamankinden sessiz oynar; yalnızca sen söyleyince koşar. Karakış'ın izlediğini ikiniz de biliyorsunuz, ama kimse bir şey demez.",
+      "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }
+    },
+    {
+      "type": "narration",
+      "text": "Kapının ardından salonun sesi sızar: kaşıkların bardaklara çarpması, bir kahkaha, kısık bir pop şarkısı. Kulaklığın altından hepsi boğuk gelir. Ellerin klavyede, gözün surda. Koridordan bir ayak sesi yaklaşır ve durur."
+    },
+    {
+      "type": "narration",
+      "text": "Yüzükler, batı surunun savunması sürerken takılır. Kapının ardında alkış patlar, biri \"Mübarek olsun!\" diye bağırır. Alkışı kulaklığın altından yarım yamalak duyarsın. Raundun ortasındasın; elini kaldırıp bırakamazsın."
+    },
+    {
+      "type": "narration",
+      "text": "Aralıkta bir gölge belirir. Melis, adaçayı yeşili elbisesiyle eşikte bir an durur. İçeri girmez. Sen de \"Gel\" demezsin; ağzında yalnızca oyunun komutları var. Melis sana, kulaklığına, ekrandaki sura bakar. Sessizce gülümser, gamzesi derinleşir. Sonra koridorun ışığına doğru geri çekilir."
+    },
+    {
+      "type": "narration",
+      "text": "Masada, ekranı aşağı dönük telefonun içinde dört dakikalık bir ses kaydı hâlâ dinlenmeyi bekler. Maç sürer. Salon sürer. Sen ikisinin ortasında, kapının tam eşiğinde oturursun; yarısı burada, yarısı orada. Kapıyı kapatmazsın. Şimdilik bu yeter."
+    },
+    {
+      "type": "narration",
+      "text": "Geceyi ranzada, gözün tavanda geçirirsin. Fırının sıcaklığını, elindeki sıcak tepsiyi düşünürsün. Sabah apartmana döndüğünde kapı kolunda, simit poşetinin yanında Feride'nin yeni bir notu seni bekler.",
+      "when": { "type": "flag", "flag": "firina_indi" }
+    }
+  ]
+}

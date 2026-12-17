@@ -1,0 +1,17 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Seçimler fark yaratıyor: üç gerçek ayrım var. Bunlar onurun_ricasi'nde Batı Suru ile Yan Kapı, alti_asagidayim'da araba ile kanal, son_karar'da üç yol. Her ayrım oyuncuya başka sahneler, başka mekânlar ve başka bilgiler yaşatıyor. firina_indi ile sesli_mesaji_dinledi bayrakları sonlarda somut karşılık buluyor.",
+    "Son karar dürüst: her seçeneğin ara sonu da aynı seçimin bir biçimi. Finali oynayan finali kaybedebilir, nişana giden geç ve tedirgin varabilir, aralık kapı eşikte kalabilir. Koşul tutmayınca oyuncu, seçimini yok sayan başka bir ana sona düşmüyor.",
+    "Ana sonlar birikimin mantıklı sonucu: takim_bagi kupayı, aile_bagi sandalyeyi, sesli mesajı dinlemek ablayı odaya çağırabilmeyi belirliyor. Son tur, yüzük tepsisi ve aralık kapı sonları tretmanla birebir örtüşüyor.",
+    "İkilemler gerçek: Onur ile Feride, abla ile Onur, kupa ile sandalye ve ikisinin arası. İki tarafta da sevilen biri var, her seçeneğin bedeli açıkça yazılmış. soyleyip_in seçeneği iki tarafı da gözetiyor ama kilitli ve kazanımı küçük, bu yüzden ikilemi bozmuyor.",
+    "Tretmana sadık: üç perdenin ikilemi de seçim anı olarak haritada var (onurun_ricasi, alti_asagidayim, son_karar). ifA ve ifB sahneleri ayrı dallar olarak işlenmiş.",
+    "Çeşitlilik iyi: iki keşif (gece_mesajlari, yedi_bucuk), bir serbest metin (karakis_duyurusu) ve süreli bir seçim (alti_asagidayim, 20 sn) var. Süre dolunca donup kalan oyuncunun kanalda kalması karaktere uygun bir sonuç. Gerilim eğrisi perde sonlarında yükseliyor, notsuz_simit ile araba sahneleri nefes veriyor.",
+    "Küçük çekince: yan seçimlerin çoğu aynı düğüme dönüyor ve yalnızca sayaç değiştiriyor (hazirlik_maci, gun_isirken, vardiya_teklifi, sabah_besi, araba, kanalda_kal). Oyuncu bunların etkisini anında değil, ancak sonda görüyor.",
+    "Küçük çekince: onurun_teklifini_ogrendi bayrağını karakis_duyurusu'ndaki dört seçeneğin dördü de koyuyor, yani hiçbir şeyi ayırt etmiyor. Asıl ayrım, Onur'un sırrı gun_isirken'de söyleyip söylemediği. Yazar karakis_duyurusu metninde bunu gözetmeli.",
+    "Küçük çekince: tretmanda Berk'in dönüm noktası olan 4.100 saatlik sayaç, haritada yalnızca saatini_sor serbest metin seçeneğine bağlı (oyun_saatini_gordu). Diğer yollarda bu an zayıf kalabilir; dort_mac yazarı sayacı en azından ima etmeli.",
+    "Üçüncü perde kısa (yedi_bucuk keşfi ve son_karar), ama tretmanın üçüncü perdesi zaten tek karardan oluşuyor; boş sayılmaz."
+  ],
+  "fixes": []
+}

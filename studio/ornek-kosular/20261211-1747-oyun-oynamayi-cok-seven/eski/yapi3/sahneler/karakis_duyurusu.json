@@ -1,0 +1,59 @@
+{
+  "node": "karakis_duyurusu",
+  "title": "Karakış",
+  "beats": [
+    { "type": "narration", "text": "Öğlen. Telefon art arda üç kez titriyor, sonra kanalın bildirimleri birbirine giriyor. Hepsi aynı şeyi gösteriyor.", "fx": "flash" },
+    { "type": "narration", "text": "Karakış Espor, finali 'geleceğin bir yeteneğini izlemek için' takip edeceğini duyurmuş. Altında Onur'un profil kartı: kırmızı kulaklığı, çilli yüzü, rumuzu. Çakıl." },
+    { "type": "narration", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "Şafakta bunu kendi ağzından duymuştun. Şimdi aynı cümle bütün sosyal medyada, herkesin ekranında." },
+    { "type": "narration", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi", "is": false }, "text": "Haberi ilk kez herkesle birlikte, bir kartın altında öğreniyorsun. Onur'un o gece neyi söyleyemediği birden anlam kazanıyor." },
+    { "type": "line", "speaker": "onur", "text": "abi duyuru böyle çıkacak bilmiyordum, yemin ederim.", "emotion": "telaşlı" },
+    { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "herkes görecek şimdi abi. sana önceden haber vermem lazımdı. özür abi.", "emotion": "utanmış" },
+    { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi", "is": false }, "text": "abi bir şey daha var, söylemem lazımdı sana aslında... özür abi.", "emotion": "utanmış" },
+    { "type": "line", "speaker": "onur", "text": "abi neyse, benim bin üç yüz saatim var, seninki kaçtır, patates bile senden az çalışmıştır.", "emotion": "şakacı" },
+    { "type": "narration", "text": "Altına gülen yüz koymuş. Gülen yüz biraz geç gelmiş; utanıp lafı şakaya bağladığı belli. Cevap bekliyor, ama sana düşünmen için süre vermiyor." }
+  ],
+  "prompt": "Onur'a ne yazarsın?",
+  "placeholder": "Onur'a cevabın...",
+  "intents": [
+    {
+      "id": "kutla",
+      "description": "Oyuncu Onur'u kutlar, o yeri hak ettiğini söyler, kadroya gitmesini ve arkasına bakmamasını ister. Sıcak, destekleyici, kendi kırgınlığını saklayan cevaplar.",
+      "examples": ["Git oğlum, o yer senin", "Tebrikler Çakıl, hak ettin", "Çok sevindim, gideceksin oraya", "Arkana bakma, kapıyı kır"],
+      "outcome": [
+        { "type": "narration", "text": "Yazıyor, siliyor, yeniden yazıyorsun; sonunda gönderdiğin cümle kırgınlığını içinde taşımıyor." },
+        { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "abi... sağ ol. ağlamıyorum, klavye tozlu sadece.", "emotion": "duygulu" },
+        { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi", "is": false }, "text": "abi... Karakış kadroya alacak, ama sadece beni. sana söyleyemiyordum. sağ ol abi, ağlamıyorum, klavye tozlu sadece.", "emotion": "duygulu" }
+      ],
+      "remember": "Onur bu cevabı unutmayacak."
+    },
+    {
+      "id": "sitem",
+      "description": "Oyuncu kırıldığını açıkça söyler; ya bunu neden kendisinden sakladığını ya da duyurunun önceden haber verilmeden herkesin önünde patlamasını sorgular. Sitem eder, Onur'a duygusunu gösterir.",
+      "examples": ["Neden bana önce söylemedin?", "Ben seni bu takıma aldım Onur", "Bunu benden saklamana kırıldım", "Duyuruyu önceden haber verebilirdin"],
+      "outcome": [
+        { "type": "narration", "text": "Cümleyi tek seferde, düzeltmeden gönderiyorsun. Ekranın öbür ucunda uzun bir sessizlik oluyor." },
+        { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "abi haklısın. herkesin önünde böyle çıksın istemedim, korktum abi.", "emotion": "kırık" },
+        { "type": "line", "speaker": "onur", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi", "is": false }, "text": "abi haklısın. kadroda sadece bana yer var. seni bu noktaya sen getirdin diye söyleyemedim. korktum abi.", "emotion": "kırık" }
+      ],
+      "remember": "Onur bu sitemi unutmayacak."
+    },
+    {
+      "id": "saatini_sor",
+      "description": "Oyuncu Onur'un şakasını ciddiye alır, kendi oyun saatinin kaç olduğunu merak eder ve profiline bakmaya karar verir.",
+      "examples": ["Bilmiyorum, bakayım", "Kaç saat olmuş acaba", "Bakayım bir, hiç saymamıştım", "Gerçekten kaçtır benimki?"],
+      "outcome": [
+        { "type": "narration", "text": "Şakayı geri çevirmiyorsun. 'Bakayım' yazıp gönderiyor, imleci profil sekmesine götürüyorsun." },
+        { "type": "line", "speaker": "onur", "text": "abi şaka şaka, bakma boşver... abi bak bir de, yorma kendini.", "emotion": "gergin" }
+      ]
+    },
+    {
+      "id": "gecistir",
+      "description": "Oyuncu cevabı yarım bırakır ya da geçiştirir; konuyu kapatır, kırgınlığını da sevincini de söylemez.",
+      "examples": ["Yani... bilmiyorum işte", "Boş ver, akşam konuşuruz", "Şimdi olmaz, sonra", "Neyse, görüşürüz"],
+      "outcome": [
+        { "type": "narration", "text": "Yarım cümleyi gönderirken ne dediğini sen de tam bilmiyorsun." },
+        { "type": "line", "speaker": "onur", "text": "abi tamam... akşam konuşuruz.", "emotion": "sönük" }
+      ]
+    }
+  ]
+}

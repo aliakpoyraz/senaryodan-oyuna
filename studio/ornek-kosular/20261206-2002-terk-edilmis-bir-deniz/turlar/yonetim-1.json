@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    { "id": "kaset_bulunur", "tension": 4, "time": "akşam karanlığı", "note": "Kısa, tok cümleler kullan; babanın fısıltısıyla başlayıp koridordaki çizme seslerine doğru sıkışan bir tempo kur." },
+    { "id": "kayalik_enkaz", "tension": 2, "time": "gece, fırtınanın ortası", "note": "İlk perdenin ardından nefes aldır; geniş, ıslak, yalnız bir keşif ritmi ve enkazın sessiz ağırlığı olsun." },
+    { "id": "sarnic_baba", "tension": 3, "time": "gece yarısına doğru", "note": "Yavaş ve duygusal ilerle; Kemal'in itirafını acele ettirme, aradaki suskunlukların konuşmasına izin ver." },
+    { "id": "nermin_telsiz", "tension": 4, "time": "gece yarısından önce", "note": "Telsiz usulü kesik cümleler ve cızırtılı duraklar; Sefer'in her an kapıda belirebileceği tehdidiyle ikinci perdenin doruğunu kur." },
+    { "id": "bekci_evi_arama", "tension": 4, "time": "gece yarısı öncesi", "note": "Ritmi hızlandır; Sefer'in yavaşlayan cümleleri ve uzaktan gelen kapı sesleriyle zaman daralıyormuş gibi yaz." },
+    { "id": "lamba_odasi", "tension": 5, "time": "gece yarısı", "note": "Sefer'in sesi hiç yükselmesin, cümleler kısalsın; zamanlayıcı ve şimşekle sahneyi nefes kesen bir doruğa taşı." }
+  ],
+  "transitions": [
+    { "node": "kaset_bulunur", "choice": "izleri_goster", "transition": "dissolve" },
+    { "node": "kaset_bulunur", "choice": "kaydi_dinle", "transition": "dissolve" },
+    { "node": "kayalik_enkaz", "choice": "kunyeyi_oku", "transition": "dissolve" },
+    { "node": "kayalik_enkaz", "choice": "izleri_sur", "transition": "dissolve" },
+    { "node": "sarnic_baba", "choice": "babayi_anla", "transition": "dissolve" },
+    { "node": "sarnic_baba", "choice": "babayi_sucla", "transition": "dissolve" },
+    { "node": "nermin_telsiz", "choice": "kaseti_cal", "transition": "fade" },
+    { "node": "nermin_telsiz", "choice": "adlari_say", "transition": "fade" },
+    { "node": "nermin_telsiz", "choice": "sirri_sakla", "transition": "fade" },
+    { "node": "bekci_evi_arama", "choice": "sayfayi_al", "transition": "dissolve" },
+    { "node": "bekci_evi_arama", "choice": "kaseti_mercege", "transition": "dissolve" },
+    { "node": "lamba_odasi", "choice": "isigi_yak", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "kaseti_ver", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "blof", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "donup_kal", "transition": "shock" }
+  ]
+}

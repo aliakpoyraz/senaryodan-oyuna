@@ -1,0 +1,13 @@
+{
+  "node": "onurun_ricasi",
+  "music": {
+    "mood": "Gece yarısı sonrasının sessizliğinde iki çağrı arasında sıkışmış, içten içe gerilen bir bekleyiş.",
+    "kind": "tense",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "baca_vinlamasi", "description": "Fırının havalandırma motorunun tavandan sızan boğuk vınlaması", "kind": "engine", "atBeat": 0 },
+    { "id": "not_kagidi", "description": "Simit poşetinden çıkan katlı kâğıdın hışırtısı", "kind": "paper", "atBeat": 1 },
+    { "id": "kulaklik_citirti", "description": "Kulaklıkta Onur'un kanala dönerken çıkan çıtırtı", "kind": "click", "atBeat": 4 }
+  ]
+}

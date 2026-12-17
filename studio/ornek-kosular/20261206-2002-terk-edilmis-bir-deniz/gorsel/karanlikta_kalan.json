@@ -1,0 +1,44 @@
+{
+  "node": "karanlikta_kalan",
+  "shots": [
+    {
+      "id": "kaset_mercekte",
+      "description": "Deniz merceğin pirinç çerçevesinin ardından kaseti çıkarıp parkasının iç cebine koyuyor; sabah ışığı yeni sızıyor.",
+      "characters": ["deniz"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot inside a lighthouse lamp room at first grey dawn after a storm, a tall slim woman with black hair in a loose low bun and dark green hooded parka reaching behind the brass frame of a huge dusty prismatic Fresnel lens to retrieve a small cassette, then slipping it into the inner pocket of her parka over her heart, rain drops dripping on glass, cold blue-grey light, tired guarded eyes, cinematic moody thriller, film grain"
+    },
+    {
+      "id": "sefer_kayalik_firlatma",
+      "description": "Sefer kayalıkların kenarında kaseti karanlığa fırlatıyor; geniş planda arkadan görünen silüet.",
+      "characters": ["sefer"],
+      "framing": "wide",
+      "motion": "full",
+      "prompt": "Wide shot from behind of a heavy-set broad-shouldered man in a khaki fur-collared gendarmerie parka standing at the edge of black anthracite sea cliffs at dawn, arm swung back hurling a small cassette into churning white-capped waves, spray, slate-grey sky, a distant whitewashed lighthouse small on the headland, cold wind, menacing and final, cinematic thriller, 1980s Turkish coast, film grain"
+    },
+    {
+      "id": "bos_sarnic",
+      "description": "Sabah demir kapak kalkmış; boş sarnıç, ıslak battaniyeler, sönmüş mum ve yarıda kalmış gün çentikleri.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot looking down through an open heavy iron hatch into an empty stone cistern, damp wet blankets, a burned-out candle stub, tin cans, charcoal tally marks scratched on the wall with the last mark unfinished, puddles on mossy concrete, pale silver morning light through broken windows, mist, abandoned and haunting, cinematic, film grain"
+    },
+    {
+      "id": "deniz_ayrilis",
+      "description": "Deniz valiziyle burundan yürüyerek ayrılıyor; arkada sisle karışan ışıksız fener.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a tall slim woman in a dark green hooded parka carrying a suitcase walking away along a wet coastal road, not looking back, a whitewashed lighthouse with dark lamp room dissolving into grey morning fog behind her, wet black rocks and grey sea, desaturated palette with faint rust orange accents, loneliness, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kaset_mercekte" },
+    { "beat": 1, "shot": "sefer_kayalik_firlatma" },
+    { "beat": 3, "shot": "kaset_mercekte" },
+    { "beat": 5, "shot": "bos_sarnic" },
+    { "beat": 7, "shot": "deniz_ayrilis" }
+  ]
+}

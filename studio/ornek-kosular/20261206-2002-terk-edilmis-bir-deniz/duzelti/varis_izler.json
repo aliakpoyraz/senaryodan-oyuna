@@ -1,0 +1,42 @@
+{
+  "node": "varis_izler",
+  "title": "Taze Kül",
+  "beats": [
+    { "type": "narration", "text": "Fırtına kasaba yolunu kapatınca arabayı bırakıp son yüz metreyi koşuyorsun. Bekçi evinin kapısı hâlâ eskisi gibi, omzunla itince açılıyor." },
+    { "type": "narration", "text": "İçerisi nemli taş, gaz yağı ve eski ev kokuyor. Altı haftadır kimse girmemiş olmalı. Öyle diyorlardı en azından." },
+    { "type": "narration", "text": "'Hoş geldin, Deniz,' diye mırıldanıyorsun. 'Çay yok ama tavan hâlâ akıyor, bak, kova yerinde.' Şakan odada yankılanıp ölüyor." },
+    { "type": "narration", "text": "Gaz lambasını yakıyorsun. Köşelerdeki gölgeler geri çekilmiyor, yalnızca yer değiştiriyor. Bir şey yanlış. Ne olduğunu henüz söyleyemiyorsun ama ensendeki tüyler biliyor." },
+    { "type": "narration", "text": "Kapı iki kez vuruluyor. Ağır, ölçülü, acelesiz." },
+    { "type": "line", "speaker": "sefer", "emotion": "babacan", "text": "Kızım, benim, Sefer. Yolda arabanı gördüm, bu havada seni yalnız bırakır mıyım? Aç şu kapıyı, evladım." },
+    { "type": "narration", "text": "Başçavuş Sefer Taşkın. Kasabanın karakol komutanı, babanın otuz yıllık arkadaşı; cenaze günü omzuna elini koyan adam. 'Bir dakika!' diye sesleniyorsun. 'Üstüm başım su içinde, bir toparlanayım.' Neden böyle dediğini kendin de bilmiyorsun." }
+  ],
+  "prompt": "Ev, babanın bıraktığı gibi değil. Sefer kapıda bekliyor; neye bakarsın?",
+  "spots": [
+    {
+      "id": "soba",
+      "label": "Döküm soba",
+      "beats": [
+        { "type": "narration", "text": "Elini sobanın demirine yaklaştırıyorsun. Sıcak. Altı haftalık bir evde soba sıcak olmaz." },
+        { "type": "narration", "text": "Külün içinde yarı yanmış bir odun parçası duruyor, ucu hâlâ kızıl. Biri buradaydı. Belki de hâlâ buradadır." }
+      ]
+    },
+    {
+      "id": "fotograf",
+      "label": "Çatlak aile fotoğrafı",
+      "beats": [
+        { "type": "narration", "text": "Duvardaki çerçevenin camı ortadan çatlamış. Fotoğraf yerinden hafifçe kaymış. On yaşındasın, babanın kolları omuzlarında, yüzü gülüyor." },
+        { "type": "narration", "text": "Son konuşmanı hatırlıyorsun. 'Zavallı bir bekçi.' Gözünü fotoğraftan çekiyorsun ama çerçeveyi düzeltmeden de edemiyorsun." }
+      ]
+    },
+    {
+      "id": "izler",
+      "label": "Eşikteki çamurlu izler",
+      "beats": [
+        { "type": "narration", "text": "Eşiğin tahtasında çamur kurumaya başlamış. Senin botlarının izi değil bunlar; daha büyük, daha ağır. Sol ayak her adımda hafifçe sürünmüş." },
+        { "type": "narration", "text": "İzler içeri girmiyor, geri dönüyor. Rüzgâr kapıyı sallıyor; izlerin gittiği yöne bakıyorsun. Sis düdüğü binasının karaltısı yağmurun ardında zor seçiliyor." },
+        { "type": "narration", "text": "Pencerenin tül perdesinde Sefer'in gölgesi kıpırdıyor. Kapıyı daha ne kadar bekletebileceğini bilmiyorsun." }
+      ]
+    }
+  ],
+  "exitText": "Kapıdaki Sefer'i içeri al, telsiz odasına in"
+}

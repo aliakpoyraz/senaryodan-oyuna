@@ -1,0 +1,43 @@
+{
+  "node": "son_karar",
+  "shots": [
+    {
+      "id": "saklambac_haritasi",
+      "description": "Duvardaki sararmış, kenarları kıvrılmış saklambaç haritası monitör ışığında; kurşun kalem oklar.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail shot of an old yellowed hand-drawn neighborhood map pinned to a dark bedroom wall, curled edges, faint pencil arrows and small child handwriting, cold blue monitor light raking across the paper with a thin warm amber edge from the left, dust motes, nostalgic melancholic mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "mesaj_ekrani_omuz_ustu",
+      "description": "Berk'in omuz üstünden monitörde Onur'un titrek mesajı ve kulaklık bildirimi; Berk'in yüzü görünmüyor.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder shot from behind a tall thin young man with messy dark brown hair, ash-grey hoodie, black headphones with white cable around his neck, looking at a glowing monitor showing a chat message bubble from a teenage player with a small red headset avatar, cold blue light on his face edge, dark cramped room, tense expectant mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "telefon_melis_adi",
+      "description": "Masadaki telefonun ekranında Melis'in adı ve dinlenmemiş sesli mesajın ses dalgası.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail shot of a smartphone on a dusty desk, screen lit showing a contact photo placeholder and a long audio waveform of an unplayed voice message, a thin warm golden light strip from the side, empty energy drink cans blurred in the cold blue background, anxious yearning mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "uc_yon_harita_onunde",
+      "description": "Berk duvardaki haritanın önünde duruyor, arkadan; bir yanda monitörlerin mavisi, öbür yanda kapının altından sızan sıcak şerit, perde aralığında fırının turuncusu: üç yön.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "full",
+      "prompt": "Wide dramatic shot of a tall thin young man with messy dark brown hair in an ash-grey hoodie and black headphones around his neck, seen from behind, standing before an old curled hand-drawn map on a wall, three light sources pulling him in three directions: cold blue monitor glow from the left, a warm golden strip under the door from the right, a thin orange bakery glow through a parted dark green velvet curtain at the center, long shadows, charged decisive atmosphere, teal and violet shadows with amber accents, cinematic, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "saklambac_haritasi" },
+    { "beat": 1, "shot": "mesaj_ekrani_omuz_ustu" },
+    { "beat": 5, "shot": "telefon_melis_adi" },
+    { "beat": 8, "shot": "uc_yon_harita_onunde" }
+  ]
+}

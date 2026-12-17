@@ -1,0 +1,46 @@
+{
+  "node": "varis_izler",
+  "shots": [
+    {
+      "id": "kapi_giris",
+      "description": "Deniz sırılsıklam, omzuyla bekçi evinin kapısını itip karanlık içeri giriyor; arkadan yağmur ve soğuk mavi fırtına ışığı giriyor; köşede ateşsiz, isli soba.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from inside a stone keeper's cottage, a slim tall young woman with a loose low black bun, dark green hooded parka, navy jeans, brown boots with red laces, shouldering open a heavy wooden door, rain blowing in behind her, cold blue storm dusk outside, dark interior lit only by cold blue storm light from the doorway, deep black shadows, damp floral wallpaper, a cold sooty cast iron stove with no fire in the corner, wet stone floor, melancholic mystery thriller mood, 1980s Turkish coast, cinematic, film grain"
+    },
+    {
+      "id": "gaz_lambasi",
+      "description": "Deniz gaz lambasını yakıyor; sıcak turuncu ışık ilk kez odaya doluyor, köşelerdeki gölgeleri geri itmiyor, yalnızca kaydırıyor.",
+      "characters": ["deniz"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a tired guarded young woman, fair warm-beige skin with faint freckles and a small pale crescent scar above the left eyebrow, black hair in a loose low bun, dark green parka, lighting an old gas lamp, warm orange light on her face for the first time in the dark room, huge dark shadows shifting in the corners of a small stone room, unsettled uneasy expression, wet table with oilcloth, cracked framed family photo on the wall, moody cinematic, shallow depth of field, film grain"
+    },
+    {
+      "id": "esik_izleri",
+      "description": "Eşikteki çamurlu, ağır ayak izleri; kapının gerisinde perdeye düşen iri bir gölge.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of large muddy boot prints on a weathered wooden threshold, the left print dragged, drying mud, warm gas lamp light from inside, in the background a sheer salt-stained curtain with the large shadow of a heavy broad man moving behind it, rain glistening, tense mystery mood, macro cinematic, film grain"
+    },
+    {
+      "id": "kapida_sefer",
+      "description": "Deniz'in omzu üstünden kapı; ardında yağmurda Sefer'in iri silueti bekliyor.",
+      "characters": ["deniz", "sefer"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder shot from behind a slim woman in a dark green parka looking at a closed wooden door with a rain-streaked glass pane, outside the silhouette of a heavy-set broad-shouldered man in a khaki gendarmerie parka with a fur collar, thick drooping black moustache barely visible, patient and calm posture, cold blue storm light behind him, warm gas lamp glow on her shoulder, ominous suspense, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kapi_giris" },
+    { "beat": 1, "shot": "kapi_giris" },
+    { "beat": 2, "shot": "gaz_lambasi" },
+    { "beat": 3, "shot": "gaz_lambasi" },
+    { "beat": 4, "shot": "esik_izleri" },
+    { "beat": 5, "shot": "kapida_sefer" },
+    { "beat": 6, "shot": "kapida_sefer" }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "node": "yedi_bucuk",
+  "shots": [
+    {
+      "id": "kapali_perde",
+      "description": "Berk, arkadan, iki yıldır çekili duran koyu yeşil kadife perdenin önünde; arkasında monitörlerin soğuk mavisi, masada kutular ve sandalyenin arkasında asılı beyaz gömlek.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide cinematic shot from behind of a 26-year-old tall thin man with slightly hunched shoulders, messy ear-length dark brown hair, ash-grey zip-up hoodie with worn elbows, baggy black sweatpants, black headphones with white cable around his neck, standing before heavy closed dark green velvet curtains in a cramped dark bedroom; cold blue glow of two monitors behind him, metal energy drink cans on the desk, a pressed white shirt hanging on a chair back, dust floating in the air, teal and violet shadows, melancholic mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The young man stands still before the heavy green curtain, then slowly raises one hand toward it; dust hangs in the cold blue light, slow push-in from behind."
+    },
+    {
+      "id": "perde_aciliyor",
+      "description": "Berk'in eli ağır kadife perdeyi yana çekiyor; toz havaya yükseliyor ve aralıktan ilk kez sokak ışığının sıcak turuncusu odaya düşüyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail shot of a thin pale man's hand with an ash-grey hoodie sleeve pulling aside a heavy dark green velvet curtain, a cloud of dust sparkling in the air, a narrow stripe of warm amber street-lamp light slicing into a dark room lit by cold blue monitors, teal against amber contrast, hesitant hopeful emotion, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The hand drags the heavy velvet curtain aside, dust bursting up into the air, and warm orange streetlight spills into the room; camera locked-off with a slight push-in."
+    },
+    {
+      "id": "gece_sehir",
+      "description": "Berk'in bakışından pencere: kararmış şehir, sodyum sokak lambaları ve dört kat aşağıda fırının arka ışığının turuncu şeridi.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view from a fourth-floor window just after dusk, curtains opened aside, row of amber sodium street lamps along a quiet city street, four floors below a small neighborhood bakery's back door leaking a warm orange glow onto the pavement, cold blue monitor reflection faintly in the glass, melancholic yet hopeful mood, teal and amber palette, cinematic, detailed digital painting, no text",
+      "motionPrompt": "Through the window, distant city lights twinkle, a car passes on the street below and the bakery's orange light flickers four floors down; slow gentle push-in."
+    },
+    {
+      "id": "ses_mesaji_gomlek",
+      "description": "Masanın kenarında ekranda dört dakikalık ses kaydı dalgası olan telefon; arkada sandalyeye asılı ütülü beyaz gömlek ve masanın altında eski dizüstü.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a smartphone lying on a cluttered desk edge, screen glowing with a four-minute voice message waveform and no readable text, behind it a crisply ironed white shirt on a hanger hooked on a chair and an old battered laptop under the desk, cold blue monitor light mixed with a thin amber stripe from the opened curtain, shallow depth of field, quiet tender mood, detailed digital painting, no text",
+      "motionPrompt": "Locked-off camera; the voice message waveform glows on the phone screen while the white shirt hangs still on the chair behind it, light steady."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "kapali_perde"
+    },
+    {
+      "beat": 2,
+      "shot": "perde_aciliyor"
+    },
+    {
+      "beat": 3,
+      "shot": "gece_sehir"
+    },
+    {
+      "beat": 4,
+      "shot": "ses_mesaji_gomlek"
+    }
+  ]
+}

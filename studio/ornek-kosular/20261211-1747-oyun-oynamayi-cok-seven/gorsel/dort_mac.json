@@ -1,0 +1,61 @@
+{
+  "node": "dort_mac",
+  "shots": [
+    {
+      "id": "dm_kuyruk_arkadan",
+      "description": "Berk iki monitörün önünde sırtı dönük oturuyor; ekranda 'kuyruğa gir' düğmesi parlıyor, oda karanlık ve mavi.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind, 26-year-old tall thin man with slightly hunched shoulders, messy ear-length dark brown hair, ash-grey zip-up hoodie with worn thin elbows, black headphones with white cable around neck, sitting at a desk facing two glowing monitors, a bright ranked-queue button visible on the screen, cramped dark bedroom with heavy dark green velvet curtains, scattered metal energy drink cans, cold blue monitor glow with violet-teal keyboard reflection, dust floating in the light, tired obsessive mood, cinematic digital painting, shallow depth of field, no text",
+      "motionPrompt": "The glowing queue button pulses on screen; the young man's hand moves the mouse toward it and clicks, his posture settling forward; blue light flickers, slow push-in."
+    },
+    {
+      "id": "dm_isik_seridi",
+      "description": "Perdenin kenarından sızan sıcak ışık yerde kalın bir şerit; oda soğuk mavi, şerit ağır ağır ilerliyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom, a thick warm amber band of afternoon sunlight slipping through the gap of heavy dark green velvet curtains and crawling across the dusty floor, desk with two monitors glowing cold blue in the background, a seated young man seen only as a small silhouette from behind, empty energy drink cans on the desk, drifting dust in the light beam, teal and amber contrast, quiet passage of time, melancholic mood, cinematic digital painting, no text",
+      "motionPrompt": "Time-lapse feel: the warm strip of light slowly slides and stretches across the floor while dust motes drift through it and the blue room stays still; camera locked-off."
+    },
+    {
+      "id": "dm_saat_pov",
+      "description": "Berk'in bakışından köşedeki saat 17.50'yi gösteriyor; ekran yüzü maviye boyuyor, ışık şeridi artık sönük turuncu.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "First-person point of view looking up from a glowing monitor to a small digital clock in the corner of the screen reading 17:50, a half-empty energy drink can at the edge of the frame, blurred hand resting on the mouse, the light strip from the curtains now faded to dim orange on the wall, cold blue monitor light, sudden realization, tense quiet mood, cinematic, shallow depth of field, no other text",
+      "motionPrompt": "Locked-off camera; the corner clock sits still, the blue screen glow pulses faintly and the dim orange strip at the edge fades a touch more."
+    },
+    {
+      "id": "dm_telefon_isik",
+      "description": "Masada ters duran telefonun kenarından ince bir ışık sızıyor; biri yazmış.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a smartphone lying face down on a dusty dark desk, a thin line of cold white light leaking from its edges, blurred monitor glow in the background, crumpled energy drink can beside it, a few dust specks in the air, unread message tension, melancholic, cinematic macro photography, shallow depth of field, no text",
+      "motionPrompt": "A thin line of light pulses from the edge of the face-down phone, brightening and dimming twice; monitor glow flickers behind, camera locked-off with a slight push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "dm_kuyruk_arkadan"
+    },
+    {
+      "beat": 2,
+      "shot": "dm_isik_seridi"
+    },
+    {
+      "beat": 6,
+      "shot": "dm_saat_pov"
+    },
+    {
+      "beat": 7,
+      "shot": "dm_telefon_isik"
+    }
+  ]
+}

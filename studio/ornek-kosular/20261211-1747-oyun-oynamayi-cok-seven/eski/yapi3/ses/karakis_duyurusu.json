@@ -1,0 +1,11 @@
+{
+  "node": "karakis_duyurusu",
+  "music": {
+    "mood": "Bildirimlerin altında büyüyen sessiz bir sarsıntı; gerginlik var ama öfke yok, daha çok yutkunma.",
+    "kind": "tense",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "bildirim_yagmuru", "description": "Telefonun art arda üç kez titremesi, ardından bildirimlerin birbirine girmesi", "kind": "phone", "atBeat": 0 }
+  ]
+}

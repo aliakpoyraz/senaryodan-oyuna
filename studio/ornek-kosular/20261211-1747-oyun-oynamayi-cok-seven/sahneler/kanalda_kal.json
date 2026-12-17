@@ -1,0 +1,45 @@
+{
+  "node": "kanalda_kal",
+  "title": "Kızgın Değilim",
+  "beats": [
+    { "type": "narration", "text": "Kulaklığı kulağına bastırıyorsun. Kanalda Onur'un nefesi var; sorusu hâlâ havada duruyor. 'Kızgın değilim. Sağdan dön. Bekle. Şimdi.' diyorsun." },
+    { "type": "narration", "text": "Takım tek ağızdan nefes alıyor. Son ısınma haftalardır görmediğin kadar temiz akıyor: her emir yerini buluyor, her dönüş zamanında geliyor." },
+    { "type": "line", "speaker": "onur", "emotion": "ciddi", "text": "Abi, sağ taraf temiz. Ben... abi, teşekkür ederim. Şaka yapmıyorum." },
+    { "type": "narration", "text": "Onur ilk kez lafı şakaya çevirmiyor. Bunu fark etmek boğazında bir şeyi sıkıştırıyor." },
+    { "type": "narration", "text": "Masadaki ters duran telefon iki kez titreyip susuyor. Dönüp bakmıyorsun." },
+    { "type": "narration", "text": "Sonra 18.20'de merdivenden ayak sesleri geliyor. Yavaş, basamak basamak. Kapı bir kez çalınıyor.", "fx": "pulse" },
+    { "type": "line", "speaker": "melis", "emotion": "çekingen", "text": "Pusula, benim." }
+  ],
+  "prompt": "Kapının ardında ablası, kulaklıkta takımı.",
+  "options": [
+    {
+      "id": "kapiya_seslen",
+      "text": "Kulaklığı boynuna indir, kapıya 'Abla, bekle' diye seslen",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı boynuna indiriyorsun. Kanaldan Onur'un cılız 'abi?' sesi sızıyor. 'Abla, bekle' diyorsun; sesin ilk kez kapıya doğru gidiyor." },
+        { "type": "line", "speaker": "melis", "emotion": "yumuşak", "text": "Bekliyorum. Hiç gitmedim ki." }
+      ],
+      "remember": "Melis kapıda beklediğini unutmayacak."
+    },
+    {
+      "id": "komuta_devam",
+      "text": "Mikrofonu açık tut, komut vermeyi sürdür",
+      "outcome": [
+        { "type": "narration", "text": "'Sola kay, bekle' diyorsun. Kapıdaki bekleyiş birkaç saniye sürüyor." },
+        { "type": "line", "speaker": "melis", "emotion": "kırgın", "text": "Neyse, uzatmayayım." },
+        { "type": "narration", "text": "Adımlar merdivende uzaklaşıyor, sonra sessizlik." }
+      ]
+    },
+    {
+      "id": "onura_birak",
+      "text": "Kapıyı duymazdan gel; Onur'a 'Karakış izliyor, bu ısınma senin' de",
+      "lockedHint": "Onur'un ne sakladığını henüz bilmiyorsun.",
+      "outcome": [
+        { "type": "narration", "text": "'Çakıl, Karakış izliyor. Bu ısınma senin' diyorsun." },
+        { "type": "line", "speaker": "onur", "emotion": "şaşkın", "text": "Abi... sen biliyordun. Abi, sen bunu bilerek mi..." },
+        { "type": "narration", "text": "Kapıdaki ikinci tıklama gelmiyor. Merdivende azalan adımlar duyuluyor." }
+      ],
+      "remember": "Onur bunu unutmayacak."
+    }
+  ]
+}

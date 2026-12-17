@@ -1,0 +1,14 @@
+{
+  "node": "son_tur",
+  "title": "Son Tur",
+  "beats": [
+    { "type": "narration", "text": "Final dokuzda başlıyor. 22.40'ta son raund batı surunda çevriliyor ve kupa sizin oluyor. Gece boyu çalıştığın hat, Onur'un sağdan dönüşü, hepsi tek bir saniyede yerine oturuyor.", "when": { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } } },
+    { "type": "line", "speaker": "onur", "text": "Abi... ilk teşekkür Pusula abime. Başka kimseye değil. Sen olmasan ben burada yoktum.", "emotion": "çatallanan", "fx": "flash", "when": { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } } },
+    { "type": "narration", "text": "Kanal gece yarısına doğru boşalıyor. Herkes çıkıyor, sen kalıyorsun. Kalkmak gelmiyor; kuyruk düğmesine basıp bir maç daha başlatıyorsun.", "when": { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } } },
+    { "type": "narration", "text": "Kulaklığı kendi elinle masaya bırakmış, boş odada oturuyorsun. Açtığın perdeyi kapatmıyorsun. Kupa yok, kanalda kimse yok; iki şeyi birden kaybettiğini yavaş yavaş anlıyorsun.", "when": { "type": "visited", "node": "dagilan_kale" } },
+    { "type": "narration", "text": "Gece yarısından sonra bir ara telefonu çeviriyorsun. Ekranda nişan fotoğrafı: Melis gülüyor, yanında boş bir sandalye, masanın başında kurdeleli bir tepsi. Pusula, herkesin yerini bilen çocuk; bu gece bildiği tek yer kendi odası." },
+    { "type": "narration", "text": "Saat üçte bacadan fırının motoru çalışıyor. Kapıya kadar gidiyorsun, elin koluna değiyor. Sonra dönüp yeni maçı başlatıyorsun.", "when": { "type": "all", "of": [ { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } }, { "type": "flag", "flag": "firina_indi" } ] } },
+    { "type": "narration", "text": "Saat üçte merdiveni iniyorsun ve fırının yan kapısını çalıyorsun. Feride bir şey sormadan kapıyı açıyor.", "when": { "type": "all", "of": [ { "type": "visited", "node": "dagilan_kale" }, { "type": "flag", "flag": "firina_indi" } ] } },
+    { "type": "narration", "text": "Sabaha karşı kapı kolunda simit, her sabahki gibi poşetinde asılı.", "when": { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } } }
+  ]
+}

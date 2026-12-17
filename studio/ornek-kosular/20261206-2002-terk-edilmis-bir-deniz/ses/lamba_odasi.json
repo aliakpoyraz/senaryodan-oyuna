@@ -1,0 +1,22 @@
+{
+  "node": "lamba_odasi",
+  "music": {
+    "mood": "Sakin sesli bir tehdidin, dev merceğin altında nefes kesen karanlık ağırlığı.",
+    "kind": "dark",
+    "intensity": 5
+  },
+  "sfx": [
+    {
+      "id": "merdiven_adimlari",
+      "description": "Demir sarmal merdivenden yükselen ağır, ölçülü adımlar",
+      "kind": "footsteps",
+      "atBeat": 1
+    },
+    {
+      "id": "kerpeten_tikirti",
+      "description": "Sefer'in parmakları arasında çevirdiği küçük kerpetenin metalik tıkırtısı",
+      "kind": "click",
+      "atBeat": 3
+    }
+  ]
+}

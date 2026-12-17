@@ -1,0 +1,36 @@
+{
+  "node": "onurun_ricasi",
+  "title": "Saat Üç",
+  "beats": [
+    { "type": "narration", "text": "Saat üçe doğru baca vınlamaya başlıyor. Fırının havalandırma motoru tavandan boğuk bir uğultu yolluyor; arkasından taze ekmek kokusu odaya yavaşça siniyor." },
+    { "type": "narration", "text": "Sabah simit poşetinden çıkan notu yeniden açıyorsun. Kâğıt kıvrılmış, kenarında un lekesi var." },
+    { "type": "line", "speaker": "feride", "text": "Yarın gecen dolu, bacadan duydum. Bu gece üçte yan kapı açık, konuşacağımız bir iş var.", "emotion": "dolaysız" },
+    { "type": "narration", "text": "Notu üçüncü kez okuyorsun. Aşağıda motorun sesi artıyor." },
+    { "type": "narration", "text": "Kulaklıkta bir çıtırtı. Onur kanala dönmüş." },
+    { "type": "line", "speaker": "onur", "text": "Abi... uyumadın değil mi? Batı surunu bir daha çalışsak? Sabaha kadar, ne olur.", "emotion": "çatallanan" },
+    { "type": "line", "speaker": "onur", "text": "Yarın hata yapamam abi.", "emotion": "kırılgan" },
+    { "type": "narration", "text": "Bir kulağında ekmek kokusu, öbüründe Onur'un nefesi. İkisi de seni aynı anda çağırıyor." }
+  ],
+  "prompt": "Aşağıda yan kapı açık; kulaklıkta Onur bekliyor.",
+  "options": [
+    {
+      "id": "kulaklikta_kal",
+      "text": "Kulaklıkta kal, sabaha kadar Onur'la batı surunu çalış",
+      "outcome": [
+        { "type": "narration", "text": "Notu masaya, yüzü aşağı bırakıyorsun. Mikrofonun düğmesine basıyorsun." },
+        { "type": "line", "speaker": "berk", "text": "Haritayı aç. Batıdan başlıyoruz.", "emotion": "kararlı" },
+        { "type": "line", "speaker": "onur", "text": "Abi... sağ ol.", "emotion": "rahatlamış" }
+      ],
+      "remember": "Onur, bu gece yanında kaldığını unutmayacak."
+    },
+    {
+      "id": "firina_in",
+      "text": "Kulaklığı çıkar, merdivenden in ve fırının yan kapısını çal",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı boynuna indiriyorsun. Onur'un sesi uzaklaşıyor: 'Abi? Abi, orada mısın?'" },
+        { "type": "narration", "text": "Kapıyı açıyorsun. İki yıldır perdeler çekili, ama merdiven boşluğu sıcak. Aşağıdan un kokusu yükseliyor." }
+      ],
+      "remember": "Onur kanalda tek başına kaldığını unutmayacak; Feride de kapıyı çaldığını."
+    }
+  ]
+}

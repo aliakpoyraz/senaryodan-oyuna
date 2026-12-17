@@ -1,0 +1,9 @@
+{
+  "node": "aralik_kapi",
+  "music": { "mood": "İki dünyanın aynı odada buluştuğu, kayba rağmen sıcak ve umutlu bir an.", "kind": "hopeful", "intensity": 3 },
+  "sfx": [
+    { "id": "aile_evi_kapisi", "description": "Aile evinin kapısı açılır, Melis karşılar", "kind": "door", "atBeat": 0 },
+    { "id": "salon_bardaklari", "description": "Salondan gelen bardak ve kaşık sesleri", "kind": "glass", "atBeat": 1 },
+    { "id": "komut_gecikir", "description": "Kapıya dönülen saniyede atan kalp, komutun gecikmesi", "kind": "heartbeat", "atBeat": 5 }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "node": "gece_mesajlari",
+  "shots": [
+    {
+      "id": "oda_wide",
+      "description": "Karanlık oda bir anda büyümüş gibi; iki monitör soğuk mavi ışık saçıyor, Berk küçük bir siluet olarak masada.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom at night, heavy dark green velvet curtains drawn, two glowing monitors casting cold blue light, a tall thin young man in an ash-grey hoodie with black headphones around his neck sitting small and still at the desk seen from behind, scattered energy drink cans, dust in the air, lonely silence, teal and violet shadows, detailed digital painting",
+      "motionPrompt": "The small seated silhouette stays almost motionless, shoulders slowly rising and falling with a tired breath; cold blue monitor glow pulses faintly over the dark walls as the camera slowly pulls back, making the room feel bigger."
+    },
+    {
+      "id": "berk_yan",
+      "description": "Berk yan profilden, yüzüne monitörün mavisi vuruyor; gözleri yorgun, eli telefona gitmiyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium side profile of a 26-year-old tall thin man, messy dark brown hair, sparse stubble, dark circles under tired eyes, ash-grey hoodie, black headphones hanging around his neck, cold blue monitor light on his face, hand hovering uncertainly near the desk edge, melancholic tense mood, shallow depth of field, digital painting",
+      "motionPrompt": "The young man blinks slowly and exhales, his eyes drifting down toward the desk and back to the screen while his hand stays resting still; blue light flickers on his face, very slow push-in."
+    },
+    {
+      "id": "telefon_ekran",
+      "description": "Telefon çevrilmiş; ekranda Melis'in adı ve altında dört dakikalık dinlenmemiş sesli mesaj.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "First-person point of view looking down at a phone just turned face up on a dark desk, bright screen showing a contact notification and an unplayed voice message bar, warm glow of the screen against cold blue monitor light, fingers entering frame, emotional tension, shallow depth of field, digital painting, no readable text",
+      "motionPrompt": "Locked-off camera on the phone screen; the screen glow breathes faintly and the waveform icon of the unplayed voice message pulses gently, nothing else moves."
+    },
+    {
+      "id": "harita_detay",
+      "description": "Duvardaki kenarları kıvrılmış sararmış saklambaç haritası, monitör ışığında kurşun kalem işaretiyle.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail of a yellowed hand-drawn neighborhood map pinned on a wall, curled edges, faded ink streets and a small pencil mark in one corner, lit faintly by cold blue monitor glow, dust particles, nostalgic aching mood, shallow depth of field, digital painting",
+      "motionPrompt": "Locked-off camera; the curled yellowed edges of the paper map tremble almost imperceptibly in a faint air current while the cold monitor light flickers softly across the pencil marks."
+    },
+    {
+      "id": "mesaj_ekrani",
+      "description": "Onur'un özel mesajı monitörde; yazıyor, siliyor, 'şaka şaka' diyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a monitor showing a private chat window with a typing indicator and short messages, red gaming headset avatar icon, cold blue glow reflected on a keyboard below, quiet uneasy mood, shallow depth of field, digital painting, no readable text",
+      "motionPrompt": "On the monitor, the typing indicator dots pulse, a line of text appears and is erased back, the cursor blinking in the empty field; screen glow flickers, slow gentle push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "oda_wide"
+    },
+    {
+      "beat": 1,
+      "shot": "oda_wide"
+    },
+    {
+      "beat": 2,
+      "shot": "telefon_ekran"
+    },
+    {
+      "beat": 3,
+      "shot": "berk_yan"
+    },
+    {
+      "beat": 4,
+      "shot": "berk_yan"
+    }
+  ]
+}

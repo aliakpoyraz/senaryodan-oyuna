@@ -1,6 +1,8 @@
 # Senaryodan oyuna
 
-Kısa bir senaryo fikrini, ajanlardan oluşan bir ekibin kendi başına seçimli, dallanan, sesli ve görselli bir oyuna çevirdiği hat. Yol haritası: https://claude.ai/artifact/BvWdeX74gfRCFkrkALBvif
+Kısa bir senaryo fikrini, ajanlardan oluşan bir ekibin kendi başına seçimli, dallanan, sesli ve görselli bir oyuna çevirdiği hat.
+
+Devralan ekip için durum, kurulum ve açık işler: [DEVIR.md](DEVIR.md).
 
 ## Şu an ne var
 
@@ -27,19 +29,20 @@ npm test
 npm run typecheck
 ```
 
-## Orkestratör: `~/Desktop/studio`
+## Orkestratör: `studio/`
 
-Hat, Claude Code'un kendi ajan sistemiyle çalışır. Stüdyo bu repodan ayrı bir köktür (`~/Desktop/studio`); orada açılan oturum orkestratördür. Kod bu repoda kalır; stüdyodaki `bin/kitap` onu `OYUN_REPO` (varsayılan `~/senaryodan-oyuna`) üzerinden çalıştırır.
+Hat, Claude Code'un kendi ajan sistemiyle çalışır. Orkestratör `studio/` klasöründe açılan Claude Code oturumudur; repo kökünde açılan oturum orkestratör değildir. Kod repoda kalır; `studio/bin/kitap` onu bir üst klasörden (ya da `OYUN_REPO`'dan) çalıştırır.
 
 - `CLAUDE.md`: orkestratör talimatı. Beş aşama (hikâye, yapı, içerik, görsel ve ses planı, üretim ve yayın), tur sınırları, paralel çağrılar, durma kuralları.
 - `.claude/agents/`: 21 ajan. Her biri girdisini koşu klasöründen okur, JSON dosyası yazar. `yorumcu` ve `ozet` oynatma anında çalışır.
 - `bin/kitap`: geçti ya da ret kararını veren kod (`packages/kitap`). Koşu açar, ajan çıktısını şemaya ve kapılara (KK 1-7) göre denetler, katmanları `oyun/game.json`'da birleştirir, oyunu üretir ve oynatır.
-- `runs/<koşu>/`: oyun kitabı; `kapilar.jsonl`, `gunluk.md`, `rapor.md`, bitmiş oyun `oyun/`.
+- `runs/<koşu>/`: oyun kitabı; `kapilar.jsonl`, `gunluk.md`, `rapor.md`, bitmiş oyun `oyun/`. Git'e girmez.
+- `ornek-kosular/`: Aralık başındaki dört koşunun kitabı (yalnız metin ve JSON). İncelemek ya da oynamak için `runs/`'a kopyalanır; yeni şemayla devam ettirilemez.
 - `schemas/`: ajanların çıktı sözleşmeleri; `npm run semalar` ile buradan üretilir.
 - `uretim/`: görsel ve ses sağlayıcılarının ayarları (ComfyUI iş akışları, ses eşlemesi, stil).
 
 ```sh
-cd ~/Desktop/studio && claude                        # fikri yaz; ilk açılışta klasöre güven
+cd studio && claude                                  # fikri yaz; ilk açılışta klasöre güven
 ./bin/kitap durum <koşu>                             # kaldığı yer
 ./bin/kitap oyna <koşu>                              # yerel ağda oynat, telefon için QR
 ./bin/kitap uret <koşu> --gorsel comfyui --ses say   # gerçek görsel ve ses dosyaları

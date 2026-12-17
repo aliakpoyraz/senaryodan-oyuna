@@ -1,0 +1,13 @@
+{
+  "node": "dort_mac",
+  "music": {
+    "mood": "Saatin farkına varılmadan akıp gittiği, monoton ve uyuşturucu bir döngü; altında bastırılmış bir suçluluk.",
+    "kind": "tense",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "kuyruk_ilk", "description": "Kuyruk düğmesine tek, kuru bir fare tıkı.", "kind": "click", "atBeat": 0 },
+    { "id": "kuyruk_bir_daha", "description": "Bir maç daha için yine aynı fare tıkı, biraz daha yorgun.", "kind": "click", "atBeat": 2 },
+    { "id": "firin_motoru", "description": "Dört kat aşağıdan, bacadan gelen boğuk havalandırma motoru vınlaması; birden kesilir.", "kind": "engine", "atBeat": 3 }
+  ]
+}

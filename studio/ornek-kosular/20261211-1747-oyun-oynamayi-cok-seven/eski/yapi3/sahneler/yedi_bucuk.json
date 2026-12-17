@@ -1,0 +1,48 @@
+{
+  "node": "yedi_bucuk",
+  "title": "Yedi Buçuk",
+  "beats": [
+    { "type": "narration", "text": "Saat yedi buçuk. Monitörün köşesindeki rakam bir dakika daha ilerliyor." },
+    { "type": "narration", "text": "Final dokuzda. Nişan da dokuzda. Aile evi taksiyle neredeyse bir saat uzakta; kadro onayını ise dokuza çeyrek kala telefondan verebiliyorsun." },
+    { "type": "narration", "text": "Yani karar için elinde çok yok. Bir saat, belki biraz fazlası." },
+    { "type": "narration", "text": "Onur'un 'abi' diye başlayan mesajı bildirimde asılı kalıyor. Kadroda yalnızca onun yeri olduğunu biliyorsun, o da senin bildiğini biliyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Eşyalara sırayla bakıyorsun. Hiçbiri acele etmiyor." }
+  ],
+  "prompt": "Çıkmak isteyen için saat şimdi.",
+  "spots": [
+    {
+      "id": "beyaz_gomlek",
+      "label": "Askıdaki beyaz gömlek",
+      "beats": [
+        { "type": "narration", "text": "Melis'in ütülediği gömlek; yakasında tek bir kırışık yok. Kâğıt hâlâ iğnenin altında: 'Dokuzda. Sandalyen boş.'" },
+        { "type": "narration", "text": "Mesajın sonundaki cümle kulağında: 'Nasıl gelirsen gel, yeter ki gel.' Gömleğe bakıyorsun; belki gömlek bile şart değil.", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" } }
+      ]
+    },
+    {
+      "id": "eski_dizustu",
+      "label": "Masanın altındaki eski dizüstü",
+      "beats": [
+        { "type": "narration", "text": "Patates. Geçen kış eleme maçlarını düşük ayarda taşıyan makine; bir finali de kaldırabilir." },
+        { "type": "line", "speaker": "onur", "text": "Abi, o makineyle bile ben senin sesinle oynarım.", "emotion": "şakacı" }
+      ]
+    },
+    {
+      "id": "kadife_perde",
+      "label": "Kadife perde",
+      "beats": [
+        { "type": "narration", "text": "Kalın, koyu yeşil kadife. İki yıldır toz tutuyor. Elini uzatıp çekiyorsun; halkalar demirde gıcırdıyor." },
+        { "type": "narration", "text": "Dışarısı alacakaranlık. Aşağıda fırının ışığı yanıyor." }
+      ]
+    },
+    {
+      "id": "yan_kapi",
+      "label": "Fırının yan kapısı",
+      "beats": [
+        { "type": "narration", "text": "Perdenin aralığından aşağıdaki yan kapı seçiliyor; aralığından turuncu ışık sızıyor. İlk vardiya gece üçte.", "when": { "type": "flag", "flag": "firina_indi" } },
+        { "type": "line", "speaker": "feride", "text": "Gelirsen yan kapı açık. Gelmezsen de anlarım.", "emotion": "sakin", "when": { "type": "flag", "flag": "firina_indi" } },
+        { "type": "narration", "text": "Perdenin aralığından aşağıdaki yan kapı seçiliyor. Sıradan bir kapı; ışığı kapalı.", "when": { "type": "flag", "flag": "firina_indi", "is": false } }
+      ]
+    }
+  ],
+  "exitText": "Duvardaki saklambaç haritasının önünde dur"
+}

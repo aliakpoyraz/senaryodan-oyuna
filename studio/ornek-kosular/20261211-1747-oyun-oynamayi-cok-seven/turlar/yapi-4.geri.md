@@ -1,0 +1,13 @@
+- [yedi_bucuk] FLAG_MISSING: Koşul tanımsız bayrağa bakıyor: telefona_bakti
+- [hazirlik_maci] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [gece_mesajlari] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [gun_isirken] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [sabah_besi] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [kapidaki_gomlek] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [yedi_bucuk] FLAG_MISSING: Koşul tanımsız bayrağa bakıyor: telefona_bakti
+- [hazirlik_maci] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [gece_mesajlari] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [gun_isirken] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [sabah_besi] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- [kapidaki_gomlek] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- son dağılımı (1000 rastgele oynanış; her ana son %10-%60 arasında olmalı): son_tur %31.7, yuzuk_tepsisi %32.9, aralik_kapi %35.4

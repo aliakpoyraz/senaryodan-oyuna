@@ -1,0 +1,9 @@
+{
+  "node": "kaset_bulunur",
+  "music": { "mood": "Dar odada babanın sesiyle gelen sır ve yaklaşan çizmelerin boğucu gerilimi.", "kind": "tense", "intensity": 4 },
+  "sfx": [
+    { "id": "demir_kapi", "description": "Merdiven altındaki demir kapı çocukluktan tanıdık bir sesle inler", "kind": "door", "atBeat": 0 },
+    { "id": "kaset_tusu", "description": "Kaset çaların tuşu basılır, mekanik tıkırtı ve bant hışırtısı", "kind": "click", "atBeat": 3 },
+    { "id": "cizme_adimlari", "description": "Koridorda taş zemine ağır, tok çizme adımları yaklaşır", "kind": "footsteps", "atBeat": 6 }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "merdiven_basi",
+      "severity": "ciddi",
+      "problem": "Önceki sahnede (kanalda_kal) Melis kapıyı çalmış, 'Pusula, benim' demiş, 'Bekliyorum. Hiç gitmedim ki' diye cevap vermiş; yani kapının hemen önünde. Berk kapıyı açınca Melis 'yarım kat aşağıda, korkuluğa tutunmuş', yüzü 'şaşırıyor' ve 'Dedim ya, çıkmayacağım. Ama ayaklarım dinlemedi' diyor. Kapıyı çalıp konuşmuş birinin yarım kat aşağıda durması ve ilk kez gelmiş gibi davranması önceki sahneyle çelişiyor.",
+      "fix": "Melis'i kapının hemen dışında, sahanlıkta dursun; ilk satırı kapıyı çalıp 'Bekliyorum' dediğini bilen biri gibi yaz ('Yarım kat aşağıda' ve 'seni görünce şaşırıyor' kalksın; yerine kapı açılınca duvara yaslanmış, elinde gömlek, 'Dedim ya çıkmayacağım. Ama hani...' diye başlasın). Gömleği 'basamakları geri çıkıp' vermek yerine doğrudan uzatsın."
+    },
+    {
+      "node": "merdiven_basi",
+      "severity": "hafif",
+      "problem": "'Basamağa otur, mesajı ablanın yanında sonuna kadar dinle' seçiminin tepkisi mesajın en başında bitiyor ve Berk'in telefonu elinde olduğu hiç gösterilmemiş (telefon odada masada ters duruyor). Bu yolda oyuncu 'Nasıl gelirsen gel, yeter ki gel' cümlesini hiç görmüyor, ama sonraki yedi_bucuk 'Kulağında hâlâ Melis'in sesi: Nasıl gelirsen gel, yeter ki gel' diyor.",
+      "fix": "Tepki metnine Berk'in telefonu odadan aldığını ve mesajın sonundaki cümleyi ekle: dört dakika sonra Melis'in sesinden 'Nasıl gelirsen gel, yeter ki gel' duyulsun; böylece yedi_bucuk'taki 'hâlâ' tutar."
+    },
+    {
+      "node": "son_karar",
+      "severity": "ciddi",
+      "problem": "'Mesajın üstünde öğlen Onur'a yarım bir şey yazmıştın. Onur bunu bir kez bile sormadı; yalnızca okudu.' Yol 1'de oyuncu Onur'a tam bir sitem yazdı ve Onur 'Haklısın abi...' diye cevap verdi; Yol 2'de oyuncu kendi saatine bakacağını söyledi ve Onur 'Bakıyor musun gerçekten?' diye karşılık verdi. İkisinde de ne yarım bir şey var ne de Onur'un sessiz kaldığı. Yalnızca Yol 3'te (geçiştirme) doğru. Ayrıca 'yarım mesaj' final_sabahi'nda Melis'e yazılan taslak olduğu için burada karışıyor. Oyuncunun sözü ({soz.karakis_duyurusu}) metinde de geçmiyor.",
+      "fix": "Cümleyi oyuncunun gerçek sözüne bağla: {soz.karakis_duyurusu|yedek metin} ile alıntıla ve 'yarım' / 'bir kez bile sormadı' ifadelerini kaldır; örneğin 'Öğlen Onur'a yazdığın şey (\"...\") hâlâ ekranda; Onur o günden beri ondan söz etmedi.' Yedek metin geçiştirme için ayrı kalsın."
+    },
+    {
+      "node": "dort_mac",
+      "severity": "hafif",
+      "problem": "'Onur'un son cümlesi özelde okunmamış duruyor.' Yol 1'de Berk Onur'un 'Haklısın abi...' cevabını, Yol 3'te 'Tamam abi. Akşam görüşürüz.' cevabını az önce ekranda okudu; okunmamış denmesi çelişiyor.",
+      "fix": "'Onur'un son cümlesi özelde cevapsız duruyor' yap; ya da 'okunmamış' ifadesini kaldırıp 'Onur'un özel mesajı cevapsız' de."
+    },
+    {
+      "node": "sabah_besi",
+      "severity": "hafif",
+      "problem": "'Aşağıda, tavanın altında, fırının motoru kesintisiz vınlıyor.' Fırın zemin katta, Berk'in odasının altında; 'tavanın altında' yön olarak yanlış ('tavandan sızan uğultu' onurun_ricasi'nda da fırın ses kaynağı bacadan geliyor). Ayrıca gece 02.15'te telefon çevrilip Melis'in mesajı okunduğu halde burada 'telefon hâlâ ters duruyor' deniyor; seçimin tepkisinde de 'Telefonu çeviriyorsun' deniyor.",
+      "fix": "'Aşağıda, zeminin altında / bacadan yükselen' şeklinde düzelt. Telefon için 'Masada telefon ters, gece çevirip bıraktığın gibi' de ya da önceki sahnede çevrilen telefonun yine ters bırakıldığını söyle."
+    },
+    {
+      "node": "final_sabahi",
+      "severity": "hafif",
+      "problem": "Yol 1 ve 3'te Berk sabah beşte telefonu çevirip Melis'in mesajını açmıştı; burada 'Telefon masada, ters. Çeviriyorsun.' deniyor ve Melis'in yeni mesajı ilk kez görülüyor. Telefonun neden tekrar ters olduğu açıklanmıyor.",
+      "fix": "'Telefon masada, yine ters; sabah beşte çevirip bıraktığın gibi değil, uyurken kendiliğinden...' yerine kısaca 'Uyumadan önce telefonu yine ters çevirmişsin. Çeviriyorsun.' cümlesi ekle."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "hafif",
+      "problem": "Gömlek 'sandalyenin arkasına asılıyor' ama yedi_bucuk'taki Beyaz gömlek keşfinde 'masanın kenarında, askısıyla duruyor'. Ayrıca 10.30'da kapı kolunda notlu bir poşet vardı; şimdi 'Feride'nin simit poşeti' yine kapı kolunda ve içinde farklı bir not ('Üçte yan kapı') var, sabahki poşetin ne olduğu söylenmiyor.",
+      "fix": "Gömleğin yerini tek yer yap (yedi_bucuk'ta 'sandalyenin arkasında asılı gömlek' de ya da burada masanın kenarına as). Poşet için 'Feride akşam yeni bir poşet asmış' de."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "hafif",
+      "problem": "'Kulaklık boynunda değil, çantanın dibinde.' Bu yolda Berk'in çantası hiç anılmadı: son_karar'da yalnızca gömleği kolunun üstüne alıyor, kulaklığı çantaya koyduğu gösterilmedi (çanta Yol 2'ye ait bir nesne).",
+      "fix": "'Kulaklık boynunda değil, masada bıraktığın yerde; ilk kez kimseye yön göstermeden...' de ya da son_karar yokum_yaz tepkisine kulaklığı cebine / çantaya koyduğunu ekle."
+    },
+    {
+      "node": "araba",
+      "severity": "hafif",
+      "problem": "Anlatıcı ikinci tekil kişiden çıkıp üçüncü tekile kayıyor: 'Ablasının yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun.' (sayac'tan sonraki bölümde de 'ablasının yavaşlayan sesi' var). Berk'e 'sen' denirken 'ablasının' yazılması oyuncuyu metinden koparır.",
+      "fix": "'Ablanın yanında oturan adamın...' ve 'Arabadan beri kulağında ablanın yavaşlayan sesi var' şeklinde ikinci tekile çevir (sesli_mesaj düğümünde de aynı düzeltme)."
+    },
+    {
+      "node": "sesli_mesaj",
+      "severity": "hafif",
+      "problem": "'Arabadan beri kulağında ablasının yavaşlayan sesi var' cümlesi ikinci tekil anlatımı bozuyor (diğer satırlarda 'sen').",
+      "fix": "'ablanın yavaşlayan sesi' yap."
+    },
+    {
+      "node": "dagilan_kale",
+      "severity": "hafif",
+      "problem": "Son_karar'da perde açık ve Berk 'açık perdenin önünde'; burada 'Perdenin aralığından fırının ışığı sızıyor' deniyor (perde aralık değil, açık). Ayrıca sahne geçmiş/şimdiki zamanla yazılmışken son paragraf birden geniş zamana ('çıkarırsın', 'bırakırsın') geçiyor.",
+      "fix": "'Açık perdenin ardında fırının ışığı yanıyor' yap; son paragrafı 'kulaklığı başından çıkarıyorsun, ilk kez kendi elinle, ve masaya bırakıyorsun' şeklinde şimdiki zamana çevir."
+    }
+  ]
+}

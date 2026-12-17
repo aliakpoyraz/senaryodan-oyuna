@@ -1,0 +1,12 @@
+{
+  "node": "aralik_kapi",
+  "music": {
+    "mood": "İki dünyanın aynı odada buluştuğu, kaybetmenin hafif geldiği buruk ve umutlu bir an.",
+    "kind": "hopeful",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "melis_adimlari", "description": "Melis'in elbisesinin hışırtısıyla ranzaya doğru yaklaşan yumuşak adımlar", "kind": "footsteps", "atBeat": 3 },
+    { "id": "final_kaybi", "description": "Son raund kaybedilirken kuzenlerin ve izleyicilerin kısa iç çekişi", "kind": "crowd_gasp", "atBeat": 4 }
+  ]
+}

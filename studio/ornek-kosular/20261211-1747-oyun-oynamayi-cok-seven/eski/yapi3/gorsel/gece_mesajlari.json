@@ -1,0 +1,43 @@
+{
+  "node": "gece_mesajlari",
+  "shots": [
+    {
+      "id": "oda_sessiz",
+      "description": "Maç sonrası karanlık oda; monitörlerin mavisi tozlu masaya ve boş kutulara vuruyor, Berk arkadan sandalyede hareketsiz.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom at night, a tall thin young man in an ash-grey hoodie seen from behind sitting motionless in a chair, headphones around his neck, two monitors casting cold blue light on a dusty desk with empty metal cans, heavy dark green velvet curtains closed, faint fan haze in the air, teal and violet shadows, lonely quiet mood, cinematic, no text"
+    },
+    {
+      "id": "telefon_masada",
+      "description": "Ters duran telefonun kenarından ışık sızıyor; ekran açılınca Melis'in mesajı ve ses dalgası.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a smartphone on a dusty desk, screen lit showing a chat bubble and a long audio waveform without readable text, cold blue monitor reflection on the glass, scattered cans and cables blurred behind, heavy emotional weight, shallow depth of field, no text"
+    },
+    {
+      "id": "berk_yuz",
+      "description": "Berk'in yorgun yüzü monitör ışığında; gözaltı mor, sol kaşında küçük yarık, bakışı telefona inik.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close-up of a 26-year-old man with messy dark brown hair, sparse stubble, small hairless scar notch in the left eyebrow, dark purple circles under tired eyes, looking down at something off-frame with a mouth closed and troubled expression, lit only by cold blue monitor glow, black headphones at neck, melancholic, shallow depth of field, no text"
+    },
+    {
+      "id": "harita_duvar",
+      "description": "Duvardaki sararmış, kenarları kıvrılmış saklambaç haritası monitör ışığında.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a yellowed childhood hand-drawn neighborhood map pinned to a wall, curled edges, small pencil arrows, faintly lit by cold blue monitor light, dust motes, nostalgic and sad, shallow depth of field, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "oda_sessiz" },
+    { "beat": 2, "shot": "berk_yuz" },
+    { "beat": 4, "shot": "telefon_masada" },
+    { "beat": 5, "shot": "harita_duvar" }
+  ]
+}

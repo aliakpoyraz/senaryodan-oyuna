@@ -1,0 +1,1 @@
+- 'Şafakta sırrını ilk sana anlatmıştı' cümlesi fırın yollarında yanlış. O yollarda Berk şafakta fırındaydı ya da uyuyordu ve teklifi öğlen duyuru kartından öğrendi. Düzeltme: Nötr yaz: 'Onur şimdi kanalda, o izleyicilerin önünde, sensiz. Öğrendiğin şeyi ona ne söylediğin ya da söyleyemediğin şimdi ağır geliyor.' İstersen şafak yoluna `when` ile 'Şafakta' ibaresini ekle.

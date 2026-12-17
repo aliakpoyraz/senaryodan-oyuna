@@ -1,0 +1,8 @@
+{
+  "node": "dort_mac",
+  "music": { "mood": "Tanıdık oyun döngüsünün içinde zamanın sessizce akıp gittiği, alışkanlığın loş ve hipnotik çekimi.", "kind": "dark", "intensity": 3 },
+  "sfx": [
+    { "id": "kuyruk_dugmesi", "description": "Kuyruk düğmesine basış, net fare tıkı", "kind": "click", "atBeat": 3 },
+    { "id": "mac_bulundu", "description": "Maç bulundu uyarısı, kısa yapay vurgu", "kind": "impact", "atBeat": 5 }
+  ]
+}

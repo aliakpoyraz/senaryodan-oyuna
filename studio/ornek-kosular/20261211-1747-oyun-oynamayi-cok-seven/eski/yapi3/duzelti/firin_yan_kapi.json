@@ -1,0 +1,15 @@
+{
+  "node": "firin_yan_kapi",
+  "title": "Yan Kapı",
+  "beats": [
+    { "type": "narration", "text": "Kulaklığı masaya bırakıyorsun. Kablo bir an boynunda asılı kalıyor, sonra kayıp gidiyor. Kapıyı açtığında koridorun ışığı yanmıyor; yalnızca aşağıdan yükselen ekmek kokusunu izleyerek iniyorsun." },
+    { "type": "narration", "text": "Dört kat. İki yıldır bu basamaklara basmamış bacakların ikinci katta titremeye başlıyor." },
+    { "type": "narration", "text": "Yan kapı aralık. İçeriden turuncu bir ışık ve hamur makinesinin düzenli döngüsü geliyor. Çalmana kalmadan kapı içeriden açılıyor." },
+    { "type": "line", "speaker": "feride", "text": "Geldin.", "emotion": "sakin" },
+    { "type": "narration", "text": "Başka bir şey demiyor. Neden şimdi, neden gece, neden iki yıl; hiçbirini sormuyor. Sana yol veriyor, sen geçerken kolundan tutup içeri çekiyor." },
+    { "type": "line", "speaker": "feride", "text": "Tut şunu. Sıcak, dikkat et.", "emotion": "dolaysız" },
+    { "type": "narration", "text": "Tepsi avucunu yakıyor ama bırakmıyorsun. Yanık bir ağırlık, gerçek bir ağırlık. Feride bir bez uzatıyor, sen tutuşunu değiştiriyorsun." },
+    { "type": "narration", "text": "Sonra bir saat. Hamuru kes, yuvarla, tepsiye diz. Tepsiyi çek, çevir, rafa koy. Kimse komut vermiyor, yalnızca 'Şuraya.', 'Biraz daha ince.', 'Ha, öyle.' Ellerin ritmi yakalıyor; ilk kez bir şeyin içinde değil, bir şeyin yanında yorgunsun." }
+  ],
+  "continueText": "Tepsiyi tut"
+}

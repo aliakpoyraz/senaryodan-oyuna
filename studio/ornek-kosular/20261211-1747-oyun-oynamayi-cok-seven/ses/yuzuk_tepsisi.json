@@ -1,0 +1,22 @@
+{
+  "node": "yuzuk_tepsisi",
+  "music": {
+    "mood": "Sofranın kıyısında sade, sıcak bir rahatlama; kayıp ve kabulün yumuşak bir umuda dönüşmesi.",
+    "kind": "hopeful",
+    "intensity": 2
+  },
+  "sfx": [
+    {
+      "id": "taksi_yolu",
+      "description": "Gece şehrinde ilerleyen taksinin alçak motor uğultusu.",
+      "kind": "engine",
+      "atBeat": 0
+    },
+    {
+      "id": "yan_kapi_calma",
+      "description": "Fırının aralık yan kapısına iki kez tok tok vuruş.",
+      "kind": "door",
+      "atBeat": 7
+    }
+  ]
+}

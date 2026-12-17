@@ -1,0 +1,34 @@
+{
+  "node": "kayalik_enkaz",
+  "title": "Yıldız'ın Enkazı",
+  "beats": [
+    { "type": "narration", "text": "Sefer evi ve kuleyi 'davetsiz misafir için' arıyor. Sen bir bahaneyle dışarı çıkıyorsun; cebinde kaset, ensende yağmur." },
+    { "type": "narration", "text": "Kayalıklara inen patika kayganlaşmış. Rüzgâr parkanın kapüşonunu başından söküp alıyor. Aşağıda deniz kurşuni bir et gibi kabarıp çöküyor." },
+    { "type": "narration", "text": "Koya inince önce ıslak kumda paslı, turuncu bir halat görüyorsun. Sonra kararmış, numarası kazınmış boş sandıklar. Kimse bunları rastgele bırakmaz." },
+    { "type": "narration", "text": "Sonra enkaz. Mavi-beyaz boyası soyulmuş, kayalara sıkışmış bir tekne gövdesi. Her dalgayla tahtaları inliyor, sanki hâlâ eve dönmeye çalışıyor." },
+    { "type": "narration", "text": "Pruvada yarı silinmiş harfler: YILDIZ. Altında çakılı bir künye, tuz ve karanlıkla kararmış üç ad." },
+    { "type": "narration", "text": "Dönüş yoluna bakıyorsun. İzlerin olduğu yer yağmurdan şimdiden bulanmış. Her dakika biraz daha siliniyor." }
+  ],
+  "prompt": "Dalgalar enkazı dövüyor; izler yağmurda siliniyor.",
+  "options": [
+    {
+      "id": "kunyeyi_oku",
+      "text": "Dalgaları göze alıp pruvaya tırman, künyedeki üç adı oku",
+      "outcome": [
+        { "type": "narration", "text": "Kayalara yapışıp pruvaya çıkıyorsun. Bir dalga dizlerine kadar vuruyor, buz gibi. Parmaklarınla künyenin üstündeki tuzu kazıyorsun." },
+        { "type": "narration", "text": "Üç ad. Biri senin yaşında. Seslendiğinde rüzgâr onları ağzından alıp götürüyor." },
+        { "type": "narration", "text": "Yukarı döndüğünde patikadaki izler gitmiş. Yalnızca yağmur var." }
+      ],
+      "remember": "Deniz Yıldız'da boğulan üç balıkçının adını künyeden okudu; o arada izler silindi."
+    },
+    {
+      "id": "izleri_sur",
+      "text": "Enkazı bırak, silinmeden çamurlu izleri sis düdüğüne kadar sür",
+      "outcome": [
+        { "type": "narration", "text": "Enkaza son bir kez bakıp sırtını dönüyorsun. Pruvadaki ad gözünün kenarında kalıyor, vicdanın ardından yürüyor." },
+        { "type": "narration", "text": "İzleri yarı çömelip, parmak uçlarınla çamurun çukurunu izleyerek sürüyorsun. Sol ayak her adımda sürünmüş. Sis düdüğü binasının karaltısı yağmurun içinden yaklaşıyor." }
+      ],
+      "remember": "Deniz enkaza sırtını dönüp izlerin peşine düştü."
+    }
+  ]
+}

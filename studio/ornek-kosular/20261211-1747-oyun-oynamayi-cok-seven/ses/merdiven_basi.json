@@ -1,0 +1,11 @@
+{
+  "node": "merdiven_basi",
+  "music": {
+    "mood": "Soğuk merdiven boşluğunda ablanın sıcaklığı; hafif, çekingen bir umut ve altında cevap bekleyen bir ağırlık.",
+    "kind": "hopeful",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "kapi_merdivene", "description": "Oda kapısı açılır; merdiven boşluğunun soğuk yankısı odaya dolar.", "kind": "door", "atBeat": 0 }
+  ]
+}

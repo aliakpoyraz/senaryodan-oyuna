@@ -1,0 +1,65 @@
+{
+  "node": "son_karar",
+  "shots": [
+    {
+      "id": "telefon_yukari",
+      "description": "Masada ekranı yukarı dönük, titreyerek yanan telefon; üzerinde Onur'un mesaj bildirimi. Arkada bulanık monitör ışığı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of a smartphone lying face up on a dark desk, screen glowing with an unread message bubble from a contact with no readable text, faint vibration blur, behind it out-of-focus cold blue monitors and a red gaming headset, small energy drink cans, a thin amber light from an open curtain on the desk edge, tense quiet mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The face-up phone vibrates and lights up with the message notification, trembling on the desk; blurred monitor light flickers behind, slow push-in."
+    },
+    {
+      "id": "acik_perde_berk",
+      "description": "Berk omzunun üstünden açık perdenin önünde; dışarıda gece şehri ve sokak lambaları, aşağıda fırının turuncu ışığı. Arkasında monitörler.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium over-the-shoulder shot of a 26-year-old tall thin man seen from behind, messy dark brown hair, ash-grey hoodie, black headphones around neck, standing before an open window with curtains pulled aside, amber street lamps and the orange glow of a bakery far below, cold blue monitor light behind him casting his shadow forward, teal and amber contrast, heavy thoughtful mood, cinematic, detailed digital painting, no text",
+      "motionPrompt": "The young man stands at the open window, shoulders rising with a deep breath, his head turning slowly toward the glowing bakery below; city lights twinkle, slow over-the-shoulder push-in."
+    },
+    {
+      "id": "harita_duvar",
+      "description": "Duvardaki kenarları kıvrılmış sararmış saklambaç haritası; kurşun kalem yollar, işaretler, karışık sokaklar. Berk'in eli haritaya uzanıyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close shot of a yellowed hand-drawn childhood neighborhood map pinned on a wall, curled edges, pencil streets and tiny hiding-spot marks, no readable text, a thin man's hand in an ash-grey hoodie sleeve hovering near it, mixed cold blue monitor light and warm amber street light grazing the paper, nostalgic ache, shallow depth of field, detailed digital painting",
+      "motionPrompt": "His hand reaches the curled map and his fingertip rests on a pencil route; the paper edges tremble faintly, camera locked-off."
+    },
+    {
+      "id": "kosu_yonu",
+      "description": "Doruk an: Berk, bir yanda monitörler ve kulaklık, öbür yanda açık pencere ve şehir arasında siluet; hangi yöne koşacağını seçmek üzere.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "full",
+      "prompt": "Wide dramatic shot of a lone tall thin young man in an ash-grey hoodie in silhouette in the middle of a small dark room, left side cold blue glow of two monitors and a headset on the desk, right side the open window with warm amber street light and a distant orange bakery glow, long shadows splitting the floor between blue and amber, crossroads feeling, tense decisive mood, cinematic, detailed digital painting, no text",
+      "motionPrompt": "The silhouetted young man pushes up from the chair and turns sharply toward his chosen direction, the curtain billowing in a gust and the monitor light flaring; camera sweeps in a fast dramatic arc around him."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "telefon_yukari"
+    },
+    {
+      "beat": 2,
+      "shot": "acik_perde_berk"
+    },
+    {
+      "beat": 5,
+      "shot": "harita_duvar"
+    },
+    {
+      "beat": 6,
+      "shot": "kosu_yonu"
+    }
+  ]
+}

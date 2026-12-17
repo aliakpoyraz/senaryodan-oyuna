@@ -1,0 +1,42 @@
+{
+  "node": "yedi_bucuk",
+  "shots": [
+    {
+      "id": "monitor_saati",
+      "description": "Monitörün köşesinde yedi buçuğu gösteren saat; yanında ekranı yukarı dönük telefon.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a gaming monitor corner showing a small digital clock at 19:30, a smartphone lying on a dusty desk beside empty energy drink cans and tangled cables, cold blue screen glow with violet-turquoise keyboard reflection, dark cramped room, tense quiet mood, shallow depth of field, cinematic digital painting"
+    },
+    {
+      "id": "berk_dusunur",
+      "description": "Berk masanın başında ayakta, omuzları düşük; arkasında kapalı kadife perde, bir elinde kulaklığının kablosu.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a tall thin 26-year-old man with slightly hunched shoulders, messy ear-length dark brown hair, few-day stubble, small notch scar in the left eyebrow, dark circles under tired eyes, ash-grey zip-up hoodie, black headphones with white cable around neck, standing in a dark cramped room between two glowing monitors, heavy dark green velvet curtains behind him, undecided weary expression looking down, cold blue light on his face, faint golden light from a doorway edge, melancholic mood, cinematic digital painting, no text"
+    },
+    {
+      "id": "esyalar_sirayla",
+      "description": "Askıdaki beyaz gömlek, masanın altındaki eski dizüstü ve kulaklık yan yana; kararın nesneleri.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Still life in a dark bedroom, a crisp white ironed shirt on a hanger hanging from a chair back, beneath the desk an old scuffed laptop, a black headset with white cable on the desk, a rolled-up yellowed hand-drawn neighborhood map on the wall in the background, cold blue monitor glow versus a thin warm golden light accent, symbolic choice mood, shallow depth of field, cinematic digital painting, no text"
+    },
+    {
+      "id": "perde_acilir",
+      "description": "Berk iki yıl sonra ilk kez kadife perdeyi çekiyor; dışarıda alacakaranlık, aşağıdan fırının turuncu ışığı yükseliyor.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from inside a dark bedroom, a tall thin young man in an ash-grey hoodie seen from behind pulling open heavy dark green velvet curtains for the first time, dust floating in the air, blue-violet dusk twilight outside the window and a warm orange glow rising from the bakery below, cold monitor glow behind him, hopeful melancholic mood, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "monitor_saati" },
+    { "beat": 2, "shot": "berk_dusunur" },
+    { "beat": 4, "shot": "esyalar_sirayla" }
+  ]
+}

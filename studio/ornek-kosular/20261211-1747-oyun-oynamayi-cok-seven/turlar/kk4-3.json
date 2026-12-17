@@ -1,0 +1,53 @@
+{
+  "score": 4,
+  "issues": [
+    {
+      "node": "gece_mesajlari",
+      "severity": "ciddi",
+      "problem": "Keşif öğeleri isteğe bağlı olduğu için 'altı gündür dinlenmemiş dört dakikalık sesli mesaj' ve 'Tepsi sende' bilgisi yalnızca 'Ekranı aşağı dönük telefon' seçilirse öğreniliyor. Yol 2'de oyuncu bu öğeyi hiç açmadı (Onur'un özel mesajı, simit notu, harita). Yine de sabah_besi'de 'altı gündür cevapsız bekleyen Melis', kapidaki_gomlek'te 'dört dakikalık mesaj hâlâ dinlenmedi' ve son_karar'da 'dinlenmemiş sesli mesaj' oyuncunun hiç görmediği bir şey olarak anılıyor.",
+      "fix": "Giriş metnine, hangi öğe seçilirse seçilsin görünecek bir cümle ekle: 'Melis'ten altı gündür dinlenmemiş, dört dakikalık bir sesli mesaj ve bir de nişan mesajı bekliyor.' Böylece sabah_besi, kapidaki_gomlek ve son_karar'daki göndermeler oyuncunun bildiği şeye dayanır."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "ciddi",
+      "problem": "son_karar'daki seçimin tepkisinde Berk 'yokum' yazıp prizi çekiyor. Son ise aynı şeyleri yeniden anlatıyor: kadroyu 'dokuza çeyrek kala' onaylıyor, 'sonra bilgisayarın fişini çekiyor' ve 'tek satır yokum yazıyor'. Fiş ve mesaj iki kez oluyor. Üstelik dokuza çeyrekte hâlâ evde olması, bir saatlik taksiyle dokuzdan önce varma zamanlamasını bozuyor. Ardından 'Pusula! Geldin' diyen Melis'e yetişmiş görünüyor.",
+      "fix": "Açılışı şöyle değiştir: 'Prizi çekmiş, mesajı atmıştın. Taksi şehrin öbür ucuna akarken dokuza çeyrek kala telefondan kadroyu yedekle onaylıyorsun.' Fişi çekme ve 'yokum' yazma anını tekrar etme. Onur'un 'tamam abi, ben yönetirim' cevabını taksideki sahneye taşı."
+    },
+    {
+      "node": "final_sabahi",
+      "severity": "hafif",
+      "problem": "Yol 1 ve Yol 2'de sahne sabah beşi hemen aşıyor ('Finalin sabahı', saçta un, perdeden sızan ışık). Melis'in 'Altıda aşağıdayım' mesajı bir saat sonra, sabah altı gibi okunuyor. Oysa görüşme akşam altıda ve öğlen duyurusundan sonra, 'altıya on var' sahnesinde yaşanıyor. Yol 3'te sahne şafaktan sonra, yani sabah yediden sonra geçiyor. Orada 'altıda' ancak akşam olabilir.",
+      "fix": "Melis'in cümlesini 'Akşam altıda aşağıdayım, gömleğini ütüledim...' yap. Berk'in silinen taslağını da 'Akşam altıda ısınma var ama' diye düzelt."
+    },
+    {
+      "node": "son_tur",
+      "severity": "hafif",
+      "problem": "Metin 'Sen kalkamıyorsun. Bir maç daha başlatıyorsun' diyor. Birkaç satır sonra 'Gece üçte yan kapıya kadar gidip dönmüştün' ekleniyor. Berk kalkıp merdivenden inmiş, yani kalkabilmiş. Sıra da belirsiz: önce 'sabaha karşı' anlatılıyor, sonra gece üç geliyor.",
+      "fix": "Yan kapı cümlesini zaman sırasına koy ve çelişkiyi gider. Örneğin: 'Gece üçte yan kapıya kadar indin, elin tokmağa gitti, sonra çıkıp yeni maçı başlattın. Sabaha karşı telefonu çeviriyorsun...' 'Kalkamıyorsun' ifadesini yan kapıdan önceki anla sınırla."
+    },
+    {
+      "node": "aralik_kapi",
+      "severity": "hafif",
+      "problem": "Berk geceyi aile evinde, ranzanın kenarında geçiriyor. Son cümle ise açıklama yapmadan 'Sabah kapı kolunda Feride'nin notu duruyor' diyor. Kapı kolu Berk'in apartmanında. Eve dönüş anlatılmıyor. Ayrıca 'Kapıya dönüp sesleniyorsun' ile 'Tam o saniye kapıya dönüyorsun' aynı hareket iki kez geçiyor.",
+      "fix": "Şöyle bağla: 'Sabah eve dönünce kapı kolunda Feride'nin notu duruyor...' İkinci 'kapıya dönüyorsun' yerine Berk'in gülüp ekrandan başını kaldırdığı anı yaz."
+    },
+    {
+      "node": "kanalda_kal",
+      "severity": "hafif",
+      "problem": "Yol 3'te alti_asagidayim'in tepkisinde süre doluyor ve Onur 'Peki, ısınmaya geçelim o zaman' diyerek konuyu kapatıyor. kanalda_kal ise 'Onur'un sesi kulaklıkta asılı kalıyor... Sonunda dilin çözülüyor' diye açılıyor. Berk'in 'Kızgın değilim'i, soru çoktan bırakılmışken cevap gibi geliyor.",
+      "fix": "Açılışa bir geçiş ekle: 'Isınma sakar başlamıştı; sorunun cevabı hâlâ havada asılıydı. Sonunda dilin çözülüyor...' Böylece Berk'in geç kalmış cevabı bilinçli bir telafi olarak okunur."
+    },
+    {
+      "node": "hazirlik_maci",
+      "severity": "hafif",
+      "problem": "Onur eski dizüstü için 'bu gece de nefes nefese ama bizimle' diyor. Oysa Berk iki monitörlü ana makinede oynuyor ve dizüstü sonradan 'masanın altındaki' yedek olarak çıkıyor. Cümle, dizüstünün bu maçta kullanıldığını düşündürüyor.",
+      "fix": "Cümleyi geçmişe çevir: 'Patates dayı geçen kış bizi eleme maçlarında sırtlamış, madalya takalım ona.' 'Bu gece de nefes nefese ama bizimle' kısmını çıkar."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "hafif",
+      "problem": "Son satır 'Onur... sana verdiği sözü tutuyor' diyor. Yol 3'te Berk ve Onur arasında bir söz yok. 'git_de' seçilmedi, Berk 'Git, o yer senin' demedi. Onur yalnızca son_karar'da 'kanalı ben yönetirim' yazdı.",
+      "fix": "Cümleyi sözsüz yaz: 'Bir yerlerde Onur şimdi komut veriyordur; gelmezsen anlarım demişti, anlıyor.'"
+    }
+  ]
+}

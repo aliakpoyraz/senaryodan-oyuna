@@ -1,0 +1,15 @@
+{
+  "node": "isik_yeniden",
+  "title": "Işığı Yeniden Yakmak",
+  "beats": [
+    { "type": "narration", "text": "Işık, Kuzgun Burnu'nun üstünden altı hafta sonra ilk kez denize uzanıyor. Beyaz kol kayalıkları, Yıldız'ın enkazını, köpüğü tek tek aydınlatıyor, sonra yine karanlığa bırakıyor." },
+    { "type": "narration", "text": "Telsiz odasında kaseti çalıyorsun. Babanın sesi cızırtının içinden fısıldıyor: ışığın bilerek söndürüldüğünü, Sefer'in adını, batan teknenin imdadını. Öbür uçta kimse konuşmuyor." },
+    { "type": "line", "speaker": "nermin", "emotion": "kararlı", "text": "Anlaşıldı, Deniz. Hepsini aldım. Kasabaya ve sahil güvenliğe aktarıyorum. Tamam." },
+    { "type": "line", "speaker": "nermin", "emotion": "titrek", "text": "Bir şey daha var. O gece bandı ben sildim. Frekans saatlerini çekmecemde sakladım. Hepsini yazacağım, hepsini." },
+    { "type": "narration", "text": "Sabah yol açılıyor. Karakolun jipi değil, sahil güvenliğin iki aracı geliyor. Sefer'in sesi hiç yükselmiyor; bir atasözü de bulamıyor. Masadaki sayfada kendi imzası gün ışığında okunuyor." },
+    { "type": "narration", "when": { "type": "flag", "flag": "babayi_buldu" }, "text": "Sis düdüğü binasından yavaş yavaş bir adam çıkıyor. Muşambası solmuş, eli bezle sarılı. Kuleden iniyorsun, ona doğru yürüyorsun." },
+    { "type": "line", "speaker": "kemal", "emotion": "yumuşak", "when": { "type": "flag", "flag": "babayi_buldu" }, "text": "Yavrum. Hava açmış. Gel, birlikte gidelim." },
+    { "type": "narration", "when": { "type": "flag", "flag": "babayi_buldu" }, "text": "Elini tutuyorsun ve onunla yargıya yürüyorsun. Fener arkanda yanıyor; üç ailenin adı artık yüksek sesle söyleniyor ve sen, bir kez olsun, açmadığın telefonun öteki ucunda değilsin." },
+    { "type": "narration", "when": { "type": "flag", "flag": "babayi_buldu", "is": false }, "text": "Geceleri kayalıkların ardında bir siluet duruyor, ışığı izliyor. Yaklaşmıyor. Işık bir daha geçtiğinde yok oluyor. Fener yanıyor; üç ailenin adı artık yüksek sesle söyleniyor." }
+  ]
+}

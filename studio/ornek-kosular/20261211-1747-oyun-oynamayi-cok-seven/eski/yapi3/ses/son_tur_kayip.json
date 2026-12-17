@@ -1,0 +1,34 @@
+{
+  "node": "son_tur_kayip",
+  "music": {
+    "mood": "Dağılan bir final ve boş odanın sessizliği; hüzün yavaşça bir kıpırtıya, açık kalan perdeye dönüyor.",
+    "kind": "sad",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "kale_cokus",
+      "description": "Batı surunda boşluk açılırken kısa, boğuk bir darbe ve oyun içi alarm vuruşu",
+      "kind": "impact",
+      "atBeat": 2
+    },
+    {
+      "id": "kulaklik_masada",
+      "description": "Kulaklığın masaya bırakılırken çıkardığı yumuşak plastik tıkı",
+      "kind": "click",
+      "atBeat": 7
+    },
+    {
+      "id": "merdiven_inis",
+      "description": "Gece sessizliğinde yavaş, tereddütlü merdiven ayak sesleri",
+      "kind": "footsteps",
+      "atBeat": 9
+    },
+    {
+      "id": "yan_kapi_vurus",
+      "description": "Fırının yan kapısına tek bir vuruş",
+      "kind": "door",
+      "atBeat": 9
+    }
+  ]
+}

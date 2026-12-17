@@ -1,0 +1,16 @@
+{
+  "verdict": "accept",
+  "rejectReason": "",
+  "idea": "Terk edilmiş bir deniz fenerinde, fener bekçisinin kızı Deniz, babasının kaybolduğu gece kaydedilmiş bir telsiz kaydı bulur. Olay, 1980'lerin sonunda, fırtınayla dış dünyadan kopmuş ıssız bir kıyı burnunda geçer. Kayıtta babasının sesi, bir geminin batmakta olduğunu ve fenerin ışığının o gece bilerek söndürüldüğünü fısıldar. Deniz, fırtına dinmeden önce kaydın peşine düşüp babasına ne olduğunu çözmeli. Ama fenerde yalnız olmadığını gösteren izler bulur.",
+  "genre": "Gizem ve gerilim",
+  "tone": "Kasvetli ve sürükleyici",
+  "additions": [
+    "Ana karakterin adı Deniz olarak belirlendi.",
+    "Zaman 1980'lerin sonu olarak belirlendi.",
+    "Mekân, fırtınayla dış dünyadan kopmuş ıssız bir kıyı burnu olarak belirlendi.",
+    "Çatışma tohumu olarak kayıttaki batan gemi ve fenerin ışığının bilerek söndürüldüğü iddiası eklendi.",
+    "Fenerde başka birinin bulunduğunu gösteren izler eklendi.",
+    "Tür kullanıcı tarafından verilmediği için Gizem ve gerilim seçildi.",
+    "Ton kullanıcı tarafından verilmediği için Kasvetli ve sürükleyici seçildi."
+  ]
+}

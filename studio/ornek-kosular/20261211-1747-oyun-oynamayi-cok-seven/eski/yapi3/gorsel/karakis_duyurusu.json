@@ -1,0 +1,45 @@
+{
+  "node": "karakis_duyurusu",
+  "shots": [
+    {
+      "id": "telefon_bildirim",
+      "description": "Telefon art arda titriyor; ekranda bildirimler üst üste yığılıyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a smartphone on a dusty desk lighting up with a stack of overlapping notification banners, cold flashing glow across cans and cables, midday light leaking thinly through heavy dark green velvet curtains, anxious mood, shallow depth of field, no text"
+    },
+    {
+      "id": "onur_karti",
+      "description": "Ekranda Onur'un profil kartı: kırmızı kulaklık, çilli yüz, takım logolu lacivert forma.",
+      "characters": ["onur"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Monitor screen showing an esports player profile card of a 17-year-old short slim boy with shaved sides and longer black top, dense freckles, faint downy moustache, oversized navy blue esports jersey with white team logo, large red gaming headset, excited nervous smile, cold blue screen glow in a dark room, blurred cans in foreground, no readable text"
+    },
+    {
+      "id": "berk_ekran_omuz",
+      "description": "Berk, ekrandaki kartın karşısında omuz üstünden; sessiz, hareketsiz, kırgınlığını içine atıyor.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder shot of a tall thin 26-year-old man with messy dark brown hair, ash-grey hoodie, black headphones around his neck, staring at a glowing monitor in a dark cramped bedroom, hunched shoulders, cold blue light with violet shadows, stunned and quietly hurt mood, shallow depth of field, no text"
+    },
+    {
+      "id": "sohbet_penceresi",
+      "description": "Onur'la özel sohbet penceresi; yazıyor göstergesi, bir gülen yüz geç gelmiş.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "First-person view of a monitor showing a private chat window with short message bubbles, a small smiley emoji at the end and a typing indicator, keyboard with faint flour-free dusty keys in foreground, cold blue light, lonely hesitant mood, no readable text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "telefon_bildirim" },
+    { "beat": 1, "shot": "onur_karti" },
+    { "beat": 2, "shot": "berk_ekran_omuz" },
+    { "beat": 4, "shot": "onur_karti" },
+    { "beat": 7, "shot": "berk_ekran_omuz" },
+    { "beat": 8, "shot": "sohbet_penceresi" }
+  ]
+}

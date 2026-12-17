@@ -1,0 +1,74 @@
+{
+  "node": "merdiven_basi",
+  "shots": [
+    {
+      "id": "mb_kapi_acilir",
+      "description": "Berk kapıyı açıyor; geniş planda soğuk merdiven boşluğu, sahanlıkta duvara yaslanmış Melis uzakta.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from inside a dark apartment doorway looking out at a cold dim stairwell, a tall thin young man seen from behind with messy dark brown hair, ash-grey hoodie and black headphones around neck, standing in the doorway, on the landing ahead a woman in a knee-length sage-green dress with sheer tulle sleeves leaning against the wall, wavy shoulder-length chestnut hair with honey ends, holding a white shirt in one hand, dim yellow bulb light, faint warm orange glow rising from the floor below, faint flour dust in the air, quiet expectant mood, cinematic digital painting, no text",
+      "motionPrompt": "The door swings open into the cold stairwell, the young man stepping half out, while the woman on the landing lifts her head from the wall; slight handheld push forward."
+    },
+    {
+      "id": "mb_omuz_ustu_melis",
+      "description": "Berk'in omzunun üstünden sahanlıkta Melis; elinde beyaz gömlek, yüzü sıcak ve sabırlı.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Over-the-shoulder medium shot from behind the shoulder of a tall thin young man in an ash-grey hoodie, facing a 31-year-old woman with round full cheeks and wavy shoulder-length chestnut hair with honey-dyed ends, small gold hoop earring in left ear, thin gold bracelet, knee-length sage-green dress with sheer tulle sleeves, standing on a stairwell landing holding an ironed white shirt, her eyes warm and patient, gentle smile, loose gaze slightly downward, dim yellow stairwell light with amber glow from below, soft cold blue shadows, cinematic digital painting, shallow depth of field, no text",
+      "motionPrompt": "Nearly still: the woman on the landing holds the white shirt, smiling patiently, her chest rising with a slow breath; stairwell light steady, camera locked-off."
+    },
+    {
+      "id": "mb_gomlek_uzanir",
+      "description": "Melis'in eli ütülü beyaz gömleği Berk'e uzatıyor; ince altın bilezik görünüyor.",
+      "characters": [
+        "melis"
+      ],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a woman's hand with a thin gold bracelet and a sage-green tulle sleeve holding out a crisp ironed white shirt toward the viewer, the collar without a single wrinkle, warm yellow stairwell light on the fabric, a hint of steam-warm sheen, blurred concrete stairwell background, tender and quiet mood, cinematic macro photography, shallow depth of field, no text",
+      "motionPrompt": "The hand holds the pressed white shirt out steadily, the thin gold bracelet catching a soft glint of light; camera locked-off, fabric barely moving."
+    },
+    {
+      "id": "mb_kulaklik_yuz",
+      "description": "Berk'in yüzü ve boynundaki kulaklık; Melis bulanık arka planda, kulaklıktan sızan ses.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of the face of a 26-year-old thin man with dark purple circles under tired eyes, sparse stubble, small hairless scar notch in the middle of the left eyebrow, messy ear-length dark brown hair, black headphones with white cable hanging around his neck, looking down and silent, torn between two voices, behind him a blurred woman in a sage-green dress on a stairwell landing, dim yellow light with warm amber from below and cold blue edge light, lips closed, emotional restraint, cinematic digital painting, shallow depth of field, no text",
+      "motionPrompt": "The young man's eyes shift down toward the headphones around his neck, which glow faintly, then back up; the blurred woman stays still behind, slow push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "mb_kapi_acilir"
+    },
+    {
+      "beat": 1,
+      "shot": "mb_omuz_ustu_melis"
+    },
+    {
+      "beat": 3,
+      "shot": "mb_gomlek_uzanir"
+    },
+    {
+      "beat": 5,
+      "shot": "mb_kulaklik_yuz"
+    },
+    {
+      "beat": 7,
+      "shot": "mb_omuz_ustu_melis"
+    }
+  ]
+}

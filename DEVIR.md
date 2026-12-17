@@ -1,0 +1,89 @@
+# Devir notu
+
+Son güncelleme: 17.12.2026. Projeyi devralan ekip için: nerede ne var, nasıl kurulur, hangi işler açık.
+
+## Kısaca
+
+Kullanıcı kısa bir senaryo fikri yazar; Claude Code'un ajan ekibi bu fikirden seçimli, dallanan, görselli (isteğe bağlı videolu ve sesli) bir oyun çıkarır. Akışı yöneten orkestratör `studio/CLAUDE.md`'dir; ajanlar `studio/.claude/agents/*.md`. Bir ajanın çıktısı geçerli mi, değil mi, buna model değil kod karar verir: `studio/bin/kitap` (kaynağı `packages/kitap`). Oyun biçimi, motor, kapılar ve oynatıcı `packages/` altında, hepsi TypeScript.
+
+Ayrıntılı anlatım [README.md](README.md)'de. Eski plan ve tasarım gerekçeleri [PLAN.md](PLAN.md)'de; o dosya 05.12 tarihli, bazı maddeleri aşıldı (aşağıya bakın).
+
+## Klasörler
+
+| Yer | Ne |
+| --- | --- |
+| `studio/` | Orkestratör. Claude Code burada açılır. |
+| `studio/CLAUDE.md` | Beş aşamalı akış: hikâye, yapı, içerik, görsel ve ses planı, üretim ve yayın. |
+| `studio/.claude/agents/` | 21 ajan. Her biri koşu klasöründen okur, JSON yazar. |
+| `studio/schemas/` | Ajanların çıktı sözleşmeleri. Elle düzenlenmez, `npm run semalar` üretir. |
+| `studio/uretim/` | ComfyUI iş akışları, stil ve ses eşlemesi. Ayrıntı: `studio/uretim/README.md`. |
+| `studio/ornek-kosular/` | Aralık başındaki dört koşu. Çıktının neye benzediğini görmek için. |
+| `packages/schema` | `game.json` biçimi (Zod). |
+| `packages/engine` | Oyun mantığı; tarayıcıda da çalışır. |
+| `packages/gates` | Kod kapıları (KK 2, KK 3, bot testi). |
+| `packages/kitap` | `kitap` komutu: koşu açar, denetler, derler, üretir, oynatır. |
+| `packages/player` | Three.js oynatıcı. |
+| `packages/uretim` | Görsel, video ve ses sağlayıcıları. |
+| `packages/pipeline` | **Eski**, kullanılmıyor. Reddedilen ilk TS orkestratörü; silinebilir. |
+| `docs/prototip/altyazi/` | Altyazı ve seçim kutusu prototipi (`python3 build.py` ile kareler gömülür). |
+
+## Kurulum
+
+Gerekenler: Node.js 22+, Claude Code (abonelikle giriş yapılmış), Chrome ya da Edge (arayüz kapısı ekran görüntüsü alıyor), internet (Google Fonts indiriliyor). Görsel ve video için ComfyUI.
+
+```sh
+git clone <bu repo>
+cd senaryodan-oyuna
+npm install
+npm test                 # 169 test
+npm run typecheck
+```
+
+Windows için:
+
+- Claude Code'u **native installer** ile kurun (`claude.exe`). npm ile kurulan sürüm `.cmd` verir, `kitap` onu başlatamaz. Gerekirse `CLAUDE_BIN` ile yol verilir.
+- `studio\bin\kitap.cmd` cmd ve PowerShell için; Git Bash ve Claude Code `studio/bin/kitap`'ı kullanır.
+- Depo satır sonlarını `.gitattributes` ile LF tutar. Gerçek bir Windows makinesinde henüz denenmedi.
+
+İlk açılışta `studio` klasörüne güven onayı verilmeli; verilmezse `studio/.claude/settings.json`'daki izinler yok sayılır ve her komut onay ister.
+
+## Bir koşu
+
+```sh
+cd studio
+claude                                   # fikri yazın; orkestratör ajanları sırayla çağırır
+./bin/kitap durum <koşu>                 # nerede kaldı
+./bin/kitap oyna <koşu>                  # yerel ağda oynat, telefon için QR
+./bin/kitap uret <koşu> --gorsel comfyui --video comfyui --ses piper
+```
+
+Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her aşamada `kapilar.jsonl` (kapı kararları), `gunluk.md` (orkestratörün notları) ve en sonda `rapor.md` bırakır.
+
+Örnek koşuyu açmak için: `cp -R ornek-kosular/20261211-1747-oyun-oynamayi-cok-seven runs/` ve `./bin/kitap durum 20261211-1747-oyun-oynamayi-cok-seven`. Bu koşular eski şemayla üretildi; devam ettirilemez, yalnız incelenir.
+
+## Bitenler
+
+- Oyun biçimi, motor, KK 2-7 kapıları, terminal ve Three.js oynatıcı.
+- Beş aşamanın tamamı: 21 ajan, orkestratör akışı, her aşamanın kod denetimi.
+- Kişiselleştirme (K1-K5): oyuncu kartı, `{ad}` yer tutucuları, serbest metindeki sözün oyunda geri dönmesi, "Hatırlananlar" sekmesi, kişisel son kartı. Gerekçe: PLAN.md "Kişiselleştirme".
+- Video: her çekimin görselinden ComfyUI Wan 2.2 ile 5 sn'lik klip. Varsayılan iş akışı `wan22-ti2v-5b.json` (8 GB kart için), son çıktı için `COMFYUI_VIDEO_WORKFLOW=comfyui/wan22-i2v-14b.json` (24 GB).
+- Oyuna özgü arayüz: siyah bar yok, altyazı görüntünün üstünde; yazılar kendiliğinden ilerler; seçim kutusunu `arayuz-tasarimci` ajanı hikâyeden bir nesneye göre tarif eder, `kitap kontrol arayuz` kontrast, SVG ve yazı tipini denetleyip ekran görüntüsü alır, `onay-arayuz` hakemi görüntüye bakarak karar verir.
+- Ses sağlayıcıları: tarayıcı TTS, macOS `say`, Piper (yerel, ücretsiz), ElevenLabs.
+
+## Açık işler
+
+Önem sırasıyla:
+
+1. **Güncel yapıyla hiç tam koşu yapılmadı.** 15.12'deki arayüz ve video değişikliklerinden sonra fikirden oyuna uçtan uca bir koşu çalıştırılmalı. Arayüz aşaması yalnızca bir koşunun kopyasında denendi.
+2. **Gerçek ComfyUI denemesi.** Görsel ve video yalnızca sahte bir ComfyUI sunucusuyla denendi. GPU'lu makinede `COMFYUI_URL` verilip önce tek düğümle (`--sadece d1`) denenmeli. Son çıktı 24 GB VRAM'li makinede alınacak; 8 GB'lık kartta yapılanlar yalnız deneme.
+3. **Oynatma anında Claude çağrısı kalmamalı.** Alınan karar: oyun oynanırken anlık işlem olmayacak, her şey derlemede üretilip pakete girecek. Şu an iki ajan buna uymuyor: `yorumcu` (serbest metni niyete eşliyor) ve `ozet` (son özeti ve profili yazıyor) oynatma anında `claude` çağırıyor. İkisinin işi derleme anına taşınmalı (ör. serbest metin için önceden hazırlanmış örnek cevap kümeleri ve eşleme, özet için değişkenlere göre önceden yazılmış kalıplar). `kitap oyna --yorumcusuz` bugün de bu ajanlar olmadan oynatır.
+4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir.
+5. **Windows'ta gerçek deneme.** `kitap.cmd`, `claude.exe` ve Piper yolu yalnızca kodda hazır.
+6. **Temizlik.** `packages/pipeline` ve ona bağlı `npm run derle` betiği kaldırılabilir. PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
+
+## Bilinmesi gerekenler
+
+- Ajanlar (oynatma anındaki `yorumcu` ve `ozet` dışında) yalnızca Read ve Write kullanır; komut çalıştırmaz. Orkestrasyon mantığını TS koduna taşımayın: yeni bir aşama = ajan `.md`'si + `CLAUDE.md`'ye bir adım + `kitap kontrol` denetimi. Motor ve kapılar TS'de kalır.
+- Bir tam derleme 100'den fazla ajan çağrısı demek, abonelik kotasından düşer. Paralel sahne yazarı sayısı 3-4'ü geçmemeli.
+- `studio/schemas/` elle düzenlenmez: Zod tanımı `packages/kitap/src` altında değişir, sonra `npm run semalar`.
+- Jüri önünde canlı derleme kotaya ve ağa bağlı; önceden derlenmiş bir yedek oyun hazır tutulmalı.

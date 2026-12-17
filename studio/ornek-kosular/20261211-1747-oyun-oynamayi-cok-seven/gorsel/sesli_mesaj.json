@@ -1,0 +1,65 @@
+{
+  "node": "sesli_mesaj",
+  "shots": [
+    {
+      "id": "odaya_donus",
+      "description": "Berk odaya döner, kapıyı kapatmadan kulaklığı takıp masaya oturur; eli doğrudan klavyeye gider.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark bedroom, a tall thin young man in an ash-grey hoodie sitting down at a desk with black headphones on, door left ajar behind him letting in a strip of warm light, two monitors glowing cold blue with a match-found queue screen, hand already on the keyboard, energy drink cans, closed dark green velvet curtains, teal and violet shadows, restless mood, detailed digital painting, no text",
+      "motionPrompt": "The young man drops into the chair, slips the headphones on and his hand goes straight to the keyboard, leaving the door ajar behind him; slow handheld drift."
+    },
+    {
+      "id": "oyun_ekrani",
+      "description": "Monitörde Tuz Kalesi'nde ısınma; sağ kanat boş, takım simgeleri dağınık. Berk'in omzu ekranın önünde.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot over the shoulder of a hunched man in a grey hoodie looking at a monitor showing a white salt-flat ruined fortress at orange-purple sunset, neon green interface, team marker icons scattered with an empty gap on the right flank, glowing blue light on his neck and headphone cable, sense of a captain missing from the squad, detailed digital painting, no text",
+      "motionPrompt": "Team icons drift aimlessly on the monitor around the empty right flank as the salt-flat warm-up plays; his shoulder shifts slightly in the foreground, slow push-in."
+    },
+    {
+      "id": "telefon_melis",
+      "description": "Masanın kenarında telefon aydınlanıyor; ekranda yalnızca bir ad ve bir ses dosyası simgesi.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of a smartphone lighting up on the edge of a dark desk, the screen showing a single contact name and a voice message waveform bar, soft white glow spilling on dust and cables, cold blue monitor light behind, out-of-focus mouse and keyboard, tense yearning mood, shallow depth of field, detailed digital painting, no readable text",
+      "motionPrompt": "The phone screen lights up at the edge of the desk, the audio file icon glowing steadily; monitor light flickers behind it, camera locked-off with a slight push-in."
+    },
+    {
+      "id": "el_arada",
+      "description": "Berk'in eli fare ile telefon arasında havada asılı kalmış; gözleri iki ekran arasında.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close-up of a thin pale hand hovering in mid-air between a gaming mouse and a glowing smartphone on a dark desk, fingers trembling slightly, the blurred face of a tired man with dark purple circles under his eyes in the background caught between two glowing screens, cold blue and warm white light, shallow depth of field, indecision mood, detailed digital painting, no text",
+      "motionPrompt": "His hand hangs frozen in midair between mouse and phone, fingers twitching slightly; his eyes flick from one screen to the other; camera locked-off."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "odaya_donus"
+    },
+    {
+      "beat": 1,
+      "shot": "oyun_ekrani"
+    },
+    {
+      "beat": 3,
+      "shot": "telefon_melis"
+    },
+    {
+      "beat": 4,
+      "shot": "el_arada"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "node": "bati_suru",
+  "title": "Batı Suru",
+  "beats": [
+    { "type": "narration", "text": "Saat üç. Batı suru. Önce yavaş: Onur köşeyi dönüyor, sen sayıyorsun." },
+    { "type": "line", "speaker": "berk", "text": "Dön. Bekle. Şimdi.", "emotion": "keskin" },
+    { "type": "narration", "text": "Raund biter. Yeniden başlar. Dön. Bekle. Şimdi. Sur taşları aynı, rüzgâr aynı, tuz aynı. Her turda komutların bir kat daha kısalıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi, bu sefer yakaladım mı? Yakaladım mı abi?", "emotion": "heyecanlı" },
+    { "type": "narration", "text": "Dört buçuk. Beş. Onur her raundu bir öncekinden iyi oynuyor; ekrandaki izleyici sayacı sıfırda ama sen yine de ona seyirci gibi bakıyorsun." },
+    { "type": "narration", "text": "Aşağıda, tam ayaklarının altında fırının ışığı yanıyor. Havalandırma vınlıyor, ekmek kokusu kapının altından sızıyor. Merdivene hiç çıkmıyorsun; yalnızca komut veriyorsun. Dön. Bekle. Şimdi." },
+    { "type": "narration", "text": "Melis'in mesajı masanın üstünde, ters duruyor. Bir kez bile bakmıyorsun.", "when": { "type": "var", "var": "aile_bagi", "op": "gte", "value": 4 } },
+    { "type": "narration", "text": "Altı. Pencerenin perdesinde bir çizgi grisi beliriyor. Onur'un sesi kısılmış ama hâlâ doğru yerde duruyor." }
+  ],
+  "continueText": "Gün ışıyana kadar oyna"
+}

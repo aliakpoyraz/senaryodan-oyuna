@@ -1,0 +1,43 @@
+{
+  "node": "son_tur",
+  "shots": [
+    {
+      "id": "kaptan_oyunda",
+      "description": "Berk kulaklıkla iki monitörün karşısında; ekranlarda gün batımındaki Tuz Kalesi, batı surunda son raund.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind and slightly to the side of a tall thin young man with messy ear-length dark brown hair wearing black headphones and an ash-grey zip-up hoodie, hunched forward at a desk with two monitors showing a glowing orange-purple salt-flat fortress at sunset with neon green interface, phone placed face down beside the keyboard, dark cramped room lit by monitor glow, intense focused mood, cinematic digital painting, no text"
+    },
+    {
+      "id": "kupa_ekrani",
+      "description": "Berk'in gözünden ekranda beliren altın kupa, takım simgeleri ve canlı yayın sayacı.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view of a monitor screen, a golden trophy appearing over a white cracked salt-flat fortress at orange-purple sunset, neon green interface elements, five glowing team icons, confetti-like light particles, a live viewer counter without legible digits, glowing reflection on the desk and keyboard edge, triumphant yet hollow mood, cinematic digital painting, no legible text"
+    },
+    {
+      "id": "berk_kalkamaz",
+      "description": "Kanal boşalırken Berk koltukta kıpırdamadan oturuyor; yüzünde zafer değil boşluk, kupa ışığı yüzüne vuruyor.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close portrait of a 26-year-old thin man with messy ear-length dark brown hair, sparse stubble, small hairless scar notch in the middle of the left eyebrow, dark purple circles under tired eyes, black headphones on his ears, face lit by shifting golden trophy light and cold blue monitor glow, eyes glassy and unfocused, mouth slightly open, hollow bittersweet expression, dark room background, cinematic digital painting, shallow depth of field, no text"
+    },
+    {
+      "id": "nisan_fotografi",
+      "description": "Sabaha karşı telefonun ekranında nişan fotoğrafı: gülen Melis ve yanındaki boş sandalye.",
+      "characters": ["melis"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail of a smartphone held in a hand with grey hoodie sleeve, its screen showing a warm engagement party photo of a laughing round-cheeked woman with wavy shoulder-length chestnut hair with honey ends, gold hoop earring, sage-green tulle-sleeved dress, an empty wooden chair beside her at a long lace-covered table, faint pale dawn light through a gap in dark green velvet curtains, quiet melancholic mood, shallow depth of field, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kaptan_oyunda" },
+    { "beat": 1, "shot": "kupa_ekrani" },
+    { "beat": 4, "shot": "berk_kalkamaz" },
+    { "beat": 6, "shot": "nisan_fotografi" }
+  ]
+}

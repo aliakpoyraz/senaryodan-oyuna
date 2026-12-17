@@ -1,0 +1,35 @@
+# Karar günlüğü · 20261211-1747-oyun-oynamayi-cok-seven
+
+- 11.12.2026 17:51:27 · Dünya tur 1 RET (aralik_kapi sonu diğer sonların yokluğuna bağlı); dunya-kurucu tur 2 ile yeniden çağrılıyor
+- 11.12.2026 17:52:41 · dunya: 2. tur onaylandı.
+- 11.12.2026 17:58:12 · Tretman tur 1 KK1 RET (3.7); onay1 atlandı, bas-senarist tur 2 ile yeniden çağrılıyor
+- 11.12.2026 18:02:23 · Tretman tur 2 KK1 RET (tutarlilik 3); onay1 atlandı, bas-senarist tur 3 ile yeniden çağrılıyor
+- 11.12.2026 18:07:21 · tretman: 3. tur onaylandı.
+- 11.12.2026 18:20:49 · Yapı tur 1 RET (tanımsız bayrak kulakligi_takti; dağılım uygun); yonetmen/onay2 atlandı, yapi-mimari tur 2 ile yeniden çağrılıyor
+- 11.12.2026 18:24:37 · yapi: 2. tur onaylandı.
+- 11.12.2026 18:26:24 · Sahneler tur 1 GEÇTİ; 11 BEAT_ALWAYS_SHOWN uyarısı (onurun_teklifini_ogrendi her yolda açık) yalnızca uyarı, devam
+- 11.12.2026 18:28:57 · KK4 tur 1 RET (6 ciddi); 6 düğüm iki grupta sahne-yazari tur 2 ile yeniden yazılıyor
+- 11.12.2026 18:33:48 · KK4 tur 2 RET (5 ciddi: Onur'un teklifinin kimden öğrenildiği yollar arasında tutarsız); KK4 tur sınırı doldu, kurala göre devam: Türkçe editör
+- 11.12.2026 18:38:55 · Bot testi RET (41/1000 oynanış takıldı); kurala göre hat durduruldu, kullanıcıya bildiriliyor
+- 11.12.2026 18:44:05 · Kullanıcı yapının düzeltilmesini istedi. Dağılım kapısına takılan oynanış denetimi (ENDING_STUCK) eklendi; yapı tur 2 yeniden kontrol edildi → RET. yapi-mimari tur 3 çağrılıyor
+- 11.12.2026 18:51:49 · yapi: 3. tur onaylandı.
+- 11.12.2026 18:52:31 · Yapı tur 3 seçildi (7 düğüm değişti). Değişen 7 düğüm + KK4 tur 2'nin işaretlediği son_tur_kayip, yuzuk_tepsisi_gec sahne-yazari tur 3 ile yeniden yazılıyor; bu düğümlerin eski düzeltileri eski/duzelti/ altına taşındı. Yapı değiştiği için KK4 bir tur daha (tur 3) çalıştırılacak
+- 11.12.2026 18:57:04 · KK4 tur 3 RET (2 ciddi, önceki turdan iyi). Son kez yalnızca gece_mesajlari ve yuzuk_tepsisi sahne-yazari tur 4 ile yeniden yazılıyor; ardından KK4 tekrar çalıştırılmayacak, sahneler kontrolüyle devam
+- 11.12.2026 19:00:35 · Onay 4 tur 1 RET, hedef yapı (ara son döngüsü, seçim metninde tasarım notu, KK4 kalıntıları). Kurala göre durduruldu, kullanıcıya bildiriliyor
+- 11.12.2026 19:08:00 · Kullanıcı tur sınırlarını aşmayı onayladı. Onay 4 geri bildirimi (yayin.geri.md) yapi-mimari için turlar/yapi-3.geri.md olarak kopyalandı; yapi-mimari tur 4 çağrılıyor
+- 11.12.2026 19:15:56 · Yapı tur 4 RET (dünyada olmayan telefona_bakti bayrağı; dağılım ve takılma temiz). yapi-mimari tur 5 ile yeniden çağrılıyor
+- 11.12.2026 19:19:45 · yapi: 3. tur onaylandı.
+- 11.12.2026 19:19:45 · Yapı tur 5 seçildi (ara sonlar kalktı, düğümler değişti). Eski sahneler, düzeltiler ve düğüm görsel/ses planları eski/yapi3/ altına taşındı; içerik aşaması tüm gruplarla yeniden başlıyor (sahne turu 5)
+- 11.12.2026 19:20:16 · yapi: 5. tur onaylandı.
+- 11.12.2026 19:20:16 · kitap sec yapi ilk onaylı turu (3) seçiyordu; son onaylı turu seçecek biçimde düzeltildi, yapı tur 5 seçildi
+- 11.12.2026 19:25:14 · KK4 tur 4 RET (5 ciddi); karakis_duyurusu, son_karar, yedi_bucuk, son_tur sahne-yazari tur 6 ile yeniden yazılıyor
+- 11.12.2026 19:29:25 · KK4 tur 5 RET (2 ciddi). kitap yollar artık serbest metin sahnelerinde niyetin örnek cümlesini oyuncu sözü olarak yazıyor (yedek metin yanlış okunuyordu). merdiven_basi, son_karar sahne-yazari tur 7 ile yeniden yazılıyor
+- 11.12.2026 19:33:36 · KK4 tur 6 RET (1 ciddi: yedi_bucuk); sahne-yazari tur 8
+- 11.12.2026 19:34:04 · Sahneler tur 8 geçti. Hız için KK4 tur 7 ile Türkçe editör, ekler, görsel ve ses planları paralel başlatılıyor; KK4 bir düğüm işaretlerse o düğümün düzelti/görsel/ses planı yenilenecek
+- 11.12.2026 19:37:48 · KK4 tur 7 RET (2 ciddi); alti_asagidayim, dagilan_kale sahne-yazari tur 9, eski düzeltileri eski/duzelti9/ altına alındı
+- 11.12.2026 19:38:04 · Onay 3 tur 2 RET; iki yönetmen genel görev + pilot düğümlerle (hazirlik_maci, son_karar, son_tur) pilot.geri.md ile yeniden çağrılıyor
+- 11.12.2026 19:41:03 · KK4 tur 8 RET (tek ciddi: merdiven_basi). Bu düğüm tur 10'da düzeltiliyor; ciddi bulgu her turda 1-2'ye indi ve her seferinde farklı küçük bir nokta, bu düzeltmeden sonra KK4 yeniden çalıştırılmayacak
+- 11.12.2026 19:41:38 · Onay 3 tur 3 RET (son_tur satır 5 planı); görsel yönetmen pilot geri bildirimiyle yeniden çağrılıyor
+- 11.12.2026 19:46:10 · Onay 4 tur 2 RET (hedef içerik). merdiven_basi bulgusu bayattı: yollar.md tur 10 düzeltmesinden önce üretilmişti; kitap rapor artık yolları yeniden üretiyor. Derleme, kk6 ve bot testi yapı tur 5 üzerinde koştu (bot geçti, %32.3/%33.0/%34.7). Kullanıcı onayıyla 9 düğüm Onay 4 geri bildirimiyle sahne-yazari tur 11'de yeniden yazılıyor; geri bildirim yayin.geri.md'den her düğümün .geri.md dosyasına kopyalandı
+- 11.12.2026 19:49:48 · KK4 tur 9 RET (3 ciddi). Kullanıcıya söylendiği gibi bu turdan sonra yeniden yazım yok; derleme, kk6 ve bot (geçti, %32.3/%33.0/%34.7) yapı tur 5 üzerinde koştu. Rapor ve Onay 4 tur 3
+- 11.12.2026 19:51:54 · Onay 4 tur 3 RET (içerik). yedi_bucuk bulguları yanlış: iki cümle de sesli_mesaji_dinledi / firina_indi bayraklarına bağlı. Gerçek kalan sorun son_karar'daki 'ondan sonra sustu' cümlesi ve birkaç hafif pürüz. Kullanıcıya söylendiği gibi oyun bu hâliyle teslim ediliyor

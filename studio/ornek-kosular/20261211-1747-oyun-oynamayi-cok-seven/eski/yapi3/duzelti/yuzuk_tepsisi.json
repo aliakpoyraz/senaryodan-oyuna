@@ -1,0 +1,15 @@
+{
+  "node": "yuzuk_tepsisi",
+  "title": "Yüzük Tepsisi",
+  "beats": [
+    { "type": "narration", "text": "Prizi çekmiş, mesajı atmıştın. Taksi şehrin öbür ucuna akarken dokuza çeyrek kala telefondan yedek oyuncuyla kadroyu onaylıyorsun." },
+    { "type": "line", "speaker": "onur", "emotion": "toparlanmış", "text": "Tamam abi. Ben yönetirim." },
+    { "type": "narration", "text": "Üstündeki beyaz gömlekte tek bir kırışık yok; Melis'in ütüsü. Telefon cebinde titriyor, elin her seferinde oraya gidiyor ama ekrana bakmıyorsun." },
+    { "type": "narration", "text": "Kapıdan girerken sesli mesajın son cümlesini yine duyuyorsun: \"Nasıl gelirsen gel.\"", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" } },
+    { "type": "line", "speaker": "melis", "text": "Pusula! Geldin. Gel, gel, otur şuraya. Senin sandalyen bu, kimseyi oturtmadım.", "emotion": "sevinçli" },
+    { "type": "narration", "text": "Masanın başında, dantel örtünün üstünde, kırmızı kurdeleli iki yüzük gümüş tepsinin içinde bekliyor. Melis tepsiyi iki eliyle alıp senin ellerine bırakıyor. Düşündüğünden hafif, ama kolların titriyor." },
+    { "type": "line", "speaker": "melis", "text": "Tut şunu. Bırakma, tamam mı? Ben de bırakmam.", "emotion": "sıcak" },
+    { "type": "narration", "text": "Bir yerlerde Onur şimdi komut veriyordur. \"Gelmezsen anlarım\" demişti; anlıyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Saat üçe doğru beyaz gömleğinle fırının yan kapısını çalıyorsun. Feride önlüğü uzatıyor: \"Tut şunu.\" Tutuyorsun.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

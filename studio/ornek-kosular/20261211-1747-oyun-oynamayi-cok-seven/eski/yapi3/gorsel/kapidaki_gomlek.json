@@ -1,0 +1,43 @@
+{
+  "node": "kapidaki_gomlek",
+  "shots": [
+    {
+      "id": "kapida_dinleyen",
+      "description": "Berk kapıya yakın duruyor, kulağı merdivende; yan profil, arkasında monitörlerin soğuk ışığı. Kulaklık kablosu masanın köşesine takılmış.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium side-profile shot of a tall thin young man with messy dark brown hair and stubble, ash-grey hoodie, black headphones with a white cable pulled taut around his neck and snagged on a desk corner behind him, standing close to a closed wooden door listening with his head tilted, faint warm hallway light under the door, cold blue monitor glow behind, tired eyes with dark circles, melancholic anticipation, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "kapi_kolunda_gomlek",
+      "description": "Kapı açılınca kolda askıda ütülü beyaz gömlek ve yanında simit poşeti; sahanlıkta sarı ışık.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Point-of-view shot of a door just opened onto a dim apartment landing, a freshly ironed white dress shirt hanging on a wire hanger from the door handle, a small paper bakery bag with a sesame ring bread hanging beside it, warm amber stairwell light, stairs descending into shadow, quiet bittersweet mood, detailed digital painting, no text"
+    },
+    {
+      "id": "yakadaki_not",
+      "description": "Gömleğin yakasına iğnelenmiş küçük kâğıt: acele bir el yazısıyla 'Dokuzda. Sandalyen boş.'",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail shot of the collar of a crisp white ironed shirt with a small folded paper note pinned to it by a safety pin, hurried slanted handwriting in pencil on the note, soft warm light from a stairwell, a hand with a thin gold bracelet visible in memory as a faint reflection on the metal pin, shallow depth of field, tender sad mood, detailed digital painting, no text"
+    },
+    {
+      "id": "esikte_gomlekle",
+      "description": "Berk eşikte gömleği tutuyor, kolu aşağı sarkık; arkasında karanlık oda, masada ters duran telefon ve monitör ışığı.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a tall thin young man with messy dark brown hair in an ash-grey hoodie and baggy black sweatpants standing on the threshold of his dark bedroom holding a white shirt on a hanger, arm hanging low, black headphones around his neck, behind him the cold blue glow of two monitors and a phone lying face down on the desk, warm orange stairwell light on his front and cold blue light on his back, torn between two worlds, melancholic mood, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kapida_dinleyen" },
+    { "beat": 3, "shot": "kapi_kolunda_gomlek" },
+    { "beat": 5, "shot": "yakadaki_not" },
+    { "beat": 6, "shot": "esikte_gomlekle" }
+  ]
+}

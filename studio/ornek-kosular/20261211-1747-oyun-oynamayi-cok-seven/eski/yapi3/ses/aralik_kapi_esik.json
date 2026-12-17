@@ -1,0 +1,22 @@
+{
+  "node": "aralik_kapi_esik",
+  "music": {
+    "mood": "Kapının iki yanı arasında kalmış, yarım ve buğulu bir hüzün; uzaktan gelen salon sesine karışan sade, sessiz bir melodi.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    {
+      "id": "koridor_ayak_sesi",
+      "description": "Koridordan yaklaşan ve kapının önünde duran hafif ayak sesleri",
+      "kind": "footsteps",
+      "atBeat": 3
+    },
+    {
+      "id": "melis_geri_cekilir",
+      "description": "Melis'in eşikten koridorun ışığına doğru yavaşça uzaklaşan ayak sesleri",
+      "kind": "footsteps",
+      "atBeat": 5
+    }
+  ]
+}

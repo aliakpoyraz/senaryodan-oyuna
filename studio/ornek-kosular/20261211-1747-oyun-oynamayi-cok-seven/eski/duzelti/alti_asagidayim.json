@@ -1,0 +1,51 @@
+{
+  "node": "alti_asagidayim",
+  "title": "Aşağıdayım",
+  "beats": [
+    { "type": "narration", "text": "Başını kaldırdığında saat altı. \"Bir maç daha\" demiştin; o maç dörde uzadı, gözlerin yanıyor." },
+    { "type": "narration", "text": "Telefon masanın kenarında, ekranı aşağı dönük titriyor. Bir kez. İki kez. Sonra ışığı kâğıtların altından sızıyor: Melis, 'Aşağıdayım.'", "fx": "pulse" },
+    { "type": "narration", "text": "Aynı anda kulaklıkta son ısınmanın sayacı sıfırı buluyor. Takım lobide toplanmış, herkes senin ilk komutunu bekliyor." },
+    { "type": "narration", "text": "Gözün profil sayfasındaki sayaca kayar: 4.100 saat. Bu rakamı artık görmemiş gibi yapamazsın.", "when": { "type": "flag", "flag": "oyun_saatini_gordu" } },
+    { "type": "line", "speaker": "onur", "text": "Abi... bir şey soracağım. Bana kızgın mısın? Öğlen öyle yazdım ya, sonra sesin çıkmadı. Abi, söyle yeter.", "emotion": "titrek" },
+    { "type": "narration", "text": "Karakış'ı, kadroda yalnızca onun adı olduğunu düşünürsün. Bunu sana ilk söyleyen oydu; şimdi cevabını bekleyen de o.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Aşağıda bir motor çalışıyor. Dört kat aşağıda, gün ışığında, ablan seni bekliyor." }
+  ],
+  "prompt": "Aşağıda motoru çalışan bir araba; kulaklıkta Onur'un sorusu.",
+  "options": [
+    {
+      "id": "arabaya_in",
+      "text": "Kulaklığı çıkar, telefonu masada bırak ve arabaya in",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı masaya bırakırsın. Onur'un 'abi?' sesi plastikten ince bir cızırtıya dönüp kaybolur. Telefonu çevirmeden kapıyı çekersin." },
+        { "type": "narration", "text": "Merdivenin ilk basamağında içinden bir ses \"cevap vermedin\" der. Yine de inersin." }
+      ],
+      "remember": "Melis bu inişi unutmayacak. Onur da sorusunun cevapsız kaldığını."
+    },
+    {
+      "id": "soyleyip_in",
+      "text": "Onur'a 'Kızgın değilim, ablam aşağıda' de, sonra telefonsuz in",
+      "lockedHint": "Önce kendi saatlerinle yüzleşmen gerek.",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Kızgın değilim, Çakıl. Ablam aşağıda. Döneceğim.", "emotion": "sakin" },
+        { "type": "narration", "text": "Cümleyi komut verir gibi kurarsın ama bu kez emir değil. Onur \"tamam abi\" der; sesi biraz düzelmiştir. Telefonu masada bırakırsın." }
+      ],
+      "remember": "Onur 'Kızgın değilim' cümlesini duydu; Berk'in dönmesini bekleyecek."
+    },
+    {
+      "id": "kanalda_kal",
+      "text": "Kanalda kal; Onur'a kızgın olmadığını sesinle göster",
+      "outcome": [
+        { "type": "narration", "text": "Mikrofonu açık tutarsın. Telefon masada titremeye devam eder; ekranına bakmazsın." },
+        { "type": "narration", "text": "Sokaktaki motor sesi, kulaklıktaki soluktan daha uzak." }
+      ]
+    },
+    {
+      "id": "donup_kal",
+      "text": "Ekranla telefon arasında donup kal",
+      "outcome": [
+        { "type": "narration", "text": "Bir elin telefonda, öbürü farede; ikisi de kıpırdamaz. Süre sessizce dolar." },
+        { "type": "line", "speaker": "onur", "text": "Abi? Abi, orada mısın... Peki. Peki, ısınmaya geçelim o zaman.", "emotion": "kırgın" }
+      ]
+    }
+  ]
+}

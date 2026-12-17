@@ -1,0 +1,9 @@
+{
+  "node": "gece_mesajlari",
+  "music": {
+    "mood": "Maçtan sonra boşalan odada ağır, yalnız ve kararsız; fan uğultusunun üstünde ince bir piyano.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": []
+}

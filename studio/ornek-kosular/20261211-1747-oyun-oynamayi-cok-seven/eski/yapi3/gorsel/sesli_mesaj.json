@@ -1,0 +1,52 @@
+{
+  "node": "sesli_mesaj",
+  "shots": [
+    {
+      "id": "kuyruk_dugmesi",
+      "description": "Berk'in eli fareyle kuyruk düğmesine gider; monitörde maç yükleniyor.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a thin pale hand with flour-dusted fingertips resting on a gaming mouse, a glowing queue button on a monitor reflected in the sheen of the desk, cold blue light, a worn grey hoodie sleeve with thinned elbow, dark cramped room, habitual compulsive mood, shallow depth of field, detailed digital painting, no readable text"
+    },
+    {
+      "id": "oda_mac",
+      "description": "Karanlık odada Berk monitörlerin önünde, ekranlarda gün batımındaki tuz kalesi haritası.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom, a tall thin young man seen from behind at a desk with two monitors showing a glowing orange-purple salt-flat fortress at sunset, black headphones on, ash-grey hoodie, cold blue monitor light on dusty surfaces, metal drink cans, heavy dark green velvet curtains, on the desk edge a phone lying screen up with a faint sound-wave glow, detailed digital painting, teal and violet shadows"
+    },
+    {
+      "id": "telefon_ses_dalgasi",
+      "description": "Masada ekranı yukarı dönük telefon; Melis'in adı ve dört dakikalık ses dalgası.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a smartphone on a dusty desk, screen facing up showing a long audio waveform in warm amber light under a contact name, cold blue monitor glow reflected on the glass, empty energy drink can blurred in the background, a sense of a closed door waiting to be opened, shallow depth of field, detailed digital painting, no readable text"
+    },
+    {
+      "id": "berk_yarida",
+      "description": "Berk'in yüzü; bir yanda monitörün mavisi, bakışı ekran ile telefon arasında.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of a 26-year-old tall thin man in a red-eyed tired state, messy ear-length dark brown hair, sparse stubble, small hairless scar notch in left eyebrow, dark purple circles under eyes, black headphones around his neck, face lit by cold blue light, eyes flicking sideways toward a warm glowing phone just out of frame, torn expression, shallow depth of field, detailed digital painting"
+    },
+    {
+      "id": "pov_telefon_ekran",
+      "description": "Berk'in bakışından: bir tarafta monitördeki raund, öbür tarafta telefon.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "Point of view from a gaming chair: a glowing monitor with a salt fortress match on the left and a phone with warm amber waveform on the right edge of the desk, hands blurred in the foreground, headphone cable in frame, split blue and amber lighting, tense indecision, cinematic digital painting, no readable text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kuyruk_dugmesi" },
+    { "beat": 1, "shot": "oda_mac" },
+    { "beat": 2, "shot": "telefon_ses_dalgasi" },
+    { "beat": 4, "shot": "berk_yarida" },
+    { "beat": 6, "shot": "pov_telefon_ekran" }
+  ]
+}

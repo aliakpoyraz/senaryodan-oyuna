@@ -1,0 +1,13 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Sadakat: Hikâyenin merkezinde 17 yaşındaki bir çocuğun kaybettiği günlük var. Arayışın kendisi olay örgüsünü ilerletiyor ve günlükteki üç sır (Kaan'a kırgınlık, kayık gecesi, Ankara kararı) bütün çatışmaları besliyor. Kullanıcı bunu okuyunca 'benim fikrim bu' der; fikri genişletiyor ama ondan sapmıyor.",
+    "Perde 1'deki ikilem (Kaan'la Kayalık Koy'a gitmek mi, günlüğü alan kız için Fener Tepesi'ne çıkmak mı) aynı akşam çakışan, ikisi de bedel ödeten somut bir seçim. kaan_bagi ve ifsa_riski değişkenlerine doğrudan bağlanabiliyor.",
+    "Perde 2'deki ikilemin üç yolu var: kayık gerçeğini söylemek, susmak ya da önce Kaan'dan izin istemek. Sadakat ile adalet arasında gerçek bir gerilim kuruyor ve durustluk, kaan_bagi ile kayik_gercegini_soyledi bayrağına bağlanmaya uygun.",
+    "Perde 3'teki iki bardaklı asma altı sahnesi, durustluk, babayla_yakinlik ve ankara_kararini_acikladi üzerinden 'Yüksek Sesle' ile 'Kilitli Çekmece' arasındaki ayrımı doğal biçimde taşıyan güçlü bir karar anı.",
+    "Dört son, dünyadaki bayrak ve değişkenlerle birebir örtüşüyor. Her biri farklı bir ilişkinin (baba, Kaan, kasaba, yalnızlık) kurtulmasını ya da kaybını anlatıyor; seçimlerin sonucu gerçekten değiştirdiği hissediliyor.",
+    "Yapı aşamasına not: Perde özetleri tek bir ana yolu kesin olaylar gibi anlatıyor. Deniz Perde 3'te günlüğü her koşulda geri veriyor, Kaan'ın gidişi Perde 2'de her durumda öğreniliyor, Kayalık Koy yüzleşmesi de her durumda yaşanıyor. Oysa 'Başkasının Elinde' sonu ve Deniz ile Kaan'ın karakter gelişim çizgileri bu olayların gerçekleşmeyebileceğini varsayıyor. Bu durum hikâyenin dallanmaya uygunluğunu bozmuyor, çünkü karakter gelişim çizgileri alternatifleri zaten tanımlıyor. Ancak yapı aşamasında günlüğün geri alınması, Kaan'ın gidişinin öğrenilmesi ve koy yüzleşmesi koşullu hâle getirilmeli."
+  ],
+  "fixes": []
+}

@@ -1,0 +1,52 @@
+{
+  "node": "alti_asagidayim",
+  "title": "Aşağıdayım",
+  "beats": [
+    { "type": "narration", "text": "Altı. Telefon masada titriyor. Kulaklık aynı anda canlanıyor.", "fx": "pulse" },
+    { "type": "narration", "text": "Melis: 'Aşağıdayım.' Tek kelime, noktası bile yok. Pencerenin altından bir motor sesi geliyor; araba çalışır durumda bekliyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi, ısınma başlıyor. Herkes kanalda. Abi...", "emotion": "telaşlı" },
+    { "type": "line", "speaker": "onur", "text": "Abi, bana kızgın mısın? Duyuru yüzünden. Ben, yani, ben bir şey...", "emotion": "titrek" },
+    { "type": "narration", "text": "Dört kat aşağıda araba. Kulağında Onur. İki ses aynı anda ve ikisi de senin adını bekliyor.", "when": { "type": "flag", "flag": "oyun_saatini_gordu", "is": false } },
+    { "type": "narration", "text": "Dört kat aşağıda araba. Kulağında Onur. 4.100 saatin sayısı gözünün önünde yanıp sönüyor; ikisi de senin adını bekliyor.", "when": { "type": "flag", "flag": "oyun_saatini_gordu" } },
+    { "type": "narration", "text": "Takımın kaptanının sesine ihtiyacı var. Ablanın yanındaki sandalye boş. Saniyeler akıyor." }
+  ],
+  "prompt": "Aşağıda motoru çalışan bir araba; kulaklıkta Onur'un sorusu.",
+  "options": [
+    {
+      "id": "arabaya_in",
+      "text": "Kulaklığı çıkar, telefonu masada bırak ve arabaya in",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı boynuna değil, masaya bırakıyorsun. Onur'un sesi cızırtıya dönüp küçülüyor. Telefon ters, ışığı sönmüş; kapıyı arkandan çekiyorsun." },
+        { "type": "narration", "text": "Dört kat. Her basamakta omuzlarından biraz daha yük düşüyor." }
+      ],
+      "remember": "Melis, aşağıda beklediğini unutmayacak."
+    },
+    {
+      "id": "soyleyip_in",
+      "text": "Onur'a 'Kızgın değilim, ablam aşağıda' de, sonra telefonsuz in",
+      "lockedHint": "Önce kendi oyun saatinle yüzleşmen gerek.",
+      "outcome": [
+        { "type": "narration", "text": "Mikrofona tek solukta söylüyorsun: kızgın değilim, ablam aşağıda, ısınmayı sen aç. Cümleyi yarım bırakmıyorsun; buna kendin de şaşırıyorsun." },
+        { "type": "line", "speaker": "onur", "text": "Tamam abi. Tamam. Ben açarım.", "emotion": "rahatlamış" },
+        { "type": "narration", "text": "Telefonu masada bırakıp kapıdan çıkıyorsun." }
+      ]
+    },
+    {
+      "id": "kanalda_kal",
+      "text": "Kanalda kal; Onur'a kızgın olmadığını sesinle göster",
+      "outcome": [
+        { "type": "narration", "text": "Mikrofonun düğmesine basıyorsun. Sesin kendiliğinden oyun sesine dönüyor: kısa, net, alçak." },
+        { "type": "narration", "text": "Pencerenin altındaki motor sesi kesilmiyor." }
+      ],
+      "remember": "Onur, kızgın olmadığını sesinden anladı."
+    },
+    {
+      "id": "donup_kal",
+      "text": "Ekranla telefon arasında donup kal",
+      "outcome": [
+        { "type": "narration", "text": "Gözün ekranla telefon arasında gidip geliyor. Elin iki şeye birden uzanıyor, ikisine de varmıyor." },
+        { "type": "narration", "text": "Süre doluyor. Kulaklıkta Onur'un sorusu cevapsız kalıyor; aşağıda motor bir süre daha çalışıyor, sonra sesi yavaşça uzaklaşıyor." }
+      ]
+    }
+  ]
+}

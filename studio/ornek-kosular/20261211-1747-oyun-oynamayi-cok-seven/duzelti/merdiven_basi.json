@@ -1,0 +1,39 @@
+{
+  "node": "merdiven_basi",
+  "title": "Merdiven Başı",
+  "beats": [
+    { "type": "narration", "text": "Kulaklık boynunda, kapıyı açıyorsun. Merdiven boşluğu soğuk; aşağıdan fırının sıcak, mayalı kokusu yükseliyor." },
+    { "type": "narration", "text": "Melis sahanlıkta, duvara yaslanmış. Adaçayı yeşili elbisesi loş ışıkta neredeyse gri. Elinde beyaz bir gömlek; kapıyı çalıp bekleyen birinin sabrıyla duruyor." },
+    { "type": "line", "speaker": "melis", "text": "Dedim ya, çıkmayacağım. Ama hani... ayaklarım dinlemedi.", "emotion": "güler" },
+    { "type": "narration", "text": "Gömleği doğrudan sana uzatıyor. Yakasında kırışık yok; ütünün sıcaklığı hâlâ kumaşta." },
+    { "type": "line", "speaker": "melis", "text": "Dokuzda. Sandalyen boş.", "emotion": "sıcak" },
+    { "type": "narration", "text": "Boynundaki kulaklıktan Onur'un cılız sesi sızıyor: 'Abi? Abi, orada mısın?' Melis duyuyor, duymamış gibi yapıyor." },
+    { "type": "narration", "text": "Profil sayacındaki rakam hâlâ gözünün önünde: dört bin yüz. Ablanın yüzüne bakarken o sayıyı da taşıyorsun.", "when": { "type": "flag", "flag": "oyun_saatini_gordu" } },
+    { "type": "narration", "text": "Melis hâlâ gülümsüyor ama sesi değişiyor. Bağırmıyor; yavaşlıyor, her kelimeyi tek tek söylüyor." },
+    { "type": "line", "speaker": "melis", "text": "Mesajımı dinle. Sonra ne yaparsan yap.", "emotion": "yavaş" }
+  ],
+  "prompt": "Gömlek elinde; ablan karşında, cevabını bekliyor.",
+  "options": [
+    {
+      "id": "yaninda_dinle",
+      "text": "Basamağa otur, mesajı ablanın yanında sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Bir dakikalığına içeri dönüp telefonu masadan alıyorsun, kulaklığı da çıkarıp bırakıyorsun; Onur'un sesi odada küçük bir böcek gibi ötüp susuyor. Sonra basamağa çöküyorsun. Melis gömleğe değmemeye özen göstererek yanına oturuyor." },
+        { "type": "narration", "text": "Mesajı hoparlörden açıyorsun. Merdiven boşluğunda Melis'in kayıttaki sesi yankılanıyor; ikiniz de önünüze bakıyorsunuz." },
+        { "type": "line", "speaker": "melis", "text": "Neyse, uzatmayayım... Çocukken saklambaçta herkesin nerede saklandığını bilen tek çocuğa neden Pusula dedim...", "emotion": "buğulu" },
+        { "type": "narration", "text": "Dört dakika boyunca ikiniz de tek kelime etmiyorsunuz. Melis kayıttaki kendi sesini dinlerken yüzünü bir kez avucuyla kapatıyor." },
+        { "type": "line", "speaker": "melis", "text": "Nasıl gelirsen gel, yeter ki gel.", "emotion": "buğulu" },
+        { "type": "narration", "text": "Mesaj bitiyor. Omzun Melis'in omzuna değiyor; ikiniz de kıpırdamıyorsunuz." }
+      ],
+      "remember": "Melis, mesajını yanında dinlediğini unutmayacak."
+    },
+    {
+      "id": "kanala_don",
+      "text": "Gömleği al, 'Dokuzda' de ve ısınmayı bitirmek için içeri dön",
+      "outcome": [
+        { "type": "narration", "text": "Gömleği koluna alıp yarım ağızla 'Dokuzda' diyorsun. Melis başını sallıyor, ısrar etmiyor." },
+        { "type": "narration", "text": "Kapı kapanırken merdivende tek bir adım sesi duyuyorsun; sonra Onur'un 'Abi, sağ taraf boş!' diye bağırışı her şeyin üstünü örtüyor." }
+      ]
+    }
+  ]
+}

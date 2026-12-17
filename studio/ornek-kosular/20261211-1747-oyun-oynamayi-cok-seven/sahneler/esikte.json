@@ -1,0 +1,15 @@
+{
+  "node": "esikte",
+  "title": "Eşikte",
+  "beats": [
+    { "type": "narration", "text": "Taksi şehrin öbür ucuna doğru ağır ağır akarken dizüstü, çantanın içinde dizlerine yaslanır. Patates. Bir finali kaldırır mı, bilmiyorsun. Bu gece öğreneceksin." },
+    { "type": "narration", "text": "Kadro onayını yoldan veriyorsun. Parmağın ekranın üstünde bir an duruyor, sonra basıyorsun. Onur'dan tek satır geliyor: 'abi geliyorsun değil mi'. Cevap yazmıyorsun; yazabileceğin tek cevap kulaklıkta olacak." },
+    { "type": "narration", "text": "Saat 20.40'ta kapıda Melis'e sarılıyorsun. Kısa sürüyor ama sahte değil. Omzunun üstünden salona bakıyorsun: uzun masa, avize, kurdeleli gümüş tepsi. Sonra koridorun karşısındaki küçük odaya geçiyorsun." },
+    { "type": "narration", "text": "Çocukluk odası aynı kokuyor: toz, eski kalorifer, mavi boyalı ranza. Kapının arkasında Melis'le boy ölçtüğünüz kalem çizgileri duruyor. Dizüstünü masaya koyup evin internetine bağlanıyorsun, kapıyı ise kapatmıyorsun. Bilerek, bir karış aralık bırakıyorsun." },
+    { "type": "line", "speaker": "onur", "text": "Abi, geldin! Kale bizim, sağdan açıyorum, sen yeter ki söyle!", "emotion": "heyecanlı" },
+    { "type": "narration", "text": "Final başlıyor. Komutların yerinde: kısa, net, saat gibi. Ama kapının altından süzülen sarı ışık şeridi gözünün ucunda duruyor ve salonun sesi, kaşık şıngırtısı, kahkahalar, eski bir türkü, her raundun arasına sızıyor. Birini çağırmak için ağzını açıyorsun; o an Onur 'abi, bekle' diye bağırıyor ve cümle komuta dönüşüyor." },
+    { "type": "narration", "text": "Karakış'ın izlediğini ve o koltuğun yalnızca Onur'a ayrıldığını biliyorsun; yine de kapıyı kapatıp onu yalnız bırakmıyorsun. İki yere birden bakmak ağır, ama bu gece ikisinden de vazgeçmedin.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Kapıda bir gölge beliriyor. Melis, elbisesinin tülünü tutarak aralıktan odaya bir kez bakıyor. Sen kulaklığın altında, ona dönüp bir şey diyemiyorsun. Melis sessizce gülümsüyor ve koridora dönüyor. Biraz sonra yüzükler takılıyor; anı duvarın ardından yükselen alkıştan anlıyorsun, kulaklığın hâlâ kulağında." }
+  ],
+  "continueText": "Kapıyı aralık bırak"
+}

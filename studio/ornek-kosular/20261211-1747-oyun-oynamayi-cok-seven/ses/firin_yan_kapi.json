@@ -1,0 +1,9 @@
+{
+  "node": "firin_yan_kapi",
+  "music": { "mood": "Sıcak ve ağır adımlı, ilk kez dışarı çıkan birinin çekingen ama umutlu huzuru.", "kind": "hopeful", "intensity": 2 },
+  "sfx": [
+    { "id": "merdiven_adimlari", "description": "Eski apartman merdiveninde gıcırdayan, yavaş inen adımlar", "kind": "footsteps", "atBeat": 0 },
+    { "id": "yan_kapi_acilir", "description": "Fırının yan kapısı içeriden açılır", "kind": "door", "atBeat": 1 },
+    { "id": "tas_firin", "description": "Taş fırının alevinin boğuk çıtırtısı ve kürek sürtünmesi", "kind": "burner", "atBeat": 4 }
+  ]
+}

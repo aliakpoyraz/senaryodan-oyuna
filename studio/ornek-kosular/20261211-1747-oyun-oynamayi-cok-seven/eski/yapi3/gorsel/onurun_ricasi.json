@@ -1,0 +1,44 @@
+{
+  "node": "onurun_ricasi",
+  "shots": [
+    {
+      "id": "baca_koku",
+      "description": "Karanlık odanın zeminine ve perdelere sızan sıcak ekmek kokusu; tavan köşesinde havalandırma bacası, monitör mavisine karışan sıcak ışık hüzmesi.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark closed-curtain bedroom at 3 a.m., a ventilation vent in the corner releasing faint warm amber haze and flour-like dust that mixes with cold blue monitor light, dusty desk with cans, subtle vibration in the air, teal and amber contrast, quiet atmospheric mood, no people"
+    },
+    {
+      "id": "berk_dinler",
+      "description": "Berk kulaklıkla, başı hafif eğik, bir yanda kulaklıktaki ses, öbür yanda aşağıdan gelen ses; ikilemde.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind and slightly to the side of a tall thin 26-year-old man in an ash-grey hoodie, head tilted as if listening, black headphones with white cable half on, dark bedroom, cold blue monitor glow on one side and a faint warm amber glow seeping from the floor on the other, dark purple circles under tired eyes barely visible in profile, torn and hesitant mood"
+    },
+    {
+      "id": "onur_ekran",
+      "description": "Monitörde Onur'un çevrimiçi simgesi, kırmızı kulaklıklı bir avatar ve yanıp sönen mesaj kutusu; Berk'in sırtı önde.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "Point-of-view toward a glowing monitor showing a voice-chat window with a small teenage avatar wearing a large red headset and navy esports jersey, green online indicator, blinking message box, dim bedroom, cold blue light, edge of grey hoodie sleeve and a hand on the mouse, tense hopeful mood, no readable text"
+    },
+    {
+      "id": "kapi_kolu_not",
+      "description": "Masada buruşuk kâğıt not ve simit poşeti kâğıdı; Berk'in elleri ikilemde duruyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail close-up of a crumpled note paper with angular handwriting beside a white paper bag of sesame bread ring on a dusty desk, cold blue monitor light mixed with warm amber glow from below, shallow depth of field, quiet decisive tension, handwriting illegible"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "baca_koku" },
+    { "beat": 2, "shot": "onur_ekran" },
+    { "beat": 3, "shot": "berk_dinler" },
+    { "beat": 6, "shot": "kapi_kolu_not" },
+    { "beat": 7, "shot": "berk_dinler" }
+  ]
+}

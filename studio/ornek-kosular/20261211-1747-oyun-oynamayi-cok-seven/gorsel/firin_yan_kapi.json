@@ -1,0 +1,70 @@
+{
+  "node": "firin_yan_kapi",
+  "shots": [
+    {
+      "id": "merdiven",
+      "description": "Berk dar, loş merdiven boşluğundan aşağı iniyor; alttan turuncu sıcak ışık yükseliyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot looking down a narrow dim apartment stairwell, a tall thin 26-year-old man with messy dark brown hair, stubble, ash-grey zip-up hoodie and baggy black sweatpants, black headphones with white cable around his neck, descending cautiously, warm orange glow rising from below against cold blue shadows above, floating flour dust, cinematic, melancholic and hopeful",
+      "motionPrompt": "The young man descends the narrow stairwell step by step, one hand sliding along the rail, warm orange light rising and flickering from below; slow handheld follow from above."
+    },
+    {
+      "id": "kapi_acilir",
+      "description": "Yan kapı açılıyor; Feride önlüğüyle elini siliyor, yüzünde soru yok. Berk omuz üstünden görünüyor.",
+      "characters": [
+        "berk",
+        "feride"
+      ],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium over-the-shoulder shot from behind a tall thin young man in an ash-grey hoodie, a short stocky broad-shouldered 47-year-old woman with graying hair in a bun under a white baker's cap opens a side door, navy work shirt sleeves rolled up, flour-dusted white apron, long shiny burn scar on right forearm, calm tired steady gaze, warm orange bakery light spilling out, dust in the air",
+      "motionPrompt": "The side door eases open a little wider as the woman in the apron calmly wipes her hands on it, warm oven light spilling out and flour dust floating; camera locked-off."
+    },
+    {
+      "id": "calisma",
+      "description": "Berk hamuru kesip tepsiye diziyor, Feride taş fırından kürekle tepsi çekiyor; ikisi yan yana çalışıyor.",
+      "characters": [
+        "berk",
+        "feride"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot inside a small neighborhood bakery at night, glowing stone oven mouth in the back, a tall thin young man in a grey hoodie shaping dough on a floury wooden table, a short stocky woman with grey bun, baker's cap and navy shirt pulling a tray with a long peel, warm orange light, flour dust in the air, small radio in corner, peaceful rhythm, cinematic",
+      "motionPrompt": "The young man cuts dough and places pieces on a tray while the woman slides a tray out of the stone oven with a long peel; heat shimmer and flour dust in the orange light, slow gentle pan."
+    },
+    {
+      "id": "sirt_donuk",
+      "description": "Feride sırtı Berk'e dönük, kürekle son tepsiyi çekiyor; Berk arkada kararsız duruyor.",
+      "characters": [
+        "berk",
+        "feride"
+      ],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot from behind a short stocky woman in a navy work shirt and white apron pulling the last tray from a glowing stone oven with a long peel, in the background a tall thin young man in a grey hoodie standing undecided with flour on his sleeves, intense orange firelight, contemplative mood",
+      "motionPrompt": "The woman pulls the last tray out with the peel in one slow motion, steam rising from the bread, while the young man behind her stands still, shifting his weight; camera locked-off."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "merdiven"
+    },
+    {
+      "beat": 1,
+      "shot": "kapi_acilir"
+    },
+    {
+      "beat": 4,
+      "shot": "calisma"
+    },
+    {
+      "beat": 5,
+      "shot": "sirt_donuk"
+    }
+  ]
+}

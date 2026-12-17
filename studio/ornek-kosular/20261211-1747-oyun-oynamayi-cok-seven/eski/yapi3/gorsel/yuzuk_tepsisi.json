@@ -1,0 +1,52 @@
+{
+  "node": "yuzuk_tepsisi",
+  "shots": [
+    {
+      "id": "taksi_yolu",
+      "description": "Taksinin arka koltuğunda beyaz gömlekli Berk, elini cebindeki telefona götürüyor; pencereden akşam şehri geçiyor.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Tall thin 26-year-old man with messy dark brown hair and faint stubble in a crisp ironed white shirt, sitting in the back seat of a taxi at dusk, hand resting on his pocket without taking the phone out, city lights streaking past the window, tired but resolved expression, warm amber street light mixed with cool blue dusk, cinematic digital painting"
+    },
+    {
+      "id": "salon_kapisi",
+      "description": "Nişan salonunun kapısında Berk, içeride sıcak ışıklı kalabalık masa; Melis sevinçle yaklaşıyor (arkadan ve geniş).",
+      "characters": ["berk", "melis"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from the hallway into a warm living room set for an engagement party, a long table with white lace cloth, crystal chandelier glow, many wooden chairs, sage-green dressed woman with wavy chestnut hair with honey ends and gold hoop earring hurrying toward the doorway with open arms, a tall thin young man in a white shirt seen from behind standing at the threshold, colorful guests, tea glasses, geraniums on the windowsill, golden warm light, joyful emotional mood, cinematic digital painting"
+    },
+    {
+      "id": "bos_sandalye",
+      "description": "Melis'in yanındaki boş bırakılmış sandalye, dantel örtülü masa; Melis Berk'i oraya oturtuyor.",
+      "characters": ["melis", "berk"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot of a long table with white lace tablecloth, a reserved empty wooden chair beside a woman in a knee-length sage-green dress with sheer tulle sleeves and thin gold bracelet, her hand pulling the chair out, a young man in a white shirt seen three-quarters from behind about to sit, warm chandelier light, soft focus guests in background, tender mood, cinematic"
+    },
+    {
+      "id": "yuzuk_tepsisi_detay",
+      "description": "Gümüş tepsi ve kırmızı kurdeleyle bağlı iki yüzük, Berk'in titreyen ellerinde.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a young man's two hands, slightly trembling, holding a silver ring tray with two rings tied together by a red ribbon, white shirt cuffs ironed, soft warm chandelier light, shallow depth of field, blurred lace tablecloth and guests behind, emotional, cinematic detail shot"
+    },
+    {
+      "id": "firin_yan_kapi_gece",
+      "description": "Gece üçe doğru beyaz gömlekli Berk fırının yan kapısında; Feride turuncu ışıkta önlüğü uzatıyor.",
+      "characters": ["berk", "feride"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Night, a small neighborhood bakery side door open with hot orange oven glow spilling onto the street, a short stocky broad-shouldered 47-year-old woman with gray hair in a bun under a white baker's cap, navy shirt with rolled sleeves and a long burn scar on her forearm, holding out a flour-dusted white apron, a tall thin young man in a crisp white shirt facing her seen from behind, flour dust glowing in the air, warm and quiet, cinematic digital painting"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "taksi_yolu" },
+    { "beat": 4, "shot": "salon_kapisi" },
+    { "beat": 5, "shot": "yuzuk_tepsisi_detay" },
+    { "beat": 6, "shot": "bos_sandalye" },
+    { "beat": 8, "shot": "firin_yan_kapi_gece" }
+  ]
+}

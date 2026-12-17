@@ -1,0 +1,53 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "karanlikta_kalan",
+      "severity": "ciddi",
+      "problem": "Yol 1'de oyuncu Nermin'le hiç karşılaşmadı (telsiz düğümü bu yolda yok), ama son 'kasetsiz, tanıksız ve Nermin'siz' diyor. Oyuncunun henüz öğrenmediği bir karakter anılıyor.",
+      "fix": "'Nermin'siz' ifadesini çıkar ya da 'kasetsiz, tanıksız ve destek verecek tek bir sesi olmadan' diye değiştir. Düğüm yalnızca Yol 1'de yaşıyorsa Nermin'i ancak bu yolda tanıtıldıysa an."
+    },
+    {
+      "node": "bekci_evi_arama",
+      "severity": "ciddi",
+      "problem": "Yol 1'de sayfa yere düşüyor ve Sefer 'Orada kimse var mı?' diye sesleniyor. Deniz'in sayfayı aldığı, okuduğu ya da sakladığı hiçbir yerde yazmıyor. Sonraki düğümde (lamba_odasi) 'Sayfa kazağının altında, teninde' deniyor. Karanlikta_kalan'da da 'Sefer'in imzası gerçek' deniyor. Oysa Yol 1'de sayfanın içeriği ve imza hiç gösterilmedi.",
+      "fix": "Seçim sonucuna sayfayı kapıp kazağının altına sokma ve Sefer kapıya varmadan gizlenme cümlesini ekle. Ayrıca sayfada Kemal'in el yazısı, bir saat ve Sefer'in imzası olduğunu bir cümleyle göster (Yol 2/3'teki gibi)."
+    },
+    {
+      "node": "sessiz_pazarlik",
+      "severity": "ciddi",
+      "problem": "Yol 3'te Deniz açık kanalda Kemal'in yaşadığını ve ışığı onun söndürdüğünü söyledi; Nermin 'Kemal Ural. Anlaşıldı' dedi ve kanalı kasabadaki herkes dinliyor. Son düğüm bunu hiç yok sayıyor: Kemal ölü sayılmaya devam ediyor, aileler gerçeği 'hiçbir zaman' öğrenmiyor, Sefer'in önerdiği gibi 'kimse mezar kazmaz'. Sefer'in de bu itirafı duyduğu halde lamba odasına kadar hiçbir şey olmamış gibi davranması tutarsız.",
+      "fix": "Düğüm iki yoldan da ulaşılıyor, bu yüzden yola bağlı bir cümle ekle. Örneğin nermin_telsiz'de açık kanal itirafı yapıldıysa Sefer'in 'Nermin'i de sustururum' dediği ya da Nermin'in yayını kesip kaydı sildiği bir cümle yaz. Alternatif olarak Yol 3'te telsiz sonucunu yumuşat: Nermin'in 'bu kanalı unut, hiçbir şey duymadım' diyerek kaydı yok saydığını göster."
+    },
+    {
+      "node": "nermin_telsiz",
+      "severity": "hafif",
+      "problem": "Sarnıçta (dışarıda, sis düdüğü binasında, yağmurda) biten sahneden doğrudan telsiz odasına geçiliyor. Deniz'in sarnıçtan nasıl döndüğü, Kemal'in orada kalıp kalmadığı ve Sefer'in ne yaptığı anlatılmıyor.",
+      "fix": "Açılışa bir cümle ekle: Deniz sarnıç kapağını kapatıp Sefer görmeden fenere döndü ve telsiz odasına indi."
+    },
+    {
+      "node": "sessiz_pazarlik",
+      "severity": "hafif",
+      "problem": "Kaseti avuca bırakma anı, lamba_odasi seçiminin sonucunda zaten anlatılmıştı. Bu düğüm aynı anı ve aynı 'Akıllı kız' repliğini yeniden anlatıyor, sanki ilk kez oluyormuş gibi.",
+      "fix": "Açılışı bırakma anını tekrar etmeyen, doğrudan sonuca geçen bir cümleyle değiştir (örneğin 'Kaset Sefer'in cebine girdi ve ...')."
+    },
+    {
+      "node": "varis_izler",
+      "severity": "hafif",
+      "problem": "Çamurlu izler 'içeri girmiyor, geri dönüyor' deniyor, ama aynı düğümde soba sıcak ve külde kızıl bir odun var. İçeride biri odun yakmış, ama izler eşikte kalıyor. Ayrıca yağmurda izlerin kurumaya başlaması da tuhaf.",
+      "fix": "İzlerin içeri girip çıktığını yaz ya da 'kapıdan girip çıkan izler' de. Çamurun 'kurumaya başlamış' ifadesini 'yağmura rağmen silinmemiş' gibi bir şeyle değiştir."
+    },
+    {
+      "node": "karanlikta_kalan",
+      "severity": "hafif",
+      "problem": "'Sefer sarnıca hiç inmedi, kimse ona orayı söylememişti' deniyor. Ama Sefer lamba odasında izleri ve 'sobayı yakan ölü adamı' bildiğini söylüyor, üstelik Deniz'in izlerin peşinden sis düdüğü binasına gittiğini gördü. Kaseti de aldığı halde Kemal'e hiç ulaşmaması açıklanmıyor.",
+      "fix": "Sefer'in neden sarnıca inmediğini ver (örneğin kasetle yetinip kaybolan adamı artık aramadığını) ya da 'kimse ona orayı söylememişti' cümlesini kaldır."
+    },
+    {
+      "node": "kaset_bulunur",
+      "severity": "hafif",
+      "problem": "Sefer'in kıyafeti 'ceket' diye anılıyor, oysa karakter tanımında ve lamba_odasi'nda 'parka' giyiyor.",
+      "fix": "'ceketindeki suyu' yerine 'parkasındaki suyu' yaz."
+    }
+  ]
+}

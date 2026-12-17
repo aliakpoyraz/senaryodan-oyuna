@@ -1,0 +1,14 @@
+{
+  "node": "yuzuk_tepsisi_gec",
+  "title": "Yüzük Tepsisi: Geldin Ya",
+  "beats": [
+    { "type": "narration", "text": "Fişi çekiyorsun, takıma 'yokum' yazıyorsun, gömleği geçiriyorsun. Ama taksiye geç biniyorsun ve yol boyunca telefona bakıyorsun: kadro, Onur, ilk raund." },
+    { "type": "narration", "text": "Salona girdiğinde yemek başlamış. Çay bardakları, kahkahalar, kim olduğunu bilmediğin yüzler. Burada kimse senden komut beklemiyor ve ne diyeceğini bilmiyorsun. Gümüş tepsiyi bir kuzenin taşıdığını görüyorsun. Orası senin yerindi." },
+    { "type": "line", "speaker": "melis", "text": "Pusula... Neyse, gel, otur. Yer var.", "emotion": "kısık" },
+    { "type": "narration", "text": "Bir ara tuvalete kaçıyorsun. Kapıyı kilitleyip telefonu açıyorsun: iki raunt geride. Kapatıyorsun. Birkaç dakika sonra bir daha açıyorsun." },
+    { "type": "narration", "text": "Onur şimdi kanalda, izleyicilerin önünde, sensiz. Şafakta sırrını ilk sana anlatmıştı; o sabahtan geriye ne söylediğin kaldı, ne de söyleyemediğin. İkisi de şimdi ağır geliyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Gece biterken misafirler kapıda toplaşıyor. Melis seni kolundan çekip sarılıyor; uzun, sıkı, hiç acele etmeden." },
+    { "type": "line", "speaker": "melis", "text": "Geldin ya.", "emotion": "yumuşak" },
+    { "type": "narration", "text": "Saat üçe doğru fırının yan kapısını çalıyorsun. İçeriden un kokusu ve kısık bir radyo sesi geliyor.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

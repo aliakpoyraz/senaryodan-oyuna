@@ -1,0 +1,49 @@
+{
+  "node": "gece_mesajlari",
+  "title": "Gece İkide",
+  "beats": [
+    { "type": "narration", "text": "Maç bitiyor. Onur'un 'iyi geceler abi' diyen sesi kanaldan çekiliyor, ardından herkes teker teker çıkıyor. Kulaklıkta yalnızca cızırtı kalıyor, sonra o da kesiliyor." },
+    { "type": "narration", "text": "Oda birden büyüyor. Fan uğulduyor, iki monitör yüzüne soğuk bir mavi vuruyor; kadife perdenin ardında şehir yokmuş gibi." },
+    { "type": "narration", "text": "Telefonun titreşimi hâlâ kulağında. Masada ters duruyor." },
+    { "type": "narration", "text": "Hazırlık maçında telefona bakmıştın; mesajın ne dediğini çoktan tahmin ediyorsun. Bu yüzden elin ona gitmiyor.", "when": { "type": "var", "var": "aile_bagi", "op": "gte", "value": 4 } },
+    { "type": "narration", "text": "Raundu Onur'la kapatıp telefonu bırakmıştın. Şimdi aynı telefon sessizliğin ortasında duruyor, sanki bir şey söylemek istiyor.", "when": { "type": "var", "var": "aile_bagi", "op": "lte", "value": 3 } }
+  ],
+  "prompt": "Oda karanlık; yalnızca monitörler yanıyor.",
+  "spots": [
+    {
+      "id": "ters_telefon",
+      "label": "Ekranı aşağı dönük telefon",
+      "beats": [
+        { "type": "narration", "text": "Telefonu çeviriyorsun. Ekranın ortasında Melis'in adı." },
+        { "type": "line", "speaker": "melis", "text": "Yarın dokuzda. Tepsi sende, kimseye vermedim.", "emotion": "sıcak" },
+        { "type": "narration", "text": "Altında, altı gündür dinlenmemiş dört dakikalık bir sesli mesaj var. Süreye her baktığında içinde bir şey kapanıyor." }
+      ]
+    },
+    {
+      "id": "onurun_ozeli",
+      "label": "Onur'un özel mesajı",
+      "beats": [
+        { "type": "line", "speaker": "onur", "text": "abi yarın sana bir şey söylemem lazım.", "emotion": "tedirgin" },
+        { "type": "narration", "text": "'Ne?' yazıyorsun. Cevap neredeyse hemen geliyor; o kadar çabuk ki yazıp silmediğini anlıyorsun." },
+        { "type": "line", "speaker": "onur", "text": "şaka şaka, patates.", "emotion": "geçiştiren" }
+      ]
+    },
+    {
+      "id": "patates",
+      "label": "Masanın altındaki eski dizüstü",
+      "beats": [
+        { "type": "narration", "text": "Geçen kış ana bilgisayar bozulunca eleme maçlarını bu makineyle, en düşük ayarda kazanmıştınız. Fanı hâlâ öksürür gibi çalışıyor." },
+        { "type": "narration", "text": "Onur ona hâlâ 'patates' diyor. Her söyleyişinde sesinde bir sevgi var." }
+      ]
+    },
+    {
+      "id": "saklambac_haritasi",
+      "label": "Duvardaki saklambaç haritası",
+      "beats": [
+        { "type": "narration", "text": "Kenarları kıvrılmış mahalle haritası. Çocukken herkesin nerede saklandığını bu kâğıda çizmiştin: hangi sokak, hangi bahçe duvarı, hangi apartman boşluğu." },
+        { "type": "narration", "text": "Monitör ışığında mürekkep zor seçiliyor. Yine de bir köşede kurşun kalemle yazılmış küçük bir not duruyor: 'Melis burada.'" }
+      ]
+    }
+  ],
+  "exitText": "Bacadan yükselen sese kulak ver"
+}

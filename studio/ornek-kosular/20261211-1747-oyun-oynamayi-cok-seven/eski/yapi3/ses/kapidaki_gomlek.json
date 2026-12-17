@@ -1,0 +1,10 @@
+{
+  "node": "kapidaki_gomlek",
+  "music": { "mood": "Kapıda bırakılmış bir gömleğin sessiz, buruk ağırlığı.", "kind": "sad", "intensity": 2 },
+  "sfx": [
+    { "id": "inen_adimlar", "description": "Melis'in ayak sesleri merdivenden aşağı uzaklaşır", "kind": "footsteps", "atBeat": 2 },
+    { "id": "apartman_kapisi_kapanir", "description": "Aşağıda apartman kapısı kapanır", "kind": "door", "atBeat": 2 },
+    { "id": "oda_kapisi", "description": "Berk oda kapısını açar", "kind": "door", "atBeat": 4 },
+    { "id": "kagit_not", "description": "Yakadaki küçük kâğıt not hışırdar", "kind": "paper", "atBeat": 6 }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Aynı Sepette",
+  "tagline": "On bir yıl önce kaybolan ağabeyin başka bir adla sepetine bindi ve kalkışa yalnızca birkaç dakika var.",
+  "theme": "Sevdiğimizi korumak için sustuğumuz gerçek, ne zaman bir başkasından çalınmış bir hakka dönüşür?",
+  "conflict": "Deniz, on bir yıldır aradığı ağabeyi Kerem'i bulmak ve o kış gecesi ona kapıyı kapattığı için af dilemek ister; ama Kerem başka bir adla saklanmaktadır, sepetteki bir yolcu onu yakalamak için gelmiştir, yıllardır güvendiği Halil Usta ondan bir şey gizlemektedir ve havadaki her dakika yolcuların canı Deniz'in dikkatine bağlıdır.",
+  "acts": [
+    {
+      "act": 1,
+      "summary": "Şafaktan önce Göreme kalkış alanında Deniz yolcularını sayarken, listede 'Selim Ural, İzmir' diye kayıtlı sessiz adamın bileğinde Kerem'in hiç çıkarmadığı pirinç halkalı deri bilekliği görür. Adam gözlerini kaçırır, ağzından eski bir Ürgüp sözü kaçar ve hemen düzeltir; yüzündeki dikiş izi yabancı, sesi ise tanıdıktır. Halil Usta her zamankinden gürültülü şakalarla Deniz'i acele ettirir, fotoğraf makinesiyle her şeyi çeken Ankaralı turist Ayla ise yeni yolcuyu fazla uzun süzer. Deniz'in aklına o kış gecesi kapıda ağabeyine 'Bir daha dönme' deyişi düşer; kalkışa yalnızca birkaç dakika kalmıştır.",
+      "dilemma": "Deniz uçuşu iptal edip adamı yerde, hemen sorgulayabilir; böylece yolcuları kendi kişisel fırtınasından korur ve pilotluk görevine sadık kalır, ama adam kalabalıkta bir kez daha kaybolabilir ve ağabeyinin kendi isteğiyle konuşacağı tek an elinden gidebilir. Ya da balonu kaldırıp kaçışı olmayan bir sepette gerçeği öğrenmeyi seçer; bu kez de aklı brülörde değil ağabeyindeyken başka insanların canını havaya taşıma bedelini göze alır."
+    },
+    {
+      "act": 2,
+      "summary": "Balon Güvercinlik Vadisi üzerinde süzülürken Kerem kendinden 'o adam' diye söz ederek bir kardeşi bırakıp giden birinin hikâyesini anlatmaya başlar, ama her soruya bir soruyla karşılık verir. Ayla'nın neşeli soruları giderek keskinleşir; objektifini bilekliğe çevirir, çantası açıldığında içinde bir kelepçe görünür ve Deniz onun izinli bir jandarma astsubayı, göçükte ölen Murat Sezer'in ablası olduğunu öğrenir. Bu arada telsizden Halil'in rüzgâr uyarıları gelir ve Deniz konuşmanın ortasında brülörü ve yönü kollamak zorunda kalır. Balon Zelve'ye yaklaştığında Kerem yamaçtaki kararmış mağara ağzına bakar ve o gece olanları ilk kez anlatmaya hazırlanır.",
+      "dilemma": "Deniz, Kerem'in mağarayı gösterip her şeyi Ayla'nın duyacağı biçimde anlatmasına izin verebilir; böylece hem kendisi hem de on bir yıldır kardeşinin nasıl öldüğünü bilmeyen Ayla gerçeğe kavuşur, ama ağabeyini kendi eliyle onu yakalamaya gelmiş birine teslim etmiş olur. Ya da sözü rüzgâra çevirip konuşmayı keser, soğukkanlı rol yaparak Ayla'nın şüphesini dağıtır; ağabeyini korur ama aradığı gerçekten ve bir annenin oğluna, bir ablanın kardeşine dair hakkından vazgeçer."
+    },
+    {
+      "act": 3,
+      "summary": "İnişe geçerken Halil telsizden Deniz'i planlanan Çavuşin bağı yerine yakındaki boş bir tarlaya yönlendirmeye çalışır ve sıkıştırıldığında o gece Kerem'i minibüsle Kayseri'ye kaçıranın, yıllardır ona para ve Deniz'in fotoğraflarını gönderenin kendisi olduğunu itiraf eder. Kerem parkasının iç cebinden Deniz'e yazdığı mektubu çıkarır; Deniz de ilk kez o gece kapıyı yüzüne kapattığını ve kimseye söylemediğini ağabeyine anlatır. Ayla artık neredeyse emindir, iniş bağında bekleyen şampanya masasıyla Halil'in minibüsü arasında kalan Deniz'in elinde ise yalnızca balonun yönü vardır. Gün tamamen doğarken sepetteki herkes Deniz'in balonu nereye indireceğini bekler.",
+      "dilemma": "Deniz balonu Ayla'nın, kalabalığın ve resmî tutanağın beklediği bağa indirebilir; Kerem'e kendi hesabını vermesi için yer açar ve Murat'ın ailesine borçlu olunan gerçeği teslim eder, ama yeni kavuştuğu ağabeyini belki yıllarca parmaklıklar ardına gönderir. Ya da Halil'in gösterdiği tarlaya inip Kerem'in yeniden kaybolmasına göz yumar; ağabeyini korur ve onu görmeye devam edebilir, ama on bir yıldır kendisine yalan söylenmesine öfkelendiği sırrın artık ortağı olur ve bir kadının kardeşinin son gecesini hiç öğrenememesine razı gelir."
+    }
+  ],
+  "arcs": [
+    {
+      "character": "deniz",
+      "arc": "Başta aramayı bir sadakat gibi taşıyan ama aslında o geceki suçluluğunu bastıran, gökyüzünde kesin, yerde huzursuz bir kadındır. Sonunda ya kendi payını yüksek sesle itiraf edip ağabeyini olduğu gibi kabul eden ve gerçeğin bedelini onunla paylaşan biri olur, ya da onu kaybetmemek için yeni bir sırrın bekçiliğini üstlenir; dikkatsizliği ağır basarsa yıllardır kaçtığı kayıpla bir kez daha baş başa kalır."
+    },
+    {
+      "character": "kerem",
+      "arc": "Başta kendinden üçüncü kişi gibi söz eden, başka bir adın arkasına saklanmış, teslim olmaya karar vermiş ama yüzleşmeye cesareti olmayan bir adamdır. Kız kardeşiyle aynı sepette ya Murat'ın ölümünü kendi ağzından anlatıp hesabını vermeye razı olan Kerem Aydın'a döner, ya da korkusu galip gelir ve yine Selim Ural olarak, belki yalnızca bir bileklik ya da bir mektup bırakarak kaybolur."
+    },
+    {
+      "character": "ayla",
+      "arc": "Başta rolünün ardına saklanmış, yetkisi olmayan bir kelepçeyle intikamla adalet arasında gidip gelen bir kadındır. Sonunda ya Kerem'in itirafını yüz yüze dinleyip kardeşinin son gecesini öğrenerek yasın kendisine dönebilir, ya da bir tutanağa sığınarak öfkesini resmî dile çevirir; gerçek ondan saklanırsa kardeşinin hikâyesini hiç duyamadan geldiği gibi döner."
+    },
+    {
+      "character": "halil",
+      "arc": "Başta her şeyi şakayla ve işle örten, iki kardeşi kendi bildiği yoldan kavuşturmaya çalışan bir babalık figürüdür. Gizlediği gece açığa çıkınca Deniz'in gözünde ya affedilen ama artık sorgusuz güvenilmeyen bir dosta, ya da Kerem'i bir kez daha kaçırarak Deniz'i de kendi sırrına ortak eden bir suç ortağına dönüşür."
+    }
+  ],
+  "endings": [
+    {
+      "id": "sert_inis",
+      "summary": "Deniz'in aklı sepetten başka yerdeyken rüzgâr balonu planlanan bağdan uzaklaştırır ve sepet dik bir yamaca sert iner. Kargaşada bir yolcu yaralanır, Kerem toz ve bağırışlar arasında bir kez daha kaybolur. Ayla yeterince emin olduysa Selim Ural'ın gerçek adını tutanağa yazdırır ve Deniz'in lisansı da sorgulanır; ağabeyini arayan pilot, hem onu hem de gökyüzünü kaybetme noktasına gelir."
+    },
+    {
+      "id": "gokte_itiraf",
+      "summary": "Balon Çavuşin bağına sakin iner. Zelve'nin üstünde gerçeği anlatmış olan Kerem, Ayla'nın kim olduğunu bilerek ona kendi isteğiyle teslim olur ve Murat'ın o gece neden yalnız öldüğünü yüz yüze anlatır. Deniz ağabeyine on bir yıl sonra kavuşur ama onu jandarma aracına bindirirken yanında oturan kişi olur; ikisi de ilk kez birbirine yalan söylemeden yan yana durur."
+    },
+    {
+      "id": "ayni_gokyuzu",
+      "summary": "Halil'in itirafından sonra Deniz, adını hiç yüksek sesle söylemediği ağabeyini korumayı seçer ve balonu planlanandan farklı bir tarlaya indirir. Halil Kerem'i minibüsle götürür, Ayla'nın şüphesi doğrulanamadan dağılır. Kardeşler gizlice görüşmeye devam eder; Deniz artık bu sırrın ortağıdır ve Ayla kardeşinin hikâyesini hiç duyamaz."
+    },
+    {
+      "id": "yarim_kalan",
+      "summary": "Uçuş iptal edildiyse ya da havada hiçbir şey yerine oturmadıysa Kerem bir kez daha gözden kaybolur ve Deniz yine yalnız kalır. Mektubu bulduysa elinde en azından ağabeyinin kendi el yazısıyla yazılmış gerçek vardır. Aralarındaki kırgınlık yeterince onarıldıysa Kerem giderken deri bilekliği Deniz'in avucuna bırakır; onarılmadıysa ardında hiçbir iz kalmaz."
+    }
+  ]
+}

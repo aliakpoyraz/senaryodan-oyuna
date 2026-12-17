@@ -1,0 +1,22 @@
+{
+  "node": "alti_asagidayim",
+  "music": {
+    "mood": "İki yöne çekilen, nabzı hızlanan bir bekleyiş; saniyeler akarken gerilim sıkışıyor.",
+    "kind": "tense",
+    "intensity": 4
+  },
+  "sfx": [
+    {
+      "id": "telefon_titrer",
+      "description": "Masada telefonun kısa, sert titreşimi; Melis'in mesajı geliyor.",
+      "kind": "phone",
+      "atBeat": 0
+    },
+    {
+      "id": "araba_motoru",
+      "description": "Pencerenin altından, dört kat aşağıdan gelen rölantide çalışan araba motoru.",
+      "kind": "engine",
+      "atBeat": 1
+    }
+  ]
+}

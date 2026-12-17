@@ -1,0 +1,16 @@
+{
+  "node": "son_tur_kayip",
+  "title": "Son Tur: Dağınık Kale",
+  "beats": [
+    { "type": "narration", "text": "Kulaklığı takıyorsun, telefonu ters çeviriyorsun. Final başlıyor ve ilk raunddan belli oluyor: komutların yerine oturmuyor." },
+    { "type": "line", "speaker": "berk", "text": "Sağdan dön. Bekle. Şimdi.", "emotion": "keskin" },
+    { "type": "narration", "text": "Şimdi demeden önce iki kişi çoktan dönmüş. Batı surunda boşluk açılıyor, Tuz Kalesi'nin beyaz zemininde herkes ayrı yöne koşuyor.", "fx": "shake" },
+    { "type": "line", "speaker": "onur", "text": "Abi, ben sağdayım, neredesiniz? Abi?", "emotion": "telaşlı" },
+    { "type": "narration", "text": "Ekranda kırmızı yazı, spikerin sesi kısılıyor, kanal tek tek boşalıyor. Onur en son çıkar. Şafakta ağzından duyduğun teklif aklına geliyor; bu maç ona bir şey kazandırmadı.", "when": { "type": "visited", "node": "gun_isirken" } },
+    { "type": "narration", "text": "Ekranda kırmızı yazı, spikerin sesi kısılıyor, kanal tek tek boşalıyor. Onur en son çıkar. Öğlen kartın altında okuduğun teklif aklına geliyor; bu maç ona bir şey kazandırmadı.", "when": { "type": "all", "of": [ { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } ] } },
+    { "type": "narration", "text": "Ekranda kırmızı yazı, spikerin sesi kısılıyor, kanal tek tek boşalıyor. Onur en son çıkar.", "when": { "type": "not", "of": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } } },
+    { "type": "narration", "text": "Oda sessiz. Fan uğulduyor, o kadar. Aynı gece iki şeyi birden kaybettin. Kulaklığı çıkarıp ilk kez kimse seni yerinden kaldırmadan, kendi elinle masaya bırakıyorsun." },
+    { "type": "narration", "text": "Perdenin ardında fırının turuncu ışığı cama kadar çıkıyor. Perdeyi kapatmıyorsun." },
+    { "type": "narration", "text": "Saat üçe doğru merdiveni iniyorsun ve yan kapıya bir kez vuruyorsun. Feride kapıyı açıyor, sana bakıyor, hiçbir şey sormuyor.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

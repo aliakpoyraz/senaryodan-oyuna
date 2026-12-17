@@ -1,0 +1,69 @@
+{
+  "node": "esikte",
+  "shots": [
+    {
+      "id": "taksi_yolda",
+      "description": "Gece şehrinden geçen taksinin arka koltuğunda Berk, dizlerinde eski dizüstünün çantası; sokak ışıkları yüzünde kayıyor, parmağı telefon ekranının üstünde duruyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot inside a night taxi back seat, a 26-year-old tall thin man with slightly hunched shoulders, messy ear-length dark brown hair, sparse stubble, small scar notch in the left eyebrow, dark circles under tired eyes, ash-grey zip-up hoodie, black headphones with white cable around neck, a worn laptop bag on his knees, thumb hovering over a phone screen, face half lit by cold blue phone glow, streaks of warm orange street lights sliding across the window, teal and amber color contrast, anxious hopeful mood, shallow depth of field, cinematic digital painting, no text",
+      "motionPrompt": "Streetlights slide across his face through the taxi window as the car moves, his finger hovering over the phone screen, the laptop bag rocking slightly on his knees; gentle handheld sway."
+    },
+    {
+      "id": "salon_kapisinda",
+      "description": "Aile evinin girişinde Melis ile Berk kısa ama içten sarılır; omuz üstünden arkada avizeli salon, dantel örtülü uzun masa ve kurdeleli gümüş tepsi görünür.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot in an old apartment hallway, a woman in a knee-length sage-green engagement dress with sheer tulle sleeves, wavy shoulder-length chestnut hair with honey ends, small gold hoop earring, thin gold bracelet, hugging a tall thin young man in an ash-grey hoodie seen mostly from behind, her face over his shoulder with eyes closed and a soft smile, in the background a warm living room with crystal chandelier, long table with white lace cloth, a silver tray with red ribbon, guests blurred, potted geraniums by the window, warm golden light, emotional and tender mood, cinematic digital painting, no text",
+      "motionPrompt": "Nearly still: the brother and sister hold the embrace, her hand tightening slightly on his back; the chandelier light glimmers softly behind, camera locked-off."
+    },
+    {
+      "id": "cocukluk_odasi_oyun",
+      "description": "Çocukluk odasında Berk arkadan, masadaki eski dizüstünün başında kulaklıkla oynuyor; kapı bir karış aralık, kapının altından ve aralığından sarı bir ışık şeridi odaya düşüyor, dışarıdan salon uğultusu geliyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from behind of a small childhood bedroom at night, a tall thin young man in an ash-grey hoodie with a large black headset hunched over an old laptop on a wooden desk, dim orange desk lamp, blue-painted wooden bunk bed, faded football and game posters on the wall, pencil height marks on the inside of the door, the door left open by a hand's width with a thin strip of warm yellow light spilling across the floor from the lit hallway, cold blue laptop glow on his face versus warm amber from the door, dust motes, lonely yet hopeful mood, teal and amber palette, shallow depth of field, cinematic digital painting, no text",
+      "motionPrompt": "The young man plays at the old laptop, fingers moving fast, while the yellow strip of light from the ajar door flickers as shadows pass in the hallway; slow push-in from behind."
+    },
+    {
+      "id": "melis_aralikta",
+      "description": "Melis kapının aralığında, tülünü tutarak odaya bakıyor; Berk kulaklıkla ekrana dönük, onu görmüyor. Melis sessizce gülümsüyor, arkasında sarı koridor ışığı.",
+      "characters": [
+        "melis",
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from inside a dim bedroom looking toward the door ajar, a woman in a sage-green knee-length dress with sheer tulle sleeves, wavy chestnut hair with honey ends, gold hoop earring, a single dimple on her cheek, holding the tulle of her sleeve and peeking through the gap with a quiet gentle smile, backlit by warm yellow hallway light, in the foreground out of focus the back of a hunched young man in an ash-grey hoodie wearing a black headset facing a glowing laptop, distant muffled party glow, bittersweet tender mood, warm amber against cool blue shadows, shallow depth of field, cinematic digital painting, no text",
+      "motionPrompt": "The woman at the door gathers her tulle and smiles quietly, then slowly lowers her gaze and begins to turn away; the young man stays turned to the screen, slow gentle push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "taksi_yolda"
+    },
+    {
+      "beat": 2,
+      "shot": "salon_kapisinda"
+    },
+    {
+      "beat": 3,
+      "shot": "cocukluk_odasi_oyun"
+    },
+    {
+      "beat": 7,
+      "shot": "melis_aralikta"
+    }
+  ]
+}

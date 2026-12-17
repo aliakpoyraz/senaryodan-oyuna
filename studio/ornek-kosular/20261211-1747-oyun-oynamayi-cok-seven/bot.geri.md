@@ -1,0 +1,5 @@
+- 41 oynanış takıldı.
+- 1000 oynanış, ortalama 14.0 sahne (14-14)
+- son_tur: %33.9
+- yuzuk_tepsisi: %28.8
+- aralik_kapi: %33.2

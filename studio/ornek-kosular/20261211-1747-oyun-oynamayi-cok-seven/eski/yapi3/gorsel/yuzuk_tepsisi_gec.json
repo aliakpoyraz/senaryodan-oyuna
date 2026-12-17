@@ -1,0 +1,52 @@
+{
+  "node": "yuzuk_tepsisi_gec",
+  "shots": [
+    {
+      "id": "gec_taksi",
+      "description": "Taksinin arka koltuğunda beyaz gömlekli Berk, yüzü telefon ekranının ışığında; yol boyu maça bakıyor.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Tall thin 26-year-old man with messy dark brown hair, stubble, dark circles under his eyes, in a white ironed shirt, back seat of a taxi at night, face lit by the cold blue glow of a phone he stares at anxiously, city lights blurred outside, restless guilty mood, cinematic digital painting"
+    },
+    {
+      "id": "yabanci_kalabalik",
+      "description": "Salonda kalabalık sofra; Berk eşikte yabancı gibi duruyor, uzakta bir kuzen gümüş tepsiyi taşıyor.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot of a crowded warm living room engagement dinner, long table with white lace cloth, crystal chandelier, tea glasses, laughing guests in colorful clothes, a tall thin young man in a white shirt standing awkwardly at the edge seen from behind, in the distance a stranger carrying a silver ring tray with a red ribbon, feeling of being out of place, warm golden light with cool shadows around him, cinematic digital painting"
+    },
+    {
+      "id": "tuvalet_telefon",
+      "description": "Dar tuvalette Berk telefonun ışığında maç skoruna bakıyor; yüzü kısmen gölgede.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person point of view looking down at a hand holding a smartphone in a small bathroom, screen glowing with a score table of an esports match two rounds behind, white shirt cuff visible, cold blue light on white tiles, guilty secretive mood, shallow depth of field, cinematic"
+    },
+    {
+      "id": "melis_sarilma",
+      "description": "Gece biterken kapıda Melis, Berk'e uzun uzun sarılıyor; Melis'in yüzü omzun üstünden gülümsüyor, Berk'in sırtı görünüyor.",
+      "characters": ["melis", "berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Late night at an apartment doorway, a woman in a sage-green knee-length dress with sheer tulle sleeves and wavy chestnut hair with honey ends hugging a tall thin young man in a white shirt tightly, her face with a deep dimple visible over his shoulder, eyes closed with relief, his back to the camera, departing guests blurred behind, warm hallway light, tender emotional mood, cinematic digital painting"
+    },
+    {
+      "id": "firin_kapisi_gec",
+      "description": "Saat üçe doğru fırının yan kapısı, içeriden turuncu ışık sızıyor; Berk kapının önünde elini kaldırmış.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Dark street at about three in the morning, small bakery side door slightly open with orange oven glow and flour dust floating in the light, a tall thin young man in a rumpled white shirt standing before it about to knock, quiet radio sound implied, warm orange against deep blue night, melancholic hopeful, cinematic digital painting"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "gec_taksi" },
+    { "beat": 1, "shot": "yabanci_kalabalik" },
+    { "beat": 3, "shot": "tuvalet_telefon" },
+    { "beat": 7, "shot": "melis_sarilma" },
+    { "beat": 9, "shot": "firin_kapisi_gec" }
+  ]
+}

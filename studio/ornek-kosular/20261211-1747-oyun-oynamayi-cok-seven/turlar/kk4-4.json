@@ -1,0 +1,77 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "karakis_duyurusu",
+      "severity": "ciddi",
+      "problem": "Fırına inen yollarda (Yol 1) 'sitem' cevabının altında Onur 'Haklısın abi. Sabah söylediğimde de böyle bakmıştın' diyor. Bu yollarda Onur sabah hiçbir şey söylememiş; sırrı gün ışırken değil, hiç anlatılmadı. Aynı düğümün gün ışırken anlatılan kolu ise 'Sabah sana söylemiştim ya' diyor, yani tepki satırı yola göre değişmiyor. Ayrıca seçim satırının altı oyuncunun söylediği şeyin kendisi değil, açıklaması ('Oyuncu kırıldığını belli eder...'). Cevap gelmeyince ekran sessiz kalıyor diye yazılmış ama oyuncu bir cevap yazmıştı.",
+      "fix": "'Sabah söylediğimde de böyle bakmıştın' satırını yola bağla: Onur gün ışırken anlattıysa bu cümle kalsın, anlatmadıysa 'Haklısın abi. Sana ilk ben söylemeliydim.' olsun. 'Cevap gelmeyince ekran sessiz kalır' cümlesini 'Cevabın gidiyor; ekran bir süre sessiz kalıyor' gibi cevabın gittiğini kabul eden bir cümleyle değiştir."
+    },
+    {
+      "node": "son_karar",
+      "severity": "ciddi",
+      "problem": "'Aşağıda Feride'nin hamuru dinleniyor. Gece üçe kadar acele eden yok.' satırı fırına hiç inmemiş yolda da çıkıyor (Yol 2). O yolda oyuncu Feride'nin gece üçteki vardiya planını duymadı; elinde yalnızca dünkü 'Bu gece üçte yan kapı açık' notu var ve final sabahı notsuz simit geldi.",
+      "fix": "Satırı firina_indi bayrağına bağla. Bayrak yoksa şunu yaz: 'Aşağıda fırının ışığı yanıyor; kapı koluna asılı notsuz simit hâlâ aklında.'"
+    },
+    {
+      "node": "son_karar",
+      "severity": "ciddi",
+      "problem": "Oyuncunun sözü yerine yedek metin basılmış: 'Mesajın altında öğlen yazdığın cümle duruyor: bir şey.' Oyuncu öğlen bir cümle yazdı ya da yarım bir şey gönderdi. Okuyan, cümlenin kendisinin 'bir şey' olduğunu sanıyor. Üstelik oyuncunun yazdığı şey (kutlama, sitem, saat sorusu ya da geçiştirme) yola göre çok farklı.",
+      "fix": "Yedek metni yola göre anlamlı yap, örneğin 'yarım bıraktığın bir cümle duruyor'. Ya da yedek metni boş bırakıp cümleyi 'Onur'a öğlen yazdığın cevap hâlâ ekranda duruyor; Onur bunu bir kez bile sormadı' diye kur. Oyuncunun sözü gerçekten geliyorsa tırnak içinde, kendi cümlesi olarak yerleştir."
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "ciddi",
+      "problem": "'Fırının yan kapısı' keşfi 'İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek' diyor ve 'Feride: Gelirsen yan kapı açık. Gelmezsen de anlarım.' alıntısını veriyor. Fırına inmemiş oyuncu bu cümleyi ve vardiya teklifini hiç duymadı. Ayrıca bu yolda yan kapı odadan görünmüyor. Aynı düğümde 'Beyaz gömlek' keşfi gömleğin 'sandalyenin arkasında' durduğunu söylüyor, ama bu yalnızca Yol 1'de olmuş. Yol 2 ve 3'te gömlek arabada ya da merdivende elden ele geçti, sandalyeye asılmadı.",
+      "fix": "Fırın keşfini iki dala ayır. Fırına inmişse mevcut metin kalsın. İnmemişse: 'Aşağıda fırının ışığı yanıyor. Kapı koluna asılı notsuz simit poşeti hâlâ orada; ne istediğini hiç öğrenmedin.' Gömleği 'elinde/kolunun üstünde' diye yaz ya da 'masanın kenarında duruyor' gibi her yola uyan bir yer ver."
+    },
+    {
+      "node": "son_tur",
+      "severity": "ciddi",
+      "problem": "Zaman sırası bozuk: 'Sabaha karşı telefonu çeviriyorsun' diye başlıyor, hemen ardından 'Saat üçte merdiveni iniyorsun' geliyor. Sabaha karşı saat üçten sonradır; Berk fotoğrafı gördükten sonra geriye saat üçe dönmüş oluyor. Fotoğraf 22.40'tan sonra gelen bir sahne olduğu için üç öncesine de konabilir.",
+      "fix": "Fotoğraf sahnesini 'Gece yarısından sonra telefonu çeviriyorsun' diye öne çek, ardından 'Saat üçte merdiveni iniyorsun' gelsin. Ya da sırayı çevir: önce saat üçte yan kapı, sonra sabaha karşı fotoğraf."
+    },
+    {
+      "node": "onurun_ricasi",
+      "severity": "hafif",
+      "problem": "'Sabah simit poşetinden çıkan notu yeniden açıyorsun... Notu üçüncü kez okuyorsun' diyor ama oyuncu bu notu daha önce hiç görmedi ve sabah poşeti hiçbir sahnede açılmadı. Feride'nin ilk kez bu düğümde tanıtıldığı hâlde 'yeniden' ve 'üçüncü kez' deniyor.",
+      "fix": "gece_mesajlari ya da hazirlik_maci'ye notun sabah bulunduğunu bir cümleyle ekle. Ya da bu düğümde 'Sabah simit poşetinden çıkan notu cebinden çıkarıyorsun; gün boyunca kaç kez açtığını sayamıyorsun' diye giriş yap, 'yeniden' ve 'üçüncü kez' ifadelerini kaldır."
+    },
+    {
+      "node": "sabah_besi",
+      "severity": "hafif",
+      "problem": "'Masada telefon hâlâ ters duruyor' deniyor ve seçimin altında telefon 'çeviriyorsun, Melis: Yarın dokuzda...' diye yeniden açılıyor. Oyuncu gece_mesajlari'nda telefonu zaten çevirip bu mesajı okumuştu (Yol 1 ve Yol 3). Aynı sahne ikinci kez yeni gibi oynanıyor.",
+      "fix": "Telefonun durumunu gece_mesajlari'nda telefona bakıp bakmadığına göre ver: bakmışsa 'telefon ekranı yukarı bakıyor, Melis'in mesajı hâlâ en üstte'; bakmamışsa mevcut metin. Seçim altında 'çeviriyorsun' yerine 'Melis'in mesajına yeniden bakıyorsun; sesli mesaja hâlâ dokunamıyorsun' de."
+    },
+    {
+      "node": "dort_mac",
+      "severity": "hafif",
+      "problem": "'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oyuncu Onur'un son cümlesini okudu ve cevap verdi ('Haklısın abi' ya da 'Tamam abi. Akşam görüşürüz'). Ayrıca 'Bir maç, sonra ararım' kimi arayacağını belirtmiyor; bu yolda oyuncu Melis'i aramayı hiç düşünmedi.",
+      "fix": "'Onur'un son cümlesi özelde cevapsız duruyor' yap ya da karakis_duyurusu cevabına göre iki değişken yaz. 'Bir maç, sonra Melis'i ararım' diye ekle."
+    },
+    {
+      "node": "araba",
+      "severity": "hafif",
+      "problem": "Üç pürüz var. (1) 18.00 sularında 'gün ışığında', 'ışık gözünü yakıyor' deniyor, ama 19.30'da yedi_bucuk 'dışarısı kararmış, sokak lambaları yanıyor' diyor; bir buçuk saatte gün ışığından karanlığa geçiş açıklanmıyor. (2) 'Ablasının yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun' cümlesi ikinci tekil kişiden üçüncü kişiye kayıyor. (3) Melis 'Mesajımı dinlemedin, değil mi?' diyor, sonra 'saatine bakıyor'; kendi kurduğu 15 dakikayı bekletmiyor.",
+      "fix": "'Gün ışığı' yerine 'ışık' ya da 'akşamın son ışığı' de. Cümleyi 'Yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun' diye düzelt. Melis'in saat bakışından önce arabada bir süre geçtiğini göster."
+    },
+    {
+      "node": "bati_suru",
+      "severity": "hafif",
+      "problem": "'Merdivene hiç çıkmıyorsun' yazıyor ama fırın aşağıda, odanın altında; Berk'in gitmesi gereken yön aşağı.",
+      "fix": "'Merdivene hiç inmiyorsun; yalnızca komut veriyorsun' olarak değiştir."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "hafif",
+      "problem": "'Kulaklık boynunda değil, çantanın dibinde' deniyor, ama bu sonda Berk'in çantası yok. son_karar'daki tepki 'Gömleği kolunun üstüne alıyorsun' diyor, kulaklıktan söz etmiyor; çanta yalnızca aralık_kapi yolunda var.",
+      "fix": "'Kulaklık boynunda değil, odada, masanın üstünde kalmış' yaz ya da son_karar'ın tepkisinde kulaklığı çantaya koyduğunu ekle."
+    },
+    {
+      "node": "sesli_mesaj",
+      "severity": "hafif",
+      "problem": "Mesaj dinlendikten sonra yedi_bucuk 'Saat yedi buçuk' diye açılıyor; yaklaşık bir saatlik (18.30'dan 19.30'a) boşluk açıklanmadan atlanıyor. Aynı sıçrama kapidaki_gomlek ve merdiven_basi sonlarında da var; 'Dört dakika bitiyor. Oda eskisinden biraz daha açık' sonrasında doğrudan perde sahnesine geçiliyor.",
+      "fix": "yedi_bucuk'a giriş cümlesi ekle: 'Mesaj bittikten sonra bir saat nasıl geçti, bilmiyorsun. Saat yedi buçuk.' ya da seçimin altındaki son cümleye zamanın geçtiğini belirt."
+    }
+  ]
+}

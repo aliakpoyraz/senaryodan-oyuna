@@ -1,0 +1,43 @@
+{
+  "node": "son_tur_kayip",
+  "shots": [
+    {
+      "id": "final_basliyor",
+      "description": "Berk arkadan, kulaklığı takmış, iki monitörün soğuk mavi ışığında; ekranlarda Tuz Kalesi'nin beyaz zemini ve dağılan simgeler.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder view from behind a tall thin 26-year-old man with messy ear-length dark brown hair and an ash-grey zip-up hoodie, black headphones on his ears with a white cable, hunched at a desk in a dark cramped bedroom, two monitors glowing cold blue showing a cracked white salt-flat fortress under an orange-purple sunset with scattered team icons, dusty air, empty energy drink cans, thick dark green velvet curtains closed, teal and violet shadows, tense mood, cinematic digital painting, no text"
+    },
+    {
+      "id": "dagilan_kale",
+      "description": "Monitör ekranı: Tuz Kalesi'nin batı surunda herkes ayrı yöne koşuyor, kırmızı yenilgi yazısı, neon yeşil arayüz.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a glowing computer monitor showing a ruined stone fortress on a cracked white salt flat at sunset, tiny player icons running in opposite directions leaving a gap in the west wall, neon green interface elements, red defeat banner without readable text, reflections on dusty desk surface, cold blue room light, cinematic, shallow depth of field"
+    },
+    {
+      "id": "bos_oda_kulaklik",
+      "description": "Berk'in sırtı, kulaklığını kendi eliyle masaya bırakıyor; oda sessiz, monitörler sönük mavi.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Tall thin young man seen from behind in an ash-grey hoodie, slumped shoulders, placing black headphones with a white cable down on a cluttered desk with his own hand, dim room, two monitors showing a red defeat screen, dust floating in cold blue light, melancholic quiet mood, cinematic digital painting"
+    },
+    {
+      "id": "acik_perde_firin_isigi",
+      "description": "Açık perdenin ardında cama kadar çıkan fırının turuncu ışığı; Berk pencereye bakıyor, perde kapatılmıyor.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark small bedroom, thick dark green velvet curtains pulled open for the first time, warm orange glow from a bakery below reaching up the window glass, a tall thin man in an ash-grey hoodie standing small in silhouette facing the window, cold blue monitor light behind him mixing with warm amber, quiet hopeful melancholy, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "final_basliyor" },
+    { "beat": 2, "shot": "dagilan_kale" },
+    { "beat": 7, "shot": "bos_oda_kulaklik" },
+    { "beat": 8, "shot": "acik_perde_firin_isigi" }
+  ]
+}

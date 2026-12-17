@@ -1,0 +1,30 @@
+{
+  "idea": "Oyun oynamayı çok seven, oyun bağımlısı biriyle alakalı bir oyun",
+  "length": "tam",
+  "kacinilacak": {
+    "adlar": [
+      "Deniz",
+      "Ural",
+      "Kemal",
+      "Sefer",
+      "Taşkın",
+      "Nermin",
+      "Aksoy",
+      "Emre",
+      "Kaan",
+      "Nuri",
+      "Yusuf",
+      "Aydın",
+      "Kerem",
+      "Selim",
+      "Ayla",
+      "Sezer",
+      "Halil"
+    ],
+    "temalar": [
+      "Sevdiğimiz birinin suçunu öğrendiğimizde ona duyduğumuz sadakat, o suçun bedelini canıyla ödeyenlere borçlu olduğumuz gerçeğin önüne geçebilir mi?",
+      "Söylenmemiş bir gerçek bizi gerçekten korur mu, yoksa sevdiklerimizle aramıza sessizce bir duvar mı örer?",
+      "Sevdiğimizi korumak için sustuğumuz gerçek, ne zaman bir başkasından çalınmış bir hakka dönüşür?"
+    ]
+  }
+}

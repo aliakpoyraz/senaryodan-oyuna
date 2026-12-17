@@ -1,0 +1,43 @@
+{
+  "node": "sabah_besi",
+  "shots": [
+    {
+      "id": "esikte",
+      "description": "Berk'in odasının kapısından geniş bakış: karanlık oda, iki monitörün soğuk mavisi, masada kutular, kapıda duran yorgun silüet.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot from the doorway into a dark cramped bedroom at five in the morning, heavy dark green velvet curtains drawn, two monitors glowing cold blue on a dusty desk covered with stacked energy drink cans and tangled cables, a tall thin young man in an ash-grey zip-up hoodie and baggy black sweatpants seen from behind standing at the threshold, slightly hunched shoulders, black headphones with white cable around his neck, faint warm orange bakery light leaking from the hallway, teal and violet shadows, melancholic mood, cinematic digital painting, no text"
+    },
+    {
+      "id": "unlu_el",
+      "description": "Fareyi tutan unlu el: avuçtan kalan beyaz iz, klavye tuşlarında un.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Extreme close-up of a thin man's hand resting on a computer mouse, white flour smeared across the palm and fingers and dusted over the black keyboard keys, grey hoodie cuff with worn thin edge, cold blue monitor glow with a hint of warm orange, shallow depth of field, tired intimate mood, detailed digital painting, no text"
+    },
+    {
+      "id": "iki_konusma",
+      "description": "Ekran: altı gündür cevapsız Melis konuşması ve üstünde kırmızı sayı yanan Onur konuşması.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view of a monitor in a dark room showing two chat windows side by side, one old unanswered conversation, the other with a glowing red notification badge and a small blinking typing indicator that fades, flour dust on the screen edge and keyboard in foreground, cold blue light, faint reflection of a tired face, blurred unreadable placeholder text, moody cinematic digital painting, no legible text"
+    },
+    {
+      "id": "sirtindan_berk",
+      "description": "Berk'i yandan ve arkadan gösteren orta plan; ekran ışığında omuzları çökmüş, soğukluk hissi.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind and slightly to the side of a tall thin young man with messy ear-length dark brown hair sitting hunched in front of two glowing monitors, ash-grey hoodie, black headphones with white cable around his neck, flour on his sleeves, dark room with closed velvet curtains, thin grey dawn line at the curtain edge, cold blue light with violet shadows, quiet distance and unspoken hurt, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "esikte" },
+    { "beat": 1, "shot": "unlu_el" },
+    { "beat": 2, "shot": "iki_konusma" },
+    { "beat": 6, "shot": "sirtindan_berk" }
+  ]
+}

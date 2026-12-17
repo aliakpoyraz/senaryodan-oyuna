@@ -1,0 +1,15 @@
+{
+  "verdict": "accept",
+  "rejectReason": "",
+  "idea": "17 yaşındaki Emre, en mahrem düşüncelerini yazdığı günlüğünü kaybeder. Günlük, yaz tatilinin son haftasında, kıyıdaki küçük bir kasabada bir yerde kalmıştır. İçinde en yakın arkadaşıyla yaşadığı kırgınlık, gizli bir sır ve ailesine söyleyemediği bir karar yazılıdır. Günlüğü bir başkası bulmadan geri almak zorundadır. Ama aradıkça kasabadaki insanlarla yüzleşmesi gerekir ve bu yüzleşmeler onun kendi hakkındaki düşüncelerini değiştirmeye başlar.",
+  "genre": "Gençlik draması",
+  "tone": "Duygusal ve içten, hafif gerilimli",
+  "additions": [
+    "Ana karakterin adı Emre olarak eklendi.",
+    "Mekân olarak yaz tatilinin son haftasında kıyıdaki küçük bir kasaba eklendi.",
+    "Günlüğün içeriği olarak arkadaşlık kırgınlığı, gizli bir sır ve ailenin bilmediği bir karar eklendi.",
+    "Çatışma tohumu olarak günlüğü bir başkası bulmadan geri alma zorunluluğu eklendi.",
+    "Tür kullanıcı belirtmediği için Gençlik draması seçildi.",
+    "Ton kullanıcı belirtmediği için Duygusal ve içten, hafif gerilimli seçildi."
+  ]
+}

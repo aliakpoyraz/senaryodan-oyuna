@@ -1,0 +1,83 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "alti_asagidayim",
+      "severity": "ciddi",
+      "problem": "Yol 1 ve Yol 2'de 'Bunu sana ilk söyleyen oydu' deniyor. Oysa karakis_duyurusu bu yollarda 'Haberi ilk kez herkesle birlikte, bir kartın altında öğreniyorsun' diyor. Berk'e ilk söyleyen Onur değil, Karakış'ın duyurusu.",
+      "fix": "Cümleyi yola göre değiştir. Şafakta itiraf edildiyse 'Bunu sana ilk söyleyen oydu' kalsın. Diğer yollarda 'Kadroda yalnızca onun adı olduğunu sana yazan da oydu' de."
+    },
+    {
+      "node": "karakis_duyurusu",
+      "severity": "ciddi",
+      "problem": "Yol 3'te Berk şafakta Onur'dan teklifi dinledi. Buna rağmen Onur duyuruda 'kadroda sadece bana yer var, sana böyle öğrenmeni istemezdim' yazıyor. Sitem seçeneği de Berk'in 'bunu neden benden sakladın' demesini varsayıyor. Onur'un cevabı 'seni getirdin diye söyleyemedim' de çelişiyor, çünkü söylemişti. Yalnızca anlatıcı cümlesi ('Şafakta bunu kendi ağzından duymuştun') uyarlanmış.",
+      "fix": "Şafak itirafı yaşandıysa Onur'un satırlarını `when` ile değiştir: 'abi duyuru böyle çıkacak bilmiyordum, yemin ederim. herkes görecek şimdi. özür abi.' Sitem cevabı da saklamaya değil, duyurunun herkesin önünde patlamasına ve önceden haber verilmemesine yönelsin. Onur'un yanıtında 'söyleyemedim' yerine 'herkesin önünde böyle çıksın istemedim, korktum abi' gibi bir cümle kullan."
+    },
+    {
+      "node": "kanalda_kal",
+      "severity": "ciddi",
+      "problem": "Yol 3'te oyuncu alti_asagidayim'da donup kaldı. Tepki metninde Onur 'Peki, ısınmaya geçelim o zaman' diyerek soruyu kapattı. kanalda_kal ise 'Onur'un sorusu kulaklıkta asılı kalıyor' diye açılıyor ve Berk 'Kızgın değilim' diyor. Bu, seçimin tepkisiyle sonraki sahnenin tutmaması.",
+      "fix": "kanalda_kal'in açılışını `when` ile ikiye ayır. Donup kalan yol için: 'Onur'un 'peki' demesi kulaklıkta asılı kalıyor. Isınma başlarken sonunda dilin çözülüyor, geç ve kısık sesle konuşuyorsun.' Ya da donup_kal tepkisinden 'Peki, ısınmaya geçelim' cümlesini çıkar."
+    },
+    {
+      "node": "son_tur_kayip",
+      "severity": "ciddi",
+      "problem": "'Sabah ağzından duyduğun teklif' yalnızca batı suru/şafak yolunda doğru. Fırına inen yollarda Berk teklifi öğlen kartın altında öğrendi, Onur'dan değil. Düğüm iki yoldan da erişilebiliyor.",
+      "fix": "Cümleyi nötrleştir: 'Onur'un teklifi aklına geliyor; bu maç ona bir şey kazandırmadı.' Ya da yola göre `when` koy."
+    },
+    {
+      "node": "yuzuk_tepsisi_gec",
+      "severity": "ciddi",
+      "problem": "'Şafakta sırrını ilk sana anlatmıştı' cümlesi fırın yollarında yanlış. O yollarda Berk şafakta fırındaydı ya da uyuyordu ve teklifi öğlen duyuru kartından öğrendi.",
+      "fix": "Nötr yaz: 'Onur şimdi kanalda, o izleyicilerin önünde, sensiz. Öğrendiğin şeyi ona ne söylediğin ya da söyleyemediğin şimdi ağır geliyor.' İstersen şafak yoluna `when` ile 'Şafakta' ibaresini ekle."
+    },
+    {
+      "node": "onurun_ricasi",
+      "severity": "hafif",
+      "problem": "Oyuncu 'Simit poşetinden çıkan not' keşfini yapmadıysa (Yol 1), metin yine de 'Simit poşetindeki kâğıdı açtın ya da açmadın' ve 'yan kapı açık, orada seni bekleyen bir iş var' diyor. Oyuncu bir not olduğunu hiç duymadı. Ayrıca firina_in tepkisinde Berk Onur'a 'Çakıl' diye sesleniyor. Bu rumuz ancak karakis_duyurusu'nda açıklanıyor.",
+      "fix": "Notun içeriğini `when` ile (keşfedildiyse) göster. Keşfedilmediyse 'Sabah poşetten çıkan buruşuk kâğıt aklına geliyor; yan kapının açık olduğunu söylüyor' gibi kısa bir hatırlatma yaz. Berk'in tepkisinde 'Çakıl' yerine 'Onur' kullan, ya da hazirlik_maci'da rumuzu bir kez tanıt."
+    },
+    {
+      "node": "firin_yan_kapi",
+      "severity": "hafif",
+      "problem": "Önceki düğümün tepkisinde Berk kulaklığı zaten boynundan çıkarmıştı. Bu düğüm 'Kulaklığı masaya bırakıyorsun. Kablo bir an boynunda asılı kalıyor' diye açılıyor, yani aynı hareketi ikinci kez yapıyor.",
+      "fix": "Açılışı 'Kulaklığı kapının yanındaki rafa/masaya bırakmış olduğunu fark ediyorsun' diye değiştir ya da cümleyi çıkarıp doğrudan koridora geç."
+    },
+    {
+      "node": "final_sabahi",
+      "severity": "hafif",
+      "problem": "Yol 1 ve 2'de Berk sabah beşte Melis'e günler sonra ilk kez yazdı ('dokuzda diye bir şey var, değil mi'). Melis'in altıdaki mesajı bunu hiç anmıyor ve ilk kez yazıyormuş gibi davranıyor. Yol 3'te ise 'Kapı kolundaki notsuz simit poşeti, masanın kenarında soğuyor' deniyor. Berk poşeti içeri almıştı, yani cümle hem kapıda hem masada diyor.",
+      "fix": "Melis'in mesajına `when` ile kısa bir karşılık ekle: 'Yazdığını gördüm, sağ ol. Altıda aşağıdayım...' Yol 3'te 'Kapı kolundaki' ibaresini çıkar: 'Notsuz simit poşeti masanın kenarında soğuyor.'"
+    },
+    {
+      "node": "notsuz_simit",
+      "severity": "hafif",
+      "problem": "Düğüm, oyuncu 'Poşeti içeri al' seçmeden önce Berk'in poşetin içine bakmasını, simidi görmesini ve kâğıdı parmağıyla yoklamasını anlatıyor. Poşet hâlâ kapı kolundaymış gibi başlıyor, sonra elde gibi devam ediyor.",
+      "fix": "Metni poşet kapı kolunda dururken bitir ('Poşet yine asılı, hâlâ ılık'). İçine bakma ve yoklama kısmını seçimin tepkisine taşı."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "hafif",
+      "problem": "Üç sorun var. (1) Yol 2'de oyuncu komuta devam etti, ama düğüm 'Kapıya yeltendiğinde kablo takılıyor' diye başlıyor. (2) 'Dört dakikalık mesaj hâlâ dinlenmedi' cümlesi Yol 2'de sesli mesajın hiç tanıtılmadığı bir yerde geçiyor, çünkü oyuncu telefon keşfini yapmadı. (3) Yol 1 ve 2'de sabahki simit poşeti akşam yediye kadar kapı kolunda asılı. Yol 3 bunu 'sabahki poşet zaten içeride' diye çözüyor.",
+      "fix": "(1) Açılışı seçime göre ayır: komuta_devam geldiyse 'Melis'in sesi kapının ardından geliyor' diye başlat. (2) Sesli mesajı sabah_besi ya da kapidaki_gomlek'te bir cümleyle tanıt: 'Altı gündür dinlenmemiş dört dakikalık sesli mesaj'. (3) Poşeti sabah_besi'de içeri aldır ya da bu düğümde poşetten hiç söz etme."
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "hafif",
+      "problem": "'Fırının yan kapısı' keşif metni 'İlk vardiya gece üçte. Feride: Gelirsen yan kapı açık...' diyor. Fırına inmeyen oyuncu (Yol 3) bu teklifi hiç duymadı. Ayrıca 'Perdenin aralığından aşağıdaki yan kapı seçiliyor' cümlesi, Yol 1 ve 2'de perde 'Kadife perde' seçeneğiyle açılmadan önce geçiyor.",
+      "fix": "Fırın keşfine `when firina_indi` koy. Fırına inmeyenlere yalnızca 'Aşağıda yan kapının ışığı yanıyor; sabah poşetin içindeki nottan başka bir şey bilmiyorsun' göster. 'Perdenin aralığından' yerine 'Perdenin kenarından sızan turuncu ışıkla'yı yaz."
+    },
+    {
+      "node": "aralik_kapi",
+      "severity": "hafif",
+      "problem": "Son paragraf aile evinde, ranzanın kenarında geçiyor. 'Sabah kapı kolunda Feride'nin notu duruyor' cümlesi mekân değişimini söylemeden Berk'in apartmanına atlıyor.",
+      "fix": "'Sabah evine döndüğünde kapı kolunda Feride'nin notu duruyor' diye yaz."
+    },
+    {
+      "node": "son_tur_kayip",
+      "severity": "hafif",
+      "problem": "'Kadife perde açık... Perdeyi kapatmıyorsun' cümlesi yedi_bucuk'taki keşfin isteğe bağlı olmasına rağmen perdenin açıldığını varsayıyor. Perdeyi açmayan oyuncu için bu cümle yanlış.",
+      "fix": "Cümleyi `when` ile perdeyi açtıysa göster. Açmadıysa 'Perdeyi bu gece ilk kez kendi elinle çekiyorsun' ile değiştir."
+    }
+  ]
+}

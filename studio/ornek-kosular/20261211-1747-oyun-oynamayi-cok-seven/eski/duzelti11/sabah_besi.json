@@ -1,0 +1,31 @@
+{
+  "node": "sabah_besi",
+  "title": "Sabah Beş",
+  "beats": [
+    { "type": "narration", "text": "Odanın kapısını açtığında kadife perdelerin ardı hâlâ karanlık. Saat beş. Eşofmanında, kapüşonunda, saçında un kokusu var; ellerin hâlâ sıcak." },
+    { "type": "narration", "text": "Kanal boş. Onur'un adı listede gri. Monitörün köşesinde bir mesaj yanıp sönüyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi neredesin, tek başıma çalıştım.", "emotion": "kırgın" },
+    { "type": "narration", "text": "Altında üç nokta belirip kayboluyor. Bir şey yazacaktı, yazmadı. Aranıza ilk kez bir soğukluk girmiş; bunu ekrandan bile okuyabiliyorsun." },
+    { "type": "narration", "text": "Masada telefon hâlâ ters duruyor. Un bulaşmış parmaklarını pantolona siliyorsun ama koku gitmiyor." },
+    { "type": "narration", "text": "Aşağıda, tavanın altında, fırının motoru kesintisiz vınlıyor.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ],
+  "prompt": "Ellerinde un; ekranda Onur'un mesajı.",
+  "options": [
+    {
+      "id": "firinda_oldugunu_yaz",
+      "text": "Onur'a fırında olduğunu açıkça yaz, özür dile",
+      "outcome": [
+        { "type": "narration", "text": "'Fırındaydım abi, aşağıdaki fırında. Sana haber vermeliydim. Özür dilerim.' Silmeden gönderiyorsun." },
+        { "type": "line", "speaker": "onur", "text": "Fırın mı? Abi sen mi? Neyse... tamam. Akşam seni bekliyorum.", "emotion": "şaşkın" }
+      ],
+      "remember": "Onur, nerede olduğunu senden öğrendi."
+    },
+    {
+      "id": "melise_don",
+      "text": "Onur'u beklet; telefonu çevir, ablanın mesajını aç",
+      "outcome": [
+        { "type": "narration", "text": "Onur'un mesajı ekranda cevapsız kalıyor. Telefonu çeviriyorsun. Melis: 'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Altındaki sesli mesaja hâlâ dokunamıyorsun." }
+      ]
+    }
+  ]
+}

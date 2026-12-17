@@ -1,0 +1,3 @@
+- [son_karar] ENDING_STUCK: 1000 rastgele oynanıştan 41'i bu düğümde takıldı ve hiçbir ana sona ulaşamadı. Ya seçilebilir seçenek kalmıyor ya da her seçenek bir ara sona düşüp buraya geri dönüyor (ör. bütün ana sonların koşulu aynı anda tutmuyor). Her durumda en az bir seçeneğin bir ana sona açık kalmasını sağla: bir seçeneğin koşulsuz bir ana son dalı olsun ya da ara sonların koşullarını birbirini kapatmayacak biçimde kur.
+- son dağılımı (1000 rastgele oynanış; her ana son %10-%60 arasında olmalı): son_tur %33.9, yuzuk_tepsisi %28.8, aralik_kapi %33.2
+- uyarı FLAG_NEVER_READ: Bayrak ekiliyor ama hiçbir yerde kullanılmıyor: onurun_teklifini_ogrendi

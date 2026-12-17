@@ -1,0 +1,9 @@
+{
+  "node": "kanalda_kal",
+  "music": { "mood": "Takımın ritmi oturur, ama kapıdaki ayak seslerinin gölgesi müziğin altında büyür.", "kind": "tense", "intensity": 3 },
+  "sfx": [
+    { "id": "telefon_titreme", "description": "Ters duran telefon masada iki kez titrer", "kind": "phone", "atBeat": 6 },
+    { "id": "merdiven_adimlari", "description": "Merdivenden yavaş, tereddütlü ayak sesleri", "kind": "footsteps", "atBeat": 7 },
+    { "id": "kapi_calma", "description": "Kapı bir kez çalınır", "kind": "door", "atBeat": 7 }
+  ]
+}

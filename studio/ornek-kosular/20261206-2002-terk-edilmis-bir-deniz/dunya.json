@@ -1,0 +1,192 @@
+{
+  "characters": [
+    {
+      "id": "deniz",
+      "name": "Deniz Ural",
+      "role": "Oyuncu karakteri; fener bekçisinin kızı",
+      "description": "Yıllar önce burundan kaçıp şehirde dizgici olarak çalışmaya başlamış genç bir kadın. Babasının kaybolmasından altı hafta sonra, kapatılan fenerdeki eşyalarını toplamak için Kuzgun Burnu'na dönmüş; fırtına yolu kesince fenere kapanıp kalmıştır. Telsiz odasında babasının o geceye ait kasetini bulunca geri dönüşü olmayan bir soruşturmaya sürüklenir.",
+      "goal": "Fırtına dinmeden babasının o gece neden kaybolduğunu ve fenerin ışığını kimin söndürdüğünü öğrenmek.",
+      "secret": "Babasıyla son konuşmasında ona burunda çürümeyi seçtiği için 'zavallı bir bekçi' demiş ve telefonu yüzüne kapatmıştır. Kaybolma gecesinden önce babası onu üç kez aramış, Deniz hiçbirini açmamıştır; babasının o gece kimden yardım istemeye çalıştığını bilmemesi içini kemirir.",
+      "appearance": "Yirmi altı yaşında, ince ve uzun boylu bir kadın. Omuz hizasındaki düz siyah saçlarını ensesinde gevşek bir topuzla bağlar. Sol kaşının hemen üstünde küçük, beyaz, yarım ay biçiminde eski bir yara izi ve burnunun üstünde soluk çiller vardır. Kalçasına inen, kapüşonlu koyu yeşil bir parka, altında kalın örgülü gri bir boğazlı kazak, koyu lacivert kot pantolon ve bağcıkları kırmızı, aşınmış kahverengi deri botlar giyer.",
+      "speechStyle": "Kısa, keskin cümlelerle konuşur; korktuğunda alaycılığa sığınır. Babasından söz ederken cümlelerini yarıda keser, sözcükleri yutar. Şehirden kalma kuru bir mizahı vardır.",
+      "voice": {
+        "profile": "kadin_genc_bogukca",
+        "description": "Genç bir kadının hafif boğuk, alçak ve gergin, yorgunlukla incelmiş sesi."
+      },
+      "isPlayer": true
+    },
+    {
+      "id": "kemal",
+      "name": "Kemal Ural",
+      "role": "Kayıp fener bekçisi; Deniz'in babası",
+      "description": "Otuz yıl boyunca Kuzgun Burnu fenerini tek başına yakmış, sessiz ve inatçı bir adam. Herkes onun fırtınalı bir gecede kayalıklardan denize düşüp boğulduğuna inanıyor. Aslında yaralı hâlde, sis düdüğü binasının altındaki eski sarnıçta saklanıyor ve fenere yalnızca geceleri, iz bırakarak giriyor.",
+      "goal": "Kızını Sefer'den korumak ve kaseti burundan, kendisi görünmeden, sağ salim dışarı çıkarmak.",
+      "secret": "Işığı o gece bizzat kendisi söndürdü. Başçavuş Sefer, kaçak mal yüklü bir teknenin koya karanlıkta yanaşabilmesi için onu borç senetleri ve Deniz'in adıyla tehdit etmişti. Karanlıkta eve dönen balıkçı teknesi Yıldız kayalıklara bindi ve üç kişi boğuldu. Kemal imdat çağrısını telsizden geçerken her şeyi kasete de kaydetti; ardından Sefer'le boğuştu ve ölü sanılmayı kendine verilmiş bir ceza gibi kabullendi.",
+      "appearance": "Elli sekiz yaşında, uzun boylu, kemikli ve omuzları çökük bir adam. Kısa kesilmiş kırçıl saçları ve dağınık uzamış gri sakalı vardır. Sol kaşını ikiye bölen, şakağına uzanan kalın, eski bir yara izi taşır. Dirsekleri yamalı lacivert yün bir balıkçı kazağı, üstünde yırtık sağ cebi tellerle tutturulmuş, solmuş sarı muşamba bir yağmurluk giyer; sol eli kirli beyaz bir bezle sarılıdır.",
+      "speechStyle": "Az ve yavaş konuşur; cümlelerini denizcilik terimleri ve hava durumu benzetmeleriyle kurar. Suçluluk duyduğu konularda soruya soruyla karşılık verir. Kızına hâlâ 'yavrum' der.",
+      "voice": {
+        "profile": "erkek_yasli_kisik",
+        "description": "Yaşlıca bir adamın tuzla aşınmış, kısık ve hırıltılı, alçaktan gelen sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "sefer",
+      "name": "Başçavuş Sefer Taşkın",
+      "role": "Burnun bağlı olduğu kasabanın jandarma karakol komutanı",
+      "description": "Kasabada herkesin hem saydığı hem çekindiği, Kemal'in eski arkadaşı. Fırtınanın ortasında 'Deniz'i yalnız bırakmamak için' fenere gelir ve yol açılana kadar onunla kalmakta ısrar eder. Babacan tavırlarının altında huzursuz bir aceleyle her odayı kolaçan eder.",
+      "goal": "Kemal'in o geceye ait kaydını ve seyir defterinin eksik sayfasını bulup yok etmek; Kemal sağsa onu sessizce ortadan kaldırmak.",
+      "secret": "Kıyıdaki kaçakçılığı yıllardır o yönetiyor. O gece ışığın söndürülmesini o istedi, Yıldız battıktan sonra sahil istasyonundaki telsiz kaydının silinmesini emretti ve Kemal'i kayalıkların kenarında boğuşurken denize iten de oydu. Kemal'in cesedinin hiç bulunamaması onu altı haftadır uykusuz bırakıyor.",
+      "appearance": "Elli iki yaşında, orta boylu, geniş omuzlu ve göbekli, ağır bir adam. Seyrelmiş siyah saçlarını briyantinle geriye tarar; kalın, uçları aşağı kıvrık siyah bir bıyığı ve iki yanağında çiçek bozuğu izleri vardır. Yakası kürklü haki bir jandarma parkası, altında rütbeli zeytin yeşili üniforma gömleği ve parlatılmış siyah çizmeler giyer. Sağ elinin küçük parmağında kırmızı taşlı kalın bir altın yüzük taşır.",
+      "speechStyle": "Babacan ve sakin konuşur; herkese 'kızım', 'evladım' diye hitap eder. Atasözleri ve teselli sözleriyle soruları savuşturur. Sıkıştığında sesi hiç yükselmez, aksine yavaşlar ve kısa emir cümlelerine döner.",
+      "voice": {
+        "profile": "erkek_orta_yas_kalin",
+        "description": "Orta yaşlı bir adamın kalın, tok ve ağır ağır akan, tütünle pürüzlenmiş sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "nermin",
+      "name": "Nermin Aksoy",
+      "role": "Kasaba limanındaki sahil telsiz istasyonunun gece operatörü",
+      "description": "Fırtınada telefon hatları kopunca Deniz'in dış dünyayla tek bağı, fenerdeki eski telsizin öbür ucundaki bu kadın olur. Kemal'i yıllardır gece vardiyalarındaki telsiz sohbetlerinden tanır. Deniz'le ilk konuşmasında yardımsever ama tuhaf biçimde temkinlidir.",
+      "goal": "Altı haftadır taşıdığı suçluluktan kurtulmak; ama bunu yaparken kocasını ve işini kaybetmemek.",
+      "secret": "Yıldız'ın battığı gece Kemal'in imdat çağrısını duyan kişi oydu. Sefer, kocasının kaçakçılara olan borcunu bildiği için ondan istasyonun kayıt bandını silmesini istedi; Nermin de sildi ve kurtarma ekibini çağırmadı. Silmeden önce o gecenin frekans saatlerini bir kâğıda not edip çekmecesine sakladı.",
+      "appearance": "Otuz sekiz yaşında, orta boylu, tıknaz bir kadın. Kınayla kızıla boyanmış kıvırcık saçlarını tepede sıkı bir topuz yapar. Üst dudağının sol üstünde belirgin, kahverengi bir ben vardır; kalın siyah çerçeveli gözlük takar. Bordo örgü bir hırka, altında beyaz yakalı açık mavi bir gömlek giyer; boynunda sürekli siyah, köpük kulaklıklı bir telsiz kulaklığı asılıdır.",
+      "speechStyle": "Telsiz usulüyle konuşur: 'Anlaşıldı', 'Tamam' der, adları kod gibi tekrarlar. Huzursuzlandığında resmî dile sığınır; içtenleştiğinde hızlanır ve sözcükleri birbirine bağlar.",
+      "voice": {
+        "profile": "kadin_orta_yas_yumusak",
+        "description": "Orta yaşlı bir kadının yumuşak ama telsizden geldiği için hafif cızırtılı, dikkatli ve ölçülü sesi."
+      },
+      "isPlayer": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "fener_kulesi",
+      "name": "Fener Kulesi ve Lamba Odası",
+      "description": "Sarmal demir merdivenle çıkılan, beyaz badanası dökülmüş taş kule. Tepedeki lamba odasında dev Fresnel merceği altı haftadır karanlıktır; mercek düzeneğinin şalteri hâlâ yerinde ve üstüne el yazısıyla 'DOKUNMA' yazılmış bir kâğıt yapıştırılmıştır.",
+      "visual": "Soğuk mavi-gri fırtına ışığı içinde, kalın camlardan süzülen yağmur damlaları; ortada pirinç çerçeveli, tozlu, prizmalı dev mercek. Pas tutmuş demir korkuluklar, nemle kararmış taş duvarlar, zaman zaman uzak şimşeklerin merceğe vurup odayı bir anlığına beyaza boğması.",
+      "ambience": "Camlara çarpan sağanak, kulenin tepesinde uğuldayan rüzgâr, merdivenlerde metalin gerilip inlemesi ve uzaktan dalgaların kayalıklara vuruşunun boğuk gümbürtüsü."
+    },
+    {
+      "id": "telsiz_odasi",
+      "name": "Telsiz Odası",
+      "description": "Kulenin dibindeki dar, penceresiz oda. Eski bir lambalı telsiz, bir kaset çalar-kaydedici, duvara raptiyelenmiş frekans çizelgeleri ve yarısı yırtılmış bir seyir defteri buradadır. Kaset, bir konserve kutusunun içinde, telsiz masasının altındaki gevşek tahtanın altında saklıdır.",
+      "visual": "Tek bir çıplak ampulün sarı, titrek ışığı; telsizin kadranlarından yayılan yeşil ve turuncu parıltı. Sigara yanığı izleriyle dolu ahşap masa, sararmış kâğıtlar, kahverengi kaset bantları, bakır kablolar ve nemden kabarmış yeşil boyalı duvarlar.",
+      "ambience": "Telsizin sürekli cızırtısı, arada bir kesik kesik gelen uzak istasyon sesleri, kaset çaların mekanik tıkırtısı ve kalın duvarların ardından gelen boğuk rüzgâr."
+    },
+    {
+      "id": "bekci_evi",
+      "name": "Bekçi Evi",
+      "description": "Kuleye kapalı bir geçitle bağlanan, Deniz'in çocukluğunun geçtiği iki odalı taş ev. Her şey Kemal'in bıraktığı gibi duruyor; ama sobanın külü taze, mutfaktaki ekmek yeni kemirilmiş ve kapı eşiğinde Deniz'e ait olmayan çamurlu ayak izleri var.",
+      "visual": "Gaz lambasının sıcak turuncu ışığı, köşelerde koyu gölgeler. İsli bir döküm soba, üstü muşambalı tahta masa, duvarda çerçevesi çatlamış bir aile fotoğrafı, rutubetten kabarmış çiçekli duvar kâğıdı ve pencerelerde tuz lekeli tül perdeler.",
+      "ambience": "Pencere çerçevelerinin rüzgârla takırdaması, sobanın içinde odunun çıtırdaması, çatıdan damlayan suyun bir teneke kovaya düşüşü ve tavan arasından gelen belirsiz gıcırtılar."
+    },
+    {
+      "id": "sis_dudugu_evi",
+      "name": "Sis Düdüğü Binası ve Sarnıç",
+      "description": "Kuleden yüz metre ötede, uçurumun kenarında yarı yıkık beton bir bina. İçindeki paslı sis düdüğü makinesi yıllardır çalışmıyor; zemindeki ağır demir kapak, aşağıdaki kuru sarnıca açılıyor. Kemal'in saklandığı yer burası.",
+      "visual": "Kırık pencerelerden giren yağmurlu, soluk gümüşi ışık; pas kahverengisi borular, yosun tutmuş beton, zemine yayılmış su birikintileri. Sarnıcın içinde bir mum ışığı, ıslak battaniyeler, konserve kutuları ve kömürle duvara çizilmiş gün çentikleri.",
+      "ambience": "Kırık camlardan ıslık çalan rüzgâr, boruların içinde yankılanan damlalar, uzaktan sis düdüğünü andıran derin bir uğultu ve sarnıcın taş duvarlarında yankılanan nefes sesleri."
+    },
+    {
+      "id": "kuzgun_kayaliklari",
+      "name": "Kuzgun Kayalıkları",
+      "description": "Burnun ucunda denize uzanan sivri kara kayalar ve küçük bir koy. Yıldız teknesinin enkazı hâlâ kayalara sıkışmış durumda; koyun kumunda ise kaçakçıların bıraktığı paslı bir halat ve numarası kazınmış boş sandıklar var.",
+      "visual": "Koyu antrasit kayalar, beyaz köpüklü dev dalgalar, kurşuni gökyüzü. Kayalara saplanmış, mavi-beyaz boyası soyulmuş ahşap tekne enkazı; pruvasında yarı silinmiş 'YILDIZ' yazısı. Islak kumda turuncu, paslı halat ve kararmış tahta sandıklar.",
+      "ambience": "Kayalara çarpıp patlayan dalgaların gürültüsü, martıların çığlıkları, rüzgârın kulakları dolduran uğultusu ve enkazın tahtalarının dalgayla birlikte gıcırdaması."
+    }
+  ],
+  "variables": [
+    {
+      "id": "baba_guveni",
+      "label": "Babana İnanç",
+      "description": "Deniz'in, babasının suçunu bilse bile onu anlamaya ve affetmeye ne kadar hazır olduğu. Babasının izlerini takip etmek, aile hatıralarına dokunmak ve kasetteki sesini dinlemek artırır; Sefer'in anlattıklarına inanmak ve babasının suçunu öğrendiğinde onu suçlamak azaltır.",
+      "min": 0,
+      "max": 10,
+      "initial": 4,
+      "hidden": false
+    },
+    {
+      "id": "sefer_suphesi",
+      "label": "Sefer'in Şüphesi",
+      "description": "Sefer'in, Deniz'in kaseti bulduğundan ve gerçeğe yaklaştığından ne kadar emin olduğu. Ona yalan söylerken tutarsızlık göstermek, telsiz odasına yalnız girmek ya da soruları çok kurcalamak artırır; onu oyalamak, saf görünmek ve dikkatini başka yöne çekmek azaltır. 7 ve üzerinde Sefer açıkça harekete geçer ve telsiz antenini keser.",
+      "min": 0,
+      "max": 10,
+      "initial": 2,
+      "hidden": true
+    },
+    {
+      "id": "nermin_bagi",
+      "label": "Nermin'le Bağ",
+      "description": "Nermin'in Deniz'e ne kadar güvendiği ve Sefer'e karşı konuşmayı ne kadar göze alabildiği. Ona dürüst davranmak, Yıldız'da boğulanların adlarını söylemek ve onu suçlamadan dinlemek artırır; onu tehdit etmek ya da Sefer'e onun adını vermek azaltır.",
+      "min": 0,
+      "max": 10,
+      "initial": 3,
+      "hidden": true
+    }
+  ],
+  "flags": [
+    {
+      "id": "kaydi_dinledi",
+      "label": "Kaseti dinledi",
+      "description": "Deniz, telsiz odasında bulduğu kaseti sonuna kadar dinledi; babasının imdat çağrısını, ışığın bilerek söndürüldüğünü ve Sefer'in adının geçtiği fısıltıyı duydu."
+    },
+    {
+      "id": "seyir_defterini_buldu",
+      "label": "Eksik sayfayı buldu",
+      "description": "Deniz, seyir defterinden yırtılmış o gecenin sayfasını buldu; sayfada ışığın söndürülme saati ve Sefer'in imzalı yazılı talimatı yer alıyor."
+    },
+    {
+      "id": "babayi_buldu",
+      "label": "Babasını buldu",
+      "description": "Deniz, izleri takip ederek sarnıca indi ve babasıyla yüz yüze geldi; Kemal'in yaşadığını artık biliyor."
+    },
+    {
+      "id": "enkazi_gordu",
+      "label": "Enkazı gördü",
+      "description": "Deniz, Kuzgun Kayalıkları'na inip Yıldız'ın enkazını ve kaçakçı sandıklarını kendi gözüyle gördü; boğulan üç balıkçının adlarını pruvaya çakılı künyeden öğrendi."
+    },
+    {
+      "id": "kaseti_sakladi",
+      "label": "Kaseti sakladı",
+      "description": "Deniz, kaseti Sefer'in aklına gelmeyecek bir yere, lamba odasındaki mercek düzeneğinin içine sakladı."
+    }
+  ],
+  "endings": [
+    {
+      "id": "isik_yeniden",
+      "title": "Işığı Yeniden Yakmak",
+      "condition": "Deniz kaseti dinlemiş ve seyir defterinin eksik sayfasını bulmuşsa, Nermin'le bağı 5 veya üzerindeyse ve Sefer'in şüphesi 7'nin altında kaldığı için telsiz anteni sağlamsa bu son açılır. Deniz feneri yeniden yakar ve kaseti telsizden Nermin'e çalar; Nermin kaydı kasabaya ve sahil güvenliğe aktarır, kendi sildiği bandı da itiraf eder. Sabah Sefer gözaltına alınır. Deniz babasını bulmuşsa Kemal de kuleden inip kendini teslim eder ve kızının elini tutarak yargılanmaya gider; bulmamışsa ışığı kayalıkların ardından seyreden bir siluet olarak kalır.",
+      "uses": [
+        "kaydi_dinledi",
+        "seyir_defterini_buldu",
+        "nermin_bagi",
+        "sefer_suphesi",
+        "babayi_buldu"
+      ]
+    },
+    {
+      "id": "sessiz_pazarlik",
+      "title": "Fırtınadan Sonra Sessizlik",
+      "condition": "Işığı Yeniden Yakmak sonunun koşulları sağlanmamışsa, ama Deniz babasını bulmuş ve Babana İnanç 6 veya üzerindeyse bu son açılır. Deniz, babasını kurtarmak için kaseti Sefer'e verir; karşılığında Sefer, Kemal'in ölü sayılmaya devam etmesine göz yumar. Fırtına dindiğinde baba kız sahte bir adla burundan birlikte ayrılır; Yıldız'da boğulan balıkçıların aileleri gerçeği hiçbir zaman öğrenmez. Deniz enkazı görmüşse o üç adı bundan sonra hep aklında taşır.",
+      "uses": [
+        "babayi_buldu",
+        "baba_guveni",
+        "enkazi_gordu"
+      ]
+    },
+    {
+      "id": "karanlikta_kalan",
+      "title": "Karanlıkta Kalan",
+      "condition": "Öteki iki sonun koşulları sağlanmamışsa, yani Deniz babasını hiç bulamamışsa ya da bulmuş ama Babana İnanç 6'nın altında kalmışsa ve gerçeği yaymak için yeterli kanıtı ya da Nermin'in desteğini toplayamamışsa bu son açılır. Sefer'in şüphesi 7 veya üzerindeyse ve Deniz kaseti saklamamışsa Sefer kaseti ele geçirip denize atar; Deniz sabah burnu yalnızca bildikleriyle terk eder. Kaseti saklamışsa onu yanına alıp gider, ama elindeki tek kanıt bir ses kaydıdır ve onu kimin dinleyeceğini bilmez. Her iki durumda da Kemal, kızının arkasından gitmez; fırtına dindiğinde sarnıç boş bulunur ve onu bir daha gören olmaz.",
+      "uses": [
+        "babayi_buldu",
+        "baba_guveni",
+        "sefer_suphesi",
+        "kaseti_sakladi"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "node": "hazirlik_maci",
+  "shots": [
+    {
+      "id": "kale_genis",
+      "description": "Tuz Kalesi'nde gün batımı; beyaz tuz zemininde batı surunun gölgesine kayan beş küçük simge.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide in-game view of a ruined stone fortress on a cracked white salt flat, endless orange-to-violet sunset on the horizon, five small glowing team markers sliding toward the shadow of the west wall, neon green interface edges, small live viewer counter in the corner, dust drifting, cinematic, no text"
+    },
+    {
+      "id": "berk_ekran_arkadan",
+      "description": "Berk iki monitörün önünde, arkadan; omuzları öne düşük, boynunda kulaklık, ekranlarda Tuz Kalesi.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder view from behind of a 26-year-old tall thin man with slightly hunched shoulders, messy ear-length dark brown hair, ash-grey zip-up hoodie with worn elbows, black headphones with white cable, seated at a cluttered desk with two monitors showing an orange-violet salt fortress at sunset, cold blue monitor glow in a dark cramped bedroom with dusty energy drink cans, closed dark green velvet curtains, teal and violet shadows, focused tense mood, shallow depth of field, no text"
+    },
+    {
+      "id": "telefon_detay",
+      "description": "Masanın kenarında ekranı aşağı dönük telefon titriyor; yanında boş enerji içeceği kutuları.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a smartphone lying face down on the edge of a dusty desk, vibrating, a thin glow leaking from under its edges, blurred empty metal energy drink cans and tangled cables, cold blue monitor light on the left, quiet unease, shallow depth of field, cinematic, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kale_genis" },
+    { "beat": 1, "shot": "berk_ekran_arkadan" },
+    { "beat": 3, "shot": "kale_genis" },
+    { "beat": 5, "shot": "berk_ekran_arkadan" },
+    { "beat": 6, "shot": "telefon_detay" }
+  ]
+}

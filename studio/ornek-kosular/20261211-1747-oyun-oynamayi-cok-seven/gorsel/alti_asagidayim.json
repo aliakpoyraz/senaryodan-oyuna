@@ -1,0 +1,63 @@
+{
+  "node": "alti_asagidayim",
+  "shots": [
+    {
+      "id": "telefon_titrer",
+      "description": "Masanın kenarında telefon titriyor, ekranda tek kelimelik bir mesaj balonu; arkada bulanık monitör ışığı ve yanıp sönen kulaklık.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a smartphone vibrating on the edge of a cluttered gaming desk, screen lit with a single short message bubble, no readable text, cold blue monitor glow behind, scattered energy drink cans and tangled cables, white headphone cable dangling in frame, shallow depth of field, teal and violet shadows, tense melancholic mood, cinematic digital painting",
+      "motionPrompt": "The phone vibrates hard on the desk edge, its screen lighting up with a message bubble, while blurred headphones blink in the background; camera locked-off with slight tremor."
+    },
+    {
+      "id": "perde_motor",
+      "description": "Kalın kadife perdenin aralığından sokak lambasının sıcak ışığı sızıyor; pencerenin altında bekleyen arabanın far ışığı tavana vuruyor.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Point of view toward a heavy dark green velvet curtain in a dim cramped bedroom, a thin warm amber strip of streetlight and car headlight glow leaking through the gap and sliding across the ceiling, cold blue monitor light on the left edge, dust floating in the beam, evening, anticipation and unease, cinematic digital painting",
+      "motionPrompt": "Through the gap in the velvet curtain, car headlight beams sweep slowly across the ceiling and the warm streetlight flickers faintly; curtain edge barely sways, slow push-in."
+    },
+    {
+      "id": "berk_arkadan",
+      "description": "Berk iki monitörün önünde sırtı dönük, kulaklık takılı, omuzları düşük; başı hafifçe pencereye dönük.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind and slightly to the side of a 26-year-old tall thin man with messy ear-length dark brown hair, slightly hunched shoulders, ash-grey zip-up hoodie with worn elbows, black headphones with white cable on his ears, seated at a desk with two glowing monitors, head slightly turned toward a curtained window, dark cramped room lit by cold blue monitor glow with a thin warm streetlight stripe from the curtain, anxious torn mood, shallow depth of field, cinematic digital painting",
+      "motionPrompt": "The young man's head turns a few degrees toward the window and stops, his shoulders tense, one hand rising slightly off the desk then settling; monitor glow flickers, slow push-in."
+    },
+    {
+      "id": "iki_arasinda",
+      "description": "Geniş plan: bir yanda monitörün mavisi, öbür yanda perdenin sıcak çizgisi; ortada masa, ters duran telefon ve sandalyede kıpırdamayan Berk.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot of a small dark bedroom split between two lights, left side cold blue glow of two monitors on a desk with a phone and cans, right side a velvet curtain with a thin warm amber light seam, a tall thin young man in an ash-grey hoodie with black headphones seen from behind sitting frozen in the chair between them, long shadows, teal and violet against amber accent, indecision and ticking time, cinematic digital painting",
+      "motionPrompt": "Nearly still wide frame: the seated man does not move, only the blue monitor light flickers and the warm curtain line glows faintly; camera locked-off."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "telefon_titrer"
+    },
+    {
+      "beat": 1,
+      "shot": "perde_motor"
+    },
+    {
+      "beat": 2,
+      "shot": "berk_arkadan"
+    },
+    {
+      "beat": 4,
+      "shot": "iki_arasinda"
+    }
+  ]
+}

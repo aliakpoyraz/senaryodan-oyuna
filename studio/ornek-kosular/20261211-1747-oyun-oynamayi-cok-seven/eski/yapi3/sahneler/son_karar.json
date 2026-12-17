@@ -1,0 +1,41 @@
+{
+  "node": "son_karar",
+  "title": "Pusula",
+  "beats": [
+    { "type": "narration", "text": "Duvardaki harita kıvrılmış kenarlarıyla monitör ışığında sararıyor. Çocukken her saklanma yerini bu kâğıda sen çizmiştin." },
+    { "type": "narration", "text": "Kulaklıkta bir bildirim sesi. Onur yazıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi, gelmezsen anlarım, kanalı ben yönetirim. Ama gelirsen senin sesinle oynamak istiyorum.", "emotion": "titrek", "fx": "pulse" },
+    { "type": "narration", "text": "Öğlen ona {soz.karakis_duyurusu|bir şey} yazmıştın. O cümle şimdi bu mesajın hemen üstünde duruyor." },
+    { "type": "narration", "text": "Karakış'ın duyurusu hâlâ sayfada. Onur'un yeri belli; ona soracağın tek şey, onun gideceği yerde senin sesinin ne kadar kalacağı.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Telefonda Melis'in adı. Dokuz, aile evi, boş sandalye." },
+    { "type": "narration", "text": "Dört dakikalık sesli mesajın son cümlesi hâlâ kulağında: nasıl gelirsen gel.", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" } },
+    { "type": "narration", "text": "Dinlenmemiş sesli mesaj ekranda duruyor. Sonunu bilmiyorsun.", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi", "is": false } },
+    { "type": "narration", "text": "Üç yön var. Haritada üçü de aynı noktadan çıkıyor: senden." }
+  ],
+  "prompt": "Bu gece kimi bulmak için hangi yöne koşacaksın?",
+  "options": [
+    {
+      "id": "finali_oyna",
+      "text": "Kulaklığı tak, telefonu ters çevir, finali kaptan olarak sonuna kadar oyna",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklık kulaklarını kapatıyor, oda silinip gidiyor. Telefonu masaya, ekranı aşağı bırakıyorsun. Bu kez titreyip titremediğine bakmayacaksın." }
+      ]
+    },
+    {
+      "id": "yokum_yaz",
+      "text": "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git",
+      "outcome": [
+        { "type": "narration", "text": "Üç harf: yokum. Gönder'e basıyorsun, sonra prizi duvardan çekiyorsun. Fan sesi kesilince oda ilk kez gerçekten sessiz." }
+      ],
+      "remember": "Onur 'yokum' mesajını unutmayacak."
+    },
+    {
+      "id": "dizustu_al",
+      "text": "Dizüstünü çantaya koy, nişana git, finali çocukluk odanda kapı aralık oyna",
+      "outcome": [
+        { "type": "narration", "text": "Patatesi sırt çantasına yerleştiriyorsun, şarj aletini de. Gömleği koluna alıyorsun. İki dünyayı bir arada taşımak, hiçbirini bırakmamak demek. Ya da ikisini de yarım tutmak." }
+      ],
+      "remember": "Melis, Berk'in dizüstüyle kapıdan girdiğini görecek."
+    }
+  ]
+}

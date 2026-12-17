@@ -1,0 +1,44 @@
+{
+  "node": "nermin_telsiz",
+  "shots": [
+    {
+      "id": "telsiz_isinir",
+      "description": "Deniz'in sırılsıklam parkası ve eli, ısınan lambalı telsizin yeşil kadranlarının önünde; çıplak ampul rüzgârla titriyor.",
+      "characters": ["deniz"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot, cramped windowless 1980s radio room, a tall slim 26-year-old woman seen from behind the shoulder, soaked dark green hooded hip-length parka, black hair in a loose low bun, hand resting on an old tube radio whose dials glow green and orange, a bare swinging yellow bulb casting flickering warm light, damp green-painted walls, wooden desk with cigarette burns, yellowed papers, copper cables, tense lonely mood, cinematic, film grain, shallow depth of field"
+    },
+    {
+      "id": "mikrofon_detay",
+      "description": "Elin mikrofonun tuşuna basması; kadranların yeşil ışığı parmaklara vuruyor, frekans ibresi cızırtıda geziniyor.",
+      "characters": ["deniz"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up detail, a woman's wet hand with pale skin pressing the push-to-talk button of an old black microphone, glowing green radio dial needle sweeping through static, orange dial light, copper wires, worn wooden desk, dim moody lighting, 1980s Turkish coast, thriller atmosphere, film grain"
+    },
+    {
+      "id": "kapi_golge",
+      "description": "Deniz telsizin başında dururken, açık kapının ardındaki koridorda Sefer'in iri gölgesi taş duvara vuruyor; kanal açık, dinleyen var.",
+      "characters": ["deniz", "sefer"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot, small windowless radio room seen from inside, a tall slim woman in a dark green hooded parka sitting stiffly at an old tube radio on the left, green glow on her cheek, through the open doorway at right a long heavy shadow of a broad-shouldered paunchy man in a fur-collared parka falls across the stone corridor floor, his polished black boots just visible at the threshold, bare bulb overhead, ominous suspense, cinematic, film grain"
+    },
+    {
+      "id": "telsiz_uzak",
+      "description": "Telsizin hoparlörü ve sallanan ampul; Nermin'in sesi yalnızca cızırtıyla geliyor, ekranda görünmüyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of an old 1980s coast radio speaker grille and tube dials glowing green, a black foam-padded headset hanging on a hook beside it, static-filled signal, bare bulb reflecting on metal, damp green wall behind, moody, quiet tension, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "telsiz_isinir" },
+    { "beat": 3, "shot": "mikrofon_detay" },
+    { "beat": 4, "shot": "telsiz_uzak" },
+    { "beat": 5, "shot": "kapi_golge" },
+    { "beat": 6, "shot": "telsiz_uzak" }
+  ]
+}

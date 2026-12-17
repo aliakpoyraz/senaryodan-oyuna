@@ -1,0 +1,17 @@
+{
+  "verdict": "accept",
+  "rejectReason": "",
+  "idea": "Kapadokya'da bir balon pilotu, uçuştan önce yolcularından birinin kayıp kardeşi olduğunu fark eder. Pilot, yıllar önce bir kış gecesi ortadan kaybolan ağabeyini hâlâ arayan Deniz'dir. Şafak sökmeden Göreme'deki kalkış alanında yolcuları sayarken, aralarındaki yabancı adamın bileğinde kardeşinin hiç çıkarmadığı deri bileziği görür. Adam kendini başka bir isimle tanıtmaktadır ve balonun kalkmasına yalnızca birkaç dakika vardır. Deniz, uçuşu iptal edip adamı sorgulamak ile gökyüzünde gerçeği öğrenmek arasında karar vermek zorundadır.",
+  "genre": "Dram-gizem",
+  "tone": "Duygusal ve gergin",
+  "additions": [
+    "Pilota Deniz adı verildi.",
+    "Kayıp kardeşin yıllar önce bir kış gecesi ortadan kaybolduğu ve pilotun onu hâlâ aradığı eklendi.",
+    "Mekân Göreme'deki kalkış alanı, zaman ise şafak vakti olarak belirlendi.",
+    "Kardeşin tanınmasını sağlayan ipucu olarak deri bileklik eklendi.",
+    "Yolcunun kendini başka bir isimle tanıttığı eklendi.",
+    "Çatışma tohumu olarak kalkışa az zaman kalması ve uçuşu iptal edip etmeme ikilemi eklendi.",
+    "Tür kullanıcı tarafından verilmediği için Dram-gizem seçildi.",
+    "Ton kullanıcı tarafından verilmediği için Duygusal ve gergin seçildi."
+  ]
+}

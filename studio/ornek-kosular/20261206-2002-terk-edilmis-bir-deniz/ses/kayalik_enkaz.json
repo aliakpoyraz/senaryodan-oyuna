@@ -1,0 +1,8 @@
+{
+  "node": "kayalik_enkaz",
+  "music": { "mood": "Fırtınalı kayalıkta ölülerin adını taşıyan enkazın kasvetli, ağır ve yalnız havası.", "kind": "dark", "intensity": 3 },
+  "sfx": [
+    { "id": "ruzgar_kapuson", "description": "Sert bir rüzgâr patikada kapüşonu başından söker", "kind": "wind_gust", "atBeat": 1 },
+    { "id": "dalga_enkaz", "description": "Dalga enkaza çarpar, tahtalar gıcırdayarak inler", "kind": "splash", "atBeat": 3 }
+  ]
+}

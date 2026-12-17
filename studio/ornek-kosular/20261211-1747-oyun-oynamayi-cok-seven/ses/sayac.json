@@ -1,0 +1,7 @@
+{
+  "node": "sayac",
+  "music": { "mood": "Dört bin yüz saatin ağırlığı altında yavaş, hüzünlü ve kararsız bir yüzleşme.", "kind": "sad", "intensity": 2 },
+  "sfx": [
+    { "id": "kuyruk_tikla", "description": "Arama tuşu yerine kuyruk düğmesine basılan tıklama", "kind": "click", "atBeat": 6 }
+  ]
+}

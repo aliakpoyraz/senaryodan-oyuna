@@ -1,0 +1,14 @@
+{
+  "node": "final_sabahi",
+  "title": "Altıda Aşağıda",
+  "beats": [
+    { "type": "narration", "text": "Finalin sabahı. Perdenin kenarından sızan ışık monitörün mavisine karışmış; hangisinin gün ışığı olduğunu seçemiyorsun." },
+    { "type": "narration", "when": { "type": "flag", "flag": "firina_indi" }, "text": "Saçında hâlâ un var. Bir saattir ekmek kokan ellerin, telefonu alırken ekranda iz bırakıyor." },
+    { "type": "narration", "when": { "type": "flag", "flag": "firina_indi", "is": false }, "text": "Kapı kolundaki notsuz simit poşeti masanın kenarında soğuyor. Feride bu kez bir şey yazmamış; senin de ona verecek bir cevabın yok." },
+    { "type": "narration", "text": "Telefon bir kez titriyor. Melis." },
+    { "type": "line", "speaker": "melis", "text": "Altıda aşağıdayım, gömleğini ütüledim. Yukarı çıkmayacağım, sen in. On beş dakika arabada oturalım, telefonun yukarıda kalsın.", "emotion": "sıcak" },
+    { "type": "narration", "text": "Parmakların klavyenin üstüne iniyor. 'Tamam, ben' yazıyorsun. Siliyorsun. 'Altıda ısınma var ama' yazıyorsun. Onu da siliyorsun. Yazıyor... yazıyor... Cümle bir türlü bitmiyor." },
+    { "type": "narration", "text": "Takvimde de aynı saate bir kayıt var: son ısınma, altı. Onu haftalar önce sen koydun. Kimseye söylemiyorsun; ne Onur'a ne Melis'e. Mesajı taslağa bırakıp ekranı karartıyorsun, sanki gün kendiliğinden bir şeye karar verecekmiş gibi." }
+  ],
+  "continueText": "Yarım mesajı taslakta bırak"
+}

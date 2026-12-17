@@ -1,0 +1,45 @@
+{
+  "node": "bekci_evi_arama",
+  "shots": [
+    {
+      "id": "ev_firtina",
+      "description": "Fırtınada takırdayan pencereler, kovaya damlayan su; gaz lambası ve soba ışığındaki bekçi evi, Deniz odanın ortasında diken üstünde.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot, two-room stone keeper's cottage interior at night during a storm, warm orange gas lamp and cast-iron stove glow, deep dark corners, rattling salt-stained tulle curtains, a tin bucket collecting drips from the ceiling, flowery peeling wallpaper, a cracked framed family photo on the wall, a tall slim young woman in a dark green hooded parka standing tense in the middle of the room, black hair in a low bun, 1980s Turkish coast, mystery thriller, cinematic, film grain"
+    },
+    {
+      "id": "kapi_arasi_sefer",
+      "description": "Yarı açık kapı aralığında Sefer'in sırtı ve geniş omuzları; yan odada çekmece çekmece arıyor.",
+      "characters": ["sefer"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot through a half-open wooden door, back of a heavy-set broad-shouldered paunchy man with slicked-back thinning black hair, khaki gendarmerie parka with fur collar, searching drawers in a dim bedroom lit by a single orange lamp, long shadow on the wall, gold ring with a red stone glinting on his hand, menacing calm, cinematic, film grain"
+    },
+    {
+      "id": "fotograf_detay",
+      "description": "Duvardaki çatlak cam çerçeveli aile fotoğrafı; baba ve küçük kızı, turuncu ışıkta.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up detail of a cracked glass picture frame on a floral wallpaper wall, faded old photograph of a smiling tall man with his arms around the shoulders of a ten-year-old girl, warm orange lamplight, deep shadows, dust and damp, melancholy, film grain"
+    },
+    {
+      "id": "deniz_dinler",
+      "description": "Deniz çarpık bir duvarın dibinde gizlenmiş, cebindeki kasetin üstünde elini sıkarak yan odadaki adımları dinliyor.",
+      "characters": ["deniz"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of a 26-year-old woman with light olive freckled skin, small pale crescent scar above her left eyebrow, tired guarded eyes looking sideways toward off-screen footsteps, hand pressed over her jacket pocket, hood of dark green parka, warm orange lamp light on one side and cold blue storm light from a window on the other, held breath, thriller mood, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "ev_firtina" },
+    { "beat": 2, "shot": "kapi_arasi_sefer" },
+    { "beat": 3, "shot": "fotograf_detay" },
+    { "beat": 4, "shot": "kapi_arasi_sefer" },
+    { "beat": 5, "shot": "deniz_dinler" },
+    { "beat": 6, "shot": "ev_firtina" }
+  ]
+}

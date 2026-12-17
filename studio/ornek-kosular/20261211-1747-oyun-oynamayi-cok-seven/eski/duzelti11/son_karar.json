@@ -1,0 +1,43 @@
+{
+  "node": "son_karar",
+  "title": "Pusula",
+  "beats": [
+    { "type": "narration", "text": "19.40. Telefon masada titriyor; ekran yukarı dönük, çünkü artık çevirmiyorsun." },
+    { "type": "line", "speaker": "onur", "text": "Abi gelmezsen anlarım. Kanalı ben yönetirim. Ama gelirsen senin sesinle oynamak istiyorum.", "emotion": "titrek" },
+    { "type": "narration", "text": "Öğlen Onur'a {soz.karakis_duyurusu|geçiştiren bir cümle} yazmıştın. O cümle hâlâ ekranda, mesajın hemen üstünde; Onur ondan sonra konuyu bir daha açmadı." },
+    { "type": "narration", "text": "Aşağıda Feride'nin hamuru dinleniyor. Gece üçe kadar acele eden yok.", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "narration", "text": "Aşağıda fırının ışığı yanıyor; kapı koluna asılı notsuz simit hâlâ aklında.", "when": { "type": "flag", "flag": "firina_indi", "is": false } },
+    { "type": "narration", "text": "Açık perdenin önündesin. Arkanda monitörler, önünde şehir. Duvarda kenarları kıvrılmış saklambaç haritası; çocukken herkesin yerini bu kâğıda çizen sendin." },
+    { "type": "narration", "text": "Şimdi tek bir yer çizebilirsin. Kimini bulmak için koşacak, kimini bırakacaksın.", "fx": "shake" },
+    { "type": "narration", "text": "Çocukken Melis hep arkandan gelirdi. Bu gece ilk kez önde sen koşuyorsun, ama nereye?" }
+  ],
+  "prompt": "Bu gece kimi bulmak için hangi yöne koşacaksın?",
+  "options": [
+    {
+      "id": "finali_oyna",
+      "text": "Kulaklığı tak, telefonu ters çevir, finali kaptan olarak sonuna kadar oyna",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı kulağına oturtuyorsun; plastik soğuk, ama tanıdık. Telefonu ters çeviriyorsun. Ekran kararıyor, oda yine yalnızca monitörlerin odası oluyor." },
+        { "type": "line", "speaker": "onur", "text": "Abi... geldin. Ben hazırım.", "emotion": "coşkulu" }
+      ],
+      "remember": "Onur, finalde senin sesinle oynadığını unutmayacak."
+    },
+    {
+      "id": "yokum_yaz",
+      "text": "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git",
+      "outcome": [
+        { "type": "narration", "text": "Fişi çekiyorsun. Fan uğultusu bir nefes gibi yavaşlayıp kesiliyor; oda ilk kez bu kadar sessiz." },
+        { "type": "narration", "text": "Gömleği koluna alıyorsun. Kanalda Onur'un adı hâlâ yeşil yanıyor; kimse çıkmadan sen çıkmış oluyorsun." }
+      ],
+      "remember": "Takım, 'yokum' dediğin geceyi unutmayacak."
+    },
+    {
+      "id": "dizustu_al",
+      "text": "Dizüstünü çantaya koy, nişana git, finali çocukluk odanda kapı aralık oyna",
+      "outcome": [
+        { "type": "narration", "text": "Patatesi masanın altından çekiyorsun, şarj kablosunu dolayıp çantaya yerleştiriyorsun. Ağır; ama iki omzunu da dengeliyor gibi." },
+        { "type": "narration", "text": "Gömlek çantanın üstünde, katlı. Kapıyı arkandan kapatırken ışığı açık bırakıyorsun." }
+      ]
+    }
+  ]
+}

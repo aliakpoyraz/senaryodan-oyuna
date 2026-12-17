@@ -1,0 +1,22 @@
+{
+  "node": "son_karar",
+  "music": {
+    "mood": "Açık perdenin önünde tek bir yön seçme anı; gerilim doruğa çıkar, yürek atışı gibi sıkışır.",
+    "kind": "tense",
+    "intensity": 5
+  },
+  "sfx": [
+    {
+      "id": "telefon_titrer",
+      "description": "Masada ahşabı tırmalayan kısa telefon titreşimi.",
+      "kind": "phone",
+      "atBeat": 0
+    },
+    {
+      "id": "kalp_atisi",
+      "description": "Sessiz odada giderek belirginleşen kalp atışı.",
+      "kind": "heartbeat",
+      "atBeat": 5
+    }
+  ]
+}

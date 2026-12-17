@@ -1,0 +1,43 @@
+{
+  "node": "vardiya_teklifi",
+  "shots": [
+    {
+      "id": "son_tepsi",
+      "description": "Son tepsi rafa giriyor, fırının ağzı turuncu bir nefes gibi açılıp kapanıyor; Berk'in kolları dirseğe kadar una bulanmış.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot in a small neighborhood bakery near four in the morning, a tall thin young man in a grey hoodie with sleeves pushed up, forearms white with flour, standing beside a glowing stone oven whose mouth casts pulsing orange light, steel racks of trays behind, flour dust hanging in the air, exhausted but quietly content, warm amber and cream palette, cinematic, detailed digital painting, no text"
+    },
+    {
+      "id": "feride_sirt",
+      "description": "Feride arkası dönük, kürekle tepsi çekiyor; omuz üstünden Berk'in yarım kalmış, kararsız hali görünüyor.",
+      "characters": ["feride", "berk"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Over-the-shoulder shot from behind a short stocky broad-shouldered middle-aged woman with a gray bun under a white baker's cap, navy work shirt, flour-dusted apron, pulling a tray from the oven with a long peel, her back turned to the viewer, a tall thin young man in a grey hoodie standing out of focus in the background with an uncertain, caught-mid-sentence posture, glowing orange oven light, steel shelves, bare hanging bulb, quiet tension and tenderness, detailed digital painting, no text"
+    },
+    {
+      "id": "berk_kizarir",
+      "description": "Berk'in kızaran yüzü ve aşağı bakan gözleri; birinin onu iki yıldır dinlediğini fark etmenin utancı.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of a 26-year-old man looking down and slightly away, flushed cheeks, messy ear-length dark brown hair with a trace of flour, sparse stubble, small hairless scar notch in the middle of the left eyebrow, dark circles under tired eyes, mouth closed, warm orange oven glow on one side of face, moved and embarrassed, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "baca_ve_tavan",
+      "description": "Fırının tavanındaki baca ve havalandırma; yukarıdaki odanın sesinin iki yıldır buradan aşağı sızdığını hissettiren kadraj.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot looking up at the ceiling of a small old bakery, a metal ventilation duct and chimney pipe rising into the dark above a hanging bare bulb, warm orange oven light and drifting flour dust below, faint cold blue glow leaking down from the duct far above, symbolic of a voice carried through the building, soft cinematic atmosphere, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "son_tepsi" },
+    { "beat": 1, "shot": "baca_ve_tavan" },
+    { "beat": 2, "shot": "berk_kizarir" },
+    { "beat": 5, "shot": "feride_sirt" }
+  ]
+}

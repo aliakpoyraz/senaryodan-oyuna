@@ -1,0 +1,38 @@
+{
+  "node": "araba",
+  "title": "On Beş Dakika",
+  "beats": [
+    { "type": "narration", "text": "Dört kat iniyorsun. Son basamakta fırının sıcağı yüzüne vuruyor, sonra kapı açılıyor ve gün ışığı gözünü yakıyor. Aylardır gün ışığını camdan görüyordun; şimdi tenine değiyor." },
+    { "type": "narration", "text": "Fırının önünde motoru çalışan bir araba var. Melis direksiyonda, camı açmış, elini dışarı sarkıtmış. Seni görünce gülüyor. Gamzesi hâlâ yerinde." },
+    { "type": "narration", "text": "Yanına oturursun. Koltuk sıcak, araba hamur ve lavanta kokuyor." },
+    { "type": "line", "speaker": "melis", "text": "Pusula. Geldin. Yani... geldin ya, bir dakika, ben de inanamadım, neyse.", "emotion": "sevinçli" },
+    { "type": "narration", "text": "Elini uzatıp kaşındaki çocukluk yarığına dokunur. Parmağı hafif, çabuk." },
+    { "type": "line", "speaker": "melis", "text": "Hâlâ orada.", "emotion": "yumuşak" },
+    { "type": "narration", "text": "Arka koltuktan ütülü beyaz gömleği alıp kucağına bırakır. Kumaş hâlâ sıcak. Bir şey sormaz; gün ışığı ikinizin arasında durur." },
+    { "type": "narration", "text": "Pencereden fırının yan kapısına bakarsın. Aşağıdaki turuncu ışık bu saatte bile yanıyor.", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "line", "speaker": "melis", "text": "Mesajımı dinlemedin, değil mi?", "emotion": "ağır" },
+    { "type": "narration", "text": "Cevabını beklemez. Bir an gözünün içine bakar, sonra sesi yavaşlar; her kelimeyi tek tek söyler." },
+    { "type": "line", "speaker": "melis", "text": "Dinle. Sonra ne yaparsan yap.", "emotion": "ağır" }
+  ],
+  "prompt": "On beş dakika işliyor; Melis bir şey sormuyor.",
+  "options": [
+    {
+      "id": "kendini_ac",
+      "text": "Ona işi neden kaybettiğini, odadan neden çıkamadığını anlat",
+      "outcome": [
+        { "type": "narration", "text": "İlk cümleyi yarım bırakırsın, ikincisini de. Üçüncüsü bir yerden çıkar: sabah vardiyalarını, alarmı, \"bir maç daha\" deyip gün ağardığını anlatırsın." },
+        { "type": "line", "speaker": "melis", "text": "Tamam. Tamam, Pusula. Devam et. Acelemiz yok.", "emotion": "şefkatli" }
+      ],
+      "remember": "Melis, anlattıklarını unutmayacak."
+    },
+    {
+      "id": "erken_kalk",
+      "text": "On beş dakika dolmadan 'ısınma var' deyip arabadan in",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Isınma var. Yani... gitmem lazım. Takım bekliyor.", "emotion": "kaçamak" },
+        { "type": "narration", "text": "Melis başını sallar, gülümsemeye çalışır; gamzesi bu kez çıkmaz. Gömlek kucağında kalır; inerken kapıyı fazla sert kapatırsın." }
+      ],
+      "remember": "Melis, on beş dakika dolmadan indiğini fark etti."
+    }
+  ]
+}

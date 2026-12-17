@@ -1,0 +1,63 @@
+{
+  "node": "lamba_odasi",
+  "shots": [
+    {
+      "id": "lamba_odasi_genis",
+      "description": "Gece yarısı karanlık lamba odası: cam duvarlarda akan yağmur, tepede dev prizmalı mercek, ortada Deniz tek başına.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot, lighthouse lamp room at midnight, enormous dark brass-framed Fresnel lens with dusty prisms, curved glass walls streaming with rain, rusty iron railings, cold blue-grey storm light, a tall slim young woman in a dark green hooded parka standing small beside the lens, black hair in a low bun, distant lightning reflecting in the prisms, ominous silence, cinematic, film grain"
+    },
+    {
+      "id": "sefer_merdiven",
+      "description": "Sarmal merdivenin ağzından yükselen Sefer; parkasını omzundan çıkarmış, yüzünde babacan ama gülmeyen ifade.",
+      "characters": ["sefer"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide low-angle shot, a heavy-set broad-shouldered paunchy man of average height rising from a spiral iron staircase hatch into a glass lamp room, thinning slicked-back black hair, thick drooping black moustache, pockmarked cheeks, olive uniform shirt with rank insignia, fur-collared khaki parka slung over one shoulder, polished black boots, cold blue lightning light behind him, calm fatherly smile with cold eyes, menacing, film grain"
+    },
+    {
+      "id": "karsi_karsiya",
+      "description": "Omuz üstü: Deniz'in sırtı önde, karşısında elini uzatmış bekleyen Sefer; kırmızı taşlı yüzük şimşekte parlıyor.",
+      "characters": ["deniz", "sefer"],
+      "framing": "medium",
+      "motion": "full",
+      "prompt": "Over-the-shoulder medium shot from behind a slim woman in a dark green hooded parka with black low bun, facing a heavy-set man with slicked-back black hair and drooping moustache standing a few steps away in a glass lamp room, face in half shadow, his palm held open toward her, gold ring with a red stone flashing in lightning, giant dark Fresnel lens looming above, white lightning flash washing the room, rain on glass, extreme tension, cinematic, film grain"
+    },
+    {
+      "id": "kerpeten_detay",
+      "description": "Sefer'in parmakları arasında çevrilen küçük kerpeten; yüzük ve kesilmiş anten kablosu ipucu.",
+      "characters": ["sefer"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a thick hand turning a small pair of pliers between the fingers, gold ring with a red stone on the little finger, a cut bare copper wire end, cold blue storm light, blurred dark lens glass in background, menacing, film grain"
+    },
+    {
+      "id": "kaset_mercek_detay",
+      "description": "Merceğin pirinç çerçevesinin altında, prizmaların ardına sıkıştırılmış küçük kaset; Deniz'in bakışı istemeden oraya kayıyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up detail, a small old audio cassette tape wedged in a gap beneath the brass frame of a huge dusty Fresnel lens, prism reflections, cold blue light, rust and tarnished brass, hidden secret, suspense, film grain"
+    },
+    {
+      "id": "deniz_yuz",
+      "description": "Deniz'in yüzü: sözcükler boğazında düğümlenmiş, gözleri Sefer'e kilitli (konuşma yok, dinleyen plan).",
+      "characters": ["deniz"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of a 26-year-old woman listening in silence, fair warm-beige skin with faint freckles, small pale crescent scar above the left eyebrow, tired frightened guarded eyes, mouth closed, damp black strands escaping her low bun, dark green parka hood, cold blue lightning and rain-streaked glass behind, held breath, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "lamba_odasi_genis" },
+    { "beat": 1, "shot": "sefer_merdiven" },
+    { "beat": 2, "shot": "karsi_karsiya" },
+    { "beat": 3, "shot": "kerpeten_detay" },
+    { "beat": 4, "shot": "deniz_yuz" },
+    { "beat": 5, "shot": "karsi_karsiya" },
+    { "beat": 6, "shot": "kaset_mercek_detay" },
+    { "beat": 7, "shot": "karsi_karsiya" }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "node": "sayac",
+  "title": "4.100 Saat",
+  "beats": [
+    { "type": "narration", "text": "Profil sayfası açılıyor. Sayaç adının hemen altında, acele etmeden bekliyor." },
+    { "type": "narration", "text": "4.100 saat." },
+    { "type": "narration", "text": "İstemeden hesap yapmaya başlıyorsun. Dört bin yüz bölü yirmi dört: yüz yetmiş küsur gün. Beş buçuk ay, aralıksız, uykusuz, tek oyunda. Kaçırdığın sabah vardiyaları o sayının içinde; Melis'e dönmediğin akşamlar da." },
+    { "type": "narration", "text": "Onur'un şakası kulağında: 'Patates bile senden az çalışmıştır.' Gülmüyorsun." },
+    { "type": "narration", "text": "Telefonu çeviriyorsun. Ekranda en üstte Melis'in adı. Başparmağın isminin üstünde, arama tuşu hemen yanında." },
+    { "type": "narration", "text": "Arıyorum. Bir dakika sonra arıyorum. Bir maç oynayıp kafamı toplayınca, sesim düzgün çıkınca." },
+    { "type": "narration", "text": "Elin arama tuşuna değil, ekrandaki kuyruk düğmesine gidiyor. Kendi eline bakıyorsun; yargılamadan, bir yabancının eline bakar gibi. 'Bir maç, sonra ararım' diyorsun. Maç bulunuyor.", "fx": "glitch" },
+    { "type": "narration", "text": "Bir maç dörde dönüyor. Başını kaldırdığında saat 17.50. Altıya on var." }
+  ],
+  "continueText": "Bir maç, sonra ararım"
+}

@@ -1,0 +1,7 @@
+{
+  "node": "sabah_besi",
+  "music": { "mood": "Unlu ellerle yabancılaşmış odaya dönüş; Onur'un sert olmayan kırgınlığının soğuk, sessiz ağırlığı.", "kind": "sad", "intensity": 2 },
+  "sfx": [
+    { "id": "fare_tikla", "description": "Fare ve klavye tuşlarına dokunuş, hafif tık sesi", "kind": "click", "atBeat": 1 }
+  ]
+}

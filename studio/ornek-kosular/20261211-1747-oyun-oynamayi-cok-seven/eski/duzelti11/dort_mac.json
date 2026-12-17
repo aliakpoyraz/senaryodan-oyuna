@@ -1,0 +1,14 @@
+{
+  "node": "dort_mac",
+  "title": "Bir Maç Daha",
+  "beats": [
+    { "type": "narration", "text": "Saat bire doğru tek kişilik dereceli kuyruğa giriyorsun. 'Bir maç, sonra ararım.' Bunu kimseye söylemiyorsun, odaya söylüyorsun." },
+    { "type": "narration", "text": "Maç bulunuyor, yedi dakikada bitiyor. Kuyruk düğmesi hâlâ orada, parlak ve sabırlı." },
+    { "type": "narration", "text": "Bir maç daha. Saat ikiyi biraz geçiyor; perdenin kenarından sızan ışık kalın bir şerit. Perdeyi çekmiyorsun." },
+    { "type": "narration", "text": "Melis'in yarım kalan mesajı taslakta bekliyor. Onur'un son cümlesi özelde okunmamış duruyor. Aşağıdan, fırının motoru bir ara vınlıyor, sonra kesiliyor.", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "narration", "text": "Dört. Dört mü? Bir maç daha, bu sefer gerçekten son. Enerji içeceği bitiyor, yenisini açıyorsun. Elin düğmeyi tanıyor, gözün saati aramıyor." },
+    { "type": "narration", "text": "Son raundu çevirip başını kaldırdığında köşedeki saat 17.50'yi gösteriyor. Altıya on var.", "fx": "pulse" },
+    { "type": "narration", "text": "Telefon masada ters duruyor. Kenarından ince bir ışık sızıyor: biri yazmış." }
+  ],
+  "continueText": "Bir maç daha"
+}

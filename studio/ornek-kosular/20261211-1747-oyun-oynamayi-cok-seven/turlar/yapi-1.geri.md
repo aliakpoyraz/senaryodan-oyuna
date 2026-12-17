@@ -1,0 +1,3 @@
+- [son_karar] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: kulakligi_takti
+- [son_karar] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: kulakligi_takti
+- son dağılımı (1000 rastgele oynanış; her ana son %10-%60 arasında olmalı): son_tur %33.9, yuzuk_tepsisi %28.8, aralik_kapi %33.2

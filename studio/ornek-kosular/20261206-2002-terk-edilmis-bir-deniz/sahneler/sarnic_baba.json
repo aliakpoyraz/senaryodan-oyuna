@@ -1,0 +1,37 @@
+{
+  "node": "sarnic_baba",
+  "title": "Sarnıçtaki Adam",
+  "beats": [
+    { "type": "narration", "when": { "type": "flag", "flag": "kaydi_dinledi" }, "text": "Sürgüyü açıyorsun. Kaseti çalardan çıkarıp cebine koymuştun bile. 'Biraz hava almam lazım, Başçavuş,' diyorsun. 'Sobaya göz kulak ol.' Sefer gülümsüyor; gülümsemesi gözlerine ulaşmıyor. Yağmura çıkıyor, çamurlu izlerin peşinden sis düdüğü binasına yürüyorsun." },
+    { "type": "narration", "when": { "type": "flag", "flag": "kaydi_dinledi", "is": false }, "text": "Kayalıklardan dönerken bekçi evinin ışıkları yanıyor; Sefer içeride çekmece çekmece geziyor, gölgesi perdede dolaşıyor. Kaset cebinde, dinlenmemiş. Dışarıdan dolanıp silinmekte olan izlerin son parçasını buluyorsun." },
+    { "type": "narration", "text": "İzler sis düdüğü binasının ortasında, ağır demir kapağın önünde bitiyor. Kapağı iki elinle kaldırıyorsun. Aşağıdan mum ışığı yükseliyor; ıslak battaniye, konserve, duvara kömürle çizilmiş gün çentikleri. Kırk iki tane. Merdivenin dibinde sol eli kirli bezle sarılı bir adam duruyor; kırçıl sakal, kaşı ikiye bölen eski yara. Onu mezara koymuşlardı. Boğazın kapanıyor; alaycılık, o her zaman işe yarayan kalkan, hiçbir yere gitmiyor." },
+    { "type": "line", "speaker": "kemal", "text": "Yavrum... Fırtına seni buraya mı attı?", "emotion": "şaşkın" },
+    { "type": "line", "speaker": "kemal", "when": { "type": "flag", "flag": "kaydi_dinledi" }, "text": "Kasette 'söndürdüler' dedim. Kendi adımı söylemeye dilim varmadı. Işığı ben söndürdüm. Sefer'in teknesi koya girecekti. Senin adını andı, yavrum. Borç senetlerini. Ben de... söndürdüm.", "emotion": "suçlu", "fx": "pulse" },
+    { "type": "line", "speaker": "kemal", "when": { "type": "flag", "flag": "kaydi_dinledi", "is": false }, "text": "Işığı ben söndürdüm. Sefer'in teknesi koya girecekti. Senin adını andı, yavrum. Borç senetlerini. Ben de... söndürdüm.", "emotion": "suçlu", "fx": "pulse" },
+    { "type": "line", "speaker": "kemal", "text": "Yıldız eve dönüyordu. Karanlıkta nereye bastığını göremedi. Üç kişi. Üç. Sayfayı o gece ben yazdım, yerini söylerim. Ama önce... beni dinleyecek misin yavrum, yoksa hüküm mü vereceksin?", "emotion": "yorgun" },
+    { "type": "narration", "text": "Sarnıçta yalnızca damlalar var. Kemal gözlerini kaçırmıyor ama senden bir şey de beklemiyor. Altı hafta önceki telefonu, açmadığın üç aramayı düşünüyorsun." }
+  ],
+  "prompt": "Babanın itirafına nasıl karşılık verirsin?",
+  "options": [
+    {
+      "id": "babayi_anla",
+      "text": "Babanın sargılı elini tut, onu suçlamadan sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Sargılı eli tutuyorsun. Bez nemli, parmaklar buz gibi. Sonuna kadar dinliyorsun; arada bir kesilen sesi, yarım kalan cümleleri tamamlamadan. Kayalıklarda okuduğun üç ad dilinin ucunda ama söylemiyorsun.", "when": { "type": "flag", "flag": "enkazi_gordu" } },
+        { "type": "narration", "text": "Sargılı eli tutuyorsun. Bez nemli, parmaklar buz gibi. Sonuna kadar dinliyorsun; arada bir kesilen sesi, yarım kalan cümleleri tamamlamadan.", "when": { "type": "flag", "flag": "enkazi_gordu", "is": false } },
+        { "type": "line", "speaker": "kemal", "text": "Sayfa evde. Çatlak fotoğrafın arkasında. Seni kimsenin elinden alamasınlar diye... hiçbirimizi koruyamadım.", "emotion": "yumuşak" },
+        { "type": "narration", "text": "Yukarı çıktığında yağmur biraz dinmiş gibi. Kayalıklarda yitirdiğin zaman şimdi kulağına sızıyor: uzaktan, bekçi evinde bir çekmece gürültüyle kapanıyor.", "when": { "type": "visited", "node": "kayalik_enkaz" } }
+      ],
+      "remember": "Deniz sarnıçta babasının elini tuttu; Kemal sayfanın çatlak fotoğrafın arkasında olduğunu söyledi."
+    },
+    {
+      "id": "babayi_sucla",
+      "text": "Üç ölünün hesabını sor, ona sırtını dönüp çabucak fenere dön",
+      "outcome": [
+        { "type": "narration", "text": "'Üç kişi, baba,' diyorsun. Sesin kendi kulağına yabancı. 'Onlara ne diyeceksin? Cevap ver.'" },
+        { "type": "narration", "text": "Kemal cevap vermiyor. Dudakları kıpırdıyor, sonra kapanıyor. Sayfa nerede diye sormadan sırtını dönüp merdivene uzanıyorsun. Arkandan hiçbir ses gelmiyor. Bu, bağırmasından daha ağır." }
+      ],
+      "remember": "Deniz babasını üç ölüyle yüzleştirip sarnıçta bıraktı; Kemal sustu, sayfanın yerini söylemedi."
+    }
+  ]
+}

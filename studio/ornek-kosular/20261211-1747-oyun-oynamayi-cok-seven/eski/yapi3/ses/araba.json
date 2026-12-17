@@ -1,0 +1,9 @@
+{
+  "node": "araba",
+  "music": { "mood": "Gün ışığında, aylar sonra ilk kez ablanın yanında oturmanın ürkek ve sıcak sakinliği.", "kind": "hopeful", "intensity": 2 },
+  "sfx": [
+    { "id": "apartman_kapisi", "description": "Apartman kapısı açılır, sokaktan gün ışığı ve trafik girer", "kind": "door", "atBeat": 0 },
+    { "id": "araba_motoru", "description": "Fırının önünde rölantide çalışan araba motoru", "kind": "engine", "atBeat": 1 },
+    { "id": "araba_kapisi", "description": "Yolcu kapısı açılıp kapanır", "kind": "door", "atBeat": 2 }
+  ]
+}

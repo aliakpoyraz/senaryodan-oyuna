@@ -1,0 +1,13 @@
+{
+  "node": "son_tur",
+  "music": {
+    "mood": "Kupanın zaferi kısa sürer; ardından kalkamayan bir kaptanın yalnızlığı ve boş sandalyenin buruk sessizliği.",
+    "kind": "sad",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "kupa_alkis", "description": "Kupa belirdiğinde izleyicilerin coşkulu hayranlık nidası.", "kind": "crowd_gasp", "atBeat": 1 },
+    { "id": "yeni_mac", "description": "Berk yeni bir maç başlatırken fare tıkı.", "kind": "click", "atBeat": 4 },
+    { "id": "telefon_cevir", "description": "Sabaha karşı telefonun masada çevrilişi.", "kind": "click", "atBeat": 6 }
+  ]
+}

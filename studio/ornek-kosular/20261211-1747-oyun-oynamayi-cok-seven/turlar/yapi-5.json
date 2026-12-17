@@ -1,0 +1,775 @@
+{
+  "start": "hazirlik_maci",
+  "nodes": [
+    {
+      "type": "scene",
+      "id": "hazirlik_maci",
+      "title": "Son Hazırlık",
+      "summary": "Finalden önceki gece saat ikiye on kala Tuz Kalesi'ndeki son hazırlık maçında Pusula'nın her komutu yerini bulur, Onur 'abi sensiz bu takım yok' yazıp geçen kış eleme maçlarını taşıyan eski dizüstüne 'patates' diye takılırken masada ekranı aşağı dönük telefon titrer.",
+      "beats": [],
+      "act": 1,
+      "location": "tuz_kalesi",
+      "time": "Finalden önceki gece, 01.50",
+      "tension": 2,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Son raund sürerken telefon masada titriyor.",
+        "options": [
+          {
+            "id": "telefona_bak",
+            "text": "Raundun ortasında telefonu çevir, kimin yazdığına bak",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "gece_mesajlari"
+          },
+          {
+            "id": "telefonu_birak",
+            "text": "Telefona dokunma, raundu Onur'la birlikte kapat",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "gece_mesajlari"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "gece_mesajlari",
+      "title": "Gece İkide",
+      "summary": "Maç biter ve kulaklıkta sessizlik kalır; Berk karanlık odada ekranı aşağı dönük telefonla, Onur'un yarım bıraktığı özel mesajla, masanın altındaki eski dizüstüyle ve duvardaki saklambaç haritasıyla baş başa kalır.",
+      "beats": [],
+      "act": 1,
+      "location": "berkin_odasi",
+      "time": "Gece 02.15",
+      "tension": 2,
+      "interaction": {
+        "type": "explore",
+        "prompt": "Oda karanlık; yalnızca monitörler yanıyor.",
+        "spots": [
+          {
+            "id": "ters_telefon",
+            "label": "Ekranı aşağı dönük telefon",
+            "beats": [
+              { "type": "narration", "text": "Melis: 'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Altında altı gündür dinlenmemiş, dört dakikalık bir sesli mesaj." }
+            ],
+            "effects": []
+          },
+          {
+            "id": "onurun_ozeli",
+            "label": "Onur'un özel mesajı",
+            "beats": [
+              { "type": "narration", "text": "Onur: 'abi yarın sana bir şey söylemem lazım.' Berk 'ne?' yazınca cevap hemen gelir: 'şaka şaka, patates.'" }
+            ],
+            "effects": []
+          },
+          {
+            "id": "patates",
+            "label": "Masanın altındaki eski dizüstü",
+            "beats": [
+              { "type": "narration", "text": "Geçen kış ana bilgisayar bozulunca eleme maçlarını bu makineyle, düşük ayarda kazanmışlardı. Onur ona hâlâ 'patates' diyor." }
+            ],
+            "effects": []
+          },
+          {
+            "id": "saklambac_haritasi",
+            "label": "Duvardaki saklambaç haritası",
+            "beats": [
+              { "type": "narration", "text": "Kenarları kıvrılmış mahalle haritası; çocukken herkesin nerede saklandığını bu kâğıda çizmişti." }
+            ],
+            "effects": []
+          }
+        ],
+        "exit": {
+          "text": "Bacadan yükselen sese kulak ver",
+          "next": "onurun_ricasi"
+        }
+      }
+    },
+    {
+      "type": "scene",
+      "id": "onurun_ricasi",
+      "title": "Saat Üç",
+      "summary": "Saat üçe doğru bacadan fırının havalandırma motoru vınlar, odaya taze ekmek kokusu siner ve Berk cebindeki, sabah simit poşetinden çıkan Feride'nin notunu yeniden okur ('Yarın gecen dolu, bacadan duydum. Bu gece üçte yan kapı açık, konuşacağımız bir iş var.'); tam o sırada Onur, sesi çatallanarak, batı surundaki son raund planını sabaha kadar birlikte çalışmalarını ister: 'Yarın hata yapamam abi.'",
+      "beats": [],
+      "act": 1,
+      "location": "berkin_odasi",
+      "time": "Gece 02.55",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Aşağıda yan kapı açık; kulaklıkta Onur bekliyor.",
+        "options": [
+          {
+            "id": "kulaklikta_kal",
+            "text": "Kulaklıkta kal, sabaha kadar Onur'la batı surunu çalış",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "bati_suru"
+          },
+          {
+            "id": "firina_in",
+            "text": "Kulaklığı çıkar, merdivenden in ve fırının yan kapısını çal",
+            "effects": [
+              { "type": "flag", "flag": "firina_indi" },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "firin_yan_kapi"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "bati_suru",
+      "title": "Batı Suru",
+      "summary": "Berk ve Onur saat üçten gün ışıyana kadar Tuz Kalesi'nin batı surunu çalışır; Berk'in komutları keskinleşir, Onur her raundu bir öncekinden iyi oynar, aşağıda fırının ışığı yanar ama Berk bir kez bile merdivene çıkmaz.",
+      "beats": [],
+      "act": 1,
+      "location": "tuz_kalesi",
+      "time": "Gece 03.00'ten sabah 07.00'ye",
+      "tension": 2,
+      "interaction": {
+        "type": "continue",
+        "text": "Gün ışıyana kadar oyna",
+        "next": "gun_isirken"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "gun_isirken",
+      "title": "Gün Işırken",
+      "summary": "Gün ışırken şakaları tükenen Onur sırrını kendi ağzından anlatır: Karakış Espor finali onun için izleyecek ve kadroda yalnızca ona yer var; Berk, Onur'un bunu herkesten önce ona söylemeyi seçtiğini ve finali kazanmanın onu kendisinden uzağa göndereceğini anlar.",
+      "beats": [],
+      "onEnter": [
+        { "type": "flag", "flag": "onurun_teklifini_ogrendi" }
+      ],
+      "act": 1,
+      "location": "berkin_odasi",
+      "time": "Sabah 07.15, gün ışırken",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Onur susuyor; cevabını bekliyor.",
+        "options": [
+          {
+            "id": "git_de",
+            "text": "Kızma. 'Git, o yer senin' de",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "final_sabahi"
+          },
+          {
+            "id": "sessiz_kal",
+            "text": "Bir şey diyemeden kanaldan çık, ters duran telefonu çevir",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "final_sabahi"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "firin_yan_kapi",
+      "title": "Yan Kapı",
+      "summary": "Berk iki yıl sonra ilk kez apartmanın merdivenini gece iner; Feride kapıyı açar, soru sormadan eline sıcak bir tepsi tutuşturur ('Tut şunu. Sıcak, dikkat et.'), Berk bir saat hamur keser, tepsi çeker ve iş bitince Feride sesini iki yıldır bacadan duyduğunu, ellerinin çabuk olduğunu söyleyip ilk vardiyası yarın gece, maçtan sonra saat üçte başlayacak gece işini teklif eder: 'Gelirsen yan kapı açık. Gelmezsen de anlarım.'",
+      "beats": [],
+      "act": 1,
+      "location": "feridenin_firini",
+      "time": "Gece 03.00'ten 04.30'a",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Feride cevabı beklemeden arkasını dönmüş, kürekle tepsi çekiyor.",
+        "options": [
+          {
+            "id": "nisani_anlat",
+            "text": "Feride'ye yarın ablanın nişanı olduğunu, gidip gidemeyeceğini bilmediğini anlat",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 }
+            ],
+            "next": "sabah_besi"
+          },
+          {
+            "id": "yukari_cik",
+            "text": "Bir şey deme; son tepsiyi çek ve Onur'a yetişmek için yukarı çık",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "sabah_besi"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "sabah_besi",
+      "title": "Sabah Beş",
+      "summary": "Berk sabah beşe doğru un kokarak odasına döner, kanal boştur ve Onur'un mesajı onu bekler ('Abi neredesin, tek başıma çalıştım.'); Onur'un söyleyeceği şey söylenmeden kalır, aralarına ilk kez bir soğukluk girer ve masada telefon hâlâ ters durur.",
+      "beats": [],
+      "act": 1,
+      "location": "berkin_odasi",
+      "time": "Sabah 05.00",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Ellerinde un; ekranda Onur'un mesajı.",
+        "options": [
+          {
+            "id": "firinda_oldugunu_yaz",
+            "text": "Onur'a fırında olduğunu dürüstçe yaz, özür dile",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "final_sabahi"
+          },
+          {
+            "id": "melise_don",
+            "text": "Onur'u beklet; telefonu çevir ve ablanın mesajını aç",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 }
+            ],
+            "next": "final_sabahi"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "final_sabahi",
+      "title": "Akşam Altıda Aşağıdayım",
+      "summary": "Final günü saat on buçukta kapı kolunda yine simit poşeti asılıdır (fırına inmediyse bu kez notsuzdur, Feride kapıyı zorlamamıştır) ve Melis yazar: 'Akşam altıda aşağıdayım, gömleğini ütüledim. Yukarı çıkmayacağım, sen in. On beş dakika arabada oturalım, telefonun yukarıda kalsın; sonra misafirleri karşılamaya döneceğim.'; Berk cevap yazmaya başlar, yarıda bırakır, çünkü takımın son ısınmasını haftalar önce kendisi de akşam altıya koymuştur ve bunu kimseye söylemez.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Final günü, 10.30",
+      "tension": 2,
+      "interaction": {
+        "type": "continue",
+        "text": "Yarım mesajı taslakta bırak",
+        "next": "karakis_duyurusu"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "karakis_duyurusu",
+      "title": "Karakış",
+      "summary": "Saat on iki buçukta Karakış Espor finali 'geleceğin bir yeteneğini izlemek için' takip edeceğini duyurup Onur'un profil kartını paylaşır; Onur özelden duyurunun böyle patlamasını istemediğini yazıp özür diler, söylemesi gereken bir şey daha olduğunu ima eder ama utanıp lafı şakaya bağlar ('Benim bin üç yüz saatim var abi, seninki kaçtır, patates bile senden az çalışmıştır.') ve Berk'in cevabına göre ya kadroda yalnızca ona yer olduğunu itiraf eder ya da yine susar (gün ışırken anlatmışsa yalnızca özür diler).",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Final günü, 12.30",
+      "tension": 4,
+      "interaction": {
+        "type": "freeText",
+        "prompt": "Onur'a ne yazarsın?",
+        "placeholder": "Onur'a cevabın...",
+        "intents": [
+          {
+            "id": "kutla",
+            "description": "Onur'u kutla, o yeri hak ettiğini söyle",
+            "examples": ["Git oğlum, o yer senin", "Tebrikler Çakıl, hak ettin"],
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 },
+              { "type": "flag", "flag": "onurun_teklifini_ogrendi" }
+            ],
+            "next": "dort_mac"
+          },
+          {
+            "id": "sitem",
+            "description": "Kırıldığını söyle, neden benden sakladın diye sor",
+            "examples": ["Neden bana önce söylemedin?", "Ben seni bu takıma aldım Onur"],
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": -1 },
+              { "type": "add", "var": "aile_bagi", "by": 1 },
+              { "type": "flag", "flag": "onurun_teklifini_ogrendi" }
+            ],
+            "next": "dort_mac"
+          },
+          {
+            "id": "saatini_sor",
+            "description": "Şakayı ciddiye al, kendi saatine bakacağını söyle",
+            "examples": ["Bilmiyorum, bakayım", "Kaç saat olmuş acaba"],
+            "effects": [
+              { "type": "flag", "flag": "oyun_saatini_gordu" }
+            ],
+            "next": "sayac"
+          },
+          {
+            "id": "gecistir",
+            "description": "Yarım bir cümleyle geçiştir, telefonu yine ters çevir",
+            "examples": ["Yani... bilmiyorum işte", "Boş ver, akşam konuşuruz"],
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": -1 }
+            ],
+            "next": "dort_mac"
+          }
+        ],
+        "fallback": "gecistir"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "dort_mac",
+      "title": "Bir Maç Daha",
+      "summary": "Öğleden sonra bir gibi Berk 'bir maç, sonra ararım' diyerek tek kişilik dereceli kuyruğa girer, bir maç dörde döner ve başını kaldırdığında saat altıya on vardır.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Final günü, 13.00'ten 17.50'ye",
+      "tension": 3,
+      "interaction": {
+        "type": "continue",
+        "text": "Bir maç daha",
+        "next": "alti_asagidayim"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "sayac",
+      "title": "4.100 Saat",
+      "summary": "Öğleden sonra bir gibi Berk profil sayacını ilk kez kendisi açar ve 4.100 saati görür, kaçırdığı sabah vardiyalarının ve Melis'e dönmediği akşamların bu sayının içinde olduğunu hesaplar, ablasının adına dokunup onu aramaya niyetlenir, ama eli arama tuşuna değil kuyruk düğmesine gider; 'bir maç, sonra ararım' der, bir maç dörde döner ve başını kaldırdığında saat altıya on vardır.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Final günü, 13.00'ten 17.50'ye",
+      "tension": 3,
+      "interaction": {
+        "type": "continue",
+        "text": "Bir maç, sonra ararım",
+        "next": "alti_asagidayim"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "alti_asagidayim",
+      "title": "Aşağıdayım",
+      "summary": "Saat tam altıda iki şey birden olur: telefon Melis'in 'Aşağıdayım' mesajıyla titrer, kulaklıkta son ısınma başlar ve Onur, sesi titreyerek, Berk'e ona kızgın olup olmadığını sorar.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Saat 18.00",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Aşağıda motoru çalışan bir araba; kulaklıkta Onur'un sorusu.",
+        "options": [
+          {
+            "id": "arabaya_in",
+            "text": "Kulaklığı çıkar, telefonu masada bırak ve arabaya in",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 2 },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "araba"
+          },
+          {
+            "id": "soyleyip_in",
+            "text": "Onur'a 'Kızgın değilim, ablam aşağıda' de, sonra telefonsuz in",
+            "requires": { "type": "flag", "flag": "oyun_saatini_gordu" },
+            "lockedHint": "Önce kendi saatlerinle yüzleşmen gerek.",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 },
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "araba"
+          },
+          {
+            "id": "kanalda_kal",
+            "text": "Kanalda kal; Onur'a kızgın olmadığını sesinle göster",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "kanalda_kal"
+          },
+          {
+            "id": "donup_kal",
+            "text": "Ekranla telefon arasında donup kal",
+            "hidden": true,
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": -1 },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "kapidaki_gomlek"
+          }
+        ],
+        "timer": { "seconds": 20, "onTimeout": "donup_kal" }
+      }
+    },
+    {
+      "type": "scene",
+      "id": "araba",
+      "title": "On Beş Dakika",
+      "summary": "Berk dört kat iner ve fırının önünde motoru çalışan arabada, aylar sonra ilk kez gün ışığında ablasının yanına oturur; Melis kaşındaki çocukluk yarığına dokunup 'Hâlâ orada' der, ütülü beyaz gömleği kucağına bırakır ve ayrılmadan önce yavaşlayarak, altı gündür bekleyen sesli mesajını kastedip 'Mesajımı dinlemedin, değil mi? Dinle. Sonra ne yaparsan yap' der.",
+      "beats": [],
+      "act": 2,
+      "location": "feridenin_firini",
+      "time": "Saat 18.00-18.15, apartmanın önünde",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "On beş dakika işliyor; Melis bir şey sormuyor.",
+        "options": [
+          {
+            "id": "kendini_ac",
+            "text": "Ona işi neden kaybettiğini, odadan neden çıkamadığını anlat",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 }
+            ],
+            "next": "sesli_mesaj"
+          },
+          {
+            "id": "erken_kalk",
+            "text": "On beş dakika dolmadan 'ısınma var' de ve arabadan in",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 },
+              { "type": "add", "var": "aile_bagi", "by": -1 }
+            ],
+            "next": "sesli_mesaj"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "sesli_mesaj",
+      "title": "Dört Dakika",
+      "summary": "Berk yukarı çıktığında eli yine önce kuyruk düğmesine gider ve maç bulunur; ilk raundun ortasında telefonda Melis'in dört dakikalık sesli mesajı durur (dinlerse ablası saklambaçta herkesin nerede saklandığını bilen tek çocuğa neden 'Pusula' dediğini anlatıp 'Nasıl gelirsen gel, yeter ki gel' diye bitirir), takım kanalında ise ısınma kaptansız sürer ve kimse kaptanın nerede olduğunu yüksek sesle sormaz.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Saat 18.20",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Maç sürüyor; telefon ekranında Melis'in adı.",
+        "options": [
+          {
+            "id": "oyundan_dus",
+            "text": "Kulaklığı çıkar, cezayı göze alıp oyundan düş, mesajı sonuna kadar dinle",
+            "effects": [
+              { "type": "flag", "flag": "sesli_mesaji_dinledi" },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "yedi_bucuk"
+          },
+          {
+            "id": "maci_bitir",
+            "text": "Maçı bitir ve ısınmaya yetiş; mesaj bekleyebilir",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "yedi_bucuk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "kanalda_kal",
+      "title": "Kızgın Değilim",
+      "summary": "Berk kanalda kalır ve ilk sözü Onur'a olur ('Kızgın değilim. Sağdan dön. Bekle. Şimdi.'), takımın en iyi ısınması başlar, Onur ilk kez lafı şakaya çevirmeden konuşur; ters duran telefon iki kez titreyip susar ve 18.20'de merdivenden ayak sesleri gelir, kapı bir kez çalınır: 'Pusula, benim.'",
+      "beats": [],
+      "act": 2,
+      "location": "tuz_kalesi",
+      "time": "Saat 18.00-18.20",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Kapının ardında ablası, kulaklıkta takımı.",
+        "options": [
+          {
+            "id": "kapiya_seslen",
+            "text": "Kulaklığı boynuna indir, kapıya 'Abla, bekle' diye seslen",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": 1 },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "merdiven_basi"
+          },
+          {
+            "id": "komuta_devam",
+            "text": "Mikrofonu açık tut, komut vermeyi sürdür",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "kapidaki_gomlek"
+          },
+          {
+            "id": "onura_birak",
+            "text": "Kapıyı duymazdan gel; Onur'a 'Karakış izliyor, bu ısınma senin' de",
+            "requires": { "type": "flag", "flag": "onurun_teklifini_ogrendi" },
+            "lockedHint": "Onur'un ne sakladığını henüz bilmiyorsun.",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 2 },
+              { "type": "add", "var": "aile_bagi", "by": -1 }
+            ],
+            "next": "kapidaki_gomlek"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "merdiven_basi",
+      "title": "Merdiven Başı",
+      "summary": "Berk kulaklık boynunda kapıyı açar ve Melis'i merdivenin yarısında yakalar; Melis geri çıkıp ütülü beyaz gömleği eline verir, 'Dokuzda. Sandalyen boş' der, ardından yavaşlayarak altı gündür bekleyen sesli mesajını hatırlatır ('Mesajımı dinle. Sonra ne yaparsan yap.') ve kulaklıktan Onur'un cılız sesi sızarken cevabını bekler.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Saat 18.20",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Gömlek elinde; ablan bir basamak aşağıda.",
+        "options": [
+          {
+            "id": "yaninda_dinle",
+            "text": "Basamağa otur, mesajı ablanın yanında sonuna kadar dinle",
+            "effects": [
+              { "type": "flag", "flag": "sesli_mesaji_dinledi" },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "yedi_bucuk"
+          },
+          {
+            "id": "kanala_don",
+            "text": "Gömleği al, 'Dokuzda' de ve ısınmayı bitirmek için içeri dön",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 }
+            ],
+            "next": "yedi_bucuk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "kapidaki_gomlek",
+      "title": "Sandalyen Boş",
+      "summary": "Isınma 18.30'da biter (Berk donup kaldıysa ısınma onsuz başlamış, kapı 18.20'de çalınmış ve o yerinden kalkmamıştır; kanalda kaldıysa kapının ardından 'Neyse, uzatmayayım' ve merdivende kaybolan adımları duymuştur), Berk kapıyı açtığında kolda Feride'nin simit poşetinin yanında askıya takılı beyaz gömlek durur ve yakasındaki kâğıtta 'Dokuzda. Sandalyen boş' yazar; telefonda altı gündür dinlenmemiş sesli mesaj hâlâ bekler.",
+      "beats": [],
+      "act": 2,
+      "location": "berkin_odasi",
+      "time": "Saat 18.30",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Gömlek elinde; takım analiz için kanalda bekliyor.",
+        "options": [
+          {
+            "id": "mesaji_dinle",
+            "text": "Kapıyı kapat, telefonu çevir, ablanın bıraktığı mesajı sonuna kadar dinle",
+            "effects": [
+              { "type": "flag", "flag": "sesli_mesaji_dinledi" },
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": "yedi_bucuk"
+          },
+          {
+            "id": "analize_don",
+            "text": "Gömleği askıda bırak, takımla ısınmanın kaydını izle",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": 1 },
+              { "type": "add", "var": "aile_bagi", "by": -1 }
+            ],
+            "next": "yedi_bucuk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "yedi_bucuk",
+      "title": "Yedi Buçuk",
+      "summary": "Saat yedi buçukta final de nişan da dokuzda başlamak üzeredir, aile evi taksiyle bir saate yakındır ve kaptanın kadro onayı en geç dokuza çeyrek kala telefondan, yoldayken de verilebilir; Berk iki yıl sonra ilk kez kadife perdeyi açar ve beyaz gömleğe, masanın altındaki eski dizüstüne, aşağıda yanan fırın ışığına bakar.",
+      "beats": [],
+      "act": 3,
+      "location": "berkin_odasi",
+      "time": "Saat 19.30",
+      "tension": 4,
+      "interaction": {
+        "type": "explore",
+        "prompt": "Dokuza yetişmek isteyen için çıkış saati şimdi.",
+        "spots": [
+          {
+            "id": "beyaz_gomlek",
+            "label": "Beyaz gömlek",
+            "beats": [
+              { "type": "narration", "text": "Melis'in ütülediği gömlek; yakasında tek bir kırışık yok." }
+            ],
+            "effects": []
+          },
+          {
+            "id": "eski_dizustu",
+            "label": "Masanın altındaki eski dizüstü",
+            "beats": [
+              { "type": "narration", "text": "Patates. Geçen kış eleme maçlarını düşük ayarda taşıyan makine; aile evinin internetine bağlanırsa bir finali de kaldırabilir." }
+            ],
+            "effects": []
+          },
+          {
+            "id": "tepsi_mesaji",
+            "label": "Telefondaki 'Tepsi sende' mesajı",
+            "beats": [
+              { "type": "narration", "text": "'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Mesaj dünden kalma; tepsi hâlâ kimseye verilmedi." }
+            ],
+            "effects": []
+          },
+          {
+            "id": "yan_kapi",
+            "label": "Fırının yan kapısı",
+            "requires": { "type": "flag", "flag": "firina_indi" },
+            "beats": [
+              { "type": "narration", "text": "Yan kapının aralığından sızan turuncu ışık; ilk vardiya bu gece saat üçte." }
+            ],
+            "effects": []
+          }
+        ],
+        "exit": {
+          "text": "Duvardaki saklambaç haritasının önünde dur",
+          "next": "son_karar"
+        }
+      }
+    },
+    {
+      "type": "scene",
+      "id": "son_karar",
+      "title": "Pusula",
+      "summary": "Saat 19.40'ta Onur son kez yazar ('Abi gelmezsen anlarım, kanalı ben yönetirim. Ama gelirsen senin sesinle oynamak istiyorum.'); Berk'e öğlen Onur'a yazdığı cümle hatırlatılır ve açık perdenin önünde, duvardaki saklambaç haritasına bakarak bu gece kimi bulmak için hangi yöne koşacağını seçer (fırına inmişse aşağıda Feride'nin gece üçe kadar hamuru dinlendireceğini de bilir).",
+      "beats": [],
+      "quotes": ["karakis_duyurusu"],
+      "act": 3,
+      "location": "berkin_odasi",
+      "time": "Saat 19.40",
+      "tension": 5,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Bu gece kimi bulmak için hangi yöne koşacaksın?",
+        "options": [
+          {
+            "id": "finali_oyna",
+            "text": "Kulaklığı tak, telefonu ters çevir, finali kaptan olarak sonuna kadar oyna",
+            "effects": [
+              { "type": "add", "var": "aile_bagi", "by": -1 }
+            ],
+            "next": {
+              "cases": [
+                { "when": { "type": "var", "var": "takim_bagi", "op": "gte", "value": 7 }, "to": "son_tur" }
+              ],
+              "else": "dagilan_kale"
+            }
+          },
+          {
+            "id": "yokum_yaz",
+            "text": "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": -2 }
+            ],
+            "next": {
+              "cases": [
+                { "when": { "type": "var", "var": "aile_bagi", "op": "gte", "value": 5 }, "to": "yuzuk_tepsisi" }
+              ],
+              "else": "gec_kalan_misafir"
+            }
+          },
+          {
+            "id": "dizustu_al",
+            "text": "Dizüstünü çantaya koy, nişana git, finali çocukluk odanda kapı aralık oyna",
+            "effects": [
+              { "type": "add", "var": "takim_bagi", "by": -1 }
+            ],
+            "next": {
+              "cases": [
+                { "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" }, "to": "aralik_kapi" }
+              ],
+              "else": "esikte"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "dagilan_kale",
+      "title": "Dağınık Kale",
+      "summary": "Final saat dokuzda başlar ve Berk komutlarını her zamankinden net verir ama takım onun sesinde toplanamaz, raundlar dağınık geçer ve 22.40'ta son raund batı surunda kaybedilir; Berk aynı gece iki şeyi birden kaybettiğini bilerek kulaklığı ilk kez kendi eliyle masaya bırakır.",
+      "beats": [],
+      "act": 3,
+      "location": "tuz_kalesi",
+      "time": "Saat 21.00-22.40",
+      "tension": 4,
+      "interaction": {
+        "type": "continue",
+        "text": "Kulaklığı masaya bırak",
+        "next": "son_tur"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "gec_kalan_misafir",
+      "title": "Geç Kalan",
+      "summary": "Berk 19.45'te taksiden kadroyu yedek oyuncuyla onaylayıp takıma tek kelime gönderir ('yokum'), ama aile evinin kapısında cesaret toplayamayıp bloğun etrafında iki tur atar ve salona 21.20'de, herkes oturmuşken tedirgin girer; kalabalıkta yabancı gibi kalır, tepsiyi bir kuzeni tutar ve maçın skorunu tuvalette gizlice açıp kapatır.",
+      "beats": [],
+      "act": 3,
+      "location": "nisan_salonu",
+      "time": "Saat 19.45-23.30",
+      "tension": 3,
+      "interaction": {
+        "type": "continue",
+        "text": "Gecenin sonunu bekle",
+        "next": "yuzuk_tepsisi"
+      }
+    },
+    {
+      "type": "scene",
+      "id": "esikte",
+      "title": "Eşikte",
+      "summary": "Berk 19.45'te dizüstüyle taksiye biner, kadroyu yoldan onaylar, 20.40'ta Melis'e sarılıp çocukluk odasına geçer ve finali kapıyı bilerek aralık bırakarak oynar, ama maç boyunca kimseyi içeri çağıramaz; salonun sesi kapının ardından gelir, yüzükler o kulaklık takılıyken takılır ve Melis odaya bir kez bakıp sessizce gülümser ve gider.",
+      "beats": [],
+      "act": 3,
+      "location": "cocukluk_odasi",
+      "time": "Saat 19.45-22.40",
+      "tension": 3,
+      "interaction": {
+        "type": "continue",
+        "text": "Kapıyı aralık bırak",
+        "next": "aralik_kapi"
+      }
+    },
+    {
+      "type": "ending",
+      "id": "son_tur",
+      "title": "Son Tur",
+      "summary": "Doğrudan geldiyse: final dokuzda başlar, 22.40'ta son raund batı surunda çevrilir ve kupa onların olur, Onur canlı yayında sesi çatallanarak ilk teşekkürü 'Pusula abime' eder; kanal gece yarısına doğru boşalır ama Berk kalkamaz, kuyruk düğmesine basıp bir maç daha başlatır, fırına inmişse saat üçte bacadan motorun çalıştığını duyup kapıya kadar gider, sonra dönüp yeni maçı başlatır, sabaha karşı telefonu çevirdiğinde ekranda Melis'in yanındaki boş sandalyeyle nişan fotoğrafı vardır ve kapı kolunda simit yine asılıdır; dagilan_kale'den geldiyse: kulaklığı bıraktığı boş odada oturur, açtığı perdeyi kapatmaz, sabaha karşı nişan fotoğrafına bakar ve fırına inmişse saat üçte merdiveni inip Feride'nin yan kapısını çalar.",
+      "beats": [],
+      "ending": "main",
+      "location": "berkin_odasi"
+    },
+    {
+      "type": "ending",
+      "id": "yuzuk_tepsisi",
+      "title": "Yüzük Tepsisi",
+      "summary": "Doğrudan geldiyse: fişi çektikten sonra 'yokum'u ayrıca yazmaz, taksiye binince, 19.45 civarı, kadroyu yedek oyuncuyla onaylarken takıma tek kelimelik mesajı o an gönderir; Onur o gece kanalı kendisi yönetir ve Berk'ten öğrendiği komutları ilk kez kendi sesiyle verir, Berk 20.40'ta aile evine varır, Melis onu kapıda görür görmez yanındaki boş sandalyeye oturtur ve gümüş yüzük tepsisini ellerine verir, telefon cebinde titredikçe eli cebine gider ama ekrana bir kez bile bakmaz; gec_kalan_misafir'den geldiyse: gece biterken Melis kapıda ona uzun uzun sarılır ve 'Geldin ya' der; iki durumda da fırına inmişse saat üçe doğru taksiden iner, beyaz gömleğiyle fırının yan kapısını çalar ve Feride bir şey sormadan una bulanmış önlüğü uzatır: 'Tut şunu.'",
+      "beats": [],
+      "ending": "main",
+      "location": "nisan_salonu"
+    },
+    {
+      "type": "ending",
+      "id": "aralik_kapi",
+      "title": "Aralık Kapı",
+      "summary": "Doğrudan geldiyse: Berk 19.45'te dizüstüyle taksiye biner, kadroyu yoldan onaylar, 20.40'ta Melis'e sarılıp çocukluk odasında evin internetine bağlanır ve finali kapıyı bilerek aralık bırakarak oynar, tepsiyi bir kuzeni tutar ve yüzükler o batı surunu savunurken takılır, anı duvarın ardından yükselen alkıştan anlar; 'Nasıl gelirsen gel' sözünü hatırlayıp maçın ortasında ablasını içeri çağırır, Melis elbisesinin eteğini toplayıp ranzanın kenarına oturur, kardeşinin oyununu ilk kez izler ve kuzenler kapıda birikir, ama Berk'in Melis'e baktığı o tek saniyede komutu gecikir ve takım son raundu, onunla birlikte finali kaybeder, Berk kulaklığı çıkarıp ablasının yanına oturur; esikte'den geldiyse: maçı ve geceyi eşikte, yarım yaşar ama kapıyı hiç kapatmaz; iki durumda da fırına inmişse Melis'in ısrarıyla geceyi ranzada geçirir, saat üçte uyanık yatıp şehrin öbür ucundaki açık yan kapıyı düşünür ve ertesi sabah eve döndüğünde kapı kolunda simidin yanında Feride'nin yeni notunu bulur: 'Yarın üçte. Kapı açık.'",
+      "beats": [],
+      "ending": "main",
+      "location": "cocukluk_odasi"
+    }
+  ]
+}

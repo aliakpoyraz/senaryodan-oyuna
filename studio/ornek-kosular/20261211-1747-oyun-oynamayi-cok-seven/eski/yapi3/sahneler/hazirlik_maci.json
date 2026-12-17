@@ -1,0 +1,35 @@
+{
+  "node": "hazirlik_maci",
+  "title": "Son Hazırlık",
+  "beats": [
+    { "type": "narration", "text": "Tuz Kalesi'nin üstünde gün batımı hiç bitmiyor. Beyaz zeminde beş küçük simge batı surunun gölgesine doğru kayıyor, sen de hepsini kulaklığın içinden tutuyorsun." },
+    { "type": "line", "speaker": "berk", "emotion": "keskin", "text": "Sağdan dön. Bekle. Bekle. Şimdi." },
+    { "type": "narration", "text": "Şimdi dediğin an tam yerine oturuyor. Çatışma üç saniyede bitiyor, sur sizin." },
+    { "type": "line", "speaker": "onur", "emotion": "neşeli", "text": "Abi sensiz bu takım yok, yemin ederim yok! Bak, ben de ağlamıyorum, şu an kesinlikle ağlamıyorum." },
+    { "type": "line", "speaker": "onur", "emotion": "alaycı", "text": "Bir de şu eski dizüstü var, abi. Patates dayı geçen kış bizi eleme maçlarında sırtlamış, bu gece de nefes nefese ama bizimle. Madalya takalım ona." },
+    { "type": "narration", "text": "Güldüğünü fark ediyorsun. Ne zamandır böyle gülmediğini düşünmeye vakit yok; son raund başlıyor." },
+    { "type": "narration", "text": "Masanın kenarında, ekranı aşağı dönük telefon titriyor. Bir kez. Bir daha. Ahşabın üzerinde küçük, sabırlı bir ses." }
+  ],
+  "prompt": "Son raund sürerken telefon masada titriyor.",
+  "options": [
+    {
+      "id": "telefona_bak",
+      "text": "Raundun ortasında telefonu çevir, kimin yazdığına bak",
+      "outcome": [
+        { "type": "narration", "text": "Bir elin klavyede kalıyor, öbürüyle telefonu çeviriyorsun. Ekranda Melis'in adı. Altında yarım görünen bir satır: 'Yarın dokuzda...'" },
+        { "type": "line", "speaker": "onur", "emotion": "şaşkın", "text": "Abi? Komut gelmedi abi, neredesin?" },
+        { "type": "line", "speaker": "berk", "emotion": "toparlanan", "text": "Buradayım. Sola kay, şimdi." }
+      ],
+      "remember": "Raundun ortasında Melis'in adına bakmıştın. Bu hatırlanacak."
+    },
+    {
+      "id": "telefonu_birak",
+      "text": "Telefona dokunma, maçı Onur'la birlikte kapat",
+      "outcome": [
+        { "type": "narration", "text": "Titreşim durmuyor ama sen de bakmıyorsun. Gözün surda, sesin kulaklıkta." },
+        { "type": "line", "speaker": "onur", "emotion": "coşkulu", "text": "Abi bu raund efsane! Kimseye sormadan kaydediyorum bunu!" },
+        { "type": "narration", "text": "Raund bittiğinde telefon çoktan susmuş. Ne olduğunu bilmiyorsun ve bilmemek rahatlatıyor. Bu, rahatlığın en kötü türü." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "yuzuk_tepsisi_gec",
+      "severity": "ciddi",
+      "problem": "Metin 'Sabah ona git demiştin; şimdi bu söz ağır geliyor' diyor. Bu yolda Berk gun_isirken düğümünde 'sessiz_kal' seçti: tek kelime etmeden kanaldan çıktı. 'Git, o yer senin' demek yalnızca diğer seçenekte (git_de) var. Oyuncunun yapmadığı bir şey ona yaptırılmış oluyor.",
+      "fix": "Cümleyi sessiz_kal yoluyla uyumlu yaz: 'Sabah ona tek kelime diyememiştin; şimdi o sessizlik ağır geliyor.' İstenirse git_de yolu için ayrı bir when'li cümle tut."
+    },
+    {
+      "node": "onurun_ricasi",
+      "severity": "ciddi",
+      "problem": "Metin 'Aşağıda Feride'nin yan kapısı açık. Notunda konuşacağımız bir iş var yazıyordu' diyor. Yol 1'de gece_mesajlari keşfinde 'Simit poşetinden çıkan not' hiç açılmadı (yalnızca telefon ve harita). Oyuncu notu okumadı, yan kapının açık olduğunu da bilmiyor. Yol 2'deki not metni 'açmaya vaktin olmamıştı' diyerek notu burada ilk kez okutuyor, yani önceki bilgi varsayımı yalnızca o yolda doğru.",
+      "fix": "Notun açılıp açılmadığına bağlı when'li iki sürüm yaz. Açılmadıysa: 'Sabahtan beri kapı kolundaki poşetin içindeki buruşuk kâğıdı açmadın. Aşağıdan kapı sesi, ekmek kokusu geliyor.' Açıldıysa mevcut cümle kalsın."
+    },
+    {
+      "node": "sabah_besi",
+      "severity": "ciddi",
+      "problem": "Yol 1'de vardiya_teklifi'nin tepkisi 'Basamakları ikişer çıkıyorsun... aklında kulaklık' diyor. Bir sonraki sahne ise 'Dört katı yavaş çıkıyorsun' diye başlıyor. Seçimin tepkisi ile sonraki sahne çelişiyor. Berk yukarı koşmuşken yavaş çıkmış gibi anlatılıyor.",
+      "fix": "sabah_besi açılışını when'li yaz. yukari_kos yolunda: 'Dört katı koşarak çıkmıştın; kapıda nefes nefese durup odanın yabancılığını yeni görüyorsun.' nisani_anlat yolunda 'yavaş çıkıyorsun' kalsın."
+    },
+    {
+      "node": "kanalda_kal",
+      "severity": "ciddi",
+      "problem": "Yol 3'te alti_asagidayim'in süre dolunca çıkan kolunda Berk donup kalıyor, Onur da 'Peki, ısınmaya geçelim o zaman' diyerek vazgeçiyor. Sonraki düğüm yine de 'Berk: Kızgın değilim. Sağdan dön...' diye başlıyor, komutu 'elin omuza konmuş gibi' anlatıyor ve 'Takımın en iyi ısınması' diyor. Berk hiçbir şey söylemeden donmuşken şefkatli bir sesle konuşması ve en iyi ısınmanın gelmesi tutmuyor.",
+      "fix": "when(donup_kal) ile ayrı açılış yaz. Berk donmaktan çıkıp bir saniye gecikmiş, kısık sesle 'Kızgın değilim' diyor. Onur'un 'Peki' demesinden sonraki soğukluk anılsın. 'Takımın en iyi ısınması' ve Onur'un 'ilk kez dürüst bir şey' itirafı bu yolda yumuşatılsın ya da çıkarılsın."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "ciddi",
+      "problem": "Yol 3'te notsuz_simit düğümünde Berk 'Poşeti içeri al' seçti ve final_sabahi'nde poşet masanın kenarında duruyor. Bu düğüm yine de 'Kapı kolunda Feride'nin simit poşeti asılı' diyor. Poşet zaten içeride.",
+      "fix": "Poşeti yalnızca gömleğin yanında anma. Yol 3 için when'li yaz: 'Kapı kolunda yalnızca askıda beyaz gömlek var.' Yol 1 ve 2'de sabahki poşetin hâlâ kapıda olması mantıklı, orada kalsın."
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "ciddi",
+      "problem": "'Fırının yan kapısı' keşfinin metni 'Fırına inmediysen yalnızca sıradan bir kapı; indiysen, aralığından sızan turuncu ışık ve gece üçteki ilk vardiya' diyor. Bu yazarın koşul notu, oyuncuya doğrudan okunuyor. Berk'in kendi yaşadığı şeyi 'indiysen' diye anlatan bir anlatıcı sesi var. Yol 1 ve 2'de aynen çıkıyor.",
+      "fix": "when(firina_indi) ile iki sürüm yap. İndiyse: 'Perdenin aralığından yan kapı seçiliyor; aralığından turuncu ışık sızıyor.' İnmediyse: 'Aşağıdaki yan kapı sıradan bir kapı.' Koşul cümlesini tamamen kaldır."
+    },
+    {
+      "node": "aralik_kapi",
+      "severity": "hafif",
+      "problem": "Son paragraf 'Sabah kapı kolunda Feride'nin notu duruyor' diyor. Berk gece aile evinde, çocukluk odasında kalıyor ve apartmanına dönüş anlatılmamış. Not hâlâ kendi kapı kolunda.",
+      "fix": "'Sabah, apartmana döndüğünde kapı kolunda Feride'nin notu duruyor: Yarın üçte. Kapı açık.' diye yaz. Böylece dönüş ve not birlikte anlatılır."
+    },
+    {
+      "node": "son_tur",
+      "severity": "hafif",
+      "problem": "Son paragraf 'Gece üçte yan kapıya kadar gidip dönmüştün' diyor, ama bu 'Sabaha karşı telefonu çeviriyorsun' anından sonra geliyor. Zaman sırası bozuk. Ayrıca final dokuzda bitmişken gece üç, kanal boşaldıktan sonra yeni maçlarla geçmiş olmalı.",
+      "fix": "Cümleyi sabaha karşı sahnesinin önüne al ya da 'Gece üçte, yeni maçın ortasında, bacadan motor sesi gelmişti; yan kapıya kadar inip dönmüştün.' diye yaz."
+    },
+    {
+      "node": "final_sabahi",
+      "severity": "hafif",
+      "problem": "Sahne 'Finalin sabahı' diye açılıyor ve Melis'in mesajı 'Altıda aşağıdayım' diyor. Oyuncu bunu sabah altı sanır, oysa buluşma akşam altıdır (alti_asagidayim ve araba bu şekilde işliyor). Yol 1/2'de sabah_besi saat beş olduğundan bu daha da çok karışıyor. Yol 3'te de 'kapı kolundaki simit poşeti, masanın kenarında' ifadesi kendi içinde çelişiyor.",
+      "fix": "Mesajı 'Akşam altıda aşağıdayım' yap ve ısınma kaydını 'akşam altı' olarak yaz. Yol 3'te 'Kapı kolundaki' ifadesini 'Içeri aldığın simit poşeti' yap."
+    },
+    {
+      "node": "karakis_duyurusu",
+      "severity": "hafif",
+      "problem": "Yol 3'te Berk Onur'un teklifini şafakta Onur'dan duymuş. Buna rağmen Onur 'sana böyle öğrenmeni istemezdim' diyor. Oyuncunun seçtiği 'bunu neden benden sakladın' sitemi de, Onur'un kendi ağzından söylediğini hesaba katınca tutmuyor. Onur'un cevabı ('söyleyemedim') da dawn'daki itirafı yok sayıyor.",
+      "fix": "Yol 3 için when(gun_isirken ziyaret edildi) ile Onur'un mesajını 'duyurunun böyle patlayacağını bilmiyordum, sana sabah kendim söylemiştim ama böyle olsun istemezdim' yönünde değiştir. Sitem cevabını da 'haber böyle çıktı diye kırıldın' çizgisine çek."
+    },
+    {
+      "node": "alti_asagidayim",
+      "severity": "hafif",
+      "problem": "Yol 3'te Onur 'Öğlen öyle yazdım ya, sonra sesin çıkmadı' diyor. Oysa Berk öğlen uzun bir sitem yazdı ve Onur 'abi haklısın... korktum abi' diye cevap verdi. Mesajlaşma anlatıldığı için 'sesin çıkmadı' yanlış. Yol 1 ve 2'de doğru.",
+      "fix": "when(sitem cevabı) ile Onur'un cümlesini 'Öğlenki konuşmadan beri yazmadın abi, kızgın mısın?' yönünde değiştir."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "hafif",
+      "problem": "Yol 1'de kapiya_seslen tepkisinde Berk 'Abla... bekle. Bir saniye.' diyor ve Melis kısık gülüyor. Sonraki sahnede Melis 'Neyse, uzatmayayım' diyerek hemen gidiyor. Berk 'bekle' dediği halde kapıyı açmıyor ve Melis'in neden gittiği hiç anlatılmıyor.",
+      "fix": "Açılışa bir cümle ekle: Berk kulaklığı çıkarmaya uğraşırken Melis 'Sen önce işini bitir' deyip gitmiş olsun; ya da Berk'in kapıyı açmaya yeltenip kulaklıkta takılı kalması anlatılsın."
+    },
+    {
+      "node": "aralik_kapi_esik",
+      "severity": "hafif",
+      "problem": "'Kapıyı kapatmazsın. Altından koridorun sarı ışığı ince bir şerit olup masaya uzanır' deniyor. Kapı aralıksa ışık kapının altından değil aralığından gelir. Ayrıca Berk'in aile evine varışı ve Melis'le karşılaşması anlatılmıyor.",
+      "fix": "'Aralıktan koridorun sarı ışığı ince bir şerit olup masaya uzanır' yap. Başa tek cümleyle varışı ekle: 'Melis kapıda sarılıp seni içeri aldı.'"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "node": "araba",
+  "music": { "mood": "Gün ışığında ablasının yanına oturan Berk'in çekingen, sıcak ve buruk bir yakınlaşması.", "kind": "hopeful", "intensity": 2 },
+  "sfx": [
+    { "id": "merdiven_inis", "description": "Dört kat merdivenden inen yavaş adımlar", "kind": "footsteps", "atBeat": 0 },
+    { "id": "araba_motoru", "description": "Kaldırım kenarında rölantide çalışan araba motoru", "kind": "engine", "atBeat": 1 },
+    { "id": "araba_kapisi", "description": "Araba kapısının yumuşakça kapanması", "kind": "door", "atBeat": 2 },
+    { "id": "gomlek_hisirtisi", "description": "Ütülü gömleğin arka koltuktan alınırken çıkardığı kumaş hışırtısı", "kind": "paper", "atBeat": 4 }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "characters": [
+    { "id": "berk", "tts": { "pitch": 0.85, "rate": 0.95 } },
+    { "id": "melis", "tts": { "pitch": 1.1, "rate": 1.08 } },
+    { "id": "onur", "tts": { "pitch": 1.18, "rate": 1.2 } },
+    { "id": "feride", "tts": { "pitch": 0.75, "rate": 0.88 } }
+  ],
+  "locations": [
+    { "id": "berkin_odasi", "soundscape": ["machine", "room", "city"] },
+    { "id": "feridenin_firini", "soundscape": ["machine", "fire", "room"] },
+    { "id": "nisan_salonu", "soundscape": ["crowd", "room"] },
+    { "id": "cocukluk_odasi", "soundscape": ["room", "crowd"] },
+    { "id": "tuz_kalesi", "soundscape": ["wind", "crowd", "machine"] }
+  ]
+}

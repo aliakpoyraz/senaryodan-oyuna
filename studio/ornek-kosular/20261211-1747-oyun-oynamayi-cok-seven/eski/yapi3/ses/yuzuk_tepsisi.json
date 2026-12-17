@@ -1,0 +1,34 @@
+{
+  "node": "yuzuk_tepsisi",
+  "music": {
+    "mood": "Ağır bir yükten sonra gelen sıcak, yumuşak bir rahatlama; Berk'in ellerindeki tepsi gibi hafif ve titrek.",
+    "kind": "hopeful",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "taksi_yolu",
+      "description": "Taksinin şehirde akan sakin motor sesi",
+      "kind": "engine",
+      "atBeat": 0
+    },
+    {
+      "id": "cep_titreme",
+      "description": "Cebinde titreyen telefonun kısa, bastırılmış vızıltısı",
+      "kind": "phone",
+      "atBeat": 2
+    },
+    {
+      "id": "tepsi_yuzukler",
+      "description": "Gümüş tepsinin ve yüzüklerin ince metal tıngırtısı",
+      "kind": "glass",
+      "atBeat": 5
+    },
+    {
+      "id": "firin_yan_kapi",
+      "description": "Gece üçe doğru fırının yan kapısına yumuşak bir vuruş",
+      "kind": "door",
+      "atBeat": 8
+    }
+  ]
+}

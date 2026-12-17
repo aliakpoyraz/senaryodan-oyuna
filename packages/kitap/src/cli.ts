@@ -52,7 +52,7 @@ const USAGE = `Kullanım:
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
 
-// bin/kitap passes the studio folder; it lives outside the repo (e.g. ~/Desktop/studio).
+// bin/kitap passes the studio folder; by default it is the repo's studio/.
 const studio = process.env.KITAP_STUDIO ?? fileURLToPath(new URL("../../../studio/", import.meta.url));
 const runsDir = join(studio, "runs");
 const [command, ...rest] = process.argv.slice(2);

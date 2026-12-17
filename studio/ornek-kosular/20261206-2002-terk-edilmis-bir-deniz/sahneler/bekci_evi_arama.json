@@ -1,0 +1,56 @@
+{
+  "node": "bekci_evi_arama",
+  "title": "Oda Oda",
+  "beats": [
+    { "type": "narration", "text": "Fırtına doruğa çıkmış. Bekçi evinin pencereleri çerçevelerinde takırdıyor, çatıdan damlayan su kovada saymaya başlıyor." },
+    { "type": "narration", "when": { "type": "visited", "node": "nermin_telsiz" }, "text": "Telsizin cızırtısı hâlâ kulağında. Sefer'in önce telsiz odasının kapısına yöneldiğini duyuyorsun; bir şey bulamayınca sesi şimdi evin içine dönüyor." },
+    { "type": "line", "speaker": "sefer", "emotion": "sakin", "text": "Kızım, bir şey arıyorum, ayıp mı? Baban bana emanet etmişti burayı." },
+    { "type": "narration", "text": "Bir kapı açılıp kapanıyor. Sonra bir dolap. Sonra yine bir kapı. Her seferinde cümleleri biraz daha kısalıyor." },
+    { "type": "line", "speaker": "sefer", "emotion": "soğuk", "text": "Mutfak. Boş. Şimdi yatak odası." },
+    { "type": "narration", "when": { "type": "flag", "flag": "kaydi_dinledi" }, "text": "Kaset cebinde, babanın fısıltısı kulağında: ışık bilerek söndürülmüş. Şimdi o sesi tutan adamın adımlarını dinliyorsun." },
+    { "type": "narration", "text": "Bir oda daha ve Sefer karşına çıkacak. Hepsini kurtaramazsın; yalnızca bir şeyi." }
+  ],
+  "prompt": "Sefer odaları tek tek arıyor. Neyi kurtarırsın?",
+  "options": [
+    {
+      "id": "sayfayi_al",
+      "text": "Çatlak aile fotoğrafını çerçevesinden sök, arkasındaki sayfayı al",
+      "lockedHint": "Sayfanın nerede olduğunu bilmiyorsun. Babanla yüz yüze gelmen ve ona yeterince inanman gerek.",
+      "outcome": [
+        { "type": "narration", "text": "Çerçevenin arkalığını tırnağınla kaldırıyorsun. Camın çatlağı parmağını kesiyor ama aldırmıyorsun." },
+        { "type": "narration", "text": "Katlanmış, nemden yumuşamış bir sayfa. Kemal'in el yazısı, bir saat, ve altında acele atılmış bir imza: Sefer Taşkın. Bir sonraki kapı açılırken sayfayı kazağının altına sokuyorsun." }
+      ],
+      "remember": "Deniz Sefer'in imzalı talimatını taşıyan sayfayı fotoğrafın arkasından aldı."
+    },
+    {
+      "id": "evi_ara",
+      "text": "Sefer'in bir oda gerisinden evi didik didik ara; o gecenin izi bir yerde olmalı",
+      "outcome": [
+        { "type": "narration", "text": "Çekmeceleri çekiyorsun, dolap kapaklarını açıyorsun, yatağın altına bakıyorsun. Çocukluğunun oyuncakları, babanın yağlı fenerleri, eski bir pusula." },
+        { "type": "narration", "text": "Sonunda aile fotoğrafı. Çerçeveyi çevirince arkalıktan bir sayfa kayıp yere düşüyor. Ama düşerken çıkardığı ses, ve masanın üstünden devrilen kutu, Sefer'in adımlarını durduruyor." },
+        { "type": "line", "speaker": "sefer", "emotion": "yavaş", "text": "Orada kimse var mı?" }
+      ],
+      "remember": "Deniz çekmeceleri ve dolapları karıştırırken sayfayı çatlak fotoğrafın arkasında buldu; Sefer gürültüyü duydu."
+    },
+    {
+      "id": "kaseti_mercege",
+      "text": "Sefer'in arkasından kuleye kay, kaseti merceğin içine sakla",
+      "outcome": [
+        { "type": "narration", "text": "Sefer yatak odasına girerken sen mutfaktan geçide kayıyorsun. Kuleye açılan kapalı geçit soğuk ve karanlık." },
+        { "type": "narration", "text": "Sarmal merdiveni iki basamak atlayarak çıkıyorsun. Lamba odasında dev merceğin pirinç çerçevesinin altında küçük bir boşluk buluyorsun; kaseti oraya bırakıp prizmaların ardına itiyorsun. Mercek karanlıkta soğuk soğuk parlıyor." }
+      ],
+      "remember": "Deniz kaseti lamba odasındaki merceğin içine sakladı."
+    },
+    {
+      "id": "adlari_oku",
+      "text": "Telsize koş, Sefer yetişmeden künyedeki üç adı açık kanaldan Nermin'e oku",
+      "lockedHint": "Boğulanların adlarını bilmiyorsun. Enkaza inmen gerekirdi.",
+      "outcome": [
+        { "type": "narration", "text": "Geçide, oradan telsiz odasına koşuyorsun. Mikrofona basıp üç adı okumaya başlıyorsun; sesin kırılıyor, ama okuyorsun." },
+        { "type": "line", "speaker": "nermin", "emotion": "sarsılmış", "text": "Anlaşıldı... anlaşıldı, Deniz. Bir dakika. Bir dakika, kanalda başka biri var mı?" },
+        { "type": "narration", "text": "Kapı arkanda sertçe açılıyor. Telsizin parıltısında Sefer'in gölgesi duvara düşüyor." }
+      ],
+      "remember": "Deniz, Sefer telsiz odasına girerken üç balıkçının adını açık kanaldan okudu; Nermin Sefer'in sesini duydu."
+    }
+  ]
+}

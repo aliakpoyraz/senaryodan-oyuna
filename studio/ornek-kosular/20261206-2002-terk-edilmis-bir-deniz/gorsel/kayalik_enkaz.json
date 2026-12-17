@@ -1,0 +1,53 @@
+{
+  "node": "kayalik_enkaz",
+  "shots": [
+    {
+      "id": "patika_inis",
+      "description": "Deniz fırtınada kayganlaşmış patikadan kayalıklara iniyor; kapüşonu rüzgârla savruluyor.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "full",
+      "prompt": "Wide shot of a slim woman in a dark green hooded parka descending a slippery cliff path toward a rocky cove, hood torn back by the wind, black hair coming loose, huge slate-grey sea heaving below, white-capped waves, rain lashing sideways, dusk storm light, dramatic, cinematic, film grain"
+    },
+    {
+      "id": "halat_sandik",
+      "description": "Islak kumda paslı turuncu halat ve numarası kazınmış kararmış sandıklar.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of wet dark sand with a rusty orange rope coiled, blackened wooden crates with scratched numbers, foam sliding over sand, rain drops, anthracite rocks behind, cold blue-grey light, sinister smuggler evidence mood, cinematic, film grain"
+    },
+    {
+      "id": "enkaz_genis",
+      "description": "Kayalara sıkışmış mavi-beyaz tekne enkazı, dalgalar tahtaları dövüyor.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a wrecked wooden fishing boat wedged between sharp anthracite rocks, blue and white paint peeling, half-erased letters YILDIZ on the bow, giant waves smashing, white foam, a small figure of a woman in a dark green parka standing on the wet sand looking at it, leaden sky, distant lighthouse silhouette, haunting, cinematic, film grain"
+    },
+    {
+      "id": "kunye_detay",
+      "description": "Pruvaya çakılı tuz ve karanlıkla kararmış künye; üç ad.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a corroded metal plaque nailed to a boat's bow with three engraved names, salt crust and dark stains, seawater dripping, wet peeling blue paint around, cold rain light, somber, macro cinematic, film grain"
+    },
+    {
+      "id": "donus_yolu_pov",
+      "description": "Deniz'in bakışıyla dönüş yolu; yağmur izleri bulandırıp siliyor.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view looking back up a muddy cliff path, boot prints filling with rainwater and dissolving, rain streaking across the lens, dim blue dusk, tiny lighthouse tower on the headland far above, urgency and dread, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "patika_inis" },
+    { "beat": 1, "shot": "patika_inis" },
+    { "beat": 2, "shot": "halat_sandik" },
+    { "beat": 3, "shot": "enkaz_genis" },
+    { "beat": 4, "shot": "kunye_detay" },
+    { "beat": 5, "shot": "donus_yolu_pov" }
+  ]
+}

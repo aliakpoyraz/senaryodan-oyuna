@@ -1,0 +1,14 @@
+{
+  "node": "yuzuk_tepsisi",
+  "title": "Yüzük Tepsisi",
+  "beats": [
+    { "type": "narration", "text": "Fişi çekince odadaki uğultu kesilir; iki monitör kararır, perdeler ilk kez sessizliğe bakar. Taksiye binince, 19.45 civarı, kadroyu yedek oyuncuyla onaylar ve takıma tek kelime gönderirsin: yokum. O gece Onur kanalı kendisi yönetir; senden öğrendiği komutları ilk kez kendi sesiyle verir.", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "20.40'ta aile evine varırsın. Melis seni kapıda görür görmez cümlesini bitirmeden elinden tutar, masaya götürür, yanındaki boş sandalyeye oturtur ve gümüş yüzük tepsisini ellerine verir. 'Pusula! Kimseye vermedim, bak. Neyse, uzatmayayım: tut şunu, düşürme.'", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "Telefon cebinde titredikçe elin cebine gider ama ekrana bir kez bile bakmazsın. Yüzükler takılırken finalin nasıl bittiğini bilmiyorsun ve bu gece öğrenmeyeceksin.", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "Gece biterken misafirler kapıda toplanır, çaylar soğur. Melis seni koridorda yakalar ve uzun uzun sarılır; kolları sıkı, nefesi hâlâ gülüyor.", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "line", "speaker": "melis", "text": "Geldin ya.", "emotion": "yumuşak", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "narration", "text": "Tepsiyi tutan sen olmadın, ama bu gece sofradan kalkmadın. Bazen bu da yeter.", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "narration", "text": "Kulaklık boynunda değil, çantanın dibinde. İlk kez kimseye yön göstermeden, yalnızca bir sofranın kıyısında oturuyorsun." },
+    { "type": "narration", "text": "Saat üçe doğru taksiden inersin, üstünde Melis'in ütülediği beyaz gömlek. Fırının yan kapısı aralık, turuncu ışık kaldırıma sızıyor. Kapıyı çalarsın. Feride bir şey sormadan una bulanmış önlüğü uzatır.\n\n'Tut şunu.'", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

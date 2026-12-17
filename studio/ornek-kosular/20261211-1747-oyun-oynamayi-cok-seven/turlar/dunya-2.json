@@ -1,0 +1,169 @@
+{
+  "characters": [
+    {
+      "id": "berk",
+      "name": "Berk",
+      "role": "Oyuncu karakteri; çevrimiçi bir rekabet oyununda 'Pusula' rumuzuyla bilinen takım kaptanı",
+      "description": "Yirmi altı yaşında. Sekiz ay önce bir kargo şirketindeki rota planlamacılığı işinden, üst üste kaçırdığı sabah vardiyaları yüzünden çıkarıldı. Son iki yıldır kent apartmanının dördüncü katındaki odasından pek çıkmıyor. Oyunda beş kişilik takımını sesiyle yönetiyor; kimin nereye koşacağını, ne zaman geri çekileceğini o söylüyor ve orada ona herkes kulak veriyor. Gerçek hayatta ise ablasının mesajlarına günler sonra, tek kelimeyle dönüyor. Bu gece takımın büyük finali ile ablası Melis'in nişan yemeği aynı saate, dokuza denk geldi.",
+      "goal": "Kendini değerli hissettiği tek yeri kaybetmeden, kaybetmekte olduğu insanlara geri dönmenin bir yolunu bulmak.",
+      "appearance": "Yirmi altı yaşında, uzun boylu ve zayıf, omuzları öne düşük bir erkek. Kulak hizasına uzamış, dağınık koyu kahverengi saç; çenesinde birkaç günlük seyrek sakal. Sol kaşının ortasında çocukluktan kalma küçük, kılsız bir yarık. Gözlerinin altı mora çalan koyu halkalı. Dirsekleri incelmiş, kül grisi, önü fermuarlı kapüşonlu sweatshirt ve dizleri torbalanmış siyah eşofman altı giyiyor; boynunda hep beyaz kablolu siyah bir kulaklık asılı.",
+      "speechStyle": "Oyunda kısa, net, emir kipinde konuşur: 'Sağdan dön. Bekle. Şimdi.' Gerçek hayatta cümlelerini yarım bırakır, 'yani', 'bilmiyorum işte' diye geçiştirir, soruya soruyla karşılık verir. Gerildiğinde farkında olmadan oyun terimleriyle konuşur.",
+      "voice": {
+        "profile": "erkek_genc_yorgun",
+        "description": "Uykusuzluktan hafif kısılmış, alçak ama komut verirken birden keskinleşen genç bir erkek sesi."
+      },
+      "isPlayer": true
+    },
+    {
+      "id": "melis",
+      "name": "Melis",
+      "role": "Berk'in ablası; bu gece nişanlanıyor",
+      "description": "Otuz bir yaşında, bir çocuk hastanesinde fizyoterapist. Çocukken mahalledeki saklambaçlarda Berk'in peşinden koşan, ona 'Pusula' lakabını ilk takan kişi o. Kardeşinin uzaklaştığını görüyor ama ona kızmak yerine kapıyı aralık tutmaya çalışıyor. Nişanda yüzük tepsisini tutma görevini aylar önce Berk'e ayırdı ve bu görevi kimseye vermedi.",
+      "goal": "Nişan masasında yanındaki sandalyede kardeşini görmek; Berk'in yüzük tepsisini tutmasını istiyor.",
+      "appearance": "Otuz bir yaşında, orta boylu, dolgun yanaklı bir kadın. Omuzlarına inen, uçları bal rengine boyanmış dalgalı kestane saç. Sağ yanağında gülünce derinleşen tek bir gamze, sol kulağında küçük altın bir halka. Nişan gecesi için diz altına inen, kolları tül, adaçayı yeşili, bel kısmı büzgülü bir elbise giyiyor; bileğinde annesinden kalma ince altın bir bilezik var.",
+      "speechStyle": "Hızlı ve sıcak konuşur, cümlenin ortasında güler. Berk'e hâlâ çocukluk lakabıyla 'Pusula' der. Kızdığında bağırmaz, yavaşlar ve her kelimeyi tek tek söyler. Sesli mesajları hep 'Neyse, uzatmayayım' diye başlayıp uzar.",
+      "voice": {
+        "profile": "kadin_otuzlar_sicak",
+        "description": "Gülmeye hazır, sıcak, hafif buğulu bir kadın sesi; ciddileşince alçalıp yavaşlıyor."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "onur",
+      "name": "Onur",
+      "role": "Berk'in takım arkadaşı; oyundaki rumuzu 'Çakıl'",
+      "description": "On yedi yaşında, Erzurum'da yaşayan bir lise öğrencisi. Berk onu bir yıl önce dereceli maçlarda keşfedip takıma aldı; Onur oyunla ilgili bildiği her şeyi Berk'ten öğrendiğini söyler. Berk'i görmediği hâlde abisi gibi sever, her maç öncesi ona özel mesaj atar. Final, onun için kupadan fazlası.",
+      "goal": "Finali kazanıp profesyonel bir takımın gözüne girmek ve ailesine bu işin bir gelecek olduğunu kanıtlamak.",
+      "secret": "Profesyonel Karakış Espor takımının yetenek avcısı ona yazdı: finali izleyecekler ve iyi oynarsa onu kadroya alacaklar, ama yalnızca onu. Takımda Berk'e yer yok. Onur bunu Berk'e söyleyemedi, çünkü kendisini bu noktaya getiren kişinin Berk olduğunu biliyor.",
+      "appearance": "On yedi yaşında, kısa boylu, ince kemikli bir erkek. Yanları sıfıra vurulmuş, tepesi uzun bırakılmış simsiyah saç. Burnunun üstünde ve elmacık kemiklerinde yoğun çiller; üst dudağının üstünde yeni yeni beliren ince tüyler. Bol kesimli, göğsünde beyaz harflerle takım logosu basılı lacivert bir forma ve kulaklarını tamamen saran kırmızı bir oyuncu kulaklığı takıyor.",
+      "speechStyle": "Hızlı, coşkulu, oyun jargonuyla dolu konuşur; her cümlesine 'abi' diye başlar. Heyecanlanınca sesi çatallaşır, utanınca susup klavyeye vurur. Önemli bir şey söyleyecekken lafı hep şakaya çevirir.",
+      "voice": {
+        "profile": "erkek_ergen_catallasan",
+        "description": "Ergenlikten yeni çıkan, heyecanla incelip çatallaşan, Doğu Anadolu ağzının hafif izini taşıyan bir oğlan sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "feride",
+      "name": "Feride",
+      "role": "Apartmanın zemin katındaki fırının sahibi",
+      "description": "Kırk yedi yaşında. Kocası belinden ameliyat olunca fırını tek başına çevirmeye başladı; her gece saat üçte hamura giriyor. Berk'in odası fırının tam üstünde olduğu için gece yarısı verdiği komutları tavandan duyuyor. Berk'in kapı koluna her sabah poşet içinde bir simit asıyor; karşılığında bir şey istemedi, sormadı da. Gece uyanık duran, eli çabuk birine ihtiyacı var.",
+      "goal": "Gece vardiyası için güvenebileceği birini bulmak; Berk'in geceleri zaten uyanık olduğunu bildiği için ona iş teklif etmeyi düşünüyor.",
+      "appearance": "Kırk yedi yaşında, kısa boylu, geniş omuzlu ve sağlam yapılı bir kadın. Kırlaşmış kısa saçlarını ensesinde topuz yapıp beyaz bir bone altına saklıyor. Sağ ön kolunda fırın kapağından kalma, uzun ve parlak bir yanık izi. Kollarını dirseğe kadar sıvadığı lacivert bir iş gömleği, belinde una bulanmış beyaz bir önlük ve ayağında kalın tabanlı siyah lastik terlikler var.",
+      "speechStyle": "Az ve dolaysız konuşur; nasihat etmez, iş söyler: 'Tut şunu.', 'Sıcak, dikkat et.' İltifatı da kaygıyı da ekmek üzerinden anlatır. Soru sorduğunda cevabı beklemeden işine döner, karşısındakine düşünecek yer bırakır.",
+      "voice": {
+        "profile": "kadin_orta_yas_bogruk",
+        "description": "Gece uykusuzluğundan boğuklaşmış, kalın, acelesiz ve tok bir kadın sesi."
+      },
+      "isPlayer": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "berkin_odasi",
+      "name": "Berk'in odası",
+      "description": "Kent apartmanının dördüncü katında, perdeleri iki yıldır açılmamış küçük bir oda. Masada iki monitör, klavye, yarısı içilmiş enerji içecekleri. Duvarda çocukluktan kalma, kenarları kıvrılmış bir mahalle haritası asılı; Berk onu saklambaç için çizmişti. Telefon masanın kenarında, ekranı aşağı dönük duruyor.",
+      "visual": "Neredeyse karanlık bir oda; tek ışık kaynağı iki monitörün soğuk mavi ışığı ve klavyeden yükselen mor-turkuaz yansıma. Ağır, koyu yeşil kadife perdeler sıkıca çekili. Masada üst üste dizilmiş metal içecek kutularının parıltısı, dağınık kablolar, tozlu yüzeyler. Duvardaki sararmış kâğıt harita monitör ışığında zor seçiliyor.",
+      "ambience": "Bilgisayar fanının sürekli uğultusu, kulaklıktan sızan cılız oyun sesleri, klavyenin hızlı tıkırtısı; arada aşağıdan gelen uzak trafik ve fırının havalandırma motorunun boğuk vınlaması."
+    },
+    {
+      "id": "feridenin_firini",
+      "name": "Feride'nin fırını",
+      "description": "Apartmanın zemin katında, merdivenin dibinden yan kapısına inilen küçük bir mahalle fırını. Gece yarısından sonra arka tarafta ışıklar yanar, sabaha doğru vitrin dolar. Berk'in her sabah kapı kolunda bulduğu simitler buradan çıkıyor.",
+      "visual": "Taş fırının ağzından taşan sıcak turuncu ışık, una bulanmış tahta tezgâhlar, çelik raflarda dizili tepsiler. Havada asılı ince un tozu ışıkta parlıyor. Duvar fayansları beyaz ama köşelerde sararmış; tavanda tek bir çıplak ampul sallanıyor.",
+      "ambience": "Hamur makinesinin ritmik döngüsü, fırın kapağının demir gıcırtısı, kürekle tepsi çekilirken çıkan sürtünme sesi; arada köşedeki küçük radyodan kısık bir türkü."
+    },
+    {
+      "id": "nisan_salonu",
+      "name": "Aile evinin salonu",
+      "description": "Berk'in ailesinin, şehrin öbür ucundaki eski apartman dairesinde nişan için hazırlanmış salon. Koltuklar duvara çekilmiş, ortaya uzun bir masa kurulmuş. Melis'in yanında bir sandalye boş bırakılmış; masanın başında kurdeleli gümüş bir tepsi bekliyor.",
+      "visual": "Kristal avizenin sıcak sarı ışığı, beyaz dantel örtülü uzun masa, üzerinde gümüş tepsi ve kırmızı kurdeleyle bağlanmış iki yüzük. Duvarlarda eski aile fotoğrafları, pencere kenarında saksı sardunyalar. Kalabalık, renkli kıyafetler, her yerde çay bardaklarının parıltısı.",
+      "ambience": "Kalabalık bir sofranın uğultusu, kaşıkların ince bardaklara çarpması, kahkahalar; arka planda eski bir Türkçe pop şarkısı ve mutfaktan gelen tencere sesleri."
+    },
+    {
+      "id": "cocukluk_odasi",
+      "name": "Berk'in çocukluk odası",
+      "description": "Aile evinde, salonun koridorun karşısındaki küçük oda. Berk evden ayrıldığından beri pek dokunulmamış: eski ranza, ilk oyun konsolunun boş kutusu, kapının arkasında Melis'le boy ölçtükleri kalem çizgileri. Salonun sesi kapının ardından duyuluyor.",
+      "visual": "Çalışma masasındaki eski bir abajurun loş, turuncu ışığı. Mavi boyalı ahşap ranza, duvarda solmuş futbolcu ve oyun posterleri, kapının iç yüzünde tarihli kurşun kalem çizgileri. Koridordan sızan sarı ışık kapının altından ince bir şerit çiziyor.",
+      "ambience": "Kapının arkasından boğuk gelen kalabalık sesi ve müzik, eski kalorifer peteğinin tıkırtısı, arada koridordan geçen birinin ayak sesi."
+    },
+    {
+      "id": "tuz_kalesi",
+      "name": "Tuz Kalesi (oyunun final haritası)",
+      "description": "Oyunun içinde, turnuva finalinin oynandığı harita: bir tuz gölünün ortasındaki yıkık bir kale. Berk burada kimsenin sesini kesmediği, herkesin onu dinlediği kaptan 'Pusula'dır.",
+      "visual": "Bembeyaz, çatlak tuz zemini üzerinde yükselen yıkık taş surlar; ufukta turuncudan mora dönen dev bir gün batımı. Ekranın kenarlarında neon yeşil arayüz, takım arkadaşlarının başlarında parlayan simgeler, köşede canlı yayın izleyici sayacı.",
+      "ambience": "Tuz düzlüğünde uğuldayan rüzgâr, uzaktan gelen silah ve büyü efektleri, kulaklıkta takımın üst üste binen sesli konuşması ve arada coşkulu Türkçe spiker anlatımı."
+    }
+  ],
+  "variables": [
+    {
+      "id": "aile_bagi",
+      "label": "Aile bağı",
+      "description": "Berk'in Melis'e ve ailesine ne kadar yaklaştığı: mesajlara dönmesi, sesli mesajı dinlemesi, kendini açması artırır; geçiştirmesi, telefonu ters çevirmesi azaltır.",
+      "min": 0,
+      "max": 10,
+      "initial": 3,
+      "hidden": true
+    },
+    {
+      "id": "takim_bagi",
+      "label": "Takım bağı",
+      "description": "Takımın, özellikle Onur'un, Berk'e ve birbirine ne kadar güvendiği: hazırlık maçlarına katılmak, Onur'u dinlemek artırır; son dakika kaybolmak, öfkeyle bağırmak azaltır.",
+      "min": 0,
+      "max": 10,
+      "initial": 5,
+      "hidden": true
+    }
+  ],
+  "flags": [
+    {
+      "id": "sesli_mesaji_dinledi",
+      "label": "Melis'in sesli mesajını dinledi",
+      "description": "Berk, Melis'in günlerdir dinlenmeden bekleyen uzun sesli mesajını sonuna kadar dinledi. Mesajın sonunda Melis 'Nasıl gelirsen gel, yeter ki gel' diyor."
+    },
+    {
+      "id": "oyun_saatini_gordu",
+      "label": "Oyun saatini gördü",
+      "description": "Berk profil sayfasındaki sayacı açıp son iki yılda oyunda dört bin yüz saat geçirdiğini, yani neredeyse her uyanık saatinin burada geçtiğini gördü."
+    },
+    {
+      "id": "onurun_teklifini_ogrendi",
+      "label": "Onur'un teklifini öğrendi",
+      "description": "Berk, Karakış Espor'un finali Onur için izleyeceğini ve kadroda yalnızca ona yer olduğunu öğrendi."
+    },
+    {
+      "id": "firina_indi",
+      "label": "Fırına indi",
+      "description": "Berk gece yarısından sonra merdivenden inip Feride'nin fırınına girdi, onunla ilk kez yüz yüze konuştu ve gece vardiyası teklifini duydu."
+    }
+  ],
+  "endings": [
+    {
+      "id": "son_tur",
+      "title": "Son Tur",
+      "choice": "Kulaklığı tak, telefonu ters çevir ve finali kaptan olarak sonuna kadar oyna.",
+      "condition": "Berk nişana gitmez, odasında kalıp finali kaptan olarak oynar. Takım bağı en az 7 ise takım Tuz Kalesi'nde son raundu çevirip kupayı alır; Onur canlı yayında ilk teşekkürü Berk'e eder. Berk hayatının en büyük zaferini kimseye anlatamadan, sabaha karşı ekrana düşen nişan fotoğrafına, Melis'in yanındaki boş sandalyeye bakarak yaşar. Takım bağı 7'nin altındaysa takım dağınık oynar ve finali kaybeder; Berk aynı gece iki şeyi birden kaybetmiş olarak boş odada kalır, ama kulaklığı ilk kez kendi eliyle masaya bırakır.",
+      "requires": [
+        { "type": "var", "var": "takim_bagi", "op": "gte", "value": 7 }
+      ]
+    },
+    {
+      "id": "yuzuk_tepsisi",
+      "title": "Yüzük Tepsisi",
+      "choice": "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git.",
+      "condition": "Berk finali bırakıp nişana gider; takım yedek oyuncuyla sahaya çıkar. Aile bağı en az 5 ise Melis onu kapıda görür görmez yanındaki boş sandalyeye oturtur ve aylardır sakladığı görevi, gümüş yüzük tepsisini onun ellerine verir; Berk telefonuna bir kez bile bakmadan gecenin içinde kalır. Aile bağı 5'in altındaysa Berk salona geç ve tedirgin girer, kalabalıkta yabancı gibi kalır, tepsiyi bir kuzeni tutar; ama gece biterken Melis kapıda ona uzun uzun sarılır ve 'Geldin ya' der.",
+      "requires": [
+        { "type": "var", "var": "aile_bagi", "op": "gte", "value": 5 }
+      ]
+    },
+    {
+      "id": "aralik_kapi",
+      "title": "Aralık Kapı",
+      "choice": "Dizüstünü sırt çantasına koy, nişana git ve finali çocukluk odanda, kapıyı aralık bırakarak oyna.",
+      "condition": "Berk kendi seçtiği üçüncü yolu tutar: iki dünyasını aynı eve taşır. Dizüstüyle nişana gelir, Melis'e sarılıp çocukluk odasına geçer ve finali eski ranzanın karşısındaki masadan, kapıyı bilerek aralık bırakarak oynar. Melis'in sesli mesajını sonuna kadar dinlemişse 'Nasıl gelirsen gel' sözünü hatırlayıp maçın ortasında Melis'i içeri çağırır; Melis elbisesinin eteğini toplayıp ranzanın kenarına oturur, ilk kez kardeşinin oyununu izler, kuzenler kapıda birikir ve Berk kaptanlığını ailesinin önünde yaparken iki dünyası ilk kez aynı odada durur. Mesajı dinlememişse Berk kapıyı aralık bırakır ama kimseyi çağıramaz; salonun sesi kapının ardından gelir, yüzük kulaklık takılıyken takılır, Melis odaya bir kez bakıp sessizce gülümser ve gider. Berk iki dünyanın arasında, eşikte oturarak hem maçı hem geceyi yarım yaşar, ama kapıyı hiç kapatmaz.",
+      "requires": [
+        { "type": "flag", "flag": "sesli_mesaji_dinledi" }
+      ]
+    }
+  ]
+}

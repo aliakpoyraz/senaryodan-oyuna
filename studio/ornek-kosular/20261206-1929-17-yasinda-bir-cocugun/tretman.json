@@ -1,0 +1,63 @@
+{
+  "title": "Lacivert Defter",
+  "tagline": "Yazın son haftası, kayıp bir defter ve içinde kimsenin okumaması gereken üç sır.",
+  "theme": "Söylenmemiş bir gerçek bizi gerçekten korur mu, yoksa sevdiklerimizle aramıza sessizce bir duvar mı örer?",
+  "conflict": "Emre, en mahrem sırlarını yazdığı lacivert günlüğü yaz bitmeden, kimse okumadan geri almak ister. Ama günlüğün peşine düştükçe kendisinden uzaklaşan arkadaşı Kaan'la, geçen yaz onun yerine suçlanan Yusuf'la, her şeyi sessizce bekleyen babasıyla ve günlüğü çoktan okumuş bir yabancıyla, Deniz'le yüzleşmek zorunda kalır. Sırlarını korumanın tek yolu, belki de onları saklamayı bırakmaktır.",
+  "acts": [
+    {
+      "act": 1,
+      "summary": "Yaz tatilinin son pazartesisi Emre, Martı Pansiyon'un çatı katındaki odasını altüst ederken üç yıldır tuttuğu lacivert günlüğün kaybolduğunu fark eder; babası Nuri Bey asma altından olanları sessizce izler ve yalnızca \"Hava dönecek gibi\" der. Emre günlüğü en son yanında taşıdığı Eski İskele'ye iner ve büfedeki kayıp eşya kutusunu karıştırır, ama kutu boştur. Geçen yaz Emre'nin suçunu sırtlanan Yusuf ona hâlâ saygıyla \"abi\" diye seslenir ve kısa bir duraksamadan sonra lacivert bir defteri boynunda fotoğraf makinesi asılı yabancı bir kızın aldığını, kızın her akşam Fener Tepesi'ne çıktığını söyler. Tam o sırada iskeleye Kaan gelir; bütün yaz ortadan kaybolan arkadaşı her zamanki gürültülü şakalarıyla Emre'yi o akşam çocukluklarının yeri Kayalık Koy'a çağırır, ama gözlerinde söylenmemiş bir şey vardır.",
+      "dilemma": "Günlüğü alan kızı bulabileceği tek akşam, Kaan'ın aylardır ilk kez uzattığı elle çakışır. Kaan'la Kayalık Koy'a giderse yaz boyunca kırıldığı arkadaşına son bir şans tanır, ama günlük bir gece daha bir yabancının elinde kalır ve sayfalar okunmaya devam eder. Fener Tepesi'ne çıkarsa sırlarını korumaya bir adım yaklaşır, ama Kaan'ı bir kez daha geri çevirir ve onun o akşam söylemeye hazırlandığı şeyi belki hiç duymaz. Arkadaşa sadakat ile kendini koruma arasında kalır; iki yol da bir şey kaybettirir."
+    },
+    {
+      "act": 2,
+      "summary": "Emre sonunda Fener Tepesi'nde Deniz'le karşılaşır; Deniz günlüğü baştan sona okuduğunu saklamaz ama defteri hemen geri vermez, önce onu derinden etkileyen o cümleyi yazan çocuğu tanımak ister. Deniz'in dolaysız soruları Emre'yi kayık gecesini, Kaan'ı ve Ankara'yı ilk kez yüksek sesle düşünmeye zorlar. Ertesi gün Kaan'ların evinin önünden geçen Emre, bahçe kapısındaki \"Satılık\" tabelasını ve pencerelerin ardındaki kolileri görür; Kaan'ın uzaklaşmasının ihanet değil utanç olduğunu ve ailesiyle hafta sonu kasabayı temelli terk edeceğini anlar. Akşam pansiyonda babasının Yusuf'a nasıl sahip çıktığını izlerken Yusuf, kaptanlık belgesi için Rıza Usta'nın imzasına ihtiyacı olduğunu ama ustanın \"kayığı batıran çırak\" için kalem oynatmayacağını anlatır.",
+      "dilemma": "Yusuf'un adını temize çıkarmanın tek yolu kayık gecesinin gerçeğini söylemektir, ama o gerçek yalnızca Emre'nin değil Kaan'ın da sırrıdır: o gece dümende Kaan vardı. Emre şimdi konuşursa haksızlığa uğramış birine olan borcunu öder, ama zaten her şeyini kaybetmiş, kasabadan utançla ayrılmak üzere olan en yakın arkadaşını son haftasında, izni olmadan herkesin önüne atar. Susarsa Kaan'a sadık kalır, ama Yusuf'un hayalini bir yıl daha, belki de temelli, kendi sessizliğine kurban eder. Önce Kaan'a gidip izin istemek ise ona saklamaya çalıştığı gidişi bildiğini söylemek demektir. Sadakat ile adalet arasında kalır; hangisini seçse birinin yüzüne bakmakta zorlanacaktır."
+    },
+    {
+      "act": 3,
+      "summary": "Cuma akşamı Deniz, Pazar sabahı İstanbul'a döneceğini söyleyerek günlüğü Fener Tepesi'nde Emre'ye uzatır ve son boş sayfaya ona bir not yazdığını, okuyup okumamanın ona kalmış olduğunu söyler; notta, ailesinin dağılışını tek başına taşırken bu sayfalar sayesinde kendini daha az yalnız hissettiğini anlatmıştır. Cumartesi Kaan'ın kasabadaki son günüdür: iki arkadaş Kayalık Koy'da, kırık kıç tahtasının yanında yıllardır konuşmadıkları her şeyle yüzleşir ve Kaan ilk kez şaka yapmadan \"Söyleyeceksen benim adımı da söyle, dümende ben vardım\" der. O gece Emre pansiyona döndüğünde babası asma altında çay içmektedir ve masada ilk kez iki bardak vardır; Nuri Bey \"Hava döndü, oğlum\" der ve bekler. Bu masada söylenecek ya da yutulacak sözler; yazın, arkadaşlığın ve baba ile oğul arasındaki yılların nasıl kapanacağını belirleyecektir.",
+      "dilemma": "Emre, yıllardır yalnızca kâğıda söyleyebildiği her şeyle babasının karşısında oturur. Kayık gecesini ve Ankara kararını şimdi söylerse suskunluğu kırar ve Yusuf'u aklayabilir, ama pansiyonu tek başına ayakta tutan, ona kalan tek insanı olan babasına onu da bırakıp gideceğini sezonun son gecesinde, yüzüne bakarak söylemek zorundadır. Susarsa babasını bu acıdan korur ve son haftayı sakin kapatır, ama her şeyi giderken bırakacağı bir nota havale eder ve kilitli bir çekmece baba ile oğul arasında kalan tek yer olur. Dürüstlük ile sevdiğini incitmeme isteği arasında kalır; doğru söz bile yanlış anda yara açabilir."
+    }
+  ],
+  "arcs": [
+    {
+      "character": "emre",
+      "arc": "Başta Emre, söyleyemediği her şeyi kâğıda gömen, tek derdi sırlarının ortaya çıkmaması olan ve bir başkasının haksız yere suçlanmasına sessizce ortak olmuş bir çocuktur; kendini olup biteni kenardan izleyen biri sanır. Günlüğün peşindeki her yüzleşme ona susmasının başkalarının hayatında açtığı yaraları gösterir: Yusuf'un lekeli adını, Kaan'ın tek başına taşıdığı utancı, babasının yıllardır süren sabrını. Sonda ya sözlerini kendi sesiyle söylemeyi öğrenmiş, gitse bile arkasında açık bir kapı bırakan biri olur ya da günlüğü kilitli çekmeceye kaldırıp korunmanın bedelini yalnızlıkla ödemeyi seçer."
+    },
+    {
+      "character": "kaan",
+      "arc": "Başta Kaan, her şeyi şakayla geçiştiren, ailesinin çöküşünü ve gidişini utancından saklayan, bu yüzden en yakın arkadaşını kendi eliyle uzaklaştıran bir gençtir. Emre yaklaştıkça maskesi çatlar; \"Satılık\" tabelası ortaya çıktığında önce susar, sonra konuyu denize ve futbola çevirir. Sonda ya iskelenin ucunda ilk kez şaka yapmadan konuşan ve kayık gecesindeki payını kendi ağzıyla üstlenen bir dost olarak vedalaşır ya da kolilerin arasında, kimseye görünmeden kasabayı terk eder."
+    },
+    {
+      "character": "nuri",
+      "arc": "Başta Nuri Bey, oğlunun kendisine gelmesini bekleyen ama kendisi de hiçbir şeyi açıkça sormayan, sevgisini sessiz fedakârlıklarla gösteren bir adamdır; kayık gecesinin bedelini gizlice ödemiş, Yusuf'u vicdanı rahat etsin diye işe almıştır. Oğlunun bu haftaki telaşını izlerken kendi bekleyişinin de bir tür suskunluk olduğunu sezmeye başlar ve masaya ikinci bardağı koyar. Sonda ya kendi sırrını da açıp oğlunu Ankara'ya gönül rızasıyla uğurlayan bir baba olur ya da oğlunun kararını bir nottan, belki de başkalarının ağzından öğrenip asma altında yine tek bardakla kalan bir adam."
+    },
+    {
+      "character": "yusuf",
+      "arc": "Başta Yusuf, işlemediği bir suçun yükünü kendini gerçekten suçlu sandığı için itirazsız taşıyan, sözcüklerini kimseyi incitmeyecek biçimde seçen bir gençtir; defteri alan kıza ses çıkarmaması da bu suskunluğun parçasıdır. Emre'ye yardım ettikçe ondan aslında yalnızca dürüstlük beklediği anlaşılır, ama bunu hiç dile getirmez. Sonda ya adı temize çıkar ve kaptanlık belgesine giden yol açılır ya da \"olan oldu\" diyerek bir yaz daha başkalarının sırrının ağırlığı altında büfede çalışmaya devam eder."
+    },
+    {
+      "character": "deniz",
+      "arc": "Başta Deniz, dağılmakta olan ailesinden uzağa gönderilmiş, kasabayı fotoğraf makinesinin vizöründen izleyen, kimseye ait olmayan bir yabancıdır; başkasının günlüğünde kendi yalnızlığını bulmuştur. Emre'yle karşılaştıkça izleyici olmaktan çıkar, onun hikâyesine sorular soran, farkında olmadan yön veren biri olur. Sonda ya günlüğü güvenle sahibine bırakıp kendi yükünü de ilk kez yüksek sesle anlatarak İstanbul'a döner ya da güven kurulamamışsa defteri büfeye bırakıp sessizce gider ve elinden çıkan sayfalar hiç istemediği bir yangına dönüşür."
+    }
+  ],
+  "endings": [
+    {
+      "id": "yuksek_sesle",
+      "summary": "Emre asma altında önce kayık gecesini, sonra Ankara kararını anlatır. Nuri Bey uzun bir sessizlikten sonra o sabah gördüğü ıslak ayakkabıları, Rıza Usta'ya gizlice ödediği parayı ve Yusuf'u neden işe aldığını itiraf eder; baba ile oğul ilk kez aynı sırrın iki ucundan tutar. Ertesi sabah ikisi birlikte Rıza Usta'ya gider, Yusuf'un adı temize çıkar ve beklediği imza atılır. Emre yine Ankara'ya gider, ama bu kez babasının onayıyla ve dönebileceği bir evi olduğunu bilerek; günlüğü elinde tutsa bile ona artık eskisi kadar ihtiyaç duymadığını fark eder."
+    },
+    {
+      "id": "iskelede_son_aksam",
+      "summary": "Kaan'ın gitmeden önceki son akşamı iki arkadaş iskelenin ucunda, ayaklarını suya sarkıtarak oturur. Kaan şakayı bırakıp babasının iflasını ve neden sustuğunu anlatır, Emre de günlüğe yazdığı o sert sayfayı ona okur; sayfayı birlikte yırtıp denize atarlar ve kırgınlık dalgalarla birlikte çekilir. Sabah Kaan'ların arabasının arkasından el sallayan Emre yalnız değildir, arkadaşlık kurtulmuştur. Ama Ankara'yı babasına hâlâ söyleyememiştir; pansiyona dönerken asma altındaki masa, o söylenmemiş sözün ağırlığını ona her akşam hatırlatacaktır."
+    },
+    {
+      "id": "baskasinin_elinde",
+      "summary": "Emre günlüğü zamanında geri alamaz; Pazar sabahı İstanbul'a dönen Deniz defteri sahibine ulaşsın diye büfedeki kayıp eşya kutusuna bırakır, ama kutu Yusuf'un olmadığı bir saatte karıştırılır ve sayfalar kasabada elden ele dolaşmaya başlar. Nuri Bey oğlunun Ankara kararını pansiyon müşterilerinin fısıltısından duyar, Kaan da Emre'nin hakkında yazdıklarını yabancıların ağzından öğrenip konuşmadan gider. Aynı sayfalar kayık gecesinin gerçeğini de ortaya döker ve Yusuf aklanır, ama bu adalet Emre'nin sesiyle gelmemiştir. Emre o gerçeği daha önce kendi ağzıyla söylemediyse, en ağır yük kendi yazdığı satırların onu ele vermiş olmasıdır."
+    },
+    {
+      "id": "kilitli_cekmece",
+      "summary": "Emre günlüğü geri alır ve çatı katındaki çekmeceye kilitler; kimse hiçbir şey öğrenmez. Yaz sessizce biter: Kaan veda etmeden gider, Yusuf büfede \"kayığı batıran çırak\" olarak kalır, Nuri Bey asma altında tek bardakla çay içmeyi sürdürür. Emre Ankara'ya giderken mutfak masasına babasına kısa bir not bırakır. Deniz'in notunu okumuşsa, son sayfadaki o satırlar ona bir gün her şeyi anlatabileceğini hatırlatan tek açık pencere olarak kalır; okumamışsa çekmecenin kilidi her şeyi örter."
+    }
+  ]
+}

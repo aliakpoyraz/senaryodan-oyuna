@@ -1,0 +1,13 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Sadakat tam: terk edilmiş fener, fener bekçisinin kızı Deniz ve babasının kaybolduğu geceye ait telsiz/kaset kaydı hikâyenin çekirdeğinde duruyor. Kayıt birinci perdede bulunuyor ve bütün soruşturmayı o başlatıyor. Kullanıcı okusa 'benim fikrim bu' der.",
+    "Fikir genişletilmiş ama fikirden kopmamış: Sefer, Nermin ve Yıldız'ın batışı kaydın içeriğinden çıkıyor. Nermin'in telsizin öbür ucunda olması da 'telsiz kaydı' motifini sürdürüyor.",
+    "1. perdenin ikilemi (ayak izlerini Sefer'e göstermek ya da susmak) gerçek bir seçim anı. Doğrudan sefer_suphesi değişkenine bağlanabiliyor.",
+    "2. perdenin ikilemi (Nermin'e bütün gerçeği anlatmak ya da babayı korumak) iki yönde de bedel taşıyor. Hem nermin_bagi hem baba_guveni değişkenine bağlanabiliyor ve Deniz'in açmadığı üç telefonla duygusal olarak örtüşüyor.",
+    "3. perdenin ikilemi (feneri yakıp kaseti yayınlamak ya da kaseti Sefer'e verip pazarlık yapmak) isik_yeniden ve sessiz_pazarlik sonlarına doğrudan çıkıyor. karanlikta_kalan sonu ise önceki seçimlerde başarısız kalmanın sonucu olarak anlamlı. Sonların bayrak ve değişkenlere bağlanması tutarlı.",
+    "Not (ret nedeni değil): 2. perde özetinde kaseti sonuna kadar dinlemek, enkazı görmek ve babayı bulmak sabit olaylar gibi anlatılmış. Oysa sonlar babayi_buldu ve enkazi_gordu bayraklarının kalkmamış olabileceğini varsayıyor. Eksik sayfaya da yalnızca babanın söylediğiyle ulaşılıyor. Yapı aşamasında bu keşiflerin isteğe bağlı hâle getirilmesi gerekecek; ulaşılabilirliği orada kod denetleyecek."
+  ],
+  "fixes": []
+}

@@ -1,0 +1,63 @@
+{
+  "node": "gun_isirken",
+  "shots": [
+    {
+      "id": "perde_isigi",
+      "description": "Perdenin kenarından solgun şafak ışığı sızıyor; monitörlerin mavisi onunla boğuşuyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom at dawn, a thin pale line of grey daylight slipping past heavy dark green velvet curtains, two monitors glowing cold blue on a cluttered desk with stacked energy drink cans, tangled cables, dust floating, a worn paper neighborhood map on the wall, melancholic tired mood",
+      "motionPrompt": "Pale dawn light slowly grows at the curtain's edge while the monitor blue flickers against it, dust motes hanging in the overlapping light; very slow lateral drift."
+    },
+    {
+      "id": "berk_dinler",
+      "description": "Berk monitörlere dönük, omuz üstünden görünüyor; kulaklıktan gelen sesi dinliyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot from behind and slightly to the side of a tall thin young man with messy dark brown hair, ash-grey hoodie and black headphones, hunched in a chair facing two monitors, cold blue light on his shoulders, faint dawn light from the left, exhausted stillness",
+      "motionPrompt": "Nearly still: the young man sits listening, shoulders rising with one slow breath, his head barely lowering; monitor light flickers, camera locked-off."
+    },
+    {
+      "id": "berk_yumru",
+      "description": "Berk'in yorgun, sessiz yüzü; sözün gelmediği an. Ağız kapalı, bakış monitörde.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close portrait of a 26-year-old man, dark purple circles under tired eyes, sparse stubble, small hairless scar notch in the middle of the left eyebrow, messy dark brown hair, lips closed, eyes lowered and glassy, cold blue monitor light on one side and pale dawn on the other, held-back emotion, shallow depth of field",
+      "motionPrompt": "His jaw tightens and he swallows hard, eyes glistening and blinking slowly while staying fixed on the screen, mouth closed; blue light flickers on his face, very slow push-in."
+    },
+    {
+      "id": "ters_telefon",
+      "description": "Masada ekranı aşağı dönük telefon, yanında boş içecek kutuları.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a smartphone lying face down on a dusty desk beside crushed energy drink cans and a white headphone cable, cold blue glow and a thin strip of dawn light, shallow depth of field, quiet melancholy",
+      "motionPrompt": "Locked-off camera; the face-down phone and empty cans sit motionless as pale dawn light slowly brightens across the desk surface."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "perde_isigi"
+    },
+    {
+      "beat": 1,
+      "shot": "berk_dinler"
+    },
+    {
+      "beat": 6,
+      "shot": "berk_yumru"
+    },
+    {
+      "beat": 7,
+      "shot": "ters_telefon"
+    }
+  ]
+}

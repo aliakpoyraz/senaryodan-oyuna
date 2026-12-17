@@ -1,0 +1,35 @@
+{
+  "node": "kanalda_kal",
+  "title": "Kızgın Değilim",
+  "beats": [
+    { "type": "narration", "text": "Onur'un sorusu kulaklıkta cevapsız kalıyor. Bir saniye geç, kısık bir sesle konuşuyorsun; sesin kendi kulağına bile yabancı geliyor." },
+    { "type": "line", "speaker": "berk", "text": "Kızgın değilim. Sağdan dön. Bekle. Şimdi.", "emotion": "şefkatli" },
+    { "type": "narration", "text": "Komut bu kez emir gibi çıkmaz; geç kalmış bir elin omuza konması gibi çıkar. Onur bir an susar, sonra Tuz Kalesi'nin sağ koridoruna girer." },
+    { "type": "narration", "text": "Isınmanın ilk raundları sakar geçer; sonra ritim oturur. Takım toplanır, beşi aynı nefeste. Surlar, ışıklar, rüzgâr; hepsi yine sana bakıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi... bugün biraz korktum. Şaka yapmıyorum, bu sefer.", "emotion": "samimi" },
+    { "type": "narration", "text": "Karakış'ın adını anmaz; anmasına gerek de yok. Sen biliyorsun, o da senin bildiğini biliyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Masada ters duran telefon iki kez titrer, sonra susar. Ekranına bakmazsın. Kolun yetişir ama uzanmaz." },
+    { "type": "narration", "text": "Yirmi dakika geçer. Merdivenden ayak sesleri gelir; yavaş, tereddütlü. Kapı bir kez çalınır." },
+    { "type": "line", "speaker": "melis", "text": "Pusula, benim.", "emotion": "yumuşak", "fx": "shake" }
+  ],
+  "prompt": "Kapının ardında ablası, kulaklıkta takımı.",
+  "options": [
+    {
+      "id": "kapiya_seslen",
+      "text": "Kulaklığı boynuna indir, kapıya 'Abla, bekle' diye seslen",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Abla... bekle. Bir saniye.", "emotion": "kısık" },
+        { "type": "narration", "text": "Kulaklık boynunda, Onur'un sesi ince bir vızıltıya dönüyor. Kapının öbür yanı bir an sessiz kalıyor; sonra Melis'in kısık gülüşü geliyor." }
+      ],
+      "remember": "Melis, kapıda beklettiğin o saniyeyi unutmayacak."
+    },
+    {
+      "id": "komuta_devam",
+      "text": "Mikrofonu açık tut, komut vermeyi sürdür",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Sol köşeyi tut. Dur. Beklet.", "emotion": "keskin" },
+        { "type": "narration", "text": "Kapının arkasından ses gelmez. Kapının altındaki ışık şeridinde bir gölge kıpırdar, sonra ayak sesleri uzaklaşır." }
+      ]
+    }
+  ]
+}

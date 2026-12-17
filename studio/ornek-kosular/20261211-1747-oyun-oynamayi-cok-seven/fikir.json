@@ -1,0 +1,15 @@
+{
+  "verdict": "accept",
+  "rejectReason": "",
+  "idea": "Oyun oynamayı çok seven, oyun bağımlısı biriyle alakalı bir oyun. Berk yirmi altı yaşında; son iki yıldır günlerini çevrimiçi bir rekabet oyununda geçiriyor ve küçük bir kent apartmanındaki odasından neredeyse hiç çıkmıyor. Oyundaki takımında saygı gören bir liderken gerçek hayatta işini, arkadaşlarını ve ailesiyle bağını yavaş yavaş kaybediyor. Bir gece büyük turnuvanın finali ile ablasının nişan yemeği aynı saate denk geliyor. Berk, ekranın iki yanındaki hayat arasında seçim yapmak zorunda kalıyor.",
+  "genre": "Drama",
+  "tone": "Duygusal, sıcak ama hüzünlü",
+  "additions": [
+    "Ana karakter Berk adıyla, yirmi altı yaşında ve kent apartmanında yaşayan biri olarak eklendi.",
+    "Mekân olarak Berk'in odası ve ailesinin evi, zaman olarak günümüz seçildi.",
+    "Çatışma tohumu olarak turnuva finali ile ablasının nişan yemeğinin aynı saate denk gelmesi eklendi.",
+    "Berk'in işini, arkadaşlarını ve aile bağını kaybetmesi ile oyundaki takımında saygı görmesi arasındaki karşıtlık eklendi.",
+    "Tür kullanıcı tarafından verilmediği için Drama seçildi.",
+    "Ton kullanıcı tarafından verilmediği için Duygusal, sıcak ama hüzünlü seçildi."
+  ]
+}

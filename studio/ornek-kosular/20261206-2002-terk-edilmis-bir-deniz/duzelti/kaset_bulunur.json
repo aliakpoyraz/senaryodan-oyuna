@@ -1,0 +1,37 @@
+{
+  "node": "kaset_bulunur",
+  "title": "Tahtanın Altındaki Kaset",
+  "beats": [
+    { "type": "narration", "text": "Sefer içeri girip ceketindeki suyu silkeliyor. 'Sen dur kızım, ben sobaya bakarım,' diyor; sen de telsiz odasına iniyorsun. Merdivenin altındaki demir kapı, çocukluğundan beri aynı sesle inliyor." },
+    { "type": "narration", "text": "Telsiz odasında çıplak ampul sallanıyor, kadranlar yeşil yeşil yanıyor. Masanın altındaki bir tahta ayağının altında yaylanıyor. Gevşek." },
+    { "type": "narration", "text": "Tahtayı kaldırıyorsun. Altında bir konserve kutusu, içinde bir kaset var. Üstünde babanın el yazısı, kalem silik. Tek kelime: 'Yıldız'." },
+    { "type": "narration", "text": "Kaseti çalara takıp tuşa basıyorsun. Bant bir an hışırdıyor, sonra babanın sesi geliyor. Kısık, hırıltılı, çok yakın.", "fx": "glitch" },
+    { "type": "line", "speaker": "kemal", "text": "Yıldız kayalara bindi... Işığı bilerek söndürdüler yavrum. Bilerek.", "emotion": "fısıltı" },
+    { "type": "narration", "text": "Elin tuşun üstünde donuyor. Altı haftadır bu sesi bir daha duyamayacağını sanıyordun. Bant hışırdıyor; ardında dalga sesi, bir boğuşma, söylenmeye başlayan bir isim gibi bir şey." },
+    { "type": "narration", "text": "Koridorda bir çizme sesi. Taş zemine ağır, tok bir adım. Sonra bir tane daha." },
+    { "type": "narration", "text": "Sefer'in çizmeleri. Telsiz odasının kapısına doğru, acele etmeden geliyor." }
+  ],
+  "prompt": "Sefer'in çizmeleri kapıya yaklaşıyor. Ne yaparsın?",
+  "options": [
+    {
+      "id": "izleri_goster",
+      "text": "Kaydı durdur, Sefer'e eşikteki çamurlu izleri göster, aramayı ona bırak",
+      "outcome": [
+        { "type": "narration", "text": "Çaları susturup kaseti cebine kaydırıyorsun. Kapı açılınca 'Evde biri var,' diyorsun; sesin olduğundan ince çıkıyor. 'Eşikte iz var, benim değil.'" },
+        { "type": "line", "speaker": "sefer", "text": "Sakin ol kızım. Fırtınada insanın ürkmesi âdettendir. Ben bir bakarım, sen burada kal.", "emotion": "babacan" },
+        { "type": "narration", "text": "Sefer'in gözü bir an masanın altındaki sökük tahtaya takılıyor. Hiçbir şey demiyor. Ama cebindeki kaset birden daha ağır geliyor." }
+      ],
+      "remember": "Deniz yabancı izleri Sefer'e gösterdi ve kaseti dinlemeden cebine attı."
+    },
+    {
+      "id": "kaydi_dinle",
+      "text": "Kapıyı sürgüle, kaydı sonuna kadar dinle; izleri sonra tek başına sür",
+      "outcome": [
+        { "type": "narration", "text": "Sürgüyü çekiyorsun. Çelik taşa vuruyor, Sefer'in adımı bir an kesiliyor." },
+        { "type": "line", "speaker": "sefer", "text": "Kızım? Neden kilitledin kapıyı evladım?", "emotion": "ölçülü" },
+        { "type": "narration", "text": "Cevap vermiyorsun. Çaların sesini kısıp bandı sonuna kadar dinliyorsun. Sefer'in adı, bir fısıltının içinde, en sonda geliyor. Kapıya yumuşak, sabırlı iki vuruş iniyor." }
+      ],
+      "remember": "Deniz Sefer'i kapıda bekletip babasının kaydını sonuna kadar dinledi."
+    }
+  ]
+}

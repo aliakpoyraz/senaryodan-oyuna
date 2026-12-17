@@ -1,0 +1,50 @@
+{
+  "node": "karakis_duyurusu",
+  "shots": [
+    {
+      "id": "bildirim_yagmuru",
+      "description": "Karanlık odada iki monitör birden bildirimlerle yanıp sönüyor; Berk arkadan, sandalyede dikleşmiş.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom at midday, thick dark green velvet curtains closed with a thin pale strip of daylight at the edge, two monitors flashing cold blue-white with stacking notification pop-ups, a tall thin 26-year-old man seen from behind, slightly hunched shoulders, messy ear-length dark brown hair, ash-grey zip-up hoodie, black headphones with white cable around neck, metal energy drink cans and tangled cables on the desk, violet-teal reflections, tense startled mood, cinematic digital painting, no text",
+      "motionPrompt": "Notifications flash rapidly across both monitors, light strobing over the walls; the young man straightens further in his chair and leans in, camera slowly pushes in from behind."
+    },
+    {
+      "id": "profil_karti",
+      "description": "Monitörde Karakış Espor duyurusu ve altında Çakıl'ın kırmızı kulaklıklı, çilli profil kartı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail of a monitor screen showing an esports club announcement banner and a player profile card, the photo of a 17-year-old boy with dense freckles, faint downy moustache, shaved sides with longer black top, large red gaming headset, shy proud smile, club logo beside it, cold blue monitor glow with neon green interface accents, shallow depth of field, no readable text, digital painting",
+      "motionPrompt": "Locked-off camera on the monitor; the announcement stays still while the like and comment counters tick up and the screen glow flickers faintly."
+    },
+    {
+      "id": "yarim_mesaj",
+      "description": "Berk'in omzunun üstünden, ekranda Melis'e yazılmış yarım taslak ve Onur'un özel mesajı üstüne düşüyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder view of a tall thin man in an ash-grey hoodie facing a monitor, a half-written draft message with a blinking cursor partly covered by a new private chat bubble sliding on top, three typing dots, cold blue light on his tired face edge with dark purple eye circles, face turned away from camera, dim room, melancholic, shallow depth of field, digital painting, no readable text",
+      "motionPrompt": "Over his shoulder, a new private message notification slides down on top of the half-written draft, covering it; his shoulder tenses slightly, slow push-in toward the screen."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "bildirim_yagmuru"
+    },
+    {
+      "beat": 1,
+      "shot": "profil_karti"
+    },
+    {
+      "beat": 2,
+      "shot": "yarim_mesaj"
+    }
+  ]
+}

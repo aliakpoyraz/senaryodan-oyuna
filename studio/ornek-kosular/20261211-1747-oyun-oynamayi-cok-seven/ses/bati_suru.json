@@ -1,0 +1,7 @@
+{
+  "node": "bati_suru",
+  "music": { "mood": "Tekrar eden, hipnotik ve sabırlı bir ritim; saatler geçerken yorgun ama odaklı, altta söylenmemiş bir eksiklik.", "kind": "tense", "intensity": 2 },
+  "sfx": [
+    { "id": "firin_motoru", "description": "Ayakların altından gelen havalandırmanın kesintisiz vınlaması", "kind": "engine", "atBeat": 5 }
+  ]
+}

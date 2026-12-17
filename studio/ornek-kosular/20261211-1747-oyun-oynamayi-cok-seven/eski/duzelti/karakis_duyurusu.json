@@ -1,0 +1,56 @@
+{
+  "node": "karakis_duyurusu",
+  "title": "Karakış",
+  "beats": [
+    { "type": "narration", "text": "Öğlen. Telefon art arda üç kez titriyor, sonra kanalın bildirimleri birbirine giriyor. Hepsi aynı şeyi gösteriyor.", "fx": "flash" },
+    { "type": "narration", "text": "Karakış Espor, 'geleceğin bir yeteneğini izlemek için' finali takip edeceğini duyurmuş. Altında Onur'un profil kartı: kırmızı kulaklığı, çilli yüzü, rumuzu. Çakıl." },
+    { "type": "narration", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "Şafakta bunu kendi ağzından duymuştun. Şimdi aynı haber bütün sosyal medyada, herkesin ekranında." },
+    { "type": "narration", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi", "is": false }, "text": "Haberi herkesle birlikte, bir kartın altında öğreniyorsun. Onur'un o gece neden sustuğu birden anlaşılıyor." },
+    { "type": "line", "speaker": "onur", "text": "abi duyuru böyle çıkacak bilmiyordum, yemin ederim.", "emotion": "telaşlı" },
+    { "type": "line", "speaker": "onur", "text": "abi kadroda sadece bana yer var. sana böyle öğrenmeni istemezdim. özür abi.", "emotion": "utanmış" },
+    { "type": "line", "speaker": "onur", "text": "abi neyse, benim bin üç yüz saatim var, seninki kaçtır, patates bile senden az çalışmıştır.", "emotion": "şakacı" },
+    { "type": "narration", "text": "Altına gülen yüz koymuş. Yüz biraz geç gelmiş; utanıp lafı şakaya bağladığı belli. Cevap bekliyor ama düşünmen için sana süre tanımıyor." }
+  ],
+  "prompt": "Onur'a ne yazarsın?",
+  "placeholder": "Onur'a cevabın...",
+  "intents": [
+    {
+      "id": "kutla",
+      "description": "Oyuncu Onur'u kutlar, o yeri hak ettiğini söyler, kadroya gitmesini ve arkasına bakmamasını ister. Sıcak, destekleyici, kendi kırgınlığını saklayan cevaplar.",
+      "examples": ["Git oğlum, o yer senin", "Tebrikler Çakıl, hak ettin", "Çok sevindim, gideceksin oraya", "Arkana bakma, kapıyı kır"],
+      "outcome": [
+        { "type": "narration", "text": "Yazıyor, siliyor, yeniden yazıyorsun; sonunda gönderdiğin cümlede kırgınlığından iz yok." },
+        { "type": "line", "speaker": "onur", "text": "abi... sağ ol. ağlamıyorum, klavye tozlu sadece.", "emotion": "duygulu" }
+      ],
+      "remember": "Onur bu cevabı unutmayacak."
+    },
+    {
+      "id": "sitem",
+      "description": "Oyuncu kırıldığını, bunu neden kendisinden sakladığını açıkça söyler; sitem eder, Onur'a duygusunu gösterir.",
+      "examples": ["Neden bana önce söylemedin?", "Ben seni bu takıma aldım Onur", "Bunu benden saklamana kırıldım", "Bana güvenmedin mi?"],
+      "outcome": [
+        { "type": "narration", "text": "Cümleyi tek seferde, düzeltmeden gönderiyorsun. Öbür uçta uzun bir sessizlik oluyor." },
+        { "type": "line", "speaker": "onur", "text": "abi haklısın. beni bu noktaya sen getirdin diye söyleyemedim. korktum abi.", "emotion": "kırık" }
+      ],
+      "remember": "Onur bu sitemi unutmayacak."
+    },
+    {
+      "id": "saatini_sor",
+      "description": "Oyuncu Onur'un şakasını ciddiye alır, kendi oyun saatinin kaç olduğunu merak eder ve profiline bakmaya karar verir.",
+      "examples": ["Bilmiyorum, bakayım", "Kaç saat olmuş acaba", "Bakayım bir, hiç saymamıştım", "Gerçekten kaçtır benimki?"],
+      "outcome": [
+        { "type": "narration", "text": "Şakayı geri çevirmiyorsun. 'Bakayım' yazıp gönderiyorsun, imleci profil sekmesine götürüyorsun." },
+        { "type": "line", "speaker": "onur", "text": "abi şaka şaka, bakma boşver... abi bak bir de, yorma kendini.", "emotion": "gergin" }
+      ]
+    },
+    {
+      "id": "gecistir",
+      "description": "Oyuncu cevabı yarım bırakır ya da geçiştirir; konuyu kapatır, kırgınlığını da sevincini de söylemez.",
+      "examples": ["Yani... bilmiyorum işte", "Boş ver, akşam konuşuruz", "Şimdi olmaz, sonra", "Neyse, görüşürüz"],
+      "outcome": [
+        { "type": "narration", "text": "Yarım cümleyi gönderirken ne dediğini sen de tam bilmiyorsun." },
+        { "type": "line", "speaker": "onur", "text": "abi tamam... akşam konuşuruz.", "emotion": "sönük" }
+      ]
+    }
+  ]
+}

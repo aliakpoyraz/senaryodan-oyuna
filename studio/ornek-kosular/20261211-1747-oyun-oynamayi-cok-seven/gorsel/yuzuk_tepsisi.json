@@ -1,0 +1,70 @@
+{
+  "node": "yuzuk_tepsisi",
+  "shots": [
+    {
+      "id": "taksi_gece",
+      "description": "Berk taksinin arka koltuğunda, beyaz gömlekle, pencereden akan şehir ışıkları; elinde ekranı yanıp sönen telefon.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a 26-year-old tall thin man with messy ear-length dark brown hair, sparse stubble, dark circles under tired eyes, wearing a freshly ironed white shirt, sitting in the back seat of a taxi at night, city lights streaking past the window in amber and teal, phone in his hand glowing faintly, black headphones left behind, uncertain yet resolved mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "City lights stream across the window and his white shirt, the phone in his hand blinking repeatedly while he keeps his gaze on the window; the car sways, gentle handheld drift."
+    },
+    {
+      "id": "tepsi_melis",
+      "description": "Sıcak sarı avize ışığında uzun nişan masası; Melis, Berk'i yanındaki boş sandalyeye oturtmuş, gümüş yüzük tepsisini onun ellerine veriyor. Omuz üstü kadraj.",
+      "characters": [
+        "melis",
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium over-the-shoulder shot at a long lace-covered engagement table under a warm crystal chandelier, a 31-year-old woman with wavy shoulder-length chestnut hair with honey ends, gold hoop earring, knee-length sage-green dress with sheer tulle sleeves, thin gold bracelet, placing a ribboned silver ring tray with two rings into the hands of a thin young man in a white shirt seen from behind, empty chair beside her, tea glasses and relatives blurred in the background, tender relieved mood, warm amber golden light, detailed digital painting, no text",
+      "motionPrompt": "The woman places the silver ring tray into his hands, his fingers closing carefully around it, the rings catching the warm chandelier light; slow over-the-shoulder push-in."
+    },
+    {
+      "id": "sarilma_koridor",
+      "description": "Gece biterken koridorda Melis, Berk'e uzun uzun sarılıyor; Melis'in omzu üstünden Berk'in kapalı gözleri, arkada dağılan misafirler.",
+      "characters": [
+        "melis",
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot in a warm dim hallway at the end of an engagement party, a woman in a sage-green tulle-sleeved dress with wavy chestnut hair hugging a tall thin young man in a white shirt tightly, seen from behind her shoulder, his eyes closed and shoulders finally relaxed, blurred guests with coats at the door and cooling tea glasses in the background, soft golden light, quiet relief, detailed digital painting, no text",
+      "motionPrompt": "Nearly still: the long embrace holds, his closed eyes squeezing slightly as he breathes out; departing guests drift softly out of focus behind, camera locked-off."
+    },
+    {
+      "id": "yan_kapi_gece",
+      "description": "Saat üçe doğru fırının yan kapısı aralık; turuncu ışık kaldırıma sızıyor, Berk beyaz gömlekle kapıda, Feride una bulanmış önlüğü ona uzatıyor.",
+      "characters": [
+        "berk",
+        "feride"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide night shot of a small neighborhood bakery side door ajar, warm orange firelight spilling onto the dark pavement, a tall thin young man in a white shirt standing at the threshold, a 47-year-old short stocky broad-shouldered woman with graying hair in a bun under a white baker's cap, navy work shirt with rolled sleeves, burn scar on her right forearm, flour-dusted apron, holding out another floury apron to him without a word, flour dust glittering in the light, calm steady mood, teal night against amber glow, detailed digital painting, no text",
+      "motionPrompt": "The woman holds out the flour-dusted apron and the young man in the white shirt reaches for it, orange light spilling onto the pavement as flour dust floats; slow push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "taksi_gece"
+    },
+    {
+      "beat": 1,
+      "shot": "tepsi_melis"
+    },
+    {
+      "beat": 3,
+      "shot": "sarilma_koridor"
+    },
+    {
+      "beat": 7,
+      "shot": "yan_kapi_gece"
+    }
+  ]
+}

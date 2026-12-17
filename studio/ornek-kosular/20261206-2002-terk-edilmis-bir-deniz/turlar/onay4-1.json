@@ -1,0 +1,20 @@
+{
+  "decision": "reject",
+  "score": 2,
+  "reasons": [
+    "Fikir karşılanıyor. Fener bekçisinin kızı Deniz, telsiz odasında babasının kaybolduğu geceye ait kaydı buluyor. 'Işığı bilerek söndürdüler' cümlesi, Sefer'in kapıdaki varlığı ve sarnıçtaki baba güçlü bir merak ve gerilim kuruyor. Atmosfer ve dil iyi.",
+    "Üç kapı onaysız geçildi. Onay 2 iki kez reddetti ve yapı onaysız seçildi. KK4 iki kez reddetti, ciddi süreklilik sorunları editöre devredildi. Onay 3 iki kez reddetti ve derleme onaysız yapıldı. Onay 2'nin 'ışık sonu tek bir dar koridora bağlı' uyarısı çözülmemiş.",
+    "Bot testi: isik_yeniden sonuna botların yalnızca %0.7'si ulaşıyor. Oyunun tek kurtuluş ve adalet sonu fiilen erişilemez. Botların %87.6'sı karanlikta_kalan'a düşüyor, dağılım çok dengesiz.",
+    "KK4 tur 2'nin ciddi bulguları örnek oynanışlarda hâlâ duruyor. Yol 1'de sayfa yere düşüyor, Deniz onu hiç almıyor. Yine de lamba_odasi 'Sayfa kazağının altında' diyor, karanlikta_kalan da 'Sefer'in imzası gerçek' diyor. Aynı yolda Nermin hiç görülmediği halde son 'Nermin'siz' diyor.",
+    "Yol 3'te Deniz açık kanalda Kemal'in yaşadığını ve ışığı onun söndürdüğünü söylüyor, Nermin de bunu duyuyor. Buna rağmen sessiz_pazarlik, Yol 2'deki sırrı saklayan oyuncuyla kelimesi kelimesine aynı. 'Kimse mezar kazmaz' ve 'aileler hiç öğrenmedi' diyor. Oyunun ana ikilemi olan Nermin seçimi hiçbir iz bırakmıyor, seçim hissedilmiyor.",
+    "Kaseti teslim etme anı ve 'Akıllı kız' repliği iki kez yazılmış: önce lamba_odasi'nın seçim tepkisinde, sonra sessiz_pazarlik'in açılışında. varis_izler'de her keşif seçiminden sonra açılış paragrafı baştan tekrar ediyor, açılış yorucu hale geliyor. Küçük tutarsızlıklar da kalmış: 'ceket/parka' ve kaset Deniz'in cebindeyken 'o sesi tutan adam' cümlesi."
+  ],
+  "fixes": [
+    "isik_yeniden koşulunu genişlet, hedef bot ulaşımı en az %10 olsun. nermin_bagi eşiğine birden fazla yoldan ulaşılabilsin (örneğin adlari_say, enkazi_gordu varken +2 versin). Açık kanalda babayı anan ve sayfayı alan oyuncunun ışık sonuna gidebildiğini bot koşusuyla doğrula.",
+    "nermin_telsiz seçimini sonlara bağla. Açık kanalda babayı ele veren oyuncu (bir kanal_duyuldu bayrağıyla) sessiz_pazarlik'in sırrın saklandığı metnine düşmesin. Ya ayrı bir varyanta gitsin (Nermin'in tanıklığı, Sefer'in pazarlığının boşa çıkması) ya da pazarlık seçeneği ona kapansın.",
+    "Sayfa ve Nermin için bayrak tabanlı varyantlar tanımla. sayfayi_aldi bayrağını yalnızca sayfanın gerçekten alındığı seçim versin. 'Evi didik didik ara' yolu ya sayfayı açıkça aldırsın ya da lamba_odasi ve karanlikta_kalan sayfasız bir varyant göstersin. nermin_ile_konustu bayrağı yoksa karanlikta_kalan Nermin'i anmasın.",
+    "Kaset teslimini tek bir yerde anlat. lamba_odasi'nın kaseti_ver tepkisi kısa kalsın, 'Akıllı kız' repliği ve yüzük imgesi yalnızca sessiz_pazarlik'te geçsin (ya da tersi). Sefer'in 'Sen babanı istiyorsun' cümlesi ve seçenek etiketi, babayı suçlayıp sırtını dönen yol için baba_guveni'ne göre farklılaşsın.",
+    "varis_izler keşif merkezini tekrarsız kur. Keşif seçimlerinden (soba, izler, fotoğraf) sonra açılış paragrafı yeniden basılmasın. Bunun yerine kısa bir dönüş satırıyla seçim listesine dönülsün. kaset_bulunur'daki 'ceket' sözcüğünü 'parka' yap, bekci_evi_arama'daki 'o sesi tutan adam' cümlesini düzelt."
+  ],
+  "target": "yapi"
+}

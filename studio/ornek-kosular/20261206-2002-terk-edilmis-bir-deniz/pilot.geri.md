@@ -1,0 +1,10 @@
+- görsel: isik_yeniden sahne yapılandırmasını lamba_odasi'ndan ayır. Mekânı dış mekân yap (kule dışı ya da Kuzgun Kayalıkları, kind 'outdoor'). weather 'none'; sky top yaklaşık #2a3442, bottom soluk gri-altın yaklaşık #b8a88a; light soluk şafak rengi yaklaşık #e6dcc4, intensity yaklaşık 1.0; fog daha seyrek (density yaklaşık 0.08, renk yaklaşık #8a929a). Yanan merceği temsil eden ışık kaynağını beyaz yap (yaklaşık #f4f6f8).
+- görsel: isik_yeniden telsiz odası anları (satır 1-3) için ayrı bir ortam ya da ışık geçişi tanımla: penceresiz, tek çıplak sarı ampul (yaklaşık #e8c060) ve yeşil-turuncu kadran parıltısı; dış fırtına ışığı yok.
+- görsel: isik_yeniden düğümüne Gerilim değeri ekle (öneri: 2).
+- görsel: baba_kiz_yuruyus (ve satır 5-7) ile siluet_kayalik'i (satır 8) babayi_buldu bayrağına bağlı iki alternatif olarak işaretle; aynı oynanışta art arda gösterilmesinler.
+- görsel: varis_izler props listesine masanın üstünde bir gaz lambası ekle (kind 'lamp', place 'near', sıcak turuncu yaklaşık #e08a3a). Satır 3'ten sonra sahne ışığı soğuk maviden sıcak turuncuya geçsin.
+- görsel: kapi_giris promptundaki sobayı 'cold ... with no fire' yerine nötr bir ifadeyle tarif et ('a sooty cast iron stove in the corner'); böylece Sefer'in sonradan söyleyeceği 'sobayı yakıyor' bilgisiyle çelişmez.
+- görsel: Kemal'in görünüşündeki top değerini 'solmuş sarı muşamba'ya uygun, daha soluk bir tona çek (yaklaşık #c8a850).
+- ses: isik_yeniden ortam sesinden storm ve rain'i çıkar; hafif wind ve uzak dalga sesi kullan. Telsiz odası satırlarında ortam 'room' ve telsiz cızırtısı olsun.
+- ses: varis_izler'deki 'click @3' soba tıkırtısını kaldır. Yerine metinde geçen, tavandan teneke kovaya damlayan su efektini satır 2'ye koy.
+- ses: Sefer'in sesini 'ağır ağır akan, kalın, tok' tarifine yaklaştır: rate yaklaşık 0.88, pitch yaklaşık 0.80. Böylece hızda Deniz'den (1.0), tınıda Kemal'in kısık profilinden ayrışır.

@@ -1,0 +1,241 @@
+# Derleme raporu
+
+**Pusula** · Kulaklıkta herkes onu dinliyor; şehrin öbür ucunda bir sandalye onu bekliyor.
+
+25 düğüm (22 sahne, 3 son), 4 karakter, 5 mekân, tahmini 16 dk
+
+## Kapılar (her adımın son sonucu)
+
+- fikir tur 1: geçti (puan 1)
+- dunya tur 1: ret (puan -1)
+  - "aralik_kapi" sonu "öteki sonlar olmazsa" diye tanımlanmış; böyle bir son oynanışların çoğunu yutar. Her son kendi son seçimiyle açılsın, başka sonların koşuluna dayanmasın.
+- dunya tur 2: geçti (puan 0)
+- tretman tur 1: geçti (puan 0)
+- kk1 tur 1: ret (puan 3.7)
+  - KK 1 ortalaması 3.7 (theme 4/5, conflict 4/5, dilemmas 3/5, endings 4/5, fidelity 4/5, tutarlilik 3/5, dallanma 4/5); ortalama en az 4, hiçbir ölçüt 3'ün altında değil, tutarlilik ve dallanma ayrı ayrı en az 4 olmalı.
+  - 3. perdenin C yolu (aralık kapı) bariz doğru seçenek gibi duruyor: ikilemde 'ikisinde de tam olarak orada olamama bedeli' vaat ediliyor ama sesli mesaj dinlenmişse sonda hiçbir bedel ödenmiyor; Melis ranzaya oturuyor, kaptanlık ailenin önünde yapılıyor, her şey kazanılıyor. Düzeltme: aralik_kapi sonunun iyi versiyonuna da somut bir kayıp yaz; örneğin Berk Melis'i içeri çağırdığı an takım kritik raundu kaybeder ya da yüzükler takılırken Berk kanaldadır ve o anı kaçırır, böylece C bir hile değil bir bedel olur.
+  - Fırın dalı ölü bir dal: 1. perdenin B tarafı Feride'nin gece vardiyası teklifini getiriyor ama teklif 2. perdede, 3. perdede ve üç sonun hiçbirinde bir daha geçmiyor (3. perdede yalnızca 'aşağıda fırının ışığı yanıyor'). Düzeltme: Feride'nin teklifine bu geceye bağlı bir süre koy (vardiya finalden sonra gece üçte başlıyor) ve her sonun son cümlesine, Berk fırına inmişse o gece üçte merdiveni inip inmediğini ekle.
+  - Tesadüf birikimi inandırıcılığı zayıflatıyor: Feride iki yıl sonra tam finalden önceki gece not bırakıyor, C yolunu mümkün kılan eski dizüstü 3. perdede tam zamanında yatağın altından çıkıyor ve düşük ayarda profesyonel bir finali kaldırıyor, Onur'un 4.100 saatlik ekran görüntüsü tam bayrağı tetikleyecek anda geliyor. Düzeltme: dizüstünü 1. perdede odanın tarifinde ya da Melis'in mesajında ('eski bilgisayarın da burada duruyor') önceden göster, Feride'nin notunu ise tavandan duyduğu 'yarın final' komutlarına bağlayarak nedenli yap.
+  - Bağımlılık fikri yumuşamış: final, profesyonel takımın izlediği meşru bir kariyer anına dönüştüğü için hikâye bağımlılıktan çok iki geçerli randevu arasındaki saat çakışması gibi okunuyor; bağımlılığın bedelini gösteren 4.100 saat yüzleşmesi ise yalnızca 1. perdenin A dalında var. Düzeltme: saat sayacıyla yüzleşmeyi iki dalın da geçtiği 2. ya da 3. perde özetine taşı (örneğin turnuva kadro onay ekranı oyun süresini gösterir) ve en az bir sonda bağımlılığın sürdüğünü açıkça hissettir.
+  - 2. perde özeti 1. perdenin B tarafını varsayıyor: A dalında Onur sırrını şafakta zaten kendi ağzından anlatmışken 2. perde onu yeniden 'düz cümlelerle' söyletiyor. Düzeltme: özel mesajı iki dala uyacak biçimde yaz; A'da açıklama değil yalnızca özür ve 'senin sesinle oynamak istiyorum' olsun, B'de ilk itiraf olsun.
+- tretman tur 2: geçti (puan 0)
+- kk1 tur 2: ret (puan 4)
+  - KK 1 ortalaması 4.0 (theme 4/5, conflict 4/5, dilemmas 4/5, endings 4/5, fidelity 4/5, tutarlilik 3/5, dallanma 5/5); ortalama en az 4, hiçbir ölçüt 3'ün altında değil, tutarlilik ve dallanma ayrı ayrı en az 4 olmalı.
+  - 2. perdenin ikilemi bir tesadüfe ve sahte bir ikiliğe dayanıyor: Melis 'Tam o sırada' kapıya geliyor ve Berk'in kulaklık boynundayken kapıyı açıp Onur'a tek cümleyle cevap vermesini hiçbir şey engellemiyor. Düzeltme: Melis'in geliş saatini dinlenmemiş sesli mesajda ya da sabahki mesajda önceden söylesin ('Altıda gömleği getiriyorum, aşağıda arabadayım'); kapıyı açmak odadan çıkıp arabada ablasıyla oturmak anlamına gelsin ki ısınmayı kaçırmak gerçek bir bedel olsun.
+  - 4.100 saat sayısı, tam zamanında önüne çıkan bir belgeyle geliyor: turnuvanın ön kayıt ekranının her oyuncunun toplam oyun süresini göstermesi uydurma bir araç; dünyadaki oyun_saatini_gordu bayrağı ise Berk'in profil sayacını kendisinin açtığını söylüyor. Düzeltme: sayıyı Berk'in kendi eylemine bağla. Örneğin Melis'in sesli mesajındaki ya da Onur'un 'patates' takılmasındaki bir söz üzerine profilini kendisi açsın; 3. perdedeki onay ekranı tekrarını da çıkar.
+  - 3. perdedeki C yolu zaman olarak oynanamıyor: Berk dokuza çeyrek kala hâlâ odasında kadroyu onaylıyor, oysa final dokuzda başlıyor ve nişan şehrin öbür ucunda. Dizüstüyle oraya vaktinde varıp çocukluk odasında kurulum yapması mümkün değil. Düzeltme: kadro onayını ve 3. perdenin karar anını saat 19.30'a çek ya da onayın telefondan, taksideyken yapılabildiğini açıkça yaz.
+  - Bağımlılık çoğunlukla iki meşru sadakatin (Onur ve Melis) takvim çakışması olarak işleniyor. Kompulsiyonun kendisi, kimse istemediği hâlde oynama dürtüsü, yalnızca son_tur sonundaki 'kuyruk düğmesi' anında görünüyor. Düzeltme: 1. ya da 2. perdeye, Berk'in kendi niyetine karşı oyuna döndüğü somut bir an ekle. Örneğin Melis gittikten sonra mesajı dinlemek yerine elinin önce tek kişilik dereceli maç kuyruğuna gitmesi gibi.
+  - Feride, dördüncü kattaki komutları 'tavandan' duyuyor; arada üç kat varken bu inandırıcı değil. Düzeltme: sesin fırının havalandırma bacası ya da merdiven boşluğu yoluyla aşağı indiğini bir cümleyle kur.
+  - Çatışma metnindeki 'çünkü' mantık olarak kopuk: profesyonel takımın yalnızca Onur'u alacak olması, Onur'un neden Berk'in sesiyle oynamak istediğini açıklamıyor. Düzeltme: '...Onur ise finalde Berk'in sesiyle oynamak istiyor; onu izleyecek profesyonel takım kadroya yalnızca kendisini alacak ve o bu sahneye abisi saydığı kaptanın yanında çıkmak istiyor' biçiminde iki ayrı gerekçeye böl.
+- tretman tur 3: geçti (puan 0)
+- kk1 tur 3: geçti (puan 4)
+- onay1 tur 3: geçti (puan 4)
+- yapi tur 1: ret (puan -2)
+  - [son_karar] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: kulakligi_takti
+  - [son_karar] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: kulakligi_takti
+  - son dağılımı (1000 rastgele oynanış; her ana son %10-%60 arasında olmalı): son_tur %33.9, yuzuk_tepsisi %28.8, aralik_kapi %33.2
+- yapi tur 2: ret (puan -1; 2. çalıştırma, öncekiler: geçti)
+  - [son_karar] ENDING_STUCK: 1000 rastgele oynanıştan 41'i bu düğümde takıldı ve hiçbir ana sona ulaşamadı. Ya seçilebilir seçenek kalmıyor ya da her seçenek bir ara sona düşüp buraya geri dönüyor (ör. bütün ana sonların koşulu aynı anda tutmuyor). Her durumda en az bir seçeneğin bir ana sona açık kalmasını sağla: bir seçeneğin koşulsuz bir ana son dalı olsun ya da ara sonların koşullarını birbirini kapatmayacak biçimde kur.
+  - son dağılımı (1000 rastgele oynanış; her ana son %10-%60 arasında olmalı): son_tur %33.9, yuzuk_tepsisi %28.8, aralik_kapi %33.2
+  - uyarı FLAG_NEVER_READ: Bayrak ekiliyor ama hiçbir yerde kullanılmıyor: onurun_teklifini_ogrendi
+- yonetim tur 2: geçti (puan 0)
+- onay2 tur 2: geçti (puan 4)
+- sahneler tur 1: geçti (puan 0)
+- kk4 tur 1: ret (puan 3)
+  - [yuzuk_tepsisi_gec] ciddi: Metin 'Sabah ona git demiştin; şimdi bu söz ağır geliyor' diyor. Bu yolda Berk gun_isirken düğümünde 'sessiz_kal' seçti: tek kelime etmeden kanaldan çıktı. 'Git, o yer senin' demek yalnızca diğer seçenekte (git_de) var. Oyuncunun yapmadığı bir şey ona yaptırılmış oluyor.
+  - [onurun_ricasi] ciddi: Metin 'Aşağıda Feride'nin yan kapısı açık. Notunda konuşacağımız bir iş var yazıyordu' diyor. Yol 1'de gece_mesajlari keşfinde 'Simit poşetinden çıkan not' hiç açılmadı (yalnızca telefon ve harita). Oyuncu notu okumadı, yan kapının açık olduğunu da bilmiyor. Yol 2'deki not metni 'açmaya vaktin olmamıştı' diyerek notu burada ilk kez okutuyor, yani önceki bilgi varsayımı yalnızca o yolda doğru.
+  - [sabah_besi] ciddi: Yol 1'de vardiya_teklifi'nin tepkisi 'Basamakları ikişer çıkıyorsun... aklında kulaklık' diyor. Bir sonraki sahne ise 'Dört katı yavaş çıkıyorsun' diye başlıyor. Seçimin tepkisi ile sonraki sahne çelişiyor. Berk yukarı koşmuşken yavaş çıkmış gibi anlatılıyor.
+  - [kanalda_kal] ciddi: Yol 3'te alti_asagidayim'in süre dolunca çıkan kolunda Berk donup kalıyor, Onur da 'Peki, ısınmaya geçelim o zaman' diyerek vazgeçiyor. Sonraki düğüm yine de 'Berk: Kızgın değilim. Sağdan dön...' diye başlıyor, komutu 'elin omuza konmuş gibi' anlatıyor ve 'Takımın en iyi ısınması' diyor. Berk hiçbir şey söylemeden donmuşken şefkatli bir sesle konuşması ve en iyi ısınmanın gelmesi tutmuyor.
+  - [kapidaki_gomlek] ciddi: Yol 3'te notsuz_simit düğümünde Berk 'Poşeti içeri al' seçti ve final_sabahi'nde poşet masanın kenarında duruyor. Bu düğüm yine de 'Kapı kolunda Feride'nin simit poşeti asılı' diyor. Poşet zaten içeride.
+  - [yedi_bucuk] ciddi: 'Fırının yan kapısı' keşfinin metni 'Fırına inmediysen yalnızca sıradan bir kapı; indiysen, aralığından sızan turuncu ışık ve gece üçteki ilk vardiya' diyor. Bu yazarın koşul notu, oyuncuya doğrudan okunuyor. Berk'in kendi yaşadığı şeyi 'indiysen' diye anlatan bir anlatıcı sesi var. Yol 1 ve 2'de aynen çıkıyor.
+  - [aralik_kapi] hafif: Son paragraf 'Sabah kapı kolunda Feride'nin notu duruyor' diyor. Berk gece aile evinde, çocukluk odasında kalıyor ve apartmanına dönüş anlatılmamış. Not hâlâ kendi kapı kolunda.
+  - [son_tur] hafif: Son paragraf 'Gece üçte yan kapıya kadar gidip dönmüştün' diyor, ama bu 'Sabaha karşı telefonu çeviriyorsun' anından sonra geliyor. Zaman sırası bozuk. Ayrıca final dokuzda bitmişken gece üç, kanal boşaldıktan sonra yeni maçlarla geçmiş olmalı.
+- sahneler tur 2: geçti (puan 0)
+- kk4 tur 2: ret (puan 3)
+  - [alti_asagidayim] ciddi: Yol 1 ve Yol 2'de 'Bunu sana ilk söyleyen oydu' deniyor. Oysa karakis_duyurusu bu yollarda 'Haberi ilk kez herkesle birlikte, bir kartın altında öğreniyorsun' diyor. Berk'e ilk söyleyen Onur değil, Karakış'ın duyurusu.
+  - [karakis_duyurusu] ciddi: Yol 3'te Berk şafakta Onur'dan teklifi dinledi. Buna rağmen Onur duyuruda 'kadroda sadece bana yer var, sana böyle öğrenmeni istemezdim' yazıyor. Sitem seçeneği de Berk'in 'bunu neden benden sakladın' demesini varsayıyor. Onur'un cevabı 'seni getirdin diye söyleyemedim' de çelişiyor, çünkü söylemişti. Yalnızca anlatıcı cümlesi ('Şafakta bunu kendi ağzından duymuştun') uyarlanmış.
+  - [kanalda_kal] ciddi: Yol 3'te oyuncu alti_asagidayim'da donup kaldı. Tepki metninde Onur 'Peki, ısınmaya geçelim o zaman' diyerek soruyu kapattı. kanalda_kal ise 'Onur'un sorusu kulaklıkta asılı kalıyor' diye açılıyor ve Berk 'Kızgın değilim' diyor. Bu, seçimin tepkisiyle sonraki sahnenin tutmaması.
+  - [son_tur_kayip] ciddi: 'Sabah ağzından duyduğun teklif' yalnızca batı suru/şafak yolunda doğru. Fırına inen yollarda Berk teklifi öğlen kartın altında öğrendi, Onur'dan değil. Düğüm iki yoldan da erişilebiliyor.
+  - [yuzuk_tepsisi_gec] ciddi: 'Şafakta sırrını ilk sana anlatmıştı' cümlesi fırın yollarında yanlış. O yollarda Berk şafakta fırındaydı ya da uyuyordu ve teklifi öğlen duyuru kartından öğrendi.
+  - [onurun_ricasi] hafif: Oyuncu 'Simit poşetinden çıkan not' keşfini yapmadıysa (Yol 1), metin yine de 'Simit poşetindeki kâğıdı açtın ya da açmadın' ve 'yan kapı açık, orada seni bekleyen bir iş var' diyor. Oyuncu bir not olduğunu hiç duymadı. Ayrıca firina_in tepkisinde Berk Onur'a 'Çakıl' diye sesleniyor. Bu rumuz ancak karakis_duyurusu'nda açıklanıyor.
+  - [firin_yan_kapi] hafif: Önceki düğümün tepkisinde Berk kulaklığı zaten boynundan çıkarmıştı. Bu düğüm 'Kulaklığı masaya bırakıyorsun. Kablo bir an boynunda asılı kalıyor' diye açılıyor, yani aynı hareketi ikinci kez yapıyor.
+  - [final_sabahi] hafif: Yol 1 ve 2'de Berk sabah beşte Melis'e günler sonra ilk kez yazdı ('dokuzda diye bir şey var, değil mi'). Melis'in altıdaki mesajı bunu hiç anmıyor ve ilk kez yazıyormuş gibi davranıyor. Yol 3'te ise 'Kapı kolundaki notsuz simit poşeti, masanın kenarında soğuyor' deniyor. Berk poşeti içeri almıştı, yani cümle hem kapıda hem masada diyor.
+- duzelti tur 1: geçti (puan 0)
+- ekler tur 1: geçti (puan 0; 2. çalıştırma, öncekiler: geçti)
+- gorsel tur 1: geçti (puan 0)
+- ses tur 1: geçti (puan 0)
+- onay3 tur 1: geçti (puan 4)
+- derleme tur 1: geçti (puan 0; 4. çalıştırma, öncekiler: geçti, geçti, geçti)
+- kk6 tur 1: geçti (puan 0; 4. çalıştırma, öncekiler: geçti, geçti, geçti)
+- bot tur 1: geçti (puan 0; 4. çalıştırma, öncekiler: ret, geçti, geçti)
+  - 1000 oynanış, ortalama 13.2 sahne (12-14)
+  - son_tur: %32.3
+  - yuzuk_tepsisi: %33.0
+  - aralik_kapi: %34.7
+- yapi tur 3: geçti (puan 0)
+- yonetim tur 3: geçti (puan 0)
+- onay2 tur 3: geçti (puan 4)
+- sahneler tur 3: geçti (puan 0)
+- kk4 tur 3: ret (puan 4)
+  - [gece_mesajlari] ciddi: Keşif öğeleri isteğe bağlı olduğu için 'altı gündür dinlenmemiş dört dakikalık sesli mesaj' ve 'Tepsi sende' bilgisi yalnızca 'Ekranı aşağı dönük telefon' seçilirse öğreniliyor. Yol 2'de oyuncu bu öğeyi hiç açmadı (Onur'un özel mesajı, simit notu, harita). Yine de sabah_besi'de 'altı gündür cevapsız bekleyen Melis', kapidaki_gomlek'te 'dört dakikalık mesaj hâlâ dinlenmedi' ve son_karar'da 'dinlenmemiş sesli mesaj' oyuncunun hiç görmediği bir şey olarak anılıyor.
+  - [yuzuk_tepsisi] ciddi: son_karar'daki seçimin tepkisinde Berk 'yokum' yazıp prizi çekiyor. Son ise aynı şeyleri yeniden anlatıyor: kadroyu 'dokuza çeyrek kala' onaylıyor, 'sonra bilgisayarın fişini çekiyor' ve 'tek satır yokum yazıyor'. Fiş ve mesaj iki kez oluyor. Üstelik dokuza çeyrekte hâlâ evde olması, bir saatlik taksiyle dokuzdan önce varma zamanlamasını bozuyor. Ardından 'Pusula! Geldin' diyen Melis'e yetişmiş görünüyor.
+  - [final_sabahi] hafif: Yol 1 ve Yol 2'de sahne sabah beşi hemen aşıyor ('Finalin sabahı', saçta un, perdeden sızan ışık). Melis'in 'Altıda aşağıdayım' mesajı bir saat sonra, sabah altı gibi okunuyor. Oysa görüşme akşam altıda ve öğlen duyurusundan sonra, 'altıya on var' sahnesinde yaşanıyor. Yol 3'te sahne şafaktan sonra, yani sabah yediden sonra geçiyor. Orada 'altıda' ancak akşam olabilir.
+  - [son_tur] hafif: Metin 'Sen kalkamıyorsun. Bir maç daha başlatıyorsun' diyor. Birkaç satır sonra 'Gece üçte yan kapıya kadar gidip dönmüştün' ekleniyor. Berk kalkıp merdivenden inmiş, yani kalkabilmiş. Sıra da belirsiz: önce 'sabaha karşı' anlatılıyor, sonra gece üç geliyor.
+  - [aralik_kapi] hafif: Berk geceyi aile evinde, ranzanın kenarında geçiriyor. Son cümle ise açıklama yapmadan 'Sabah kapı kolunda Feride'nin notu duruyor' diyor. Kapı kolu Berk'in apartmanında. Eve dönüş anlatılmıyor. Ayrıca 'Kapıya dönüp sesleniyorsun' ile 'Tam o saniye kapıya dönüyorsun' aynı hareket iki kez geçiyor.
+  - [kanalda_kal] hafif: Yol 3'te alti_asagidayim'in tepkisinde süre doluyor ve Onur 'Peki, ısınmaya geçelim o zaman' diyerek konuyu kapatıyor. kanalda_kal ise 'Onur'un sesi kulaklıkta asılı kalıyor... Sonunda dilin çözülüyor' diye açılıyor. Berk'in 'Kızgın değilim'i, soru çoktan bırakılmışken cevap gibi geliyor.
+  - [hazirlik_maci] hafif: Onur eski dizüstü için 'bu gece de nefes nefese ama bizimle' diyor. Oysa Berk iki monitörlü ana makinede oynuyor ve dizüstü sonradan 'masanın altındaki' yedek olarak çıkıyor. Cümle, dizüstünün bu maçta kullanıldığını düşündürüyor.
+  - [yuzuk_tepsisi] hafif: Son satır 'Onur... sana verdiği sözü tutuyor' diyor. Yol 3'te Berk ve Onur arasında bir söz yok. 'git_de' seçilmedi, Berk 'Git, o yer senin' demedi. Onur yalnızca son_karar'da 'kanalı ben yönetirim' yazdı.
+- sahneler tur 4: geçti (puan 0)
+- duzelti tur 2: geçti (puan 0)
+- gorsel tur 2: geçti (puan 0)
+- ses tur 2: geçti (puan 0)
+- onay4 tur 1: ret (puan 2)
+  - hedef: yapi
+  - son_karar'daki aralık kapı seçeneği sesli mesaj dinlenmemişken ara sona düşüp son_karar'a dönmesin. aralik_kapi_esik ya aralik_kapi'nin koşula bağlı ikinci bir ana son varyantı olsun ve metni zaten bir son gibi bitiyor ('Şimdilik bu yeter'), ya da koşul tutmadığında seçenek gerekçesiyle kilitli görünsün. Karakterin evden çıkıp finali oynadıktan sonra aynı karar ekranına döndüğü hiçbir döngü kalmasın. Bunu yaparken ENDING_STUCK'a yeniden düşülmediğini doğrula.
+  - karakis_duyurusu ve gerekli her düğümde seçim metinlerini, oyuncunun göreceği kısa birinci ağızdan eylem cümleleriyle yaz (ör. 'Yarım bir cümleyle geçiştir', 'Neden benden sakladın diye sor'). Seçim metnine 'Oyuncu ... yapar' biçiminde tasarım açıklaması koyma.
+  - Bilgi bayraklarını kur ve sahne özetlerine işle. Melis'in 'Tepsi sende' mesajı ile dinlenmemiş sesli mesaj için (ör. telefona_bakti) ve Feride'nin notu için (ör. notu_okudu) bayrak tanımla. sabah_besi, kapidaki_gomlek, son_karar ve onurun_ricasi bu bilgilere yalnızca bayrak açıkken değinsin, ya da bu bilgiler isteğe bağlı keşiften çıkıp zorunlu bir anlatı anına taşınsın.
+  - Günün saat çizelgesini düğüm özetlerinde tek bir zaman çizgisine oturt. final_sabahi'nda Melis'in mesajının akşam altı için olduğunu açıkça yaz. yuzuk_tepsisi'nde kadro onayını taksideyken (19.45 civarı) tek bir 'yokum' anıyla ver ve son_karar tepkisindeki fiş/yokum hareketini tekrarlama. son_tur'da 'gece üç' anını 'sabaha karşı' anından önceye al ya da 'kalkamıyorsun' ifadesini bununla uyumlu kıl. aralik_kapi'da Feride'nin notunu Berk'in eve dönüşüne bağla ya da telefona gelen bir mesaja çevir.
+  - Yapı değiştikten sonra zinciri baştan sona yeniden koştur: değişen düğümleri ve KK4 tur 3'ün işaretlediği düğümleri yeniden yaz (kanalda_kal'ın süre dolunca giriş cümlesi, yuzuk_tepsisi'ndeki 'verdiği söz', firin_yan_kapi'da kulaklığı iki kez çıkarma, aralik_kapi'daki tekrarlanan 'kapıya dönüş'). Ardından KK4'ü ciddi bulgu kalmayana kadar, sonra derleme, kk6, bot testi ve onay3'ü yayına gidecek son yapı üzerinde çalıştır. Raporda bot sonucu ile karar günlüğü birbiriyle çelişmesin.
+- yapi tur 4: ret (puan -12)
+  - [yedi_bucuk] FLAG_MISSING: Koşul tanımsız bayrağa bakıyor: telefona_bakti
+  - [hazirlik_maci] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+  - [gece_mesajlari] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+  - [gun_isirken] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+  - [sabah_besi] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+  - [kapidaki_gomlek] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+  - [yedi_bucuk] FLAG_MISSING: Koşul tanımsız bayrağa bakıyor: telefona_bakti
+  - [hazirlik_maci] FLAG_MISSING: Etki tanımsız bayrağı değiştiriyor: telefona_bakti
+- yapi tur 5: geçti (puan 0)
+- yonetim tur 5: geçti (puan 0)
+- onay2 tur 5: geçti (puan 4)
+- sahneler tur 5: geçti (puan 0)
+- kk4 tur 4: ret (puan 3)
+  - [karakis_duyurusu] ciddi: Fırına inen yollarda (Yol 1) 'sitem' cevabının altında Onur 'Haklısın abi. Sabah söylediğimde de böyle bakmıştın' diyor. Bu yollarda Onur sabah hiçbir şey söylememiş; sırrı gün ışırken değil, hiç anlatılmadı. Aynı düğümün gün ışırken anlatılan kolu ise 'Sabah sana söylemiştim ya' diyor, yani tepki satırı yola göre değişmiyor. Ayrıca seçim satırının altı oyuncunun söylediği şeyin kendisi değil, açıklaması ('Oyuncu kırıldığını belli eder...'). Cevap gelmeyince ekran sessiz kalıyor diye yazılmış ama oyuncu bir cevap yazmıştı.
+  - [son_karar] ciddi: 'Aşağıda Feride'nin hamuru dinleniyor. Gece üçe kadar acele eden yok.' satırı fırına hiç inmemiş yolda da çıkıyor (Yol 2). O yolda oyuncu Feride'nin gece üçteki vardiya planını duymadı; elinde yalnızca dünkü 'Bu gece üçte yan kapı açık' notu var ve final sabahı notsuz simit geldi.
+  - [son_karar] ciddi: Oyuncunun sözü yerine yedek metin basılmış: 'Mesajın altında öğlen yazdığın cümle duruyor: bir şey.' Oyuncu öğlen bir cümle yazdı ya da yarım bir şey gönderdi. Okuyan, cümlenin kendisinin 'bir şey' olduğunu sanıyor. Üstelik oyuncunun yazdığı şey (kutlama, sitem, saat sorusu ya da geçiştirme) yola göre çok farklı.
+  - [yedi_bucuk] ciddi: 'Fırının yan kapısı' keşfi 'İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek' diyor ve 'Feride: Gelirsen yan kapı açık. Gelmezsen de anlarım.' alıntısını veriyor. Fırına inmemiş oyuncu bu cümleyi ve vardiya teklifini hiç duymadı. Ayrıca bu yolda yan kapı odadan görünmüyor. Aynı düğümde 'Beyaz gömlek' keşfi gömleğin 'sandalyenin arkasında' durduğunu söylüyor, ama bu yalnızca Yol 1'de olmuş. Yol 2 ve 3'te gömlek arabada ya da merdivende elden ele geçti, sandalyeye asılmadı.
+  - [son_tur] ciddi: Zaman sırası bozuk: 'Sabaha karşı telefonu çeviriyorsun' diye başlıyor, hemen ardından 'Saat üçte merdiveni iniyorsun' geliyor. Sabaha karşı saat üçten sonradır; Berk fotoğrafı gördükten sonra geriye saat üçe dönmüş oluyor. Fotoğraf 22.40'tan sonra gelen bir sahne olduğu için üç öncesine de konabilir.
+  - [onurun_ricasi] hafif: 'Sabah simit poşetinden çıkan notu yeniden açıyorsun... Notu üçüncü kez okuyorsun' diyor ama oyuncu bu notu daha önce hiç görmedi ve sabah poşeti hiçbir sahnede açılmadı. Feride'nin ilk kez bu düğümde tanıtıldığı hâlde 'yeniden' ve 'üçüncü kez' deniyor.
+  - [sabah_besi] hafif: 'Masada telefon hâlâ ters duruyor' deniyor ve seçimin altında telefon 'çeviriyorsun, Melis: Yarın dokuzda...' diye yeniden açılıyor. Oyuncu gece_mesajlari'nda telefonu zaten çevirip bu mesajı okumuştu (Yol 1 ve Yol 3). Aynı sahne ikinci kez yeni gibi oynanıyor.
+  - [dort_mac] hafif: 'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oyuncu Onur'un son cümlesini okudu ve cevap verdi ('Haklısın abi' ya da 'Tamam abi. Akşam görüşürüz'). Ayrıca 'Bir maç, sonra ararım' kimi arayacağını belirtmiyor; bu yolda oyuncu Melis'i aramayı hiç düşünmedi.
+- sahneler tur 6: geçti (puan 0)
+- kk4 tur 5: ret (puan 3)
+  - [merdiven_basi] ciddi: Önceki sahnede (kanalda_kal) Melis kapıyı çalmış, 'Pusula, benim' demiş, 'Bekliyorum. Hiç gitmedim ki' diye cevap vermiş; yani kapının hemen önünde. Berk kapıyı açınca Melis 'yarım kat aşağıda, korkuluğa tutunmuş', yüzü 'şaşırıyor' ve 'Dedim ya, çıkmayacağım. Ama ayaklarım dinlemedi' diyor. Kapıyı çalıp konuşmuş birinin yarım kat aşağıda durması ve ilk kez gelmiş gibi davranması önceki sahneyle çelişiyor.
+  - [merdiven_basi] hafif: 'Basamağa otur, mesajı ablanın yanında sonuna kadar dinle' seçiminin tepkisi mesajın en başında bitiyor ve Berk'in telefonu elinde olduğu hiç gösterilmemiş (telefon odada masada ters duruyor). Bu yolda oyuncu 'Nasıl gelirsen gel, yeter ki gel' cümlesini hiç görmüyor, ama sonraki yedi_bucuk 'Kulağında hâlâ Melis'in sesi: Nasıl gelirsen gel, yeter ki gel' diyor.
+  - [son_karar] ciddi: 'Mesajın üstünde öğlen Onur'a yarım bir şey yazmıştın. Onur bunu bir kez bile sormadı; yalnızca okudu.' Yol 1'de oyuncu Onur'a tam bir sitem yazdı ve Onur 'Haklısın abi...' diye cevap verdi; Yol 2'de oyuncu kendi saatine bakacağını söyledi ve Onur 'Bakıyor musun gerçekten?' diye karşılık verdi. İkisinde de ne yarım bir şey var ne de Onur'un sessiz kaldığı. Yalnızca Yol 3'te (geçiştirme) doğru. Ayrıca 'yarım mesaj' final_sabahi'nda Melis'e yazılan taslak olduğu için burada karışıyor. Oyuncunun sözü ({soz.karakis_duyurusu}) metinde de geçmiyor.
+  - [dort_mac] hafif: 'Onur'un son cümlesi özelde okunmamış duruyor.' Yol 1'de Berk Onur'un 'Haklısın abi...' cevabını, Yol 3'te 'Tamam abi. Akşam görüşürüz.' cevabını az önce ekranda okudu; okunmamış denmesi çelişiyor.
+  - [sabah_besi] hafif: 'Aşağıda, tavanın altında, fırının motoru kesintisiz vınlıyor.' Fırın zemin katta, Berk'in odasının altında; 'tavanın altında' yön olarak yanlış ('tavandan sızan uğultu' onurun_ricasi'nda da fırın ses kaynağı bacadan geliyor). Ayrıca gece 02.15'te telefon çevrilip Melis'in mesajı okunduğu halde burada 'telefon hâlâ ters duruyor' deniyor; seçimin tepkisinde de 'Telefonu çeviriyorsun' deniyor.
+  - [final_sabahi] hafif: Yol 1 ve 3'te Berk sabah beşte telefonu çevirip Melis'in mesajını açmıştı; burada 'Telefon masada, ters. Çeviriyorsun.' deniyor ve Melis'in yeni mesajı ilk kez görülüyor. Telefonun neden tekrar ters olduğu açıklanmıyor.
+  - [kapidaki_gomlek] hafif: Gömlek 'sandalyenin arkasına asılıyor' ama yedi_bucuk'taki Beyaz gömlek keşfinde 'masanın kenarında, askısıyla duruyor'. Ayrıca 10.30'da kapı kolunda notlu bir poşet vardı; şimdi 'Feride'nin simit poşeti' yine kapı kolunda ve içinde farklı bir not ('Üçte yan kapı') var, sabahki poşetin ne olduğu söylenmiyor.
+  - [yuzuk_tepsisi] hafif: 'Kulaklık boynunda değil, çantanın dibinde.' Bu yolda Berk'in çantası hiç anılmadı: son_karar'da yalnızca gömleği kolunun üstüne alıyor, kulaklığı çantaya koyduğu gösterilmedi (çanta Yol 2'ye ait bir nesne).
+- sahneler tur 7: geçti (puan 0)
+- kk4 tur 6: ret (puan 4)
+  - [yedi_bucuk] ciddi: Düğümün sabit metni 'Kulağında hâlâ Melis'in sesi: Nasıl gelirsen gel, yeter ki gel.' diyor. Bu düğüme sesli mesajı dinlemeden de gelinebiliyor (maci_bitir, kanala_don, analize_don, onura_birak). O oyuncu cümleyi hiç duymadı, yani öğrenmediği bir şeyi biliyormuş gibi görünür. Örnek yollarda mesaj dinlenmiş, bu yüzden orada çelişki yok.
+  - [yedi_bucuk] hafif: 'Beyaz gömlek' keşfi gömleği 'masanın kenarında, askısıyla' gösteriyor. Yol 1'de kapidaki_gomlek sahnesinde gömlek 'sandalyenin arkasına' asılmıştı.
+  - [sabah_besi] hafif: Oyuncu gece_mesajlari'nda telefonu çevirip Melis'in mesajını zaten okumuş olabiliyor. Buna rağmen metin 'telefon hâlâ ters duruyor' diyor. melise_don tepkisi de aynı mesajı ilk kez görüyormuş gibi tekrar ediyor. Ayrıca 'Aşağıda, tavanın altında, fırının motoru' ifadesi yön olarak çelişiyor: fırın zemin katta, oda dördüncü katta.
+  - [dort_mac] hafif: 'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oysa oyuncu Onur'un cevabını (sitem yolunda 'Haklısın abi...', geçiştirme yolunda 'Tamam abi. Akşam görüşürüz.') az önce okudu.
+  - [son_karar] hafif: Metin 'Onur ondan sonra konuyu bir daha açmadı' diyor. Oysa alti_asagidayim'da Onur 'Duyuru yüzünden bana kızgın mısın?' diye konuyu yeniden açtı. 'Mesajın hemen üstünde' ifadesi de, arada Onur'un cevabı ve başka mesajlar olduğu için tutmuyor.
+  - [yuzuk_tepsisi] hafif: Melis 'tut şunu, düşürme' diyor. 'Tut şunu' Feride'nin imza cümlesi ve sonun son satırı ('Tut şunu.') olarak ona ait. İki karakterin aynı cümleyi kullanması final yankısını zayıflatıyor, Melis'in konuşma tarzından da çıkıyor. Ayrıca 'Kulaklık çantanın dibinde' deniyor ama oyuncu kulaklığı çantaya koymadı, son_karar tepkisinde de çanta geçmiyor.
+  - [bati_suru] hafif: 'Merdivene hiç çıkmıyorsun' deniyor ama fırın aşağıda, merdivenden inilir. Aynı yön hatası gun_isirken'deki 'çıkıp bakmadın'da da var.
+  - [araba] hafif: Gömleğin kimde kaldığı belli değil. Melis gömleği kucağına bırakıyor, erken_kalk tepkisinde alıp 'tekrar sana uzatıyor'. Oyuncunun aldığı yazmıyor, ama aralik_kapi yolunda (son_karar) 'Gömlek çantanın üstüne katlı' deniyor. Ayrıca 'Ablasının yanında oturan adamın...' cümlesi ikinci tekil kişiden üçüncü kişiye kayıyor.
+- sahneler tur 8: geçti (puan 0)
+- duzelti tur 3: geçti (puan 0)
+- gorsel tur 3: geçti (puan 0)
+- ses tur 3: ret (puan -1)
+  - [yuzuk_tepsisi] "yan_kapi_calma" efekti 8. parçaya bağlı ama düğümde 8 parça var.
+- ses tur 4: geçti (puan 0)
+- kk4 tur 7: ret (puan 3)
+  - [alti_asagidayim] ciddi: Anlatı 'Ablanın yanındaki sandalye boş' diyor ama oyuncu bu noktaya kadar hiçbir yolda ablanın yanında bir sandalye olduğunu öğrenmedi. 'Sandalyen boş' ilk kez kapidaki_gomlek ve merdiven_basi'nde geçiyor. Yol 2 hiç görmüyor. Oyuncu öğrenmediği bir şeyi biliyormuş gibi anlatılıyor.
+  - [dagilan_kale] ciddi: Metin 'kulaklığı ilk kez kendi elinle masaya bırakırsın' diyor. Oysa Yol 3'te oyuncu merdiven_basi'nde (yaninda_dinle) kulaklığı zaten çıkarıp bırakmıştı. Yol 2'de de arabaya_in'de kulaklığı masaya bırakmıştı. 'İlk kez' ifadesi oyuncunun az önce yaptığıyla çelişiyor. son_tur'daki 'kendi elinle masaya bırakmış' da aynı sorunu taşıyor.
+  - [dagilan_kale] hafif: Bu düğüm firina_indi bayrağı olmayan oyuncuya da gösterilebilir. 'Bu gece üçte ilk vardiya başlayacak; aşağıdaki hamur seni beklemeyecek' cümlesini oyuncu, Feride ile yüz yüze konuşmadan hiç duymadı. Feride'nin notunda vardiya geçmiyor.
+  - [merdiven_basi] hafif: yaninda_dinle tepkisindeki 'Melis: Dört dakika sonra, telefondan, kendi sesiyle: Nasıl gelirsen gel...' satırı konuşma etiketiyle anlatıyı karıştırıyor. Ablanın konuştuğu cümle ile anlatıcının özeti aynı satırda. Bu, yanında oturan Melis'in o cümleyi söylediği izlenimini veriyor. Kulaklığın 'çıkarıp bırakılması' da dagilan_kale'deki 'ilk kez' iddiasıyla çelişiyor.
+  - [son_karar] hafif: 'Onur ondan sonra konuyu bir daha açmadı' diyor ama alti_asagidayim'de Onur 'bana kızgın mısın? Duyuru yüzünden' diye aynı konuyu açıyor. Yol 2'de ise Onur oyuncunun cevabından hemen sonra 'şaka yaptım ya, bakma boş ver... Bakıyor musun gerçekten?' yazıyor, yani cümle ekranda 'mesajın hemen üstünde' değil.
+  - [dort_mac] hafif: 'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oysa Yol 1'de (sitem) ve Yol 3'te (geçiştir) oyuncu karakis_duyurusu'nda Onur'un son cevabını ekranda okudu ('Kadroda bir tek ben varım' / 'Tamam abi. Akşam görüşürüz'). Yol 1'de bu cevap ayrıca bir itiraf içeriyor.
+  - [kapidaki_gomlek] hafif: Kapı kolunda 'Feride'nin simit poşeti' ve içinde yeni bir not ('Üçte yan kapı') var. Oysa sabah 10.30'da kapı kolunda zaten simit poşeti vardı ve bir not taşıyordu ('Yan kapı açık'). Oyuncu akşam altıda ikinci bir poşetin neden asıldığını bilemez. Feride de aynı gün iki kez poşet bırakmış olur.
+  - [yedi_bucuk] hafif: Beyaz gömlek keşfi 'odanın bir köşesinde, askısıyla duruyor' diyor. Yol 1'de oyuncu gömleği sandalyenin arkasına asmıştı. Yol 2'de gömleği arabadan almış ve üstüne götürmüştü. 'Mesaj dünden kalma' ifadesi de Melis'in mesajının 02.15'te yeni geldiği sahnesiyle uyuşmuyor.
+- onay3 tur 2: ret (puan 3)
+  - görsel: son_tur 2. satır için yeni plan yaz: gece yarısına doğru, monitörler açık, kanal/sohbet listesi boşalmış, Berk elini faredeyken kuyruk düğmesine basıyor (medium, arkadan ya da yandan, kulaklık takılı); ışık monitörün soğuk mavisi ile açık perdeden gelen sokak lambası. yalniz_berk'i 3. satıra taşı ve promptundaki 'before dawn / grey-blue light' ifadesini bos_oda_kulaklik ile aynı ışığa çevir (sönmüş monitör, sokak lambası, gece).
+  - görsel: son_tur 5. satıra kapi_simit yerine 'kapi_kolu_gece' planı yaz: saat üç, Berk'in eli odanın iç kapı kolunda, karanlık, merdivenden sızan fırın turuncusu; şafak ışığı ve simit poşeti olmasın.
+  - görsel: son_tur 6. satıra feridenin_firini mekânında 'firin_yan_kapi' planı yaz (medium, Berk'in omzunun üstünden): aralanan yan kapıda Feride (kısa boylu, geniş omuzlu, beyaz bone altında kırlaşmış topuz, dirseğe kadar sıvanmış lacivert iş gömleği, unlu beyaz önlük, sağ ön kolda parlak yanık izi), arkasında taş fırının sıcak turuncu ışığı ve havada un tozu. kapi_simit yalnızca 7. satırda kalsın.
+  - görsel: son_karar plan sırasını düzelt: 2. satıra telefon ekranı planı koy (telefon_titrer ya da yeni 'telefon_mesaj': yukarı dönük ekranda üst üste iki mesaj balonu, okunur metin olmasın); 3. ve 4. satırlara perde_onunde koy (prompta aşağıdaki fırından sokağa vuran sıcak ışığı ekle); 5. satırda harita_detay kalsın. 4. satır plansız kalmasın.
+  - görsel: nisan_foto promptuna Melis'in kimlik çapalarını ekle: 'chestnut wavy shoulder-length hair with honey-dyed tips, a single dimple on her right cheek, a small gold hoop in her left ear, a thin gold bracelet on her wrist'.
+  - görsel: berk görünüş değerindeki hairStyle 'short' tarifle (kulak hizasında, dağınık) uyuşmuyor; şemada daha uzun ya da dağınık bir seçenek varsa onu kullan.
+  - ses: son_tur'daki engine efektini @4'ten @5'e taşı; 4. satır (nişan fotoğrafı) yalnızca oda tonu ile sessiz kalsın.
+  - ses: son_tur'a Gerilim değeri yaz. 'sad' müzik 0-1. satırlardaki kupa anında başlamasın; ya 2. satırda (kanal boşalırken) girsin ya da mood'u zafer coşkusundan hüzne dönen bir geçiş olarak tanımla. crowd_gasp efekti ve kupa_ani planı yalnızca kazanma dalına (takim_bagi >= 7) bağlansın.
+- sahneler tur 9: geçti (puan 0)
+- duzelti tur 4: geçti (puan 0)
+- gorsel tur 4: geçti (puan 0)
+- ses tur 5: geçti (puan 0)
+- kk4 tur 8: ret (puan 4)
+  - [merdiven_basi] ciddi: 'Basamağa otur, mesajı ablanın yanında dinle' seçiminin tepkisinde son satır 'Melis: Dört dakika sonra telefondan kendi sesi geliyor: Nasıl gelirsen gel, yeter ki gel.' diye yazılmış. Anlatım cümlesi Melis'in repliği gibi duruyor (sesli okunursa Melis bunu söylüyormuş gibi olur). Ayrıca Melis aynı sahnede yanında oturuyor, yani mesajı canlı dinliyor; 'dört dakika sonra' diye atlanan kısım da ('Pusula' lakabının hikâyesi) oyuncuya hiç gösterilmiyor. Diğer yollarda bu mesaj Melis: 'Neyse, uzatmayayım...' diye başlayan gerçek bir replikle veriliyor.
+  - [dort_mac] hafif: 'Onur'un son cümlesi özelde okunmamış duruyor' diyor. Oysa Onur'un son mesajı (Yol 1'de 'Haklısın abi... Kadroda bir tek ben varım.', Yol 3'te 'Tamam abi. Akşam görüşürüz.') bir önceki sahnede oyuncunun gözünün önünde geldi ve oyuncu ona cevap da yazdı. 'Okunmamış' bu yüzden yanlış.
+  - [onurun_ricasi] hafif: Feride'nin notu için 'yeniden açıyorsun' ve 'üçüncü kez okuyorsun' deniyor. Oyuncu o sabah simit poşetinden bir not çıktığını ya da içeriğini daha önce hiçbir sahnede görmedi. Oyuncu açısından ilk görüşü, 'üçüncü kez' diyerek geçmişe yaslanıyor. Bu, gece_mesajlari düğümünde bir yerde geçmesi gereken bir bilginin atlanmış olması gibi duruyor.
+  - [kapidaki_gomlek] hafif: Berk sabah (Yol 1'de final_sabahi'nde) simit poşetini içeri alıp notunu okumuştu. 18.30'da kapı kolunda yeniden 'Feride'nin simit poşeti' ve içinde yeni bir not ('Üçte yan kapı.') var. Akşam üstü ikinci bir poşetin neden asıldığı açıklanmıyor; sabahki 'Yan kapı açık.' notuyla aynı iş iki kez yapılmış gibi duruyor.
+  - [son_karar] hafif: 'Onur ondan sonra konuyu bir daha açmadı' deniyor. Oysa alti_asagidayim'da Onur 'Abi, bana kızgın mısın? Duyuru yüzünden...' diyerek konuyu açmıştı. Yol 2'de ise öğlenki cevaptan hemen sonra Onur 'bakıyor musun gerçekten?' diye konuşmaya devam ediyordu.
+  - [yedi_bucuk] hafif: 'Fırının yan kapısı' keşfi 'İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek' diyor ve Feride'nin 'Gelirsen yan kapı açık. Gelmezsen de anlarım.' sözünü Berk'in zihninden aktarıyor. Bu söz yalnızca fırına inenler tarafından duyulmuştu. Aşağıya hiç inmemiş bir oyuncu (batı suru yolu) bu teklifi ve vardiya saatini öğrenmemiş olur; notta yalnızca 'konuşacağımız bir iş var' yazıyordu.
+  - [yuzuk_tepsisi] hafif: Son, 'Kulaklık boynunda değil, çantanın dibinde' diyor. Bu yolda (Yol 1) Berk hiçbir çanta almadı; son_karar'da yalnızca gömleği koluna alıp çıkıyor. Çanta yalnızca dizüstü yolunda (aralik_kapi) görünüyor.
+- sahneler tur 10: geçti (puan 0)
+- onay3 tur 3: ret (puan 3)
+  - görsel: son_tur satır 5'e firin_yan_kapi yerine yeni bir plan ata (ör. kapi_kolu_el: karanlık oda kapısının iç yüzünde kapı koluna değen el, arkada mavi monitör ışığı, kapı altından sızan zayıf turuncu fırın ışığı, Feride görünmüyor); firin_yan_kapi yalnızca satır 6'da (fırına inilen dal) kalsın.
+  - görsel: son_karar'daki telefon planının kimliğini değiştir (ör. telefon_yukari) ki hazirlik_maci'ndeki ekranı aşağı dönük telefon_titrer ile karışmasın.
+  - görsel: son_karar ve son_tur oda sahne yapılandırmasına açık perdeden gelen amber sokak ışığını ekle (ör. ambient veya ikincil ışık olarak sıcak turuncu, pencere yönünden) ki promptlardaki teal-amber karşıtlığıyla uyuşsun; son_tur'da monitörlerin söndüğü ve şafağa yaklaşılan bölüm için sahne ışığını gece yarısı sonrası değerlere göre ayarla.
+  - görsel: Berk'in görünüş değerinde hairStyle'ı 'curly' yerine dağınık orta uzunluk saçı karşılayan değere, accessory'yi mümkünse dolgun 'beard' yerine seyrek sakal/kirli sakal karşılığına çek.
+- duzelti tur 5: geçti (puan 0)
+- gorsel tur 5: geçti (puan 0)
+- onay3 tur 4: geçti (puan 4)
+- onay4 tur 2: ret (puan 3)
+  - hedef: icerik
+  - merdiven_basi, yaninda_dinle tepkisi: 'Melis: Dört dakika sonra...' satırını kaldır. Yerine iki parça yaz. Önce telefonun hoparlörden çaldığını söyleyen bir anlatı cümlesi gelsin. Ardından kayıttan gerçek Melis replikleri gelsin: 'Neyse, uzatmayayım... Çocukken saklambaçta herkesin nerede saklandığını bilen tek çocuğa neden Pusula dedim...' ve kapanış olarak 'Nasıl gelirsen gel, yeter ki gel.' Aynı düğümdeki 'Melis'in gülüşü sönüyor' cümlesini de düzelt, çünkü Melis o ana kadar hiç gülmüyor.
+  - Feride'nin not izleğini tek çizgiye indir. onurun_ricasi'nda 'yeniden açıyorsun' ve 'üçüncü kez okuyorsun' ifadelerini çıkar, notu burada ilk kez okut (ör. 'Akşamdan beri kapı kolunda asılı poşetin içinden bir kâğıt çıkıyor'). final_sabahi'ndaki 'yine' ve 'bu sefer' ifadelerini bu ilk notla uyumlu yap. kapidaki_gomlek'teki ikinci notlu poşeti kaldır. Kapı kolunda yalnızca Melis'in gömleği dursun ya da sabahki poşetin hâlâ orada olduğu söylensin.
+  - son_karar: 'Onur ondan sonra konuyu bir daha açmadı' ve 'mesajın hemen üstünde' ifadelerini çıkar. Yerine 'Akşam altıda bir kez kızgın mısın diye sordu; ondan sonra sustu' gibi, alti_asagidayim ile uyumlu bir cümle koy. dort_mac: 'Onur'un son cümlesi özelde okunmamış duruyor' cümlesini 'Onur'la konuşma yarıda kalmış duruyor' gibi okunmuşlukla çelişmeyen bir cümleye çevir. 'Bir maç, sonra ararım'ı da 'sonra ablamı ararım' diye netleştir.
+  - sabah_besi: Telefonu gece_mesajlari'nda çeviren oyuncu için açılış 'telefon hâlâ ters' demesin. melise_don tepkisi mesajı ilk kez okutmasın; bunun yerine 'Mesajı biliyorsun; yine de bir kez daha okuyorsun' gibi bayrağa bağlı bir varyant yaz. 'Aşağıda, tavanın altında' ifadesini 'dört kat aşağıda' yap. yedi_bucuk'taki Beyaz gömlek keşfinde gömleğin yerini belirtme ya da kapidaki_gomlek'teki 'sandalyenin arkası' ile eşitle.
+  - yuzuk_tepsisi: Açılıştaki 'Fişi çekince...' tekrarını kaldır, çünkü fiş son_karar tepkisinde zaten çekiliyor. Son taksiyle başlasın. 'Kulaklık çantanın dibinde' cümlesini 'Kulaklık odada, masada kaldı' yap. Melis'in repliğinden 'tut şunu'yu çıkar; son satırdaki 'Tut şunu' yalnızca Feride'nin olsun. Metni tek bir zaman kipine çek. Bu beş düğüm düzeldikten sonra KK4'ü yayına gidecek metin üzerinde bir kez daha çalıştır ve sıfır ciddi bulguyla geçir. Ardından derleme, kk6 ve bot testini son yapı üzerinde koştur ve sonuçlarını karar günlüğüne yaz.
+- sahneler tur 11: geçti (puan 0)
+- duzelti tur 6: geçti (puan 0)
+- ses tur 6: geçti (puan 0)
+- gorsel tur 6: geçti (puan 0)
+- kk4 tur 9: ret (puan 4)
+  - [son_karar] ciddi: Sabit cümle 'Akşam altıda bir kez kızgın mısın diye sordu; ondan sonra sustu.' Yol 1 ve Yol 3'te (kanalda_kal) Berk Onur'a 'Kızgın değilim' diyor, Onur da 'teşekkür ederim, şaka yapmıyorum' diye cevap veriyor ve ısınma boyunca konuşuyor. Yani Onur sustu değil, cevap aldı. Cümle yalnızca soruyu cevapsız bırakan yollarda (arabaya_in) doğru.
+  - [yedi_bucuk] ciddi: Düğüm her yoldan aynı metinle gelinen ortak düğüm ve 'Kulağında hâlâ Melis'in sesi: Nasıl gelirsen gel, yeter ki gel' diyor. Sesli mesajı dinlememiş yollarda (maci_bitir, kanala_don, analize_don) oyuncu bu cümleyi hiç duymadı; 'hâlâ kulağında' demek öğrenmediği şeyi bilmesi olur.
+  - [yedi_bucuk] ciddi: 'Fırının yan kapısı' keşfi 'İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek' ve 'Feride: Gelirsen yan kapı açık. Gelmezsen de anlarım' diyor. Fırına inmeyen oyuncu (kulaklikta_kal yolu) vardiya teklifini hiç duymadı; yalnızca 'konuşacağımız bir iş var' notunu okudu. Alıntıyı ve vardiya saatini bilmesi mümkün değil.
+  - [son_karar] hafif: Yol 1'de fişi çektikten sonra 'Kanalda Onur'un adı hâlâ yeşil yanıyor' deniyor. Bilgisayar fişten çekilmiş, fan susmuş, oda sessiz; ekran açık olamaz. Ayrıca 'yokum' mesajı bu sahnede yazılmıyor, yakın sondan sonra taksiden gidiyor.
+  - [yedi_bucuk] hafif: Yol 1'de 'Beyaz gömlek' keşfi gömleğin 'askısıyla duruyor' olduğunu söylüyor. kapidaki_gomlek sahnesinde Berk gömleği sandalyenin arkasına asmıştı; askı kapı koluydu.
+  - [araba] hafif: Saat altıyı biraz geçe 'gün ışığı' ve 'ışık gözünü yakıyor' deniyor. yedi_bucuk'ta 19.30'da dışarısı 'kararmış, sokak lambaları yanıyor'. Bir buçuk saatte güneş battı gibi okunuyor ve mevsim belirsiz.
+
+## Karar günlüğü
+
+# Karar günlüğü · 20261211-1747-oyun-oynamayi-cok-seven
+
+- 11.12.2026 17:51:27 · Dünya tur 1 RET (aralik_kapi sonu diğer sonların yokluğuna bağlı); dunya-kurucu tur 2 ile yeniden çağrılıyor
+- 11.12.2026 17:52:41 · dunya: 2. tur onaylandı.
+- 11.12.2026 17:58:12 · Tretman tur 1 KK1 RET (3.7); onay1 atlandı, bas-senarist tur 2 ile yeniden çağrılıyor
+- 11.12.2026 18:02:23 · Tretman tur 2 KK1 RET (tutarlilik 3); onay1 atlandı, bas-senarist tur 3 ile yeniden çağrılıyor
+- 11.12.2026 18:07:21 · tretman: 3. tur onaylandı.
+- 11.12.2026 18:20:49 · Yapı tur 1 RET (tanımsız bayrak kulakligi_takti; dağılım uygun); yonetmen/onay2 atlandı, yapi-mimari tur 2 ile yeniden çağrılıyor
+- 11.12.2026 18:24:37 · yapi: 2. tur onaylandı.
+- 11.12.2026 18:26:24 · Sahneler tur 1 GEÇTİ; 11 BEAT_ALWAYS_SHOWN uyarısı (onurun_teklifini_ogrendi her yolda açık) yalnızca uyarı, devam
+- 11.12.2026 18:28:57 · KK4 tur 1 RET (6 ciddi); 6 düğüm iki grupta sahne-yazari tur 2 ile yeniden yazılıyor
+- 11.12.2026 18:33:48 · KK4 tur 2 RET (5 ciddi: Onur'un teklifinin kimden öğrenildiği yollar arasında tutarsız); KK4 tur sınırı doldu, kurala göre devam: Türkçe editör
+- 11.12.2026 18:38:55 · Bot testi RET (41/1000 oynanış takıldı); kurala göre hat durduruldu, kullanıcıya bildiriliyor
+- 11.12.2026 18:44:05 · Kullanıcı yapının düzeltilmesini istedi. Dağılım kapısına takılan oynanış denetimi (ENDING_STUCK) eklendi; yapı tur 2 yeniden kontrol edildi → RET. yapi-mimari tur 3 çağrılıyor
+- 11.12.2026 18:51:49 · yapi: 3. tur onaylandı.
+- 11.12.2026 18:52:31 · Yapı tur 3 seçildi (7 düğüm değişti). Değişen 7 düğüm + KK4 tur 2'nin işaretlediği son_tur_kayip, yuzuk_tepsisi_gec sahne-yazari tur 3 ile yeniden yazılıyor; bu düğümlerin eski düzeltileri eski/duzelti/ altına taşındı. Yapı değiştiği için KK4 bir tur daha (tur 3) çalıştırılacak
+- 11.12.2026 18:57:04 · KK4 tur 3 RET (2 ciddi, önceki turdan iyi). Son kez yalnızca gece_mesajlari ve yuzuk_tepsisi sahne-yazari tur 4 ile yeniden yazılıyor; ardından KK4 tekrar çalıştırılmayacak, sahneler kontrolüyle devam
+- 11.12.2026 19:00:35 · Onay 4 tur 1 RET, hedef yapı (ara son döngüsü, seçim metninde tasarım notu, KK4 kalıntıları). Kurala göre durduruldu, kullanıcıya bildiriliyor
+- 11.12.2026 19:08:00 · Kullanıcı tur sınırlarını aşmayı onayladı. Onay 4 geri bildirimi (yayin.geri.md) yapi-mimari için turlar/yapi-3.geri.md olarak kopyalandı; yapi-mimari tur 4 çağrılıyor
+- 11.12.2026 19:15:56 · Yapı tur 4 RET (dünyada olmayan telefona_bakti bayrağı; dağılım ve takılma temiz). yapi-mimari tur 5 ile yeniden çağrılıyor
+- 11.12.2026 19:19:45 · yapi: 3. tur onaylandı.
+- 11.12.2026 19:19:45 · Yapı tur 5 seçildi (ara sonlar kalktı, düğümler değişti). Eski sahneler, düzeltiler ve düğüm görsel/ses planları eski/yapi3/ altına taşındı; içerik aşaması tüm gruplarla yeniden başlıyor (sahne turu 5)
+- 11.12.2026 19:20:16 · yapi: 5. tur onaylandı.
+- 11.12.2026 19:20:16 · kitap sec yapi ilk onaylı turu (3) seçiyordu; son onaylı turu seçecek biçimde düzeltildi, yapı tur 5 seçildi
+- 11.12.2026 19:25:14 · KK4 tur 4 RET (5 ciddi); karakis_duyurusu, son_karar, yedi_bucuk, son_tur sahne-yazari tur 6 ile yeniden yazılıyor
+- 11.12.2026 19:29:25 · KK4 tur 5 RET (2 ciddi). kitap yollar artık serbest metin sahnelerinde niyetin örnek cümlesini oyuncu sözü olarak yazıyor (yedek metin yanlış okunuyordu). merdiven_basi, son_karar sahne-yazari tur 7 ile yeniden yazılıyor
+- 11.12.2026 19:33:36 · KK4 tur 6 RET (1 ciddi: yedi_bucuk); sahne-yazari tur 8
+- 11.12.2026 19:34:04 · Sahneler tur 8 geçti. Hız için KK4 tur 7 ile Türkçe editör, ekler, görsel ve ses planları paralel başlatılıyor; KK4 bir düğüm işaretlerse o düğümün düzelti/görsel/ses planı yenilenecek
+- 11.12.2026 19:37:48 · KK4 tur 7 RET (2 ciddi); alti_asagidayim, dagilan_kale sahne-yazari tur 9, eski düzeltileri eski/duzelti9/ altına alındı
+- 11.12.2026 19:38:04 · Onay 3 tur 2 RET; iki yönetmen genel görev + pilot düğümlerle (hazirlik_maci, son_karar, son_tur) pilot.geri.md ile yeniden çağrılıyor
+- 11.12.2026 19:41:03 · KK4 tur 8 RET (tek ciddi: merdiven_basi). Bu düğüm tur 10'da düzeltiliyor; ciddi bulgu her turda 1-2'ye indi ve her seferinde farklı küçük bir nokta, bu düzeltmeden sonra KK4 yeniden çalıştırılmayacak
+- 11.12.2026 19:41:38 · Onay 3 tur 3 RET (son_tur satır 5 planı); görsel yönetmen pilot geri bildirimiyle yeniden çağrılıyor
+- 11.12.2026 19:46:10 · Onay 4 tur 2 RET (hedef içerik). merdiven_basi bulgusu bayattı: yollar.md tur 10 düzeltmesinden önce üretilmişti; kitap rapor artık yolları yeniden üretiyor. Derleme, kk6 ve bot testi yapı tur 5 üzerinde koştu (bot geçti, %32.3/%33.0/%34.7). Kullanıcı onayıyla 9 düğüm Onay 4 geri bildirimiyle sahne-yazari tur 11'de yeniden yazılıyor; geri bildirim yayin.geri.md'den her düğümün .geri.md dosyasına kopyalandı
+- 11.12.2026 19:49:48 · KK4 tur 9 RET (3 ciddi). Kullanıcıya söylendiği gibi bu turdan sonra yeniden yazım yok; derleme, kk6 ve bot (geçti, %32.3/%33.0/%34.7) yapı tur 5 üzerinde koştu. Rapor ve Onay 4 tur 3
+

@@ -1,0 +1,14 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Sadakat: Tretman kullanıcının fikrine sadık. Oyun bağımlılığı yalnızca takvim çakışması olarak kalmıyor, davranışın içinde görünüyor: 4.100 saatlik sayaç, sabah vardiyalarını kaçırdığı için kaybedilen iş, ablasını aramaya niyetlenmişken elin kuyruk düğmesine gitmesi, 'bir maç, sonra ararım' diye başlayıp dörde çıkan maçlar ve Son Tur'da kupayı kazandıktan sonra bile yeni maçı başlatması. Kullanıcı bunu okuyunca 'benim fikrim bu' der. istek.json'da oyuncu kartı yok. Kaçınılacak adlar ve temalar kullanılmamış.",
+    "Dallanma, 1. perde: İki taraf da oyunu sürdürüyor, ifA ve ifB ikisi de yazılmış. Seçim gerçekten farklı durumlar bırakıyor. A tarafında takım bağı güçleniyor ve Onur'un sırrı ondan öğreniliyor. B tarafında firina_indi bayrağı açılıyor, gerçek bir iş teklifi geliyor ve Onur'la arasına soğukluk giriyor. Bu farklar üç sonun hepsinde ayrı varyantlar olarak geri dönüyor.",
+    "Dallanma, 2. perde: Perde özeti 1. perdenin tek bir tarafını varsaymıyor. Öğlenki duyuru ve Onur'un özrü, A tarafında 'sırrın herkesin önünde patlaması' olarak, B tarafında ise ilk öğrenme olarak okunabiliyor. Saat altıdaki ikilem (arabadaki abla ya da kanaldaki Onur) somut ve iki tarafın da bir bedeli var. A tarafı sesli_mesaji_dinledi bayrağını açıp takım bağını düşürüyor, B tarafı takım bağını güçlendirip mesajı dinlenmemiş bırakıyor. İki taraf da 3. perdeye ulaşıyor.",
+    "Dallanma, 3. perde ve sonlar: Üç seçenek dunya.json'daki üç sonun 'choice' alanıyla birebir örtüşüyor. Hiçbir son, oraya götüren seçimi yok saymıyor. C tarafında ikilemde ilan edilen bedel (tepsiyi tutamamak, yüzükler takılırken kanalda olmak) sonda gerçekten ödeniyor.",
+    "Koşul zinciri yok: Her sonun ana varyantı tek bir koşula bağlı (takim_bagi >= 7, aile_bagi >= 5 ya da sesli_mesaji_dinledi). Fırın varyantıyla birlikte en fazla üç koşul aynı anda aranıyor. Hiçbir son 'öteki sonlar olmazsa' diye tanımlanmamış.",
+    "Küçük not, ret nedeni değil: Aralık Kapı'da mesajı dinlemiş dal finali takım bağından bağımsız olarak kesin kaybettiriyor. dunya.json'daki koşul metni ise final sonucundan söz etmiyor. Mesajı dinlememiş dalda final sonucu hiç belirtilmemiş. Yapı aşamasında takim_bagi ile ilişkilendirilmesi iyi olur.",
+    "Küçük not, ret nedeni değil: 2. perdenin ifA tarafında Berk takımın son ısınması sürerken tek kişilik maça giriyor. Bağımlılığı gösteriyor ama kaptan için zorlama duruyor. Yapı aşamasında zorlantı ısınmanın içine taşınabilir."
+  ],
+  "fixes": []
+}

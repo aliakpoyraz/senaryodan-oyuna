@@ -1,0 +1,45 @@
+{
+  "node": "kanalda_kal",
+  "title": "Kızgın Değilim",
+  "beats": [
+    { "type": "narration", "text": "Onur'un sesi kulaklıkta asılı kalıyor. Isınma sayacı akıyor, takım bekliyor. Sonunda dilin çözülüyor; geç ve kısık bir sesle konuşuyorsun, sesin kendi kulağına bile yabancı geliyor." },
+    { "type": "line", "speaker": "berk", "text": "Kızgın değilim. Sağdan dön. Bekle. Şimdi.", "emotion": "şefkatli" },
+    { "type": "narration", "text": "Komut bu kez emir gibi çıkmaz; geç kalmış bir elin omuza konması gibi çıkar. Onur bir an sessiz kalır, sonra Tuz Kalesi'nin sağ koridoruna girer." },
+    { "type": "narration", "text": "Isınmanın ilk raundları sakar; sonra ritim oturur. Takım toplanır, beşi aynı nefeste. Surlar, ışıklar, rüzgâr; hepsi yine sana bakıyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi... bugün biraz korktum. Şaka yapmıyorum, bu sefer.", "emotion": "samimi" },
+    { "type": "narration", "text": "Karakış'ın adını anmaz; zaten anmasına gerek yok. Sen biliyorsun, o da senin bildiğini biliyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Masada ters duran telefon iki kez titrer, sonra susar. Ekranına bakmazsın. Bakmak için kolun yetişir ama gitmez." },
+    { "type": "narration", "text": "Yirmi dakika. Merdivenden ayak sesleri gelir; yavaş, tereddütlü. Kapı bir kez çalınır." },
+    { "type": "line", "speaker": "melis", "text": "Pusula, benim.", "emotion": "yumuşak", "fx": "shake" }
+  ],
+  "prompt": "Kapının ardında ablası, kulaklıkta takımı.",
+  "options": [
+    {
+      "id": "kapiya_seslen",
+      "text": "Kulaklığı boynuna indir, kapıya 'Abla, bekle' diye seslen",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Abla... bekle. Bir saniye.", "emotion": "kısık" },
+        { "type": "narration", "text": "Kulaklık boynunda, Onur'un sesi ince bir vızıltıya döner. Kapının öbür yanında bir sessizlik olur; sonra Melis'in gülüşü, kısık." }
+      ],
+      "remember": "Melis, kapıda beklettiğin o saniyeyi unutmayacak."
+    },
+    {
+      "id": "komuta_devam",
+      "text": "Mikrofonu açık tut, komut vermeyi sürdür",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Sol köşeyi tut. Dur. Beklet.", "emotion": "keskin" },
+        { "type": "narration", "text": "Kapının arkasından ses gelmez. Kapının altındaki ışık şeridinde bir gölge kıpırdar, sonra ayak sesleri uzaklaşmaya başlar." }
+      ]
+    },
+    {
+      "id": "onura_birak",
+      "text": "Kapıyı duymazdan gel; Onur'a 'Karakış izliyor, bu ısınma senin' deyip kanalı ona ver",
+      "lockedHint": "Onur'un ne sakladığını henüz bilmiyorsun.",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Çakıl, Karakış izliyor. Bu ısınma senin. Kanal sende.", "emotion": "kararlı" },
+        { "type": "narration", "text": "Onur'un nefesi kulaklıkta kesilir. Kapının altındaki ışık şeridinde bir gölge uzun süre durur; sonra ayak sesleri uzaklaşır." }
+      ],
+      "remember": "Onur kanalı sana borçlu. Melis ise kapıdaki sessizliği unutmayacak."
+    }
+  ]
+}

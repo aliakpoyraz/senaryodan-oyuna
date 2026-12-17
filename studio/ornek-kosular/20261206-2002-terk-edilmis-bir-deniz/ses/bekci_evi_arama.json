@@ -1,0 +1,13 @@
+{
+  "node": "bekci_evi_arama",
+  "music": {
+    "mood": "Babacan maskenin düştüğü, oda oda yaklaşan bir avın sıkıştırıcı gerilimi.",
+    "kind": "tense",
+    "intensity": 4
+  },
+  "sfx": [
+    { "id": "kapi_acilir", "description": "Bir oda kapısı gıcırdayarak açılıp kapanır, ardından dolap kapağı", "kind": "door", "atBeat": 3 },
+    { "id": "sefer_adimlari", "description": "Evin tahta zemininde ağır, ölçülü çizme adımları", "kind": "footsteps", "atBeat": 4 },
+    { "id": "kalp_atisi", "description": "Saklanan Deniz'in kulaklarında çarpan kalp atışı", "kind": "heartbeat", "atBeat": 6 }
+  ]
+}

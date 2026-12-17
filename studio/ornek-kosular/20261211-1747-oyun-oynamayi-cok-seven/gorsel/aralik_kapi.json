@@ -1,0 +1,68 @@
+{
+  "node": "aralik_kapi",
+  "shots": [
+    {
+      "id": "oda_aralik",
+      "description": "Çocukluk odası: mavi ranza, abajurun turuncu ışığı, masada evin internetine bağlı eski dizüstü; kapı bir karış aralık, koridordan sarı ışık şeridi giriyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Small childhood bedroom, blue painted wooden bunk bed, faded footballer and game posters, old desk lamp with dim orange glow, an old laptop on the desk, the door left ajar with a thin strip of warm yellow hallway light across the floor, pencil height marks on the door, faint party silhouettes beyond, nostalgic and tender mood, amber and teal palette, detailed digital painting, no text",
+      "motionPrompt": "The lampshade's orange glow flickers softly, the laptop screen flickers on the desk and the yellow strip from the ajar door shifts as a shadow passes in the hallway; slow pan."
+    },
+    {
+      "id": "berk_dizustu",
+      "description": "Berk arkadan, dizüstü başında kulaklıkla; omzunun üstünden kapıdaki aralığa bakıyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder rear view of a tall thin young man with messy dark brown hair and stubble, ash-grey hoodie, black headphones with white cable, sitting at an old laptop in a small childhood room, his head slightly turned toward a door ajar with yellow light, orange desk lamp glow mixed with cold laptop blue, divided attention mood, detailed digital painting, no text",
+      "motionPrompt": "The young man turns his head over his shoulder toward the gap in the door and holds the look, his hands pausing on the keyboard; laptop light flickers, slow push-in."
+    },
+    {
+      "id": "ranza_kenari",
+      "description": "Melis elbisesinin eteğini toplayıp ranzanın kenarına oturmuş, ekrana bakıyor; Berk kulaklıksız yanında; kapıda biriken kuzenler.",
+      "characters": [
+        "melis",
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide view of a small childhood room, a 31-year-old woman with wavy chestnut hair with honey ends and a sage-green tulle-sleeved dress sitting on the edge of a blue bunk bed gathering her skirt, watching a laptop screen with warm wide eyes, a tall thin young man in an ash-grey hoodie with headphones around his neck sitting shoulder to shoulder beside her, cousins crowding curiously in the doorway, orange lamp glow, tender bittersweet mood, detailed digital painting, no text",
+      "motionPrompt": "The woman settles on the bunk edge, smoothing her skirt, and leans toward the screen while the young man sits quietly beside her; the cousins at the door shift slightly, slow gentle pan."
+    },
+    {
+      "id": "kapi_araligi",
+      "description": "Kapının aralığı yakından: sarı ışık şeridi, koridorda ayakta kuzen ve misafir silüetleri, tül kolun gölgesi.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail of a door ajar by a hand's width, a bright warm yellow strip of light from the hallway, soft silhouettes of guests passing and a shadow of a sheer tulle sleeve at the edge, dim orange room in the foreground, bokeh of chandelier light, quiet longing, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "Locked-off camera on the door gap; the yellow light strip glows steadily while the silhouettes in the hallway shift their weight slightly and the tulle shadow sways."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "oda_aralik"
+    },
+    {
+      "beat": 1,
+      "shot": "berk_dizustu"
+    },
+    {
+      "beat": 3,
+      "shot": "ranza_kenari"
+    },
+    {
+      "beat": 5,
+      "shot": "kapi_araligi"
+    },
+    {
+      "beat": 7,
+      "shot": "oda_aralik"
+    }
+  ]
+}

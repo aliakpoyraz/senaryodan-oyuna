@@ -1,0 +1,12 @@
+{
+  "node": "sabah_besi",
+  "music": {
+    "mood": "Un kokulu ellerle karanlık odaya dönüşün ardından Onur'la aralarına giren ilk soğukluğun hüzünlü sessizliği.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "oda_kapisi", "description": "Berk'in karanlık odanın kapısını açması", "kind": "door", "atBeat": 0 },
+    { "id": "mesaj_bildirimi", "description": "Monitör köşesinde Onur'un mesajının kısa bildirimi", "kind": "click", "atBeat": 1 }
+  ]
+}

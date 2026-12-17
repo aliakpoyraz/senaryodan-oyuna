@@ -1,0 +1,8 @@
+{
+  "node": "son_karar",
+  "music": { "mood": "Üç yolun ayrıldığı noktada tek başına duran birinin kalp atışına yaklaşan gerilim.", "kind": "tense", "intensity": 4 },
+  "sfx": [
+    { "id": "onur_bildirimi", "description": "Kulaklıkta Onur'un mesaj bildirimi", "kind": "click", "atBeat": 1 },
+    { "id": "kalp_atisi", "description": "Karar anında yavaş, derin kalp atışı", "kind": "heartbeat", "atBeat": 8 }
+  ]
+}

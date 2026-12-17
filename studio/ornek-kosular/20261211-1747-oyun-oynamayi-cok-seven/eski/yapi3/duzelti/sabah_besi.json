@@ -1,0 +1,34 @@
+{
+  "node": "sabah_besi",
+  "title": "Sabah Beş",
+  "beats": [
+    { "type": "narration", "text": "Dört kat bitiyor; koşarak mı çıktın, yavaş mı, fark etmiyor. Kapıda bir an duruyorsun. Oda sana yabancı geliyor: bayat enerji içeceği, sıcak monitör, iki yıllık toz. Bir tek ellerin başka kokuyor, un ve ekmek." },
+    { "type": "narration", "text": "Saat beş. Perdeler çekili, ekran açık. Fareyi tutunca avucundan beyaz bir iz kalıyor; klavyenin tuşlarında da un izi var." },
+    { "type": "narration", "text": "Ekranın soğuk ışığında iki konuşma duruyor. Biri altı gündür cevapsız bekleyen Melis. Öbürünün üstünde kırmızı bir sayı yanıyor." },
+    { "type": "line", "speaker": "onur", "text": "abi neredesin, tek başıma çalıştım.", "emotion": "kırgın" },
+    { "type": "line", "speaker": "onur", "text": "abi batıdan hep ben girdim, senin sesin yoktu. neyse. sorun değil.", "emotion": "kırgın" },
+    { "type": "line", "speaker": "onur", "text": "abi bir şey diyecektim aslında. sonra söylerim, boş ver.", "emotion": "çekingen" },
+    { "type": "narration", "text": "Tek bir sert kelime yok. Asıl ağır gelen de bu. Onur'un adının altında 'yazıyor...' yanıp sönüyor, sonra siliniyor. İkinizin arasına ilk kez bir şey giriyor; adını koyamadığın, soğuk bir şey." }
+  ],
+  "prompt": "Ellerinde un, ekranda iki cevapsız konuşma.",
+  "options": [
+    {
+      "id": "firinda_oldugunu_yaz",
+      "text": "Onur'a fırında olduğunu dürüstçe yaz, özür dile",
+      "outcome": [
+        { "type": "narration", "text": "Unlu parmaklarınla yavaş yavaş yazıyorsun: aşağıda fırındaydın, haber vermedin, haklıydı. Özür diliyorsun. Gönder tuşunda un izi kalıyor." },
+        { "type": "line", "speaker": "onur", "text": "abi tamam. önemli değil. akşam konuşuruz.", "emotion": "mesafeli" }
+      ],
+      "remember": "Onur bu dürüstlüğü unutmayacak."
+    },
+    {
+      "id": "melise_don",
+      "text": "Onur'u beklet, altı gündür cevapsız kalan ablana yaz",
+      "outcome": [
+        { "type": "narration", "text": "Onur'un konuşmasını açık bırakıp Melis'inkine geçiyorsun. Yarım yamalak yazıyorsun: 'Yani... mesajlarını gördüm. Bilmiyorum işte, dokuzda diye bir şey var, değil mi.' Altı günün cevabı bu kadar." },
+        { "type": "narration", "text": "Mesaj 'görüldü' oluyor. Karşıdan ses yok. Öbür pencerede ise Onur'un adının altı hâlâ boş." }
+      ],
+      "remember": "Melis bu mesajı unutmayacak."
+    }
+  ]
+}

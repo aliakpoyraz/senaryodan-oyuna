@@ -1,0 +1,1 @@
+- gorsel/isik_yeniden.json biçim hatası, shots: Too big: expected array to have <=6 items

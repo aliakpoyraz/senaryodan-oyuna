@@ -1,0 +1,63 @@
+{
+  "node": "kanalda_kal",
+  "shots": [
+    {
+      "id": "oda_arkadan",
+      "description": "Karanlık odada Berk iki monitörün önünde, arkadan; kulaklığı kulağına bastırmış, omuzları artık o kadar düşük değil.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom seen from behind, a tall thin young man in an ash-grey hoodie sitting at a desk pressing black headphones against his ear, two monitors glowing cold blue showing a bright white salt-flat fortress at orange-purple sunset with neon green interface, heavy dark green velvet curtains closed, energy drink cans on the desk, faint dust in the air, a thin strip of warm light under the door, teal and violet shadows, focused hopeful mood, detailed digital painting, no text",
+      "motionPrompt": "The young man presses the headphones to his ears and his shoulders slowly lift and straighten, his mouse hand making quick decisive moves; blue light flickers, slow push-in."
+    },
+    {
+      "id": "yuz_monitor",
+      "description": "Berk'in yüzü monitör ışığında; gözleri kararlı, yüzünde ilk kez hafif bir gevşeme. Boğazı düğümlü.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close-up of a 26-year-old man's face lit by cold blue monitor glow with orange reflections of a sunset game map in his eyes, dark purple circles under tired eyes, sparse stubble, small hairless scar notch in the left eyebrow, headphones on, jaw slightly tight with swallowed emotion, a faint softening in the eyes, shallow depth of field, intimate mood, detailed digital painting, no text",
+      "motionPrompt": "His face relaxes slightly, a slow breath leaving him, eyes steady and determined, throat moving as he swallows; monitor light flickers, camera locked-off."
+    },
+    {
+      "id": "ters_telefon",
+      "description": "Masanın kenarında ekranı aşağı dönük telefon, titreşimle masayı hafifçe sarsıyor; yanında enerji içeceği kutuları.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of a smartphone lying face down on a dusty desk edge vibrating, faint ripples in dust around it, a thin line of light leaking from under the phone, empty metal energy drink cans blurred behind, cold blue monitor light and a hint of warm amber, shallow depth of field, quiet anxious mood, detailed digital painting, no text",
+      "motionPrompt": "The face-down phone buzzes twice, rattling the desk and nudging the energy drink cans slightly, then goes still; camera locked-off with slight tremor."
+    },
+    {
+      "id": "kapi_pov",
+      "description": "Berk'in bakışından kapı: altından ince sarı bir ışık şeridi sızıyor, kapının ardında biri bekliyor.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Point-of-view shot from a chair in a dark room toward a closed wooden door, a thin strip of warm golden light glowing under the door with the faint shadow of two feet standing just behind it, cold blue monitor glow on the edge of the frame, dark green velvet curtain at the side, suspenseful tender mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The thin yellow light under the door flickers as a shadow shifts behind it; the door stays closed, camera slowly pushes in toward it."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "oda_arkadan"
+    },
+    {
+      "beat": 2,
+      "shot": "yuz_monitor"
+    },
+    {
+      "beat": 4,
+      "shot": "ters_telefon"
+    },
+    {
+      "beat": 5,
+      "shot": "kapi_pov"
+    }
+  ]
+}

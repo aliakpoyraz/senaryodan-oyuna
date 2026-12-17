@@ -1,0 +1,45 @@
+{
+  "node": "sessiz_pazarlik",
+  "title": "Fırtınadan Sonra Sessizlik",
+  "beats": [
+    {
+      "type": "narration",
+      "text": "Kaseti Sefer'in uzattığı avucuna bırakıyorsun. Kırmızı taşlı yüzük şimşekte bir damla kan gibi parlıyor. Parmakların onu bırakırken titremiyor; titremesi için çok geç."
+    },
+    {
+      "type": "line",
+      "speaker": "sefer",
+      "text": "Akıllı kız. Baban gibi inatçı değilsin. Ölü, ölü kalır. Kimse mezar kazmaz.",
+      "emotion": "yavaş"
+    },
+    {
+      "type": "narration",
+      "text": "Kasetteki ses, o gecenin fısıltısı, bir parka cebinin içinde kayboluyor. Kaydı dinlemiş olmanın, her kelimesini ezbere bilmenin artık bir önemi yok.",
+      "when": { "type": "flag", "flag": "kaydi_dinledi" }
+    },
+    {
+      "type": "narration",
+      "text": "Şafakta fırtına nihayet dinmiş. Sis düdüğü binasının önünde yağmurluğunun yakasını kaldırmış bir adam bekliyor; sargılı eli korkuluğa dayalı."
+    },
+    {
+      "type": "line",
+      "speaker": "kemal",
+      "text": "Rüzgâr kesildi yavrum. Ama içimdeki deniz dinmedi. Bana bakma. Yürü.",
+      "emotion": "bitkin"
+    },
+    {
+      "type": "narration",
+      "text": "Sahte bir adla bir otobüs bileti alıyorsunuz. Fener arkanızda karanlık kalıyor; kimse onu bir daha yakmıyor. Babanın koluna giriyorsun, ama bu kurtuluşun bir borç gibi ağır olduğunu hissediyorsun."
+    },
+    {
+      "type": "narration",
+      "text": "Pruvaya çakılı künyedeki üç ad, kayalıkta okuduğun gibi aklında duruyor. Aileleri sahilde hâlâ bir haber bekleyecek; sen her sustuğunda o adları yeniden sayacaksın.",
+      "when": { "type": "flag", "flag": "enkazi_gordu" }
+    },
+    {
+      "type": "narration",
+      "text": "Yıldız'da boğulan üç balıkçının adlarını hiç öğrenmedin. Ama onlar var: sahilde bekleyen üç aile, hiç gelmeyecek bir haber ve senin her gün biraz daha derinleşen sessizliğin.",
+      "when": { "type": "flag", "flag": "enkazi_gordu", "is": false }
+    }
+  ]
+}

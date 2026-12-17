@@ -1,0 +1,73 @@
+{
+  "node": "hazirlik_maci",
+  "shots": [
+    {
+      "id": "kale_wide",
+      "description": "Tuz Kalesi'nin beyaz zemini ve yıkık surlar, ufukta bitmeyen turuncu gün batımı; neon yeşil arayüz kenarlarda.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide in-game view of a ruined stone fortress on a cracked white salt flat, huge orange-to-violet sunset hanging on the horizon, dust drifting in the wind, neon green interface markers above teammates' heads, tiny live viewer counter in the corner, backlit warm light, teal and violet shadows, cinematic digital painting, no text",
+      "motionPrompt": "Fine salt dust drifts low across the white flat on a steady wind, the sunset light shimmers faintly and the neon green markers bob gently; slow, smooth lateral camera glide along the ruined walls."
+    },
+    {
+      "id": "berk_arkadan",
+      "description": "Berk iki monitörün önünde, arkadan; kulaklığı kulaklarında, omuzları öne düşük, komut veriyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a 26-year-old tall thin man with messy ear-length dark brown hair, ash-grey zip-up hoodie with worn elbows, black headphones with white cable on his ears, hunched shoulders, facing two glowing monitors showing a salt-flat fortress at sunset, dark cramped room lit only by cold blue monitor light, energy drink cans stacked on the desk, focused sharp mood, shallow depth of field, detailed digital painting",
+      "motionPrompt": "The thin young man in the grey hoodie leans slightly toward the monitors, his right hand flicking the mouse and his head tilting as he follows the action; monitor glow flickers over his shoulders, slow push-in."
+    },
+    {
+      "id": "patates_detay",
+      "description": "Masanın altında eski dizüstü 'patates' ve yanında kutular; monitör ışığı yansıyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of an old scuffed laptop under a dark desk, small fan vent glowing faintly, cables and metal energy drink cans around it, cold blue monitor glow on dusty floor, affectionate nostalgic mood, shallow depth of field, digital painting",
+      "motionPrompt": "Locked-off camera; the old laptop and boxes stay still while reflected monitor light flickers softly across the scuffed lid and a few dust motes float through the beam."
+    },
+    {
+      "id": "telefon_titrer",
+      "description": "Masanın kenarında ekranı aşağı dönük telefon titreşirken ahşabın üstünde kıpırdıyor; arkada monitör ışığı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a smartphone lying face down on the edge of a dark desk, a thin line of light leaking from its edges as it vibrates, blurred glowing monitors and a hand on a mouse in the background, cold blue light with warm sliver, tense mood, shallow depth of field, cinematic digital painting",
+      "motionPrompt": "The face-down phone buzzes and creeps a few millimetres across the wooden desk, trembling in short bursts; blurred monitor light flickers behind it, camera locked-off with a very slight push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "kale_wide"
+    },
+    {
+      "beat": 1,
+      "shot": "berk_arkadan"
+    },
+    {
+      "beat": 2,
+      "shot": "kale_wide"
+    },
+    {
+      "beat": 3,
+      "shot": "berk_arkadan"
+    },
+    {
+      "beat": 4,
+      "shot": "patates_detay"
+    },
+    {
+      "beat": 5,
+      "shot": "berk_arkadan"
+    },
+    {
+      "beat": 6,
+      "shot": "telefon_titrer"
+    }
+  ]
+}

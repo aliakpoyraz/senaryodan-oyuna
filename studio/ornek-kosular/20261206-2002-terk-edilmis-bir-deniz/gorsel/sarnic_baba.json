@@ -1,0 +1,55 @@
+{
+  "node": "sarnic_baba",
+  "shots": [
+    {
+      "id": "dudukten_kapak",
+      "description": "Yarı yıkık sis düdüğü binasında Deniz izlerin bittiği demir kapağı kaldırıyor.",
+      "characters": ["deniz"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot inside a half-ruined concrete fog-horn building, broken windows letting in pale silver rain light, rusty brown pipes, moss on concrete, puddles on the floor, a slim woman in a dark green parka straining to lift a heavy iron hatch in the floor, faint candlelight rising from below, misty cold atmosphere, cinematic, film grain"
+    },
+    {
+      "id": "sarnic_pov",
+      "description": "Deniz'in bakışıyla sarnıç: mum ışığı, ıslak battaniyeler, kömürle çizilmiş çentikler.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view looking down a stone ladder into a dry cistern, a single candle glowing, wet blankets, tin cans, forty-two charcoal tally marks scratched on the stone wall, a tall gaunt man standing at the foot of the ladder half in shadow with a dirty white bandage on his left hand, damp air, dripping water, cinematic, film grain"
+    },
+    {
+      "id": "kemal_omuz_ustu",
+      "description": "Deniz'in omzu üstünden, mum ışığında çökük omuzlu Kemal; konuşurken yalnızca silueti ve eli.",
+      "characters": ["deniz", "kemal"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Over-the-shoulder shot from behind a young woman in a dark green parka facing a tall gaunt stooped older man seen in profile and shadow, grey unkempt beard, faded yellow oilskin raincoat over navy fisherman sweater, left hand wrapped in a dirty white bandage, candlelight from below, stone cistern walls, heavy guilt, face partly turned away, cinematic, film grain"
+    },
+    {
+      "id": "deniz_dinler_sarnic",
+      "description": "Deniz'in sarsılmış yüzü, babasını dinlerken; alaycılık yok, yalnızca sessizlik.",
+      "characters": ["deniz"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close portrait of a young woman with wet black hair, freckles and a small pale crescent scar above the left eyebrow, mouth closed, eyes shining with held back tears, listening, warm candlelight flickering on one side of her face, cold silver glow on the other, stone wall behind, emotional, shallow depth of field, cinematic, film grain"
+    },
+    {
+      "id": "sargili_el",
+      "description": "Kızın eli babasının kirli bezle sarılı elini kavrıyor; damlalar düşüyor.",
+      "characters": ["deniz", "kemal"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a young woman's hand and an older weathered hand wrapped in a dirty damp white cloth bandage, candle glow, water droplets falling in the dark cistern, quiet sorrow, macro cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "dudukten_kapak" },
+    { "beat": 1, "shot": "dudukten_kapak" },
+    { "beat": 2, "shot": "sarnic_pov" },
+    { "beat": 3, "shot": "deniz_dinler_sarnic" },
+    { "beat": 4, "shot": "kemal_omuz_ustu" },
+    { "beat": 5, "shot": "kemal_omuz_ustu" },
+    { "beat": 6, "shot": "deniz_dinler_sarnic" },
+    { "beat": 7, "shot": "sargili_el" }
+  ]
+}

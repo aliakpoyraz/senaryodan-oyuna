@@ -1,0 +1,21 @@
+{
+  "decision": "reject",
+  "score": 3,
+  "reasons": [
+    "İkilemler gerçek: kaset_bulunur'da (izleri göster / kaydı dinle), nermin_telsiz'de (babayı ele ver / adları say / sırrı sakla) ve lamba_odasi'nda (ışığı yak / kaseti ver) iki değer karşı karşıya geliyor, bariz doğru seçenek yok; üç perdenin ikilemi de haritada seçim anı olarak var.",
+    "Çeşitlilik iyi: varis_izler'de keşif, Açık Kanal'da serbest metin, finalde 15 saniyelik süreli seçim var. Hızlı uzunluk için düğüm sayısı yerinde.",
+    "Enkaz ile baba aynı oyunda görülemiyor: enkazi_gordu yalnızca izleri_goster -> kunyeyi_oku yolunda geliyor, bu yol Sarnıçtaki Adam'a hiç uğramıyor; babayi_buldu veren yollarda da künye okunmuyor. Tretmanın 2. perdesi (enkaz, künye, Nermin, sarnıç) hiçbir yolda bir arada yaşanmıyor ve finaldeki 'üç aile mi, baba mı' ikilemi, iki tarafı da görmüş bir oyuncuya hiç sorulmuyor.",
+    "Bu yüzden sonlardaki koşullu varyantlar ölü: sessiz_pazarlik'teki 'enkazi_gordu varsa' dalı hiç tetiklenmiyor (babayi_buldu ile enkazi_gordu hiçbir yolda birlikte yok); isik_yeniden'deki 'babayi_buldu yoksa siluet' dalı da hiç tetiklenmiyor (kaydi_dinledi yalnızca sarnıca giden yolda var).",
+    "kaydi_dinledi bayrağı yalnızca ilk perdedeki kaydi_dinle seçeneğinde veriliyor. izleri_goster'i seçen oyuncu, tretmanda 2. perdede kaseti dinlemesine rağmen, Işığı Yeniden Yakmak sonunu daha ilk seçimde ve haberi olmadan kaybediyor.",
+    "Mantık ters işliyor: sarnic_baba'da 'Üç ölünün hesabını sor' (babayi_sucla) diyen, yani adalet isteyen oyuncu doğrudan Oda Oda'ya gidiyor, Açık Kanal'ı atlıyor, nermin_bagi'yi toplayamıyor ve adalet sonundan kalıcı olarak dışlanıyor.",
+    "Işığı Yeniden Yakmak'a tek bir dar koridordan gidiliyor (kaydi_dinle -> babayi_anla -> Açık Kanal -> babayi_ele_ver -> sayfa -> isigi_yak). adlari_oku ile sayfayi_al aynı düğümde birbirini dışlıyor, o yüzden bu yolda nermin_bagi 5'e başlangıç değeri sayesinde ancak sınırda çıkıyor. babayi_anla'nın 'Oda Oda / Açık Kanal' ayrımının neye göre yapıldığı da belirtilmemiş.",
+    "Perde dengesi kırılgan: kaydi_dinle -> babayi_sucla yolunda 2. perde tek düğüme iniyor ve Nermin ikilemi tümüyle atlanıyor."
+  ],
+  "fixes": [
+    "kayalik_enkaz / sarnic_baba: Enkaz ve baba aynı yolda görülebilsin. kunyeyi_oku da Sarnıçtaki Adam'a çıksın (izler yarı silinmiş, baba_guveni biraz düşük); kaydi_dinle yolunda da sarnıçtan sonra Kemal'in kızını künyeye gönderdiği ya da Deniz'in enkaza indiği bir geçiş eklensin. Hedef: en az bir yolda enkazi_gordu ve babayi_buldu birlikte gelsin.",
+    "kaydi_dinledi: Bayrak yalnızca 1. perdeye bağlı kalmasın. Tretmana uygun olarak 2. perdede (örneğin sarnic_baba'ya girerken ya da kayalik_enkaz'dan sonra kısa bir ara anda) izleri_goster yolundaki oyuncuya da kaseti sonuna kadar dinleme fırsatı verilsin, ya da isik_yeniden koşulundan bu bayrak çıkarılsın.",
+    "sarnic_baba: babayi_sucla da Açık Kanal'a çıksın (öfkeyle telsize koşan kız). Böylece adalet isteyen oyuncu Nermin ikilemini yaşasın ve ışık sonuna ulaşabilsin. babayi_anla'nın 'Oda Oda / Açık Kanal' ayrımı ya kaldırılsın ya da koşulu açıkça yazılsın.",
+    "nermin_telsiz / bekci_evi_arama: nermin_bagi eşiğine birden fazla yoldan ulaşılabilsin. adlari_say, enkazi_gordu varken +2 versin ya da adlari_oku'nun kilidi sayfayi_al'dan ayrı bir anda (örneğin lamba_odasi'na çıkmadan hemen önce) açılsın. Böylece ışık sonu tek bir dar koridora bağlı kalmasın.",
+    "isik_yeniden ve sessiz_pazarlik: Yeni yapıyla her iki koşullu varyantın (babayi_buldu olmadan ışık, enkazi_gordu ile pazarlık) en az bir yolla tetiklenebildiği doğrulansın; tetiklenmiyorsa bu varyantlar son metninden çıkarılsın."
+  ]
+}

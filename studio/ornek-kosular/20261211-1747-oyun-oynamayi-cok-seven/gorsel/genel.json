@@ -1,0 +1,179 @@
+{
+  "characters": [
+    {
+      "id": "berk",
+      "look": {
+        "skin": "#d6b08f",
+        "hair": "#3b2b23",
+        "hairStyle": "short",
+        "top": "#8e9296",
+        "bottom": "#17171a",
+        "accent": "#f2f2f2",
+        "build": "slim",
+        "height": "tall",
+        "accessory": "none"
+      },
+      "appearancePrompt": "26-year-old tall thin man, slightly hunched shoulders, messy ear-length dark brown hair, sparse few-day stubble, small hairless scar notch in the middle of the left eyebrow, dark purple circles under tired eyes, ash-grey zip-up hoodie with worn thin elbows, baggy black sweatpants with bagged knees, black headphones with white cable hanging around neck",
+      "presence": "body"
+    },
+    {
+      "id": "melis",
+      "look": {
+        "skin": "#e2b997",
+        "hair": "#7b5339",
+        "hairStyle": "long",
+        "top": "#9db08a",
+        "bottom": "#9db08a",
+        "accent": "#d4af37",
+        "build": "average",
+        "height": "average",
+        "accessory": "none"
+      },
+      "appearancePrompt": "31-year-old woman, average height, round full cheeks, wavy shoulder-length chestnut hair with honey-dyed ends, single deep dimple on the right cheek when smiling, small gold hoop earring in left ear, knee-length sage-green engagement dress with sheer tulle sleeves and gathered waist, thin gold bracelet on wrist, warm laughing eyes",
+      "presence": "body"
+    },
+    {
+      "id": "onur",
+      "look": {
+        "skin": "#dfb796",
+        "hair": "#0a0a0c",
+        "hairStyle": "short",
+        "top": "#1b2a55",
+        "bottom": "#2b303b",
+        "accent": "#d3262f",
+        "build": "slim",
+        "height": "short",
+        "accessory": "none"
+      },
+      "appearancePrompt": "17-year-old short slim teenage boy, black hair shaved to zero on the sides with a longer top, dense freckles across nose and cheekbones, faint downy moustache, oversized navy blue esports jersey with white team logo letters on the chest, large red gaming headset covering both ears, excited nervous expression",
+      "presence": "body"
+    },
+    {
+      "id": "feride",
+      "look": {
+        "skin": "#d8ac88",
+        "hair": "#9b9b9b",
+        "hairStyle": "bun",
+        "top": "#1f2e4f",
+        "bottom": "#2a2a2e",
+        "accent": "#f4f1ea",
+        "build": "broad",
+        "height": "short",
+        "accessory": "none"
+      },
+      "appearancePrompt": "47-year-old short stocky broad-shouldered woman, graying short hair in a bun at the nape tucked under a white baker's cap, long shiny burn scar on right forearm, navy work shirt with sleeves rolled to the elbows, flour-dusted white apron, thick-soled black rubber slippers, calm tired steady gaze",
+      "presence": "body"
+    }
+  ],
+  "locations": [
+    {
+      "id": "berkin_odasi",
+      "set": {
+        "kind": "indoor",
+        "terrain": "floor",
+        "sky": { "top": "#0a0e1a", "bottom": "#2a1c1a" },
+        "fog": { "color": "#0c1424", "density": 0.18 },
+        "light": { "color": "#4fa3ff", "intensity": 1.1, "from": "front" },
+        "ambient": "#3a2a2c",
+        "props": [
+          { "kind": "desk", "count": 1, "color": "#2a2a33", "place": "near" },
+          { "kind": "screen", "count": 2, "color": "#5fb4ff", "place": "near" },
+          { "kind": "chair", "count": 1, "color": "#1c1c22", "place": "near" },
+          { "kind": "crate", "count": 6, "color": "#8a9aa8", "place": "around" },
+          { "kind": "bed", "count": 1, "color": "#2c2f3d", "place": "far" },
+          { "kind": "window", "count": 1, "color": "#e8903a", "place": "far" },
+          { "kind": "wall", "count": 3, "color": "#1b2030", "place": "around" }
+        ],
+        "weather": "dust"
+      }
+    },
+    {
+      "id": "feridenin_firini",
+      "set": {
+        "kind": "indoor",
+        "terrain": "floor",
+        "sky": { "top": "#2a1a14", "bottom": "#4a2a18" },
+        "fog": { "color": "#6a4326", "density": 0.14 },
+        "light": { "color": "#ff9a3c", "intensity": 1.8, "from": "front" },
+        "ambient": "#4a3020",
+        "props": [
+          { "kind": "fire", "count": 1, "color": "#ff7a1a", "place": "far" },
+          { "kind": "table", "count": 3, "color": "#c9a97a", "place": "near" },
+          { "kind": "shelf", "count": 4, "color": "#aab0b6", "place": "line" },
+          { "kind": "crate", "count": 5, "color": "#b98f5a", "place": "around" },
+          { "kind": "barrel", "count": 2, "color": "#d8d2c4", "place": "around" },
+          { "kind": "lamp", "count": 1, "color": "#ffe7b0", "place": "near" },
+          { "kind": "wall", "count": 3, "color": "#e8e2d4", "place": "around" }
+        ],
+        "weather": "dust"
+      }
+    },
+    {
+      "id": "nisan_salonu",
+      "set": {
+        "kind": "indoor",
+        "terrain": "floor",
+        "sky": { "top": "#3a2a24", "bottom": "#5a4636" },
+        "fog": { "color": "#a07c52", "density": 0.05 },
+        "light": { "color": "#ffd9a0", "intensity": 2.0, "from": "above" },
+        "ambient": "#7a5e44",
+        "props": [
+          { "kind": "table", "count": 1, "color": "#f4efe6", "place": "near" },
+          { "kind": "chair", "count": 12, "color": "#7b4a32", "place": "around" },
+          { "kind": "lamp", "count": 3, "color": "#ffe6b0", "place": "line" },
+          { "kind": "window", "count": 2, "color": "#2b3c55", "place": "far" },
+          { "kind": "shelf", "count": 2, "color": "#6b4a30", "place": "far" },
+          { "kind": "bush", "count": 3, "color": "#c0407a", "place": "far" },
+          { "kind": "door", "count": 1, "color": "#5a3a28", "place": "far" }
+        ],
+        "weather": "none"
+      }
+    },
+    {
+      "id": "cocukluk_odasi",
+      "set": {
+        "kind": "indoor",
+        "terrain": "floor",
+        "sky": { "top": "#2a1c14", "bottom": "#3f2a1a" },
+        "fog": { "color": "#5a3a20", "density": 0.1 },
+        "light": { "color": "#ff9a50", "intensity": 1.0, "from": "left" },
+        "ambient": "#3a2a30",
+        "props": [
+          { "kind": "bed", "count": 2, "color": "#3b6ea8", "place": "far" },
+          { "kind": "desk", "count": 1, "color": "#8a6038", "place": "near" },
+          { "kind": "lamp", "count": 1, "color": "#ff9a3c", "place": "near" },
+          { "kind": "chair", "count": 1, "color": "#6a4a30", "place": "near" },
+          { "kind": "door", "count": 1, "color": "#d9c9a8", "place": "far" },
+          { "kind": "crate", "count": 2, "color": "#a07850", "place": "around" },
+          { "kind": "wall", "count": 3, "color": "#4a3a46", "place": "around" }
+        ],
+        "weather": "dust"
+      }
+    },
+    {
+      "id": "tuz_kalesi",
+      "set": {
+        "kind": "outdoor",
+        "terrain": "sand",
+        "sky": { "top": "#4a2a7a", "bottom": "#ff8a3a" },
+        "fog": { "color": "#e8a07a", "density": 0.12 },
+        "light": { "color": "#ffb060", "intensity": 2.2, "from": "behind" },
+        "ambient": "#8a6a9a",
+        "props": [
+          { "kind": "ruin", "count": 4, "color": "#d9d4cc", "place": "near" },
+          { "kind": "wall", "count": 8, "color": "#cfc8bc", "place": "line" },
+          { "kind": "tower", "count": 2, "color": "#c4bcae", "place": "far" },
+          { "kind": "column", "count": 5, "color": "#e6e0d6", "place": "around" },
+          { "kind": "arch", "count": 1, "color": "#d6cfc2", "place": "near" },
+          { "kind": "rock", "count": 8, "color": "#f2efe8", "place": "around" },
+          { "kind": "screen", "count": 3, "color": "#39ff88", "place": "near" }
+        ],
+        "weather": "dust"
+      }
+    }
+  ],
+  "cover": {
+    "prompt": "Cinematic poster illustration, dark cramped bedroom lit only by cold blue monitor glow, a tall thin young man in an ash-grey hoodie with black headphones around his neck seen from behind, shoulders hunched, facing two monitors that show a glowing orange-purple salt-flat fortress at sunset; on the left a thin strip of warm golden light slips under the closed door and a faint sage-green dress and a silver ring tray are reflected in the window glass, symbolizing the waiting family dinner; teal and violet shadows against warm amber accents, melancholic hopeful mood, shallow depth of field, detailed digital painting, no text",
+    "location": "berkin_odasi"
+  }
+}

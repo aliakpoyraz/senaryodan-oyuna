@@ -1,0 +1,12 @@
+{
+  "node": "hazirlik_maci",
+  "music": {
+    "mood": "Berk kaptan koltuğunda rahat ve keskin, ritmik ve parlak bir elektronik tempo; sonunda ucuna hüzün bulaşıyor.",
+    "kind": "action",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "catisma_biter", "description": "Surun önündeki üç saniyelik çatışmanın uzaktan gelen silah ve büyü efektleri", "kind": "shot", "atBeat": 2 },
+    { "id": "telefon_titreme", "description": "Ahşap masada ekranı aşağı dönük telefonun sabırlı, kısa titreşimi, iki kez", "kind": "phone", "atBeat": 6 }
+  ]
+}

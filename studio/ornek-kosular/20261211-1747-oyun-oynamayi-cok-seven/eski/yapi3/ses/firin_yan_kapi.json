@@ -1,0 +1,9 @@
+{
+  "node": "firin_yan_kapi",
+  "music": { "mood": "Yorgun bacakların inen merdiveninde, turuncu ışığa doğru ürkek ama sıcak bir yumuşama.", "kind": "calm", "intensity": 2 },
+  "sfx": [
+    { "id": "merdiven_adimlari", "description": "Dört kat boyunca yavaş, tereddütlü basamak sesleri", "kind": "footsteps", "atBeat": 1 },
+    { "id": "yan_kapi_acilir", "description": "Fırının yan kapısı içeriden açılır, hafif menteşe gıcırtısı", "kind": "door", "atBeat": 2 },
+    { "id": "firin_agzi", "description": "Taş fırının ağzından sıcak, alçak alev uğultusu", "kind": "burner", "atBeat": 7 }
+  ]
+}

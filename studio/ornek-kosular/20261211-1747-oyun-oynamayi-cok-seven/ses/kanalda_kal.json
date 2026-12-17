@@ -1,0 +1,10 @@
+{
+  "node": "kanalda_kal",
+  "music": { "mood": "Kusursuz akan ısınmanın temposu ile kapının ardında bekleyen ablanın sessiz baskısı.", "kind": "tense", "intensity": 3 },
+  "sfx": [
+    { "id": "mikrofon_tusu", "description": "Mikrofon düğmesine basış tıkı", "kind": "click", "atBeat": 0 },
+    { "id": "telefon_titreme", "description": "Masadaki ters telefonun iki kez titreyip susması", "kind": "phone", "atBeat": 4 },
+    { "id": "merdiven_adimlari", "description": "Merdivenden yavaş yavaş çıkan ayak sesleri", "kind": "footsteps", "atBeat": 5 },
+    { "id": "kapi_calma", "description": "Kapının bir kez çalınması", "kind": "door", "atBeat": 5 }
+  ]
+}

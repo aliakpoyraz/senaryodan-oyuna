@@ -1,0 +1,9 @@
+{
+  "node": "onurun_ricasi",
+  "music": { "mood": "Ekmek kokusu ile kulaklıktaki kırılgan ses arasında sıkışan, iki yöne çekilen gergin bir bekleyiş.", "kind": "tense", "intensity": 3 },
+  "sfx": [
+    { "id": "firin_havalandirma", "description": "Bacadan yükselen fırın havalandırma motorunun boğuk vınlaması", "kind": "engine", "atBeat": 0 },
+    { "id": "kulaklik_bip", "description": "Onur'un çevrimiçi olduğunu bildiren kulaklık bip sesi", "kind": "click", "atBeat": 2 },
+    { "id": "asagida_kapi", "description": "Aşağıdan gelen uzak bir kapı sesi", "kind": "door", "atBeat": 7 }
+  ]
+}

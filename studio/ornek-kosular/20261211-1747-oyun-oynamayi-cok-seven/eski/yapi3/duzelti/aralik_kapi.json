@@ -1,0 +1,14 @@
+{
+  "node": "aralik_kapi",
+  "title": "Aralık Kapı",
+  "beats": [
+    { "type": "narration", "text": "Dizüstünü sırt çantasına koyup aile evine geliyorsun. Melis kapıda seni görüyor ve bir şey söylemeden sarılıyor. Çocukluk odası aynı yerde: mavi ranza, kapının arkasında kalem çizgileri. Dizüstünü eski masaya kuruyorsun ve kapıyı bilerek aralık bırakıyorsun." },
+    { "type": "narration", "text": "Salondan bardak sesleri ve uzaktan bir pop şarkısı geliyor. Yüzükler tam batı surunu savunurken takılıyor; tepsiyi bir kuzen tutuyor. Kulağında Onur: 'Abi, sol!' İki dünya aynı duvarın iki yanında." },
+    { "type": "narration", "text": "Melis'in sesli mesajı aklında: 'Nasıl gelirsen gel, yeter ki gel.' Kapıya dönüp sesleniyorsun." },
+    { "type": "line", "speaker": "berk", "text": "Abla. Gel. Bak buraya.", "emotion": "çekingen" },
+    { "type": "narration", "text": "Melis elbisesinin eteğini toplayıp ranzanın kenarına ilişiyor ve ekrana bakıyor. Hiçbir şey anlamıyor, yine de izliyor. Kuzenler kapıda birikiyor, biri fısıldıyor: 'Bu mu Pusula?'" },
+    { "type": "narration", "text": "Gülüyorsun. Tam o saniye kapıya dönüyorsun ve komut gecikiyor. Son raund bir nefeste kayıp gidiyor, takım dağılıyor, final kaybediliyor.", "fx": "pulse" },
+    { "type": "line", "speaker": "onur", "text": "Abi, olsun. Çok iyi oynadık. Yarın konuşuruz, tamam mı?", "emotion": "kırgın ama sıcak" },
+    { "type": "narration", "text": "Kulaklığı çıkarıp ablanın yanına, ranzanın kenarına oturuyorsun. Melis başını omzuna yaslıyor. Kapı aralık, salon hâlâ gürültülü ve bu gece o sesler sana uzak gelmiyor. Sabah kapı kolunda Feride'nin notu duruyor: 'Yarın üçte. Kapı açık.'", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

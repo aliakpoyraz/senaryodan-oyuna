@@ -1,0 +1,31 @@
+{
+  "nodes": [
+    { "id": "varis_izler", "tension": 2, "time": "sonbahar akşamı", "note": "Yavaş ve meraklı aç; her ipucunda bir an bekle, Sefer'in kapıdaki gölgesi sahneyi huzursuz bitirsin." },
+    { "id": "kaset_bulunur", "tension": 4, "time": "akşamın geç saati", "note": "Birinci perdenin doruğu: babanın fısıltısını kısa ve net tut, koridordaki çizme seslerini cümle cümle yaklaştır." },
+    { "id": "kayalik_enkaz", "tension": 3, "time": "karanlık basarken, fırtına", "note": "Dorukların ardından nefes: dalgaların ve rüzgârın sesiyle geniş, kasvetli betimle; künyedeki adlar sahneye ağırlık versin." },
+    { "id": "sarnic_baba", "tension": 4, "time": "gece", "note": "Sessiz ve yoğun yaz; itirafı kısa cümlelerle, yarım kalan sözlerle ver, Deniz'in suçluluğu kıpırtısız bir ağırlık olsun." },
+    { "id": "nermin_telsiz", "tension": 4, "time": "gece, fırtınanın ortası", "note": "Telsiz usulüyle kısa, cızırtılı replikler yaz; açık kanalın tehlikesi her cümlede sezilsin, Nermin'in resmî dili çatlasın." },
+    { "id": "bekci_evi_arama", "tension": 4, "time": "gece yarısına doğru", "note": "Tempoyu hızlandır: Sefer'in kapı kapı yaklaşan adımları ve kısalan cümleleri, Deniz'in her seçimde saniyeleri sayması." },
+    { "id": "lamba_odasi", "tension": 5, "time": "gece yarısı", "note": "Final doruğu: Sefer sesini yükseltmez, yavaşlar; sessizlik, şimşek ve merceğin soğuk parıltısıyla 15 saniyelik baskıyı hissettir." }
+  ],
+  "transitions": [
+    { "node": "varis_izler", "choice": "exit", "transition": "dissolve" },
+    { "node": "kaset_bulunur", "choice": "izleri_goster", "transition": "dissolve" },
+    { "node": "kaset_bulunur", "choice": "kaydi_dinle", "transition": "dissolve" },
+    { "node": "kayalik_enkaz", "choice": "kunyeyi_oku", "transition": "dissolve" },
+    { "node": "kayalik_enkaz", "choice": "izleri_sur", "transition": "dissolve" },
+    { "node": "sarnic_baba", "choice": "babayi_anla", "transition": "dissolve" },
+    { "node": "sarnic_baba", "choice": "babayi_sucla", "transition": "dissolve" },
+    { "node": "nermin_telsiz", "choice": "babayi_ele_ver", "transition": "dissolve" },
+    { "node": "nermin_telsiz", "choice": "adlari_say", "transition": "dissolve" },
+    { "node": "nermin_telsiz", "choice": "sirri_sakla", "transition": "dissolve" },
+    { "node": "bekci_evi_arama", "choice": "sayfayi_al", "transition": "dissolve" },
+    { "node": "bekci_evi_arama", "choice": "evi_ara", "transition": "dissolve" },
+    { "node": "bekci_evi_arama", "choice": "kaseti_mercege", "transition": "dissolve" },
+    { "node": "bekci_evi_arama", "choice": "adlari_oku", "transition": "dissolve" },
+    { "node": "lamba_odasi", "choice": "isigi_yak", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "kaseti_ver", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "blof", "transition": "fade" },
+    { "node": "lamba_odasi", "choice": "donup_kal", "transition": "shock" }
+  ]
+}

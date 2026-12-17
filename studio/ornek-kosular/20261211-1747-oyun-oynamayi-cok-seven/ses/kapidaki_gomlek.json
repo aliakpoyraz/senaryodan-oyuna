@@ -1,0 +1,12 @@
+{
+  "node": "kapidaki_gomlek",
+  "music": {
+    "mood": "Kaçırılmış bir buluşmanın ardından gelen sessiz pişmanlık; ütülü gömleğin sıcaklığında kırılgan bir şefkat.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "kapi_acilir", "description": "Oda kapısı yavaşça açılır, menteşe hafifçe gıcırdar.", "kind": "door", "atBeat": 2 },
+    { "id": "not_kagidi", "description": "Gömleğin yakasındaki küçük kâğıt parmakla çevrilirken hışırdar.", "kind": "paper", "atBeat": 4 }
+  ]
+}

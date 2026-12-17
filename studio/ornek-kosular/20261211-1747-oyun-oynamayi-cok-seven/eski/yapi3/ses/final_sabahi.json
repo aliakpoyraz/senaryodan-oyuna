@@ -1,0 +1,7 @@
+{
+  "node": "final_sabahi",
+  "music": { "mood": "Finalin sabahında sıcak bir davetle yarım kalan cevabın arasında, kıpırdamadan bekleyen ince bir umut.", "kind": "hopeful", "intensity": 2 },
+  "sfx": [
+    { "id": "melis_bildirim", "description": "Telefonun tek bir kısa titreşimi", "kind": "phone", "atBeat": 3 }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "node": "notsuz_simit",
+  "shots": [
+    {
+      "id": "sabah_oda",
+      "description": "Gün ağarmış; perdenin kenarından sabah ışığı, Berk odanın ortasında, yorgun ama boşalmış.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a small dark bedroom at early morning, heavy dark green velvet curtains with soft pale daylight at the edges, a tall thin young man with messy ear-length dark brown hair, sparse stubble and dark circles under tired eyes, in an ash-grey hoodie and baggy black sweatpants, standing still facing the door with a hollowed-out, calm expression, cold blue monitor glow mixing with warm morning light, quiet melancholic mood, detailed digital painting, no text"
+    },
+    {
+      "id": "kapi_kolunda_poset",
+      "description": "Kapı kolunda asılı beyaz kâğıt poşet; ucu bükülmüş, hâlâ ılık.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a white paper bag with a folded top hanging from a worn brass door handle on an interior bedroom door, a thin warm golden strip of light under the door, soft morning light, faint steam-like warmth, shallow depth of field, tender quiet mood, detailed digital painting, no text"
+    },
+    {
+      "id": "bos_poset",
+      "description": "Berk poşetin içine bakıyor; bir simit var, not yok; parmağı kâğıdın kenarını yokluyor.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person point of view looking into an open paper bag held in thin pale hands with the sleeves of an ash-grey hoodie, a single sesame-crusted simit ring inside and no note, a thumb tracing the empty inner edge of the bag, warm light on the golden bread against cold blue room shadows, soft focus background of a dusty desk and monitors, bittersweet emotional mood, detailed digital painting, no text"
+    },
+    {
+      "id": "aciklik_hatiri",
+      "description": "Berk poşeti elinde, bakışı yere; gece açık kalan yan kapının hatırası, suçluluk ve yumuşaklık birlikte.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close-up of a 26-year-old man holding a paper bag against his chest, head slightly bowed, messy dark brown hair, sparse stubble, small hairless scar notch in the middle of the left eyebrow, dark circles under tired eyes, black headphones with white cable around neck, soft pale morning light on one side and cold blue monitor glow on the other, regret mixed with tenderness, shallow depth of field, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "sabah_oda" },
+    { "beat": 1, "shot": "kapi_kolunda_poset" },
+    { "beat": 2, "shot": "bos_poset" },
+    { "beat": 3, "shot": "aciklik_hatiri" }
+  ]
+}

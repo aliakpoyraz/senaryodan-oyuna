@@ -1,0 +1,37 @@
+{
+  "node": "vardiya_teklifi",
+  "title": "Gece Vardiyası",
+  "beats": [
+    { "type": "narration", "text": "Son tepsi rafa giriyor. Fırının ağzı turuncu bir nefes gibi açılıp kapanıyor. Saat dörde varıyor; ellerin una, koluna kadar beyaz." },
+    { "type": "line", "speaker": "feride", "text": "İki yıldır sesini bacadan duyuyorum. Sağdan dön, bekle, şimdi.", "emotion": "sakin" },
+    { "type": "narration", "text": "Yüzün kızarıyor. Kimse seni bu kadar sessiz dinlediğini düşünmemişti." },
+    { "type": "line", "speaker": "feride", "text": "Geceleri zaten uyanıksın. Ellerin de çabuk. Benim belim iş görmüyor, kocamınki hiç.", "emotion": "dolaysız" },
+    { "type": "line", "speaker": "feride", "text": "Gece işi bu. Yarın maçtan sonra, üçte başlarsın. Ücreti konuşuruz.", "emotion": "dolaysız" },
+    { "type": "narration", "text": "Feride kürekle tepsiyi çekmeye dönüyor. Cevap beklemiyor; bekler gibi de yapmıyor." },
+    { "type": "line", "speaker": "feride", "text": "Gelirsen yan kapı açık. Gelmezsen de anlarım.", "emotion": "yumuşak" },
+    { "type": "narration", "text": "Arkası sana dönük. Fırın uğulduyor. Cümlen ağzında, yarım." }
+  ],
+  "prompt": "Feride arkasını dönmüş, kürekle tepsi çekiyor.",
+  "options": [
+    {
+      "id": "nisani_anlat",
+      "text": "Ona yarın ablanın nişanı olduğunu, gidip gidemeyeceğini bilmediğini anlat",
+      "outcome": [
+        { "type": "narration", "text": "'Yarın ablamın nişanı var,' diyorsun. 'Dokuzda. Gidebilir miyim, yani... bilmiyorum.' Kendi sesini duyunca şaşırıyorsun; bunu ilk kez yüksek sesle söylüyorsun." },
+        { "type": "line", "speaker": "feride", "text": "Üçte olur. Nişan bitince gelirsin.", "emotion": "sakin" },
+        { "type": "narration", "text": "Kürek tepsinin altına girip çıkıyor. Feride bir kez bile dönüp bakmıyor, ama omuzları gevşiyor." }
+      ],
+      "remember": "Feride, nişanı ilk ona anlattığını unutmayacak."
+    },
+    {
+      "id": "yukari_kos",
+      "text": "Soruya soruyla karşılık ver, unlu ellerle yukarı, Onur'a koş",
+      "outcome": [
+        { "type": "narration", "text": "'Yani... ücret derken... Şimdi saat kaç?' Cevap beklemeden önlüğün kenarına ellerini siliyorsun. 'Onur'la çalışıyoruz, yani bir şey, bilmiyorum, düşünürüm.'" },
+        { "type": "line", "speaker": "feride", "text": "Git, bekliyordur.", "emotion": "yumuşak" },
+        { "type": "narration", "text": "Basamakları ikişer çıkıyorsun. Üzerinde un, ensende fırının sıcağı, aklında kulaklık." }
+      ],
+      "remember": "Onur, Berk'in ona koşarak döndüğünü fark edecek."
+    }
+  ]
+}

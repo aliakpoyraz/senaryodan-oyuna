@@ -1,0 +1,208 @@
+{
+  "characters": [
+    {
+      "id": "deniz",
+      "name": "Deniz Aydın",
+      "role": "Balon pilotu (oyuncu karakteri)",
+      "description": "Göreme'de 'Peri Balon' adına uçan, on yıldır pilotluk yapan otuz dört yaşında bir kadın. Ağabeyi Kerem on bir yıl önce bir kış gecesi ortadan kaybolduğundan beri her izin gününü onu aramaya harcıyor. Gökyüzünde sakin ve kesin, yerde ise huzursuz biri.",
+      "goal": "Kerem'i bulmak, o gece neden kaybolduğunu öğrenmek ve ona söyleyemediği sözü söylemek.",
+      "secret": "Kerem kaybolduğu gece kapıya gelip para ve saklanacak bir yer istemişti. Deniz onu kovdu, 'Bir daha dönme' dedi. Ertesi gün ne annesine ne de polise bu ziyaretten söz etti. Yıllardır süren araması biraz da bu suçluluğun bedeli.",
+      "appearance": "34 yaşında, uzun boylu ve ince bir kadın. Kulak hizasında kısa kesilmiş, düz, koyu kumral saç. Sol kaşının hemen üstünde bir brülör alevinden kalma, bozuk para büyüklüğünde açık pembe yanık izi. Lacivert, yakası gri kürklü, bel hizasında kısa pilot montu; göğsünde turuncu renkli 'Peri Balon' arması. Siyah kargo cepli iş pantolonu, kahverengi bağcıklı bot, kemerine asılı siyah deri eldivenler.",
+      "speechStyle": "Kısa, net, emir kipine yatkın cümleler kurar; uçuşla ilgili her şeyi teknik terimlerle söyler. Duygulandığında cümlelerini yarıda keser, sözü rüzgâra ya da hava durumuna çevirir.",
+      "voice": {
+        "profile": "kadin_otuzlar_net",
+        "description": "Otuzlarında bir kadının alçak, net ve biraz kısık sesi; telsizde konuşur gibi tane tane."
+      },
+      "isPlayer": true
+    },
+    {
+      "id": "kerem",
+      "name": "Kerem Aydın (kendini Selim Ural olarak tanıtıyor)",
+      "role": "Yolcu, Deniz'in kayıp ağabeyi",
+      "description": "On bir yıl önce Ürgüp'teki evden çıkıp bir daha dönmeyen ağabey. Uçuş listesinde 'Selim Ural, İzmir' olarak kayıtlı. Sessiz, gözlerini sürekli kalkış alanındaki balonlara kaçıran, kimseyle göz göze gelmemeye çalışan bir adam.",
+      "goal": "Teslim olmadan önce kız kardeşiyle aynı sepette son bir kez uçmak ve ona her şeyi anlatan mektubu bırakabilmek.",
+      "secret": "O kış gecesi arkadaşı Murat Sezer'le Zelve'deki bir mağarada kaçak kazı yapıyorlardı. Tavan çöktü, Murat göçüğün altında kaldı. Kerem yardım çağırmak yerine önce kazdığı eserleri saklamaya koştu, ihbarı ancak saatler sonra köy telefonundan isimsiz yaptı. Murat sabaha karşı öldü. Kerem o günden beri başka bir adla yaşıyor; parkasının iç cebinde Deniz'e yazılmış, her şeyi itiraf eden bir mektup var.",
+      "appearance": "41 yaşında, uzun boylu, kemikli ve zayıf bir adam. Kısa kesilmiş siyah saç, şakaklarında belirgin kırlar. Kırçıl, kısa sakal. Sağ yanağından çenesine inen, beyazlamış eski bir dikiş izi. Dirsekleri yıpranmış haki yeşili kapüşonlu parka, altında gri balıkçı yaka kazak, koyu gri kot pantolon. Sol bileğinde ucunda küçük pirinç halka olan kahverengi örgülü deri bileklik.",
+      "speechStyle": "Az ve yavaş konuşur; sorulara soruyla karşılık verir. Kendinden üçüncü kişi gibi söz etmeye kaçar. Çocukluktan kalma eski Ürgüp ağzıyla bir iki kelime ağzından kaçar, sonra hemen düzeltir.",
+      "voice": {
+        "profile": "erkek_kirklar_boguk",
+        "description": "Kırklarında bir adamın boğuk, yorgun ve alçak sesi; cümle sonlarında neredeyse fısıltıya düşer."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "ayla",
+      "name": "Ayla Sezer",
+      "role": "Yolcu, turist kılığında jandarma astsubayı",
+      "description": "Fotoğraf makinesiyle her şeyi çeken, neşeli görünmeye çalışan ama yolcuları fazla dikkatli süzen bir kadın. Listede 'Ankara, bireysel' olarak kayıtlı.",
+      "goal": "Selim Ural'ın aslında Kerem Aydın olduğunu kanıtlamak ve kardeşi Murat'ın o gece neden yalnız öldüğünü onun ağzından duymak.",
+      "secret": "Göçükte ölen Murat Sezer'in ablası. Dosya yıllar önce kapatıldı; Ayla resmî görevde değil, izinli ve tamamen kendi başına hareket ediyor. Kerem'in izini, Halil'in yıllardır İzmir'e yaptığı para gönderimlerinden buldu. Çantasında kelepçe var ve onu kullanmaya yetkisi yok.",
+      "appearance": "38 yaşında, orta boylu, geniş omuzlu ve sağlam yapılı bir kadın. Ensesinde sıkı bir topuzla toplanmış simsiyah düz saç. Sol kaşını ikiye bölen ince, beyaz bir yarık izi. Kalın siyah kemik çerçeveli gözlük. Diz altına inen bordo yün kaban, krem rengi örgü atkı, boynunda siyah askılı bir fotoğraf makinesi.",
+      "speechStyle": "Turist rolündeyken sıcak, meraklı ve soru dolu konuşur; rol düştüğünde sesi resmîleşir, 'beyefendi', 'hanımefendi' diye hitap eder ve cümleleri tutanak dili gibi sıralar.",
+      "voice": {
+        "profile": "kadin_otuzlar_sert",
+        "description": "Otuzlarının sonunda bir kadının tok, kontrollü sesi; gülerken bile sonunda sert bir kesinlik kalır."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "halil",
+      "name": "Halil Usta",
+      "role": "Yer ekibi şefi, ailenin eski dostu",
+      "description": "Deniz'e balonculuğu öğreten, babası öldükten sonra ona babalık eden yaşlı yer ekibi şefi. Kalkış alanında herkes ona 'Usta' der; brülörü onun onayı olmadan kimse yakmaz.",
+      "goal": "Uçuşu sorunsuz kaldırmak, iki kardeşi bir araya getirmek ve bu arada Kerem'i yakalatmamak.",
+      "secret": "O kış gecesi Kerem'i servis minibüsüyle Kayseri'ye kaçıran oydu. On bir yıl boyunca ona para ve Deniz'in fotoğraflarını gönderdi, Deniz'in her arayışında bilmiyormuş gibi yaptı. Kerem'in bu uçuşa bilet almasını da o ayarladı.",
+      "appearance": "63 yaşında, kısa boylu, iri göbekli bir adam. Tamamen kel kafa, kalın ve bembeyaz pala bıyık. Sağ elinin orta parmağı eski bir brülör kazasında kopmuş. Koyu yeşil yün hırkanın üstüne giydiği fosforlu turuncu yer ekibi yeleği, başında kahverengi tüvit kasket, beline asılı siyah bir el telsizi.",
+      "speechStyle": "Herkese 'kızım', 'oğlum' diye seslenir; atasözleri ve eski uçuş hikâyeleriyle konuşur. Sıkıştığında gürültülü bir şakaya ya da işe kaçar.",
+      "voice": {
+        "profile": "erkek_yasli_kalin",
+        "description": "Altmışlarında bir adamın kalın, gür ve sigaradan hırıltılı sesi; şefkatli ama otoriter."
+      },
+      "isPlayer": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "kalkis_alani",
+      "name": "Göreme kalkış alanı",
+      "description": "Şafaktan önce onlarca balonun yan yatırılıp şişirildiği tozlu düzlük. Yolcular sayılır, güvenlik brifingi verilir; kalkışa dakikalar kaldığında herkes aceledir.",
+      "visual": "Şafak öncesi lacivert gökyüzü, ufukta incecik mor bir çizgi. Yere yatırılmış rengârenk balon kumaşları, içlerinde turuncu brülör alevlerinin parlaması. Tozlu, krem rengi toprak, araç farlarının uzun gölgeleri, ağızlardan çıkan buhar.",
+      "ambience": "Aralıklı brülörlerin gürlemesi, büyük fanların uğultusu, telsiz cızırtıları, farklı dillerde konuşan turistlerin uğultusu ve uzaktan bir köpek havlaması."
+    },
+    {
+      "id": "balon_sepeti",
+      "name": "Sepet, Güvercinlik Vadisi üzerinde",
+      "description": "Dört bölmeli hasır sepet; ortada Deniz'in pilot bölmesi ve brülör. Yolcular inemez, kaçamaz; her söz herkesin kulağına gider.",
+      "visual": "Altın rengi gün doğumu ışığı, aşağıda pembe ve krem tonlarında peri bacaları ve vadiler. Çevrede süzülen onlarca renkli balon. Hasır sepetin eskimiş kahverengi dokusu, tepede brülörün mavi-turuncu alevi.",
+      "ambience": "Neredeyse tam bir sessizlik; arada sarsıcı bir brülör gürlemesi, hasırın gıcırtısı, uzaktan güvercin kanatları ve aşağıdan gelen ince bir ezan sesi."
+    },
+    {
+      "id": "servis_minibusu",
+      "name": "Yer ekibinin servis minibüsü",
+      "description": "Halil Usta'nın balonu takip ettiği eski beyaz minibüs. Arka koltuklarda halatlar, yedek tüpler ve bir torpido gözü dolusu eski fiş ve zarf.",
+      "visual": "Soluk beyaz boyası dökülmüş, içi loş bir minibüs. Ön camda asılı nazar boncuğu, kirli camdan sızan soğuk mavi şafak ışığı, kırmızı yanıp sönen telsiz ışığı, yıpranmış bej koltuk kılıfları.",
+      "ambience": "Rölantide titreyen motor, telsizden gelen kesik pilot konuşmaları, ısıtıcının hırıltısı ve kapı kapanınca boğuklaşan dış sesler."
+    },
+    {
+      "id": "zelve_magarasi",
+      "name": "Zelve'deki çökmüş mağara",
+      "description": "Murat'ın on bir yıl önce göçük altında kaldığı, sonradan girişi tel örgüyle kapatılmış kaya oyuğu. Havadan bakınca yamaçtaki kararmış bir yara gibi görünür; anılarda ise karla kaplı bir kış gecesidir.",
+      "visual": "Pembe tüf kayaya oyulmuş dar, karanlık bir ağız, çevresinde paslı tel örgü ve yıkılmış taş blokları. Anılarda mavi beyaz kar, el feneri ışığının sarı konisi ve havada asılı toz.",
+      "ambience": "Kaya oyuklarında uğuldayan rüzgâr, ufalanan taş tıkırtısı; anılarda ise kalın bir sessizlik, uzaklaşan ayak sesleri ve tek bir boğuk öksürük."
+    },
+    {
+      "id": "inis_bagi",
+      "name": "Çavuşin yakınındaki iniş bağı",
+      "description": "Balonun inmesi planlanan, kış için budanmış asma kütükleriyle dolu bağ. Yer ekibi burada sepeti karşılar, yolculara şampanya ve uçuş belgesi verilir.",
+      "visual": "Sabahın soğuk, berrak ışığında kahverengi asma kütükleri ve kırağı tutmuş toprak. Arkada yükselen Çavuşin kayalığı, yere yayılan sönmüş balon kumaşının parlak renkleri, katlanır masada sıralı kadehler.",
+      "ambience": "Kuş cıvıltısı, sönen balonun kumaş hışırtısı, ekibin bağırışları, yaklaşan minibüsün tekerleklerinin altında ezilen çakıllar."
+    }
+  ],
+  "variables": [
+    {
+      "id": "guven",
+      "label": "Kardeş bağı",
+      "description": "Kerem'in Deniz'e açılmaya ne kadar hazır olduğu ve aradaki kırgınlığın ne kadar onarıldığı. Deniz yumuşadıkça, kendi suçunu itiraf ettikçe artar; onu köşeye sıkıştırdıkça ya da herkesin önünde suçladıkça düşer.",
+      "min": 0,
+      "max": 10,
+      "initial": 3,
+      "hidden": true
+    },
+    {
+      "id": "ucus_guvenligi",
+      "label": "Uçuş güvenliği",
+      "description": "Deniz'in aklı sepetten başka yerdeyken balonun ne kadar güvende olduğu. Brülörü ihmal ettiğinde, rüzgâr uyarılarını kaçırdığında ya da sepette kavgaya karıştığında düşer.",
+      "min": 0,
+      "max": 10,
+      "initial": 7,
+      "hidden": false
+    },
+    {
+      "id": "ayla_suphe",
+      "label": "Ayla'nın kesinliği",
+      "description": "Ayla'nın Selim Ural'ın Kerem olduğuna ne kadar emin olduğu. Deniz'in tepkileri, ağzından kaçan sözler ve Halil'in tedirginliği arttırır; Deniz soğukkanlı rol yaptıkça azalır.",
+      "min": 0,
+      "max": 10,
+      "initial": 5,
+      "hidden": true
+    }
+  ],
+  "flags": [
+    {
+      "id": "adini_soyledi",
+      "label": "Kerem'in adını yüksek sesle söyledi",
+      "description": "Deniz yolcunun yanında, başkalarının duyabileceği şekilde ona 'Kerem' diye seslendi."
+    },
+    {
+      "id": "mektubu_buldu",
+      "label": "Mektubu buldu",
+      "description": "Deniz, Kerem'in parkasının iç cebinden düşen ya da ona verilen, kendi adına yazılmış itiraf mektubunu okudu."
+    },
+    {
+      "id": "ayla_kimligini_gordu",
+      "label": "Ayla'nın kim olduğunu öğrendi",
+      "description": "Deniz, Ayla'nın jandarma astsubayı ve Murat Sezer'in ablası olduğunu öğrendi."
+    },
+    {
+      "id": "halil_itiraf_etti",
+      "label": "Halil Usta itiraf etti",
+      "description": "Halil Usta, Kerem'i o gece kaçırdığını ve yıllardır onunla görüştüğünü Deniz'e itiraf etti."
+    },
+    {
+      "id": "ucusu_iptal_etti",
+      "label": "Uçuşu iptal etti",
+      "description": "Deniz kalkıştan önce uçuşu iptal edip yolcuları yerde tuttu."
+    },
+    {
+      "id": "magarayi_gosterdi",
+      "label": "Kerem mağarayı gösterdi",
+      "description": "Havadayken Kerem, Zelve'deki çökmüş mağarayı işaret edip o gece olanları kendi ağzından anlattı."
+    }
+  ],
+  "endings": [
+    {
+      "id": "sert_inis",
+      "title": "Sert İniş",
+      "condition": "Bu son önceliklidir. Uçuş yapıldıysa ve uçuş güvenliği 3 ya da altına düştüyse balon rüzgârla sürüklenip planlanan bağ yerine dik bir yamaca zorunlu iniş yapar. Kargaşada bir yolcu yaralanır, Kerem karışıklıktan yararlanıp yine kaybolur. Ayla'nın kesinliği 7 ya da üstündeyse Kerem'in adını tutanağa yazdırır ve Deniz'in lisansı da sorgulanır.",
+      "uses": [
+        "ucusu_iptal_etti",
+        "ucus_guvenligi",
+        "ayla_suphe"
+      ]
+    },
+    {
+      "id": "gokte_itiraf",
+      "title": "Gökteki İtiraf",
+      "condition": "Uçuş yapıldıysa, uçuş güvenliği 4 ya da üstündeyse, Kerem mağarayı gösterdiyse, Deniz Ayla'nın kim olduğunu öğrendiyse ve kardeş bağı 7 ya da üstündeyse: Kerem iniş bağında kendi isteğiyle Ayla'ya teslim olur ve Murat'ın ölümünü ona yüz yüze anlatır. Deniz ağabeyine kavuşur ama onu jandarma aracına bindirirken yanında oturan kişi olur.",
+      "uses": [
+        "ucusu_iptal_etti",
+        "ucus_guvenligi",
+        "magarayi_gosterdi",
+        "ayla_kimligini_gordu",
+        "guven"
+      ]
+    },
+    {
+      "id": "ayni_gokyuzu",
+      "title": "Aynı Gökyüzünün Altında",
+      "condition": "Gökteki İtiraf'ın koşulları sağlanmadıysa; uçuş yapıldıysa, uçuş güvenliği 4 ya da üstündeyse, Halil Usta itiraf ettiyse, Deniz Kerem'in adını hiç yüksek sesle söylemediyse ve Ayla'nın kesinliği 4 ya da altındaysa: Deniz balonu planlanandan farklı bir tarlaya indirir, Halil Kerem'i minibüsle götürür. Kardeşler gizlice görüşmeye devam eder; Deniz artık bu sırrın ortağıdır ve Ayla kardeşinin hikâyesini hiç duyamaz.",
+      "uses": [
+        "ucusu_iptal_etti",
+        "ucus_guvenligi",
+        "halil_itiraf_etti",
+        "adini_soyledi",
+        "ayla_suphe"
+      ]
+    },
+    {
+      "id": "yarim_kalan",
+      "title": "Yarım Kalan Cümle",
+      "condition": "Deniz uçuşu iptal ettiyse ya da uçuş yapılıp diğer sonların hiçbiri gerçekleşmediyse: Kerem bir kez daha gözden kaybolur. Deniz mektubu bulduysa elinde en azından ağabeyinin kendi el yazısıyla gerçeği vardır; kardeş bağı 6 ya da üstündeyse Kerem giderken deri bilekliği Deniz'in avucuna bırakır, değilse hiçbir iz bırakmaz.",
+      "uses": [
+        "ucusu_iptal_etti",
+        "mektubu_buldu",
+        "guven"
+      ]
+    }
+  ]
+}

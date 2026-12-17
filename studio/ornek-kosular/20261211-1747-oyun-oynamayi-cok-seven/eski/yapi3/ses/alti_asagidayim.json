@@ -1,0 +1,14 @@
+{
+  "node": "alti_asagidayim",
+  "music": {
+    "mood": "İki çağrı arasında sıkışan Berk için gerilim doruğunda; yükselen bir nabız, sonunda ışığa açılan küçük bir aralık.",
+    "kind": "tense",
+    "intensity": 5
+  },
+  "sfx": [
+    { "id": "melis_mesaji", "description": "Masanın kenarında ekranı aşağı dönük telefon bir kez, iki kez titrer", "kind": "phone", "atBeat": 1 },
+    { "id": "sayac_sifir", "description": "Kulaklıkta son ısınma sayacının sıfırı bulduğunu bildiren kısa alarm", "kind": "alarm", "atBeat": 2 },
+    { "id": "nabiz", "description": "Berk'in iki çağrı arasında sıkışırken hızlanan kalp atışı", "kind": "heartbeat", "atBeat": 4 },
+    { "id": "arabanin_motoru", "description": "Dört kat aşağıda, sokakta rölantide çalışan bir arabanın motoru", "kind": "engine", "atBeat": 6 }
+  ]
+}

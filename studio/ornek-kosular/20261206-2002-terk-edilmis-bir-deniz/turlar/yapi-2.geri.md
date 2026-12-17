@@ -1,0 +1,1 @@
+- TARGET_NODES: Düğüm sayısı 11; hedef 7-10.

@@ -1,0 +1,68 @@
+{
+  "node": "gec_kalan_misafir",
+  "shots": [
+    {
+      "id": "taksi_telefon",
+      "description": "Taksinin arka koltuğunda Berk'in parmağı telefon ekranının üstünde duruyor; şehir ışıkları camdan akıyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a thin man's hand hovering over a phone screen in the back seat of a night taxi, ash-grey hoodie sleeve with worn elbow, blurred city lights streaking across the window, cold blue screen glow on his tired face partly out of frame, hesitant anxious mood, teal and amber bokeh, detailed digital painting, no text",
+      "motionPrompt": "City lights stream across the taxi window and slide over the phone screen; his finger hovers, then taps once; the car sways gently, slight handheld drift."
+    },
+    {
+      "id": "blok_onunde",
+      "description": "Aile evinin apartmanı önünde küçük bir Berk, bloğun etrafında dönüyor; üst katta sardunyalı aydınlık pencere.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide night shot of an old apartment block with one warmly lit window on an upper floor showing pots of pink geraniums, a small tall thin man in an ash-grey hoodie standing hesitant on the pavement below with hands in pockets, long shadows, cold blue street light against warm window glow, lonely and indecisive mood, cinematic digital painting, no text",
+      "motionPrompt": "Locked-off wide frame; the small figure walks slowly along the front of the building, the lit geranium window glowing steadily above, leaves stirring faintly."
+    },
+    {
+      "id": "salon_yabanci",
+      "description": "Kalabalık salonun kapısında Berk; herkes oturmuş, uzun masa ve avize, boş sandalye ve tepsiyi tutan bir kuzen uzakta.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide view of a crowded engagement dinner, long lace-covered table, crystal chandelier, guests in colorful clothes with tea glasses, a smiling woman with wavy chestnut hair and sage-green tulle dress beside an empty chair, a stranger holding a silver ring tray, and at the doorway a tall thin hunched young man in an ash-grey hoodie with dark circles under his eyes standing awkwardly unnoticed, warm amber light, painful feeling of not belonging, detailed digital painting, no text",
+      "motionPrompt": "The young man stands hesitantly in the doorway, shifting his weight, while seated guests move slightly and the chandelier light glimmers; slow, gentle push-in."
+    },
+    {
+      "id": "tuvalet_ayna",
+      "description": "Dar tuvalette Berk, lavabonun önünde suyla ıslak yüzü aynada; elinde telefon.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close view of a tall thin 26-year-old man with messy dark hair, stubble and purple circles under tired eyes in a small bathroom mirror, wet face and a dripping tap, phone glowing in his hand showing a score screen, cold fluorescent teal light, muffled warm party light under the door, exhausted and torn mood, detailed digital painting, no text",
+      "motionPrompt": "Water drips slowly from his face in the mirror and his chest rises with a shaky breath, the phone screen glowing in his hand; camera locked-off."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "taksi_telefon"
+    },
+    {
+      "beat": 2,
+      "shot": "blok_onunde"
+    },
+    {
+      "beat": 3,
+      "shot": "salon_yabanci"
+    },
+    {
+      "beat": 6,
+      "shot": "tuvalet_ayna"
+    }
+  ]
+}

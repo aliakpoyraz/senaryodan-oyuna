@@ -1,0 +1,14 @@
+{
+  "node": "karanlikta_kalan",
+  "music": {
+    "mood": "Fırtına dinmiş, geriye kanıtsız, yalnız ve boşlukta kalmış bir kadının soğuk, kederli sessizliği.",
+    "kind": "dark",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "kaset_denize", "description": "Kasetin karanlığa fırlatılışı ve dalgaların arasında zar zor duyulan küçük bir su sesi", "kind": "splash", "atBeat": 1 },
+    { "id": "kapak_baba", "description": "Sis düdüğü binasındaki ağır demir kapağın gıcırdayarak kaldırılışı", "kind": "door", "atBeat": 5 },
+    { "id": "kapak_bos", "description": "Sis düdüğü binasındaki ağır demir kapağın gıcırdayarak kaldırılışı", "kind": "door", "atBeat": 6 },
+    { "id": "valiz_adimlari", "description": "Islak patikada uzaklaşan tek kişilik yorgun adımlar", "kind": "footsteps", "atBeat": 7 }
+  ]
+}

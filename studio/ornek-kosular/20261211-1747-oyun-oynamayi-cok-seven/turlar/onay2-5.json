@@ -1,0 +1,13 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Seçimler fark yaratıyor: Perde 1'deki kulaklık/fırın ayrımı farklı sahnelere (bati_suru-gun_isirken ile firin_yan_kapi-sabah_besi) gidiyor ve firina_indi bayrağı üç ana sonun hepsinde somut bir kapanışla karşılık buluyor. Perde 2'deki araba/kanal ayrımı da sesli mesajın dinlenip dinlenmemesine bağlanıyor.",
+    "Son karar sahnesinde her seçenek kendi ana sonuna gidiyor. Koşul tutmazsa oyuncu seçimini yok sayan bir sona düşmüyor, aynı sonun bedelli bir türüne iniyor: finali_oyna seçilip takım bağı zayıfsa dagilan_kale, yokum_yaz seçilip aile bağı zayıfsa gec_kalan_misafir, dizustu_al seçilip sesli mesaj dinlenmemişse esikte. Bu, tretmandaki son koşullarıyla örtüşüyor.",
+    "İkilemler gerçek: Onur mu Feride'nin notu mu, araba mı son ısınma mı, final mi nişan mı yoksa ikisini aynı eve taşımak mı. Hiçbir seçenekte bariz doğru yok, her birinin adlandırılmış bir bedeli var. Ara seçimler de (kendini_ac/erken_kalk, oyundan_dus/maci_bitir, kapiya_seslen/komuta_devam) aynı gerilimi küçük ölçekte yeniden kuruyor.",
+    "Tretmana sadık: üç perdenin ikilemi de haritada seçim anı olarak var (onurun_ricasi, alti_asagidayim, son_karar). ifA/ifB sahneleri ve son özetleri ayrıntısına kadar karşılanmış: simit poşeti, gömlek notu, 'Nasıl gelirsen gel', 'Tut şunu'.",
+    "Oynanış çeşitli: iki keşif sahnesi (gece_mesajlari, yedi_bucuk), serbest metin (karakis_duyurusu) ve doruğa yakın 20 saniyelik süreli seçim var, süre dolunca donup_kal'a gidiliyor. Oyuncunun yazdığı söz son kararda geri geliyor.",
+    "Küçük çekinceler: tretmanda her oyuncunun yaşadığı 4.100 saat yüzleşmesi haritada yalnızca saatini_sor seçeneğine bağlı ve bu seçenek onurun_teklifini_ogrendi bayrağını vermiyor. oyun_saatini_gordu bayrağı hiçbir yerde okunmuyor. Kilitli soyleyip_in seçeneğinin açılma koşulu yazılmamış ve bu seçenek iki bağı birden artırdığı için Perde 2 ikilemini hafifçe yumuşatıyor. Perde 3 kısa ama doruk için yeterli. Bunlar reddi gerektirmiyor."
+  ],
+  "fixes": []
+}

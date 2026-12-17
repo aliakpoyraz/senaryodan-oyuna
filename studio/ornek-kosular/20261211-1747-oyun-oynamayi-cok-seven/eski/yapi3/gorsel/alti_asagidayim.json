@@ -1,0 +1,44 @@
+{
+  "node": "alti_asagidayim",
+  "shots": [
+    {
+      "id": "oda_aksam",
+      "description": "Başını kaldıran Berk; odada akşam ışığı, yanık gözler, monitörde biten maç.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a tall thin 26-year-old man with messy dark brown hair, stubble, dark circles under red tired eyes, ash-grey hoodie, black headphones with white cable around his neck, lifting his head from two monitors in a dark cramped bedroom, cold blue monitor glow with a faint warm dusk line at the curtain edge, exhausted, shallow depth of field, no text"
+    },
+    {
+      "id": "telefon_isik",
+      "description": "Ters duran telefon titriyor; ışığı kâğıtların altından sızıyor, 'Aşağıdayım' mesajı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "full",
+      "prompt": "Extreme close-up of a smartphone lying on a desk under loose papers, buzzing, bright light spilling from beneath the papers across dusty wood and energy drink cans, a pulse of light, tense urgent mood, cold blue and warm white contrast, shallow depth of field, no text"
+    },
+    {
+      "id": "iki_yon_pov",
+      "description": "Berk'in bakışı: bir yanda takım lobisi ve sayaç, öbür yanda telefondaki Melis mesajı.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person split view from a desk: on the left a monitor with a game lobby of five glowing team markers and a countdown at zero, on the right a phone screen glowing with a single message, dark cramped room, cold blue versus warm light, choice and tension, no readable text"
+    },
+    {
+      "id": "pencere_araba",
+      "description": "Perde aralığından aşağıda sokakta motoru çalışan bir araba, gün batımı ışığı.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "View from a fourth-floor window through a narrow gap in dark green velvet curtains, a small car with its engine running and headlights on at the curb below a bakery with warm orange glow, orange-violet dusk sky, long shadows, hopeful and heavy mood, cinematic, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "oda_aksam" },
+    { "beat": 1, "shot": "telefon_isik" },
+    { "beat": 2, "shot": "iki_yon_pov" },
+    { "beat": 4, "shot": "oda_aksam" },
+    { "beat": 7, "shot": "pencere_araba" }
+  ]
+}

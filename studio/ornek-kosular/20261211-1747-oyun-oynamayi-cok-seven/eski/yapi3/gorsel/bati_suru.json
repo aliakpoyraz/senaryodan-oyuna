@@ -1,0 +1,44 @@
+{
+  "node": "bati_suru",
+  "shots": [
+    {
+      "id": "bati_sur_pusu",
+      "description": "Tuz Kalesi'nin batı surunun köşesi; küçük simgeler duvarın gölgesinde çatışıyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide in-game view of the corner of a ruined stone west rampart on a white cracked salt flat, small glowing player markers clashing in the wall's long shadow, orange-violet sunset behind, spell flashes, neon green interface edges, drifting salt dust, cinematic backlight, no text"
+    },
+    {
+      "id": "berk_gece_calisma",
+      "description": "Berk saatlerdir aynı yerde, monitörlerin önünde; kutular çoğalmış, ekran ışığı soğuk.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a tall thin man in an ash-grey hoodie with black headphones, hunched at a desk before two monitors showing a salt fortress map, more empty metal cans piled up, dark room, cold blue light with purple-turquoise keyboard reflection, exhausted determined mood, dust in the air"
+    },
+    {
+      "id": "perde_sizinti",
+      "description": "Perdenin dibinden zemine düşen ince turuncu şerit; fırının ışığı aşağıdan sızıyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a thin warm orange strip of light falling across a dark wooden floor from beneath heavy dark green velvet curtains, cold blue monitor glow at the edge of frame, dust motes, intimate longing mood, shallow depth of field"
+    },
+    {
+      "id": "sabaha_dogru_oda",
+      "description": "Sabaha doğru oda: klavye başında yorgun Berk, ekran ışığı; dışarıda gri ilk ışık perdenin kenarında.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot of a cramped dark bedroom near dawn, a tall thin young man in a grey hoodie sitting motionless before glowing monitors seen from behind, a hairline of pale grey light at the curtain edge, cold blue and faint orange tones, quiet weary mood, dust, empty cans on the desk"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "bati_sur_pusu" },
+    { "beat": 1, "shot": "berk_gece_calisma" },
+    { "beat": 4, "shot": "perde_sizinti" },
+    { "beat": 5, "shot": "berk_gece_calisma" },
+    { "beat": 6, "shot": "sabaha_dogru_oda" }
+  ]
+}

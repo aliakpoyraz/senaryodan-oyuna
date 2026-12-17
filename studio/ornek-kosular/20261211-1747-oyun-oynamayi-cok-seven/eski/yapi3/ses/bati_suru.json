@@ -1,0 +1,8 @@
+{
+  "node": "bati_suru",
+  "music": { "mood": "Sabaha kadar süren odaklı, ritmik bir çalışma; yorgunluk ve kararlılık yan yana, sonlara doğru hafif bir hüzün.", "kind": "action", "intensity": 3 },
+  "sfx": [
+    { "id": "catisma_atesi", "description": "Batı surunda üç kez üst üste yakalanan çatışmanın silah sesleri", "kind": "shot", "atBeat": 0 },
+    { "id": "klavye_vurusu", "description": "Onur'un lafı yarıda bırakıp klavyeye vurması", "kind": "click", "atBeat": 6 }
+  ]
+}

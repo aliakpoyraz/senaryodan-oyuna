@@ -1,0 +1,12 @@
+{
+  "node": "notsuz_simit",
+  "title": "Notsuz Simit",
+  "beats": [
+    { "type": "narration", "text": "Perdenin ardında gün ağarmış. Üç saattir gözünü kırpmıyorsun ama içinde yorgunluktan çok bir boşalmışlık var." },
+    { "type": "narration", "text": "Kapı kolunda yine poşet asılı. Beyaz kâğıt, ucu bükülmüş, hâlâ ılık." },
+    { "type": "narration", "text": "İçine bakıyorsun. Simit. Yanında not yok." },
+    { "type": "narration", "text": "Poşetin kenarını, yazı olması gereken yeri parmağınla yokluyorsun. Bir şey değil bu, kâğıt boş. Ama gece üçte yan kapının açık durduğunu, senin inmediğini düşünüyorsun." },
+    { "type": "narration", "text": "Feride zorlamamış. Kapıyı yeniden çalmamış, ikinci bir not yazmamış. Simiti yine asmış." }
+  ],
+  "continueText": "Poşeti içeri al"
+}

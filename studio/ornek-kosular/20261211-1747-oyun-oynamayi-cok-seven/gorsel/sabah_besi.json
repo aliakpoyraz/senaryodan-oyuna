@@ -1,0 +1,50 @@
+{
+  "node": "sabah_besi",
+  "shots": [
+    {
+      "id": "odaya_donus",
+      "description": "Berk odanın kapısında duruyor; sırtında un lekeleri, perdelerin ardı hâlâ karanlık, monitörler uyku modunda.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot from inside a dark cramped bedroom, a tall thin man with messy dark brown hair in an ash-grey hoodie dusted with flour stands in the open doorway as a silhouette, warm orange stairwell light behind him, heavy dark green velvet curtains closed, two dim monitors, flour dust floating in the doorway light, tired weary mood before dawn, teal and amber contrast, cinematic digital painting, no text",
+      "motionPrompt": "The young man stands still in the doorway, shoulders sagging with a slow exhale, a little flour dust falling from his back; the sleeping monitors pulse faintly, camera locked-off."
+    },
+    {
+      "id": "onur_mesaji",
+      "description": "Berk'in gözünden monitör: boş kanal, gri Onur adı ve köşede yanıp sönen kırgın mesaj, altında üç nokta.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view of a computer monitor in a dark room, a team voice channel list with an empty channel and one greyed-out name with a small red headset icon, a chat message bubble blinking in the corner with typing dots appearing and disappearing, cold blue light, flour-dusted fingertips at the bottom edge of frame, quiet cold distance, melancholic mood, detailed digital painting, no readable text",
+      "motionPrompt": "On the monitor, the message notification blinks slowly in the corner and the three typing dots pulse, then stop; screen glow flickers softly, very slow push-in."
+    },
+    {
+      "id": "unlu_eller_telefon",
+      "description": "Un bulaşmış parmaklar eşofmanı siliyor; masanın kenarında ekranı kararmış telefon.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail of flour-dusted fingers wiping onto baggy black sweatpants with bagged knees, edge of a desk in the background with a dark phone lying with its screen dark, empty energy drink cans, faint cold blue monitor glow and a thin amber line from the doorway, face not visible, subdued regretful mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "Flour-dusted fingers slowly wipe down the tracksuit leaving faint white streaks, a fine dust drifting; the dark phone stays still at the desk edge, camera locked-off."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "odaya_donus"
+    },
+    {
+      "beat": 1,
+      "shot": "onur_mesaji"
+    },
+    {
+      "beat": 4,
+      "shot": "unlu_eller_telefon"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "decision": "reject",
+  "score": 3,
+  "reasons": [
+    "Karakter kimliği büyük ölçüde sağlam: Deniz (siyah gevşek topuz, koyu yeşil parka, lacivert kot, kırmızı bağcık, sol kaş üstü yarım ay iz, çiller), Sefer (briyantinli seyrek siyah saç, sarkık bıyık, çiçek bozuğu, kürk yakalı haki parka, kırmızı taşlı yüzük) ve Kemal (kırçıl saç, gri sakal, sol kaşı bölen iz, yamalı lacivert kazak, sarı muşamba, sargılı sol el) bütün promptlarda dünya tarifleriyle ve görünüş değerleriyle tutarlı tarif ediliyor. Küçük sapma: Kemal'in top değeri #e0b92e doygun sarı; tarif 'solmuş sarı'.",
+    "Ciddi uyumsuzluk (isik_yeniden): sahne yapılandırması lamba_odasi'ndan birebir kopyalanmış; gece yarısı fırtınası için kurulmuş weather 'rain', soğuk mavi ışık (#9fb8d6), yoğun sis (0.25) ve storm/rain/wind ortam sesi, bu düğümün kendi planlarıyla ('no rain', 'storm dying', şafakta soluk gri-altın ışık) ve metinle ('Sabah yol açılıyor', 'Hava açmış') çelişiyor. Kemal'in 'Hava açmış' repliği ile umutlu müziğin altında fırtına ve sağanak sesi çalacak.",
+    "isik_yeniden'in hiçbir planı lamba odasının içinde geçmiyor: kule dışı, penceresiz telsiz odası (sarı ampul), avlu, sis düdüğü binası ve kayalıklar. Mekân ve ışık değerleri bu sahnelerin hiçbirini temsil etmiyor; yeniden yanan merceğin beyaz ışığı da sahne ışığına hiç yansımamış. Bu düğümde Gerilim değeri de yok.",
+    "varis_izler ve lamba_odasi'nın ışık ve paleti uygun ve birbiriyle tutarlı: dışarıda soğuk mavi fırtına, içeride gaz lambasının sıcak turuncusu; lamba odasında soğuk mavi-gri ışık, pirinç mercek ve paslı korkuluklar. Müzik yoğunlukları gerilimle örtüşüyor (2 → mystery 2, 5 → dark 5, son → hopeful 3).",
+    "varis_izler'de 'click @3' efekti (sobanın hâlâ ılık dökümünden gelen tıkırtı) metinde geçmiyor; üstelik kapi_giris promptu sobayı 'cold sooty cast iron stove with no fire' diye tarif ediyor. Ses ile görüntü birbiriyle çelişiyor ve metinde olmayan bir ipucu ekleniyor. Metinde açıkça geçen kovaya damlayan suyun efekti ise yok.",
+    "varis_izler props listesinde gaz lambası yok; oysa sahnenin dönüm anı (3) ve mekânın görsel tarifi gaz lambasının turuncu ışığına dayanıyor.",
+    "Sefer'in sesi tarifle uyuşmuyor: 'ağır ağır akan' denmesine rağmen rate 0.98, yani Deniz'in 1.0 hızıyla neredeyse aynı; 'kalın, tok' sese göre pitch 0.88 de yüksek kalıyor. Kemal (0.68/0.8) ve Nermin (1.2/1.1) ayrışıyor.",
+    "Planlar genel olarak doğru: konuşma anlarında ağız yakın planı yok. Sefer'in replikleri siluet ya da yarı gölgede omuz üstü plana, Nermin sesi telsiz detayına bağlanmış; deniz_yuz açıkça 'mouth closed' diyen bir dinleme planı. Ancak baba_kiz_yuruyus ve siluet_kayalik babayi_buldu bayrağına göre birbirinin alternatifi, pilotta art arda dizilmişler."
+  ],
+  "fixes": [
+    "görsel: isik_yeniden sahne yapılandırmasını lamba_odasi'ndan ayır. Mekânı dış mekân yap (kule dışı ya da Kuzgun Kayalıkları, kind 'outdoor'). weather 'none'; sky top yaklaşık #2a3442, bottom soluk gri-altın yaklaşık #b8a88a; light soluk şafak rengi yaklaşık #e6dcc4, intensity yaklaşık 1.0; fog daha seyrek (density yaklaşık 0.08, renk yaklaşık #8a929a). Yanan merceği temsil eden ışık kaynağını beyaz yap (yaklaşık #f4f6f8).",
+    "görsel: isik_yeniden telsiz odası anları (satır 1-3) için ayrı bir ortam ya da ışık geçişi tanımla: penceresiz, tek çıplak sarı ampul (yaklaşık #e8c060) ve yeşil-turuncu kadran parıltısı; dış fırtına ışığı yok.",
+    "görsel: isik_yeniden düğümüne Gerilim değeri ekle (öneri: 2).",
+    "görsel: baba_kiz_yuruyus (ve satır 5-7) ile siluet_kayalik'i (satır 8) babayi_buldu bayrağına bağlı iki alternatif olarak işaretle; aynı oynanışta art arda gösterilmesinler.",
+    "görsel: varis_izler props listesine masanın üstünde bir gaz lambası ekle (kind 'lamp', place 'near', sıcak turuncu yaklaşık #e08a3a). Satır 3'ten sonra sahne ışığı soğuk maviden sıcak turuncuya geçsin.",
+    "görsel: kapi_giris promptundaki sobayı 'cold ... with no fire' yerine nötr bir ifadeyle tarif et ('a sooty cast iron stove in the corner'); böylece Sefer'in sonradan söyleyeceği 'sobayı yakıyor' bilgisiyle çelişmez.",
+    "görsel: Kemal'in görünüşündeki top değerini 'solmuş sarı muşamba'ya uygun, daha soluk bir tona çek (yaklaşık #c8a850).",
+    "ses: isik_yeniden ortam sesinden storm ve rain'i çıkar; hafif wind ve uzak dalga sesi kullan. Telsiz odası satırlarında ortam 'room' ve telsiz cızırtısı olsun.",
+    "ses: varis_izler'deki 'click @3' soba tıkırtısını kaldır. Yerine metinde geçen, tavandan teneke kovaya damlayan su efektini satır 2'ye koy.",
+    "ses: Sefer'in sesini 'ağır ağır akan, kalın, tok' tarifine yaklaştır: rate yaklaşık 0.88, pitch yaklaşık 0.80. Böylece hızda Deniz'den (1.0), tınıda Kemal'in kısık profilinden ayrışır."
+  ]
+}

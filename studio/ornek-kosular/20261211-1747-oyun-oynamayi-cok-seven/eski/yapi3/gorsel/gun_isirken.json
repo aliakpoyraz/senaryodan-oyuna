@@ -1,0 +1,43 @@
+{
+  "node": "gun_isirken",
+  "shots": [
+    {
+      "id": "safak_odasi",
+      "description": "Perdenin kenarından gri şafak çizgisi odaya sızıyor; Berk iki monitörün önünde arkadan, omuzları düşük.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom at dawn, heavy dark green velvet curtains with a thin grey line of daylight leaking at the edge, two monitors casting cold blue glow on a dusty desk with empty energy drink cans, a tall thin young man in an ash-grey hoodie with black headphones seen from behind, hunched shoulders, exhausted after an all-night session, teal and violet shadows with a faint grey dawn accent, melancholic quiet mood, cinematic, detailed digital painting, no text"
+    },
+    {
+      "id": "onur_ekrani",
+      "description": "Monitörde Onur'un küçük simgesi ve boş sohbet kutusu; klavye sesi kesilmiş, bekleyen sessizlik.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "First-person view over a desk at two glowing monitors showing a salt-flat fortress match paused, a small team voice-chat panel with one blinking speaker icon and an empty text box, hands resting motionless above a keyboard, cold blue light, dust floating, a thin grey dawn light on the edge of the desk, heavy silence, tense emotional mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "berk_sessiz",
+      "description": "Berk'in yüzü monitör ışığında, gözleri ekranda; ne kızgın ne rahat, kararsız ve sarsılmış.",
+      "characters": ["berk"],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close-up of a 26-year-old man's face lit by cold blue monitor glow, messy ear-length dark brown hair, sparse stubble, small hairless scar notch in the middle of the left eyebrow, dark purple circles under tired eyes, lips closed, eyes unfocused and glassy, black headphones with white cable around neck, faint grey dawn light from one side, stunned tender sadness, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "onur_uzakta",
+      "description": "Erzurum'daki Onur'un odasında, kırmızı kulaklıkla klavye başında, omuzları çökmüş, bekliyor.",
+      "characters": ["onur"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot from behind and slightly above of a 17-year-old short slim boy with black hair shaved on the sides and longer on top, wearing an oversized navy esports jersey with white team logo letters and a large red gaming headset, sitting at a keyboard in a small room at dawn, shoulders slumped, face turned toward the screen glow so only freckled cheek is visible, gray morning light through a window, vulnerable waiting mood, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "safak_odasi" },
+    { "beat": 2, "shot": "onur_ekrani" },
+    { "beat": 3, "shot": "onur_uzakta" },
+    { "beat": 5, "shot": "berk_sessiz" }
+  ]
+}

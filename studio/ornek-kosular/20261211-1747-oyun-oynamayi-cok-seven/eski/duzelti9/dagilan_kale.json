@@ -1,0 +1,15 @@
+{
+  "node": "dagilan_kale",
+  "title": "Dağınık Kale",
+  "beats": [
+    { "type": "narration", "text": "Saat dokuzda Tuz Kalesi'nin üstüne gün batımı iner, spiker bağırır, final başlar. Kulaklığı kulaklarına bastırıyorsun." },
+    { "type": "line", "speaker": "berk", "text": "Sağdan dön. Bekle. Şimdi.", "emotion": "keskin" },
+    { "type": "narration", "text": "Komutların ömründe hiç bu kadar net olmamıştı. Ama takım kıpırdamıyor. Bir saniye gecikiyorlar, sonra bir saniye daha. Sesin gidiyor, ama kimse etrafında toplanmıyor." },
+    { "type": "narration", "text": "Perdenin aralığından fırının ışığı sızıyor. Bu gece saat üçte ilk vardiya başlayacak; aşağıdaki hamur seni beklemeyecek.", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "line", "speaker": "onur", "text": "Abi... abi, sol surda kimse yok. Ben mi gideyim? Abi?", "emotion": "tedirgin", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Karakış izliyor. Onur'un her yanlışı, senin her gecikmen onların ekranında bir not oluyor. Çocuk bunu bile bile oynuyor, sen de ona yardım edemiyorsun.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Raundlar birbirine karışır. Dördüncüde surdan düşersin, beşincide yine. Sesin raund raund alçalır; sonunda komut vermiyorsun, yalnızca olanı söylüyorsun.", "fx": "glitch" },
+    { "type": "narration", "text": "22.40'ta son raund batı surunda kaybedilir. Ekranda tek bir kelime kalır, kulaklıktan kimse konuşmaz.\n\nAynı gece iki şeyi birden kaybettiğini bilerek kulaklığı başından çıkarırsın, ilk kez kendi elinle, ve masaya bırakırsın. Hiç ses çıkarmaz." }
+  ],
+  "continueText": "Kulaklığı masaya bırak"
+}

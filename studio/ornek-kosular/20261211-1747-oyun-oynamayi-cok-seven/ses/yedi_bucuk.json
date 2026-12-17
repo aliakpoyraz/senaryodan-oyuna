@@ -1,0 +1,16 @@
+{
+  "node": "yedi_bucuk",
+  "music": {
+    "mood": "Saat daralırken iki yıllık perde açılır; gerilim yavaşça yerini ürkek bir ışığa bırakır.",
+    "kind": "tense",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "perde_cekilir",
+      "description": "Toz kokulu ağır kadife perdenin tek hamlede çekilmesi, halkaların rayda kayması.",
+      "kind": "whoosh",
+      "atBeat": 2
+    }
+  ]
+}

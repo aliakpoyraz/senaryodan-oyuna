@@ -1,0 +1,12 @@
+{
+  "node": "nermin_telsiz",
+  "music": {
+    "mood": "Cızırtılı telsiz başında, açık kanalı herkesin dinlediği bastırılmış bir gerilim.",
+    "kind": "tense",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "mikrofon_tusu", "description": "Telsiz mikrofonunun tuşuna basılır, kısa bir tık ve ardından frekans cızırtısı", "kind": "click", "atBeat": 3 },
+    { "id": "sefer_cizmeleri", "description": "Kapının ardında taş zemine vuran ağır çizme adımları", "kind": "footsteps", "atBeat": 5 }
+  ]
+}

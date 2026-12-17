@@ -1,0 +1,1 @@
+- "yan_kapi_calma" efekti 8. parçaya bağlı ama düğümde 8 parça var.

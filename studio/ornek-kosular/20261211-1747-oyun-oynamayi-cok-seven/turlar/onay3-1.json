@@ -1,0 +1,14 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Karakter kimliği tutarlı: Berk'in görünüş değerleri (koyu kahve saç #3b2b23, kül grisi üst #8e9296, siyah alt, ince-uzun yapı, sakal) dünyadaki tarifle örtüşüyor. Kapak, berk_komut, berk_haritanin_onunde, kaptan_oyunda ve berk_kalkamaz promptlarının hepsinde aynı ayrıntılar tekrar ediyor: kulak hizasında dağınık koyu kahve saç, kül grisi fermuarlı kapüşonlu, beyaz kablolu siyah kulaklık. Yakın planlarda sol kaştaki yarık ve göz altı halkaları da var.",
+    "Melis (kestane saç #7b5339, adaçayı yeşili #9db08a, altın aksesuar) ve Onur (siyah saç, lacivert forma #1b2a55, kırmızı kulaklık #d3262f) değerleri tarifle uyuşuyor. nisan_fotografi promptu Melis'i bal rengi uçlu dalgalı saç, altın halka küpe ve tül kollu adaçayı elbiseyle doğru tarif ediyor. Feride pilotta görünmüyor ama değerleri tarifine uygun.",
+    "Görsel stil tutarlı: Berk'in odası iki sahnede birebir aynı sahne tanımıyla kurulmuş (koyu lacivert ortam, önden soğuk mavi monitör ışığı, koyu yeşil perde-pencere, toz). Bu, dünyadaki 'neredeyse karanlık, tek ışık monitör' tarifine ve gece saatine uyuyor. Tuz Kalesi'nde mordan turuncuya gök, beyaz tuz zemin ve arkadan sıcak ışık var. Oda planlarında monitörlerde görünen turuncu-mor kale ve ince amber vurgular iki mekânı aynı palette birleştiriyor.",
+    "Müzik ile gerilim uyumlu: hazırlık maçında hafif action ve yoğunluk 2, son_karar'da tense ve yoğunluk 5 (gerilim 5 ile eşleşiyor), son_tur'da kısa süren zaferin ardından gelen yalnızlığa uygun sad ve yoğunluk 3.",
+    "Karakter sesleri ayrışıyor: Berk 0.85/0.95, Melis 1.15/1.1, Onur 1.3/1.2, Feride 0.75/0.88; her biri ayrı profil.",
+    "Kadrajlar sahnelere uygun: geniş harita görünümü, detay planlar (telefon, harita), POV ekran planları ve sırttan/omuz üstü komut planları var. Konuşma anlarında ağız yakın planı yok. Berk'in komut verdiği satır sırttan medium. Onur'un satırları ekran ya da POV planı üzerinde. Tek yakın portre olan berk_kalkamaz ise anlatım satırına düşüyor.",
+    "Küçük notlar (reddi gerektirmiyor, üretimde düzeltilmesi önerilir): (1) son_tur sahnesinde 'Gerilim' değeri yazılmamış. (2) hazirlik_maci'nde wind_gust efekti metinde geçmiyor, ortam sesiyle de çakışıyor; son_tur 0. satırda ise rüzgârın kulaklıkta uğuldadığı yazıyor ama orada rüzgâr efekti yok. (3) son_karar'daki heartbeat metinde olmayan, anlatım dışı bir vurgu. (4) son_tur @6'da telefonun masada çevrilmesi için 'click' uygun değil, ahşapta hafif sürtünme ya da tok bir vuruş olmalı. @1'deki crowd_gasp yerine kupa anına coşkulu tezahürat daha uygun. (5) Onur'un pitch değeri 1.3, Melis'in 1.15'inden yüksek; ergenliği yeni bitmiş bir oğlan sesi çocuksu ya da kadınsı duyulabilir, 1.1-1.15 civarına indirilmesi daha doğru olur. (6) telefon_melis promptundaki beyaz gömlek dünyada ya da metinde yok; plan açıklamasındaki 'ters çevrilmiş kulaklık' da prompta yansımamış."
+  ],
+  "fixes": []
+}

@@ -1,0 +1,15 @@
+{
+  "node": "final_sabahi",
+  "title": "Akşam Altıda Aşağıdayım",
+  "beats": [
+    { "type": "narration", "text": "Saat on buçukta uyanıyorsun. Perdenin kenarından sızan ışık, kutuların üzerine ince bir çizgi çiziyor. Final günü." },
+    { "type": "narration", "text": "Kapı kolunda yine simit poşeti asılı. İçinde sıcak bir simit ve bu sefer Feride'nin düzgün el yazısıyla bir not var: 'Yan kapı açık.'", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "narration", "text": "Kapı kolunda yine simit poşeti asılı. Bu sefer içinde not yok; Feride seni zorlamamış.", "when": { "type": "flag", "flag": "firina_indi", "is": false } },
+    { "type": "narration", "text": "Gün ışırken Onur'un söylediği hâlâ odanın içinde duruyor; kimseye anlatmadın, kimseyi çağırmadın.", "when": { "type": "visited", "node": "gun_isirken" } },
+    { "type": "narration", "text": "Telefon masada, ters. Çeviriyorsun. Melis yazmış." },
+    { "type": "line", "speaker": "melis", "text": "Akşam altıda aşağıdayım, gömleğini ütüledim. Yukarı çıkmayacağım, sen in. On beş dakika arabada oturalım, telefonun yukarıda kalsın. Sonra misafirleri karşılamaya döneceğim.", "emotion": "sıcak" },
+    { "type": "narration", "text": "Cevap yazmaya başlıyorsun: 'Tamam abla, ben...' Parmağın duruyor. Takımın son ısınmasını haftalar önce akşam altıya sen koymuştun ve bunu kimseye söylemedin." },
+    { "type": "narration", "text": "İmleç yanıp sönüyor. Cümle bitmiyor." }
+  ],
+  "continueText": "Yarım mesajı taslakta bırak"
+}

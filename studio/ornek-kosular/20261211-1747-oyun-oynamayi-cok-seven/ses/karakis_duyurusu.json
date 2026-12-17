@@ -1,0 +1,8 @@
+{
+  "node": "karakis_duyurusu",
+  "music": { "mood": "Bildirimlerin üst üste patladığı öğlende gerilim yükselir, altında Onur'un mahcup sessizliği durur.", "kind": "tense", "intensity": 3 },
+  "sfx": [
+    { "id": "bildirim_patlamasi", "description": "Monitörde art arda gelen bildirim sesleri", "kind": "click", "atBeat": 0 },
+    { "id": "ozel_mesaj", "description": "Onur'un özel mesajının kısa bildirim sesi", "kind": "click", "atBeat": 3 }
+  ]
+}

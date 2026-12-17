@@ -1,0 +1,47 @@
+{
+  "score": 4,
+  "issues": [
+    {
+      "node": "merdiven_basi",
+      "severity": "ciddi",
+      "problem": "'Basamağa otur, mesajı ablanın yanında dinle' seçiminin tepkisinde son satır 'Melis: Dört dakika sonra telefondan kendi sesi geliyor: Nasıl gelirsen gel, yeter ki gel.' diye yazılmış. Anlatım cümlesi Melis'in repliği gibi duruyor (sesli okunursa Melis bunu söylüyormuş gibi olur). Ayrıca Melis aynı sahnede yanında oturuyor, yani mesajı canlı dinliyor; 'dört dakika sonra' diye atlanan kısım da ('Pusula' lakabının hikâyesi) oyuncuya hiç gösterilmiyor. Diğer yollarda bu mesaj Melis: 'Neyse, uzatmayayım...' diye başlayan gerçek bir replikle veriliyor.",
+      "fix": "'Melis:' önekini kaldır. Satırı anlatım olarak yaz: 'Dört dakika boyunca ikiniz de konuşmuyorsunuz. Mesaj şu cümleyle bitiyor, Melis'in kendi sesiyle: ' ve ardından kapanışı ayrı bir 'Melis: Nasıl gelirsen gel, yeter ki gel.' satırı olarak ver. İstersen araya sesli_mesaj düğümündeki 'saklambaçta herkesin yerini bilen çocuğa neden Pusula dedim' cümlesini de kısaca koy."
+    },
+    {
+      "node": "dort_mac",
+      "severity": "hafif",
+      "problem": "'Onur'un son cümlesi özelde okunmamış duruyor' diyor. Oysa Onur'un son mesajı (Yol 1'de 'Haklısın abi... Kadroda bir tek ben varım.', Yol 3'te 'Tamam abi. Akşam görüşürüz.') bir önceki sahnede oyuncunun gözünün önünde geldi ve oyuncu ona cevap da yazdı. 'Okunmamış' bu yüzden yanlış.",
+      "fix": "'Onur'un son cümlesi özelde okunmamış duruyor' yerine 'Onur'un son cümlesi özelde cevapsız duruyor' yaz."
+    },
+    {
+      "node": "onurun_ricasi",
+      "severity": "hafif",
+      "problem": "Feride'nin notu için 'yeniden açıyorsun' ve 'üçüncü kez okuyorsun' deniyor. Oyuncu o sabah simit poşetinden bir not çıktığını ya da içeriğini daha önce hiçbir sahnede görmedi. Oyuncu açısından ilk görüşü, 'üçüncü kez' diyerek geçmişe yaslanıyor. Bu, gece_mesajlari düğümünde bir yerde geçmesi gereken bir bilginin atlanmış olması gibi duruyor.",
+      "fix": "gece_mesajlari düğümünün girişine ya da telefon keşfinin sonuna bir satır ekle: 'Cebinde sabahtan beri un lekeli, katlı bir kâğıt var: Feride'nin simit poşetindeki notu.' Ardından onurun_ricasi'ndeki 'yeniden' ve 'üçüncü kez' bu satıra dayanarak çalışır."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "hafif",
+      "problem": "Berk sabah (Yol 1'de final_sabahi'nde) simit poşetini içeri alıp notunu okumuştu. 18.30'da kapı kolunda yeniden 'Feride'nin simit poşeti' ve içinde yeni bir not ('Üçte yan kapı.') var. Akşam üstü ikinci bir poşetin neden asıldığı açıklanmıyor; sabahki 'Yan kapı açık.' notuyla aynı iş iki kez yapılmış gibi duruyor.",
+      "fix": "Poşet satırını 'Feride'nin sabahki poşeti hâlâ yerinde' gibi çevir ya da poşeti kaldırıp yalnızca askıdaki gömleği ve Melis'in kâğıdını bırak. 'Üçte yan kapı.' notunu, final_sabahi'nde zaten verilen 'Yan kapı açık.' ile çakışmayacak şekilde 'Hâlâ açık.' gibi bir şeye indir."
+    },
+    {
+      "node": "son_karar",
+      "severity": "hafif",
+      "problem": "'Onur ondan sonra konuyu bir daha açmadı' deniyor. Oysa alti_asagidayim'da Onur 'Abi, bana kızgın mısın? Duyuru yüzünden...' diyerek konuyu açmıştı. Yol 2'de ise öğlenki cevaptan hemen sonra Onur 'bakıyor musun gerçekten?' diye konuşmaya devam ediyordu.",
+      "fix": "Cümleyi 'Onur o cümleden sonra konuyu yalnızca bir kez, 'kızgın mısın' diye açtı' şeklinde yaz ya da bu kısmı çıkarıp yalnızca 'O cümle hâlâ ekranda' bırak."
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "hafif",
+      "problem": "'Fırının yan kapısı' keşfi 'İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek' diyor ve Feride'nin 'Gelirsen yan kapı açık. Gelmezsen de anlarım.' sözünü Berk'in zihninden aktarıyor. Bu söz yalnızca fırına inenler tarafından duyulmuştu. Aşağıya hiç inmemiş bir oyuncu (batı suru yolu) bu teklifi ve vardiya saatini öğrenmemiş olur; notta yalnızca 'konuşacağımız bir iş var' yazıyordu.",
+      "fix": "firina_indi bayrağına göre iki metin yaz. İnmemişse: 'Yan kapının aralığından turuncu bir şerit sızıyor. Notta üçte demişti; ne iş olduğunu bilmiyorsun.' İnmişse mevcut metin kalsın."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "hafif",
+      "problem": "Son, 'Kulaklık boynunda değil, çantanın dibinde' diyor. Bu yolda (Yol 1) Berk hiçbir çanta almadı; son_karar'da yalnızca gömleği koluna alıp çıkıyor. Çanta yalnızca dizüstü yolunda (aralik_kapi) görünüyor.",
+      "fix": "Satırı 'Kulaklık boynunda değil, cebinin dibinde' ya da 'masada, perdenin önünde kaldı' diye değiştir; ya da son_karar tepkisine 'kulaklığı çantaya atıyorsun' ekle."
+    }
+  ]
+}

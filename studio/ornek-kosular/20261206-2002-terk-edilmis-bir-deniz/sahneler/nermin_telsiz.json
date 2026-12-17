@@ -1,0 +1,66 @@
+{
+  "node": "nermin_telsiz",
+  "title": "Açık Kanal",
+  "beats": [
+    { "type": "narration", "text": "Telsiz odasının çıplak ampulü rüzgârla birlikte titriyor. Lambalı telsizin kadranları ısınırken yeşil ışık elinin üstüne vuruyor." },
+    { "type": "narration", "when": { "type": "flag", "flag": "enkazi_gordu" }, "text": "Parkan hâlâ sırılsıklam. Cebinde, pruvadan okuduğun üç ad bir türlü ısınmıyor." },
+    { "type": "narration", "when": { "type": "flag", "flag": "babayi_buldu" }, "text": "Sarnıçtaki mum kokusu üstüne sinmiş. Babanın hırıltılı sesi hâlâ kulağında." },
+    { "type": "narration", "text": "Mikrofona basıp frekansı tarıyorsun. Cızırtının içinden önce bir kayık düdüğü, sonra yorgun bir kadın sesi çıkıyor." },
+    { "type": "line", "speaker": "nermin", "emotion": "temkinli", "text": "Kuzgun Feneri, burası sahil istasyonu. Fener kapalı görünüyor. Kimsiniz? Tamam." },
+    { "type": "narration", "text": "Bir an duraksıyorsun. Bu kanalı yalnız Nermin dinlemiyor; kuleden kasabaya kadar kulağı olan herkes dinliyor. Kapının ardında bir yerde, Sefer'in çizmeleri taş zemine vuruyor." },
+    { "type": "line", "speaker": "nermin", "emotion": "resmi", "text": "Tekrar ediyorum, kimsiniz ve ne istiyorsunuz? Kanal açık. Tamam." }
+  ],
+  "prompt": "Nermin: 'Kuzgun Feneri, burası sahil istasyonu. Kimsiniz, ne istiyorsunuz? Tamam.'",
+  "placeholder": "Nermin'e ne söylersin?",
+  "intents": [
+    {
+      "id": "babayi_ele_ver",
+      "description": "Babasını açık kanalda anar: ışığı babasının söndürdüğünü, kaydını ya da onun yaşadığını söyler",
+      "examples": [
+        "Işığı o gece babam söndürmüş.",
+        "Babamın kaydını buldum, ışık bilerek söndürülmüş.",
+        "Kemal Ural ölmedi.",
+        "Babamın sesini kasette dinledim, Yıldız battığında imdat çağrısını o geçmiş."
+      ],
+      "outcome": [
+        { "type": "narration", "text": "Sözler ağzından çıkınca geri dönmüyor. Kanalın öbür ucunda uzun bir cızırtı, sonra bir sandalye geriye itiliyor." },
+        { "type": "line", "speaker": "nermin", "emotion": "sarsilmis", "text": "Anlaşıldı... Kemal Ural. Anlaşıldı. Sen... sen devam et, Deniz. Dinliyorum. Tamam." },
+        { "type": "narration", "text": "Sesi artık resmî değil. Ama koridorda çizmelerin ritmi de değişmiş; ağır adımlar durmuş, dinliyor." }
+      ],
+      "remember": "Deniz babasının sırrını açık kanaldan Nermin'e anlattı; kanalı Sefer de dinliyordu."
+    },
+    {
+      "id": "adlari_say",
+      "description": "Babasını anmadan Yıldız'ı ve boğulanları sorar ya da künyedeki adları sayar",
+      "examples": [
+        "Yıldız'da boğulanları hatırlıyor musun?",
+        "O gece batan teknede üç kişi vardı.",
+        "Bu adları sana okuyacağım.",
+        "Yıldız'a kimse yardıma gitmedi, değil mi?"
+      ],
+      "outcome": [
+        { "type": "narration", "text": "Babanın adını ağzına almadan Yıldız'ı söylüyorsun. Kanal bir süre yalnız rüzgâr taşıyor." },
+        { "type": "line", "speaker": "nermin", "emotion": "gergin", "text": "Yıldız... Anlaşıldı. O konuda... o konuda kayıtlarımda bir şey yok. Tamam." },
+        { "type": "narration", "text": "Cümle bitiyor ama mikrofon açık kalıyor; Nermin'in nefesi bir saniye daha duyuluyor. Bir şey daha söylemek istedi, söylemedi." }
+      ],
+      "remember": "Deniz Nermin'e boğulanları hatırlattı ama babasını anmadı; Nermin frekans saatlerinden söz etmedi."
+    },
+    {
+      "id": "sirri_sakla",
+      "description": "O geceyi açmaz; yalnızca kimliğini bildirir ya da yolun ne zaman açılacağını sorar",
+      "examples": [
+        "Ben Deniz, fenerde mahsur kaldım.",
+        "Yol ne zaman açılır?",
+        "Bir şey yok, sadece haber vermek istedim.",
+        "Kemal Bekçi'nin kızıyım, eşyaları almaya geldim."
+      ],
+      "outcome": [
+        { "type": "narration", "text": "Sesin düz çıkıyor; şehirde telefon başında öğrendiğin kuru, kayıtsız ses. Ama avucun terden mikrofona yapışıyor." },
+        { "type": "line", "speaker": "nermin", "emotion": "resmi", "text": "Anlaşıldı, Deniz Ural. Yol sabaha kadar kapalı. Fenerde kalın, kimseyi dışarı çıkarmayın. Tamam." },
+        { "type": "narration", "text": "Nermin'in sesinde bir rahatlama var, ama garip biçimde bir hayal kırıklığı da. Kanal kapanıyor." }
+      ],
+      "remember": "Deniz babasının sırrını Nermin'den sakladı."
+    }
+  ],
+  "continueText": "Telsizi bırak"
+}

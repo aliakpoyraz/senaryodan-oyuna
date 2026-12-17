@@ -1,0 +1,47 @@
+{
+  "node": "yedi_bucuk",
+  "title": "Yedi Buçuk",
+  "beats": [
+    { "type": "narration", "text": "Saat yedi buçuk. Final de nişan da dokuzda başlıyor; aile evi taksiyle bir saate yakın. Kadro onayı dokuza çeyrek kalana kadar telefondan verilebilir, yoldayken bile." },
+    { "type": "narration", "text": "Yani hâlâ vaktin var. Bu işi kolaylaştırmıyor; zor olan, vaktin yalnızca tek bir şeye yetecek olması." },
+    { "type": "narration", "text": "Kadife perdenin önüne gidiyorsun. İki yıldır dokunmadığın kumaş toz kokuyor. Çekiyorsun." },
+    { "type": "narration", "text": "Dışarısı kararmış ama sokak lambaları yanıyor; aşağıda fırının arka ışığı görünüyor. Odaya ilk kez gece şehrinden bir şey giriyor.", "fx": "pulse" },
+    { "type": "narration", "text": "Kulağında hâlâ Melis'in sesi: 'Nasıl gelirsen gel, yeter ki gel.'", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" } },
+    { "type": "narration", "text": "Telefonda altı gündür dinlenmemiş dört dakikalık bir ses duruyor; Melis'in sesini kulağında değil, yalnızca ekranda görüyorsun.", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi", "is": false } }
+  ],
+  "prompt": "Dokuza yetişmek istiyorsan çıkış saati şimdi.",
+  "spots": [
+    {
+      "id": "beyaz_gomlek",
+      "label": "Beyaz gömlek",
+      "beats": [
+        { "type": "narration", "text": "Melis'in ütülediği gömlek odanın bir köşesinde, askısıyla duruyor. Yakasında tek bir kırışık yok; en son ne zaman bir şeyi bu kadar özenle yaptığını hatırlamıyorsun." }
+      ]
+    },
+    {
+      "id": "eski_dizustu",
+      "label": "Masanın altındaki eski dizüstü",
+      "beats": [
+        { "type": "narration", "text": "Patates. Geçen kış eleme maçlarını düşük ayarda taşıyan makine. Aile evinin internetine bağlanırsa bir finali de kaldırabilir; en azından 'kaldırır' demek istiyorsun." },
+        { "type": "narration", "text": "Karakış'ın duyurusu hâlâ bir sekmede açık. Onur'un kartı orada, altında senin adın yok.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } }
+      ]
+    },
+    {
+      "id": "tepsi_mesaji",
+      "label": "Telefondaki 'Tepsi sende' mesajı",
+      "beats": [
+        { "type": "narration", "text": "'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Mesaj dünden kalma; tepsi hâlâ kimseye verilmedi. Altına tek kelime yazmamışsın." }
+      ]
+    },
+    {
+      "id": "yan_kapi",
+      "label": "Fırının yan kapısı",
+      "beats": [
+        { "type": "narration", "text": "Yan kapının aralığından turuncu bir şerit sızıyor. İlk vardiya bu gece saat üçte; Feride hamuru dinlendirecek, kimseyi çağırmayacak.", "when": { "type": "flag", "flag": "firina_indi" } },
+        { "type": "line", "speaker": "feride", "text": "Gelirsen yan kapı açık. Gelmezsen de anlarım.", "emotion": "sakin", "when": { "type": "flag", "flag": "firina_indi" } },
+        { "type": "narration", "text": "Aşağıda fırının ışığı yanıyor. Kapı koluna asılı notsuz simit poşeti hâlâ orada; Feride'nin senden ne istediğini hiç öğrenmedin.", "when": { "type": "flag", "flag": "firina_indi", "is": false } }
+      ]
+    }
+  ],
+  "exitText": "Duvardaki saklambaç haritasının önünde dur"
+}

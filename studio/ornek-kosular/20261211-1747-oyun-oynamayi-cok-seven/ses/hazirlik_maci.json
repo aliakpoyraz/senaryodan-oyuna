@@ -1,0 +1,16 @@
+{
+  "node": "hazirlik_maci",
+  "music": {
+    "mood": "Akıcı ve kendinden emin, hafif elektronik bir tempo; her şey yerli yerinde giderken sona doğru bir şey ince bir çatlak açar.",
+    "kind": "action",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "telefon_titresim",
+      "description": "Ahşap masada ters duran telefonun kısa, böcek gibi titreşimi",
+      "kind": "phone",
+      "atBeat": 6
+    }
+  ]
+}

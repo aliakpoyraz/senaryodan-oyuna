@@ -1,0 +1,8 @@
+{
+  "node": "sarnic_baba",
+  "music": { "mood": "Sarnıçta ölü sanılan babayla yüzleşmenin suçluluk ve üzüntü yüklü, yavaş ve kırılgan sessizliği.", "kind": "sad", "intensity": 3 },
+  "sfx": [
+    { "id": "demir_kapak", "description": "Ağır demir kapak iki elle kaldırılır, paslı menteşeler inler", "kind": "door", "atBeat": 2 },
+    { "id": "kalp_itiraf", "description": "Kemal ışığı söndürdüğünü itiraf ederken yavaş, boğuk kalp atışı", "kind": "heartbeat", "atBeat": 4 }
+  ]
+}

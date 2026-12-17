@@ -1,0 +1,14 @@
+{
+  "node": "bati_suru",
+  "title": "Batı Suru",
+  "beats": [
+    { "type": "narration", "text": "Üç buçuk. Batı surunun köşesinde Onur'u üç kez üst üste yakalıyorlar." },
+    { "type": "line", "speaker": "berk", "emotion": "keskin", "text": "Geç kaldın. Bir daha. Duvarı arkana al, ben sağı tutarım." },
+    { "type": "narration", "text": "Dört buçuk. Komutlar kısalıyor. Cümleler gidiyor, sadece yön ve sayı kalıyor." },
+    { "type": "line", "speaker": "onur", "emotion": "coşkulu", "text": "Abi oldu! Bak oldu! Bunu hiç görmediler, patates bile gördü ama onlar görmedi!" },
+    { "type": "narration", "text": "Beş. Perdenin dibinden zemine ince bir turuncu şerit düşmüş. Aşağıda fırının ışığı yanıyor. Bir an gözün ona kayıyor, sonra raund başlıyor." },
+    { "type": "narration", "text": "Beş buçuk. Onur her raundu bir öncekinden iyi oynuyor. Sen kalkmadın, kalkmak aklından geçmedi." },
+    { "type": "narration", "text": "Altıya doğru Onur'un şakaları seyrekleşiyor. Bir cümlenin ortasında susup klavyeye vuruyor." }
+  ],
+  "continueText": "Gün ışıyana kadar oyna"
+}

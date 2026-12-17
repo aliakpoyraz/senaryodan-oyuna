@@ -1,0 +1,231 @@
+{
+  "characters": [
+    {
+      "id": "emre",
+      "name": "Emre",
+      "role": "Oyuncu karakteri; günlüğünü kaybeden 17 yaşındaki çocuk",
+      "description": "Kıyı kasabasında babasıyla birlikte aile pansiyonunda yaşayan, içine kapanık ama gözlemci bir lise öğrencisi. Söyleyemediği her şeyi üç yıldır tuttuğu lacivert kapaklı bir günlüğe yazıyor. Yaz tatilinin son haftasında günlüğün kaybolduğunu fark ediyor. İçinde en yakın arkadaşı Kaan'a duyduğu kırgınlık, geçen yaz batan kayığın gerçeği ve babasına söyleyemediği Ankara kararı yazılı.",
+      "goal": "Günlüğü kimse okumadan, sırları ortaya çıkmadan geri almak; hafta bitmeden her şeyi eski yerinde bırakmak.",
+      "secret": "Geçen yaz bir gece Kaan'la birlikte Rıza Usta'nın kayığını izinsiz alıp açıldılar; kayık kayalık koyda battı ve suç kayığın bağlarından sorumlu çırak Yusuf'a kaldı. Ayrıca son lise yılını Ankara'da annesinin yanında okumak için kayıt yaptırdı; babası bunu bilmiyor.",
+      "appearance": "17 yaşında, uzun boylu ve ince, omuzları hafif çökük bir genç erkek. Kısa kesilmiş, dalgalı koyu kahverengi saçlar; ensede güneşten açılmış uçlar. Sol kaşının ortasında, kaşı ikiye bölen ince beyaz bir yara izi. Yanık esmer ten, burnunda güneşten soyulmuş deri. Bol kesimli, soluk zeytin yeşili kısa kollu tişört, dizleri yıpranmış açık gri keten şort, beyaz tabanlı lacivert kanvas ayakkabı. Sol bileğinde kırmızı-beyaz örgülü ip bileklik.",
+      "speechStyle": "Kısa ve tutuk cümleler kurar, çoğu zaman lafı yarıda bırakır. Doğrudan soru sormaktan kaçınır, \"Yani...\" ve \"Boş ver\" diye konuyu kapatır. Sinirlendiğinde ise birden fazla, hızlı ve keskin konuşur.",
+      "voice": {
+        "profile": "erkek_genc_kisik",
+        "description": "Ergenlikten yeni çıkmış, kısık ve biraz boğuk, sözcüklerin sonunu yutan çekingen bir erkek sesi."
+      },
+      "isPlayer": true
+    },
+    {
+      "id": "kaan",
+      "name": "Kaan",
+      "role": "Emre'nin çocukluktan beri en yakın arkadaşı",
+      "description": "Kasabanın neşeli, gürültülü, herkesin sevdiği çocuğu. Bu yaz Emre'den giderek uzaklaştı, sözleştikleri yerlere gelmedi, mesajlara geç cevap verdi. Emre bunu ihanet sayıp günlüğüne sert sözler yazdı.",
+      "goal": "Yaz bitmeden Emre'yle kavga etmeden vedalaşmak; ama gururundan dolayı neden uzaklaştığını söyleyemiyor.",
+      "secret": "Babasının işi battı, evleri satışa çıkarıldı ve aile hafta sonunda kasabayı temelli terk edip İzmir'e taşınıyor. Utandığı için kimseye, en çok da Emre'ye söylemedi. Kayık gecesi dümende kendisi vardı; Emre bunu hiç yüzüne vurmadığı için ona içten içe minnettar.",
+      "appearance": "17 yaşında, orta boylu, geniş omuzlu ve tıknaz bir genç erkek. Yanlardan sıfıra kesilmiş, üstte uzun bırakılmış kıvırcık siyah saçlar. Sağ yanağında, gülünce derinleşen tek bir gamze ve çenesinin altında küçük, yuvarlak bir yanık izi. Turuncu ve beyaz yatay çizgili, kolsuz basketbol forması, diz üstü lacivert mayo şort, siyah plastik terlik. Boynunda siyah ipe geçirilmiş küçük bir gümüş çapa kolye.",
+      "speechStyle": "Hızlı, esprili ve yüksek sesle konuşur; her ciddi konuyu bir şakayla geçiştirir. Emre'ye \"kanka\" ya da \"profesör\" diye seslenir. Sıkıştığında birden susar ve konuyu denize, futbola, havaya çevirir.",
+      "voice": {
+        "profile": "erkek_genc_parlak",
+        "description": "Gür, parlak ve gülmeye hazır, yuvarlak tınılı genç bir erkek sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "nuri",
+      "name": "Nuri Bey",
+      "role": "Emre'nin babası; Martı Pansiyon'un sahibi",
+      "description": "Eşinden yıllar önce ayrılmış, pansiyonu tek başına ayakta tutan, az konuşan bir adam. Oğluyla arası kötü değil ama aralarında hep söylenmemiş bir şeyler var. Sabahları erkenden kalkar, akşamları bahçede tek başına çay içer.",
+      "goal": "Oğlunun bir gün kendisine gelip içini açmasını beklemek; pansiyonu bir sezon daha döndürmek.",
+      "secret": "Kayık gecesini en başından biliyor: o sabah Emre'nin ıslak ayakkabılarını görmüş, Rıza Usta'ya kayığın parasını gizlice kendisi ödemiş ve vicdanı rahat etsin diye Yusuf'a pansiyonda iş vermiş. Emre'nin bunu kendisinin söylemesini bekliyor. Ankara kararından ise habersiz.",
+      "appearance": "52 yaşında, orta boylu, göbekli ve geniş elli bir adam. Kısa kesilmiş, kırlaşmış seyrek saçlar ve gür, tamamen beyazlamış bir bıyık. Sağ elinin işaret parmağının ucu eski bir olta kazasından eksik. Kalın siyah çerçeveli okuma gözlüğünü göğüs cebine asar. Bej rengi, kolları dirseğe kadar kıvrılmış kısa yakalı keten gömlek, koyu kahverengi kumaş pantolon ve önü açık deri sandalet.",
+      "speechStyle": "Az ve yavaş konuşur, cümlelerini atasözleri ve deniz deyimleriyle bağlar. Doğrudan soru sormaz; \"Hava dönecek gibi\" diyerek asıl konuyu ima eder. Oğluna adıyla değil \"oğlum\" diye seslenir.",
+      "voice": {
+        "profile": "erkek_orta_yas_boguk",
+        "description": "Sigaradan kalınlaşmış, boğuk, alçak ve ağır akan, her cümleden önce kısa bir duraksama bırakan orta yaşlı bir erkek sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "yusuf",
+      "name": "Yusuf",
+      "role": "Eski kayıkçı çırağı; şimdi pansiyonda ve iskele büfesinde çalışan genç",
+      "description": "Kasabanın yoksul ailelerinden birinin büyük oğlu. Geçen yaz kayık kaybolunca Rıza Usta onu işten çıkardı, kasabada adı 'kayığı batıran çırak' diye anılmaya başladı. Şimdi gündüzleri iskele büfesinde, akşamları Martı Pansiyon'da çalışıyor. İskelede bulunan kayıp eşyaları büfenin tezgâh altındaki karton kutuda saklar.",
+      "goal": "Kaptanlık belgesi için para biriktirip kasabada adını temize çıkarmak ve bir gün kendi teknesine sahip olmak.",
+      "secret": "Kayık gecesi bağları gerçekten gevşek bıraktığını ve kayığın akıntıyla sürüklendiğini sanıyor; kendini suçlu bildiği için hiç itiraz etmedi. Ayrıca kayıp eşya kutusuna giren lacivert defteri ilk gören oydu; açmadan önce Deniz gelip onu kendi defteri gibi aldı ve Yusuf ses çıkarmadı.",
+      "appearance": "20 yaşında, ince ama kaslı, kemikli bir genç erkek. Sıfır numara tıraşlı siyah saç ve seyrek, kısa sakal. Sol kulak memesinde yırtılmış gibi duran eski bir çentik izi; ellerinin ayasında halat nasırları. Soluk kırmızı, yakası çözülmüş, göğsünde beyaz harflerle 'İSKELE BÜFE' yazan polo tişört, lekeli lacivert iş pantolonu, siyah lastik çizme.",
+      "speechStyle": "Saygılı ve resmi konuşur; yaşıtlarına bile \"abi\" ya da \"siz\" der. Sözcüklerini dikkatle seçer, kimseyi suçlamaz. Konu kayığa gelince kısa \"olan oldu\" cevaplarıyla kapanır.",
+      "voice": {
+        "profile": "erkek_genc_sakin",
+        "description": "Yumuşak, düz ve tok, hiç yükselmeyen, hafif yöresel ağızlı sakin bir genç erkek sesi."
+      },
+      "isPlayer": false
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz",
+      "role": "Yazı kasabada geçiren, günlüğü bulan İstanbullu genç",
+      "description": "Anneannesinin yazlığında tatil yapan, eski bir film fotoğraf makinesiyle kasabayı çeken, kimseyi tanımayan 16 yaşında bir kız. İskelede bulduğu lacivert defteri okumaya başladı ve içindeki bir cümle onu derinden etkiledi. Defterin sahibini sessizce izliyor.",
+      "goal": "Günlüğün sahibini bulmak ve ona, yazdığı şeyler sayesinde kendisini daha az yalnız hissettiğini söylemek.",
+      "secret": "Günlüğü baştan sona okudu ve son boş sayfaya Emre'ye hitaben uzun bir not yazdı. Kendisi de ailesinden gelen bir yük taşıyor: annesiyle babası boşanıyor ve bu yaz onu, karar kesinleşene kadar oyalamak için buraya gönderdiler. Pazar sabahı İstanbul'a dönüyor.",
+      "appearance": "16 yaşında, kısa boylu ve ince yapılı bir genç kız. Çene hizasında kesilmiş, düz, kızıla çalan kahverengi saçlar ve kaşlarının üstüne düşen kâküller. Burnunun üstünde ve elmacık kemiklerinde yoğun çiller; sağ gözünün altında küçük, siyah bir ben. Yuvarlak, ince altın çerçeveli gözlük. Kolları bileğe kadar sıvanmış, bir beden büyük, beyaz-mavi kareli pamuklu gömlek, açık sarı diz boyu pamuklu etek ve boynunda kahverengi deri askısıyla asılı siyah, eski bir film fotoğraf makinesi.",
+      "speechStyle": "Meraklı ve dolaysız konuşur; tanımadığı birine bile beklenmedik kişisel sorular sorar. Okuduğu kitaplardan alıntılar yapar, cümlelerini sık sık \"Mesela...\" diye başlatır. Duygulandığında esprili bir dille kendine sataşır.",
+      "voice": {
+        "profile": "kadin_genc_berrak",
+        "description": "İnce, berrak ve hızlı akan, cümle sonlarını soruymuş gibi hafifçe yükselten genç bir kız sesi."
+      },
+      "isPlayer": false
+    }
+  ],
+  "locations": [
+    {
+      "id": "marti_pansiyon",
+      "name": "Martı Pansiyon",
+      "description": "Emre'nin babasıyla yaşadığı, yokuşun başındaki iki katlı, yedi odalı aile pansiyonu. Emre'nin çatı katındaki odası, bahçedeki asma altı ve Nuri Bey'in akşam çayı içtiği tahta masa burada. Emre günlüğün kaybolduğunu ilk kez burada, odasını altüst ederken fark eder.",
+      "visual": "Beyaz badanası yer yer dökülmüş taş duvarlar, mavi boyalı ahşap pancurlar, bahçeyi kaplayan yeşil asma yaprakları ve altından süzülen benekli altın ışık. Akşamüstü portakal rengine dönen gökyüzü, tahta masada ince belli çay bardakları, saksılarda kırmızı sardunyalar. Sıcak, toprak tonlarında, hafif sarı filtreli bir atmosfer.",
+      "ambience": "Asmada uğuldayan arılar, uzaktan martı çığlıkları, mutfaktan gelen tabak tıkırtısı, bahçe hortumundan damlayan su ve akşamları tek tük cırcır böceği sesi."
+    },
+    {
+      "id": "eski_iskele",
+      "name": "Eski İskele ve Büfe",
+      "description": "Kasabanın merkezindeki ahşap balıkçı iskelesi ve hemen başındaki küçük büfe. Kayıklar burada bağlanır, yaz akşamları gençler iskelenin ucunda oturur. Yusuf'un çalıştığı büfenin tezgâh altında bir kayıp eşya kutusu durur. Emre günlüğü en son burada yanında taşıdığını hatırlıyor.",
+      "visual": "Tuzdan grileşmiş, çatlak ahşap kalaslar; direklere sarılmış yeşil yosunlu halatlar. Rengârenk boyalı küçük balıkçı kayıkları, turkuaz ve parlak deniz yüzeyinde kırılan öğle güneşi. Büfenin kırmızı-beyaz çizgili tentesi, camında solmuş dondurma çıkartmaları. Keskin gölgeli, parlak ve doygun renkli bir görüntü.",
+      "ambience": "İskele direklerine çarpan küçük dalgalar, gıcırdayan kalaslar, kayık motorlarının tıkırtısı, büfedeki radyodan gelen eski bir Türkçe pop şarkısı ve çocuk kahkahaları."
+    },
+    {
+      "id": "kaanin_evi",
+      "name": "Kaan'ların Bahçeli Evi",
+      "description": "Kasabanın arka sokağında, Emre'nin çocukluğunun yarısının geçtiği, limon ağaçlı bahçeli tek katlı ev. Bahçe kapısına yeni asılmış bir 'Satılık' tabelası var; pencerelerin arkasında koliler üst üste dizilmiş.",
+      "visual": "Kireçle boyanmış alçak bahçe duvarı, yeşil boyası soyulmuş demir kapı ve üzerine tel ile bağlanmış sarı-kırmızı 'SATILIK' tabelası. Meyve vermiş limon ağaçları, yere düşmüş sarı limonlar, pencere camlarının ardında kahverengi karton koliler. İkindi vakti uzayan gölgeler, solgun ve hafif mavimsi bir ışık.",
+      "ambience": "Limon ağaçlarında hışırdayan rüzgâr, içeriden gelen koli bandı çekme sesi, sokakta geçen tek bir motosiklet ve uzaktan bir köpek havlaması."
+    },
+    {
+      "id": "kayalik_koy",
+      "name": "Kayalık Koy",
+      "description": "Kasabanın dışında, yalnızca patikadan ya da denizden ulaşılabilen küçük, ıssız koy. Emre ile Kaan'ın çocukken 'bizim yer' dedikleri yer. Geçen yaz Rıza Usta'nın kayığının battığı kayalar burada; kayığın kırık kıç tahtası hâlâ kayaların arasında duruyor.",
+      "visual": "Keskin, koyu gri volkanik kayalar, aralarında sıkışmış beyaz köpüklü dalgalar, çakıllı dar bir kumsal. Kayaların arasında mavi boyası soyulmuş kırık bir kayık tahtası. Gün batımında mor ve turuncuya bürünen gökyüzü, suyun üstünde uzayan altın bir şerit. Dramatik, yüksek kontrastlı ve rüzgârlı bir görüntü.",
+      "ambience": "Kayalara güçlü vuran ve çekilirken çakılları sürükleyen dalgalar, uğuldayan rüzgâr, tepede tek başına öten bir martı ve kayalarda yankılanan su şıpırtısı."
+    },
+    {
+      "id": "fener_tepesi",
+      "name": "Fener Tepesi",
+      "description": "Kasabaya ve körfeze yukarıdan bakan, artık çalışmayan eski deniz fenerinin bulunduğu çıplak tepe. Deniz fotoğraf çekmek ve okumak için her akşam buraya çıkar. Fenerin dibinde kasabanın gençlerinin adlarını kazıdığı taş bir set var.",
+      "visual": "Beyaz boyası pullanmış, tepesindeki camı kırık, kısa ve tombul taş bir deniz feneri. Etrafında kuru sarı otlar, rüzgârla eğilmiş tek bir yabani zeytin ağacı. Aşağıda minyatür gibi duran kasaba evleri ve lacivert körfez. Mavi saatte, pembe ve lacivert arasında kalan yumuşak, puslu bir ışık.",
+      "ambience": "Kuru otlarda hışırdayan ve fenerin kırık camından ıslık gibi geçen rüzgâr, uzaklardan kasabanın boğuk uğultusu, ağustos böcekleri ve ara ara fotoğraf makinesinin mekanik deklanşör sesi."
+    }
+  ],
+  "variables": [
+    {
+      "id": "durustluk",
+      "label": "Dürüstlük",
+      "description": "Emre'nin saklamak yerine gerçeği kendi ağzıyla söylemeyi ne kadar seçtiği. Yalan söylediğinde, geçiştirdiğinde ya da başkasını suçlu bıraktığında düşer; itiraf ettiğinde ve sorumluluk aldığında artar.",
+      "min": 0,
+      "max": 10,
+      "initial": 3,
+      "hidden": true
+    },
+    {
+      "id": "kaan_bagi",
+      "label": "Kaan'la Bağ",
+      "description": "Emre ile Kaan arasındaki kırgınlığın ne kadar onarıldığı. Kaan'ı dinlediğinde, ona yüklenmediğinde ve ortak anılarına sahip çıktığında artar; onu suçladığında ya da görmezden geldiğinde azalır.",
+      "min": 0,
+      "max": 10,
+      "initial": 4,
+      "hidden": true
+    },
+    {
+      "id": "babayla_yakinlik",
+      "label": "Babayla Yakınlık",
+      "description": "Emre ile Nuri Bey arasındaki suskunluğun ne kadar kırıldığı. Babasının yanında kaldığında, sorularına cevap verdiğinde ve ona bir şey anlattığında artar; ondan kaçtığında ya da yalan söylediğinde azalır.",
+      "min": 0,
+      "max": 10,
+      "initial": 3,
+      "hidden": true
+    },
+    {
+      "id": "ifsa_riski",
+      "label": "İfşa Riski",
+      "description": "Günlüğün içeriğinin kasabada yayılma tehlikesi. Emre zaman kaybettikçe, aradığını herkese duyurdukça ya da yanlış insanlara soru sordukça yükselir; günlüğün izini doğru sürdüğünde ya da Deniz'le güven kurduğunda düşer.",
+      "min": 0,
+      "max": 10,
+      "initial": 2,
+      "hidden": false
+    }
+  ],
+  "flags": [
+    {
+      "id": "gunlugu_geri_aldi",
+      "label": "Günlüğü geri aldı",
+      "description": "Emre lacivert günlüğü Deniz'den ya da bulunduğu yerden kendi eline geri aldı."
+    },
+    {
+      "id": "deniz_notunu_okudu",
+      "label": "Deniz'in notunu okudu",
+      "description": "Emre, Deniz'in günlüğün son sayfasına kendisine yazdığı notu okudu ve birinin sırlarını yargılamadan okuduğunu öğrendi."
+    },
+    {
+      "id": "kaanin_gidisini_ogrendi",
+      "label": "Kaan'ın gidişini öğrendi",
+      "description": "Emre, Kaan'ların evinin satıldığını ve ailenin hafta sonu kasabadan temelli taşınacağını öğrendi."
+    },
+    {
+      "id": "kayik_gercegini_soyledi",
+      "label": "Kayık gerçeğini söyledi",
+      "description": "Emre, kayığı geçen yaz kendisinin ve Kaan'ın aldığını Yusuf'a ya da babasına kendi ağzıyla itiraf etti."
+    },
+    {
+      "id": "babanin_bildigini_ogrendi",
+      "label": "Babasının bildiğini öğrendi",
+      "description": "Emre, babasının kayık gecesini baştan beri bildiğini, kayığın parasını gizlice ödediğini ve Yusuf'u bu yüzden işe aldığını öğrendi."
+    },
+    {
+      "id": "ankara_kararini_acikladi",
+      "label": "Ankara kararını açıkladı",
+      "description": "Emre, son lise yılını Ankara'da annesinin yanında okumaya karar verdiğini babasına kendisi söyledi."
+    }
+  ],
+  "endings": [
+    {
+      "id": "yuksek_sesle",
+      "title": "Yüksek Sesle",
+      "condition": "Emre kayık gerçeğini kendi ağzıyla söylemiş (kayik_gercegini_soyledi) ve Ankara kararını babasına açıklamış (ankara_kararini_acikladi), dürüstlüğü en az 6, babayla yakınlığı en az 6 ise bu son gelir. Babası kayık gecesini baştan beri bildiğini itiraf eder (babanin_bildigini_ogrendi bu sahnede açılır), Yusuf'un adı temize çıkar. Emre Ankara'ya gitmeye yine kararlıdır ama bu kez babasının onayıyla ve arkasında açık bir kapı bırakarak gider. Günlüğü geri almış olsa bile (gunlugu_geri_aldi) artık ona eskisi kadar ihtiyaç duymadığını fark eder.",
+      "uses": [
+        "kayik_gercegini_soyledi",
+        "ankara_kararini_acikladi",
+        "durustluk",
+        "babayla_yakinlik",
+        "babanin_bildigini_ogrendi",
+        "gunlugu_geri_aldi"
+      ]
+    },
+    {
+      "id": "iskelede_son_aksam",
+      "title": "İskelede Son Akşam",
+      "condition": "İlk son gerçekleşmemişse; Emre, Kaan'ın taşınacağını öğrenmiş (kaanin_gidisini_ogrendi) ve Kaan'la bağı en az 7 ise bu son gelir. İki arkadaş Kaan'ın gitmeden önceki son akşamında iskelenin ucunda oturup kırgınlığı konuşur; günlükteki o sert sayfayı birlikte yırtıp denize atarlar. Arkadaşlık kurtulur ama Emre, Ankara kararını babasına hâlâ söyleyememiştir (ankara_kararini_acikladi yok); o yük ona kalır.",
+      "uses": [
+        "kaanin_gidisini_ogrendi",
+        "kaan_bagi",
+        "ankara_kararini_acikladi"
+      ]
+    },
+    {
+      "id": "baskasinin_elinde",
+      "title": "Başkasının Elinde",
+      "condition": "Önceki iki son gerçekleşmemişse; Emre günlüğü geri alamamış (gunlugu_geri_aldi yok) ve ifşa riski en az 7 ise bu son gelir. Günlükten sayfalar kasabada elden ele dolaşır; sırlar Emre'nin seçmediği bir biçimde ortaya çıkar. Babası Ankara kararını başkasından duyar, Kaan ihanete uğramış hisseder. Ama aynı sayfalar Yusuf'u da aklar: gerçek açığa çıkmıştır, yalnızca Emre onu kendisi söyleyememiştir (kayik_gercegini_soyledi yoksa bu acı daha derin olur).",
+      "uses": [
+        "gunlugu_geri_aldi",
+        "ifsa_riski",
+        "kayik_gercegini_soyledi"
+      ]
+    },
+    {
+      "id": "kilitli_cekmece",
+      "title": "Kilitli Çekmece",
+      "condition": "Diğer sonların hiçbiri gerçekleşmemişse bu son gelir; en tipik hâli Emre'nin günlüğü geri alması (gunlugu_geri_aldi) ama dürüstlüğünün 5'in altında kalmasıdır. Emre günlüğü çatı katındaki çekmeceye kilitler, kimse hiçbir şey öğrenmez; yaz sessizce biter, Kaan veda etmeden gider, Yusuf'un adı lekeli kalır. Emre Ankara'ya babasına bir not bırakarak gider. Deniz'in notunu okumuşsa (deniz_notunu_okudu), günlüğün son sayfasındaki o satırlar ona bir gün her şeyi anlatabileceğini hatırlatan tek açık pencere olarak kalır.",
+      "uses": [
+        "gunlugu_geri_aldi",
+        "durustluk",
+        "deniz_notunu_okudu"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "node": "final_sabahi",
+  "music": {
+    "mood": "Final gününün loş öğle ışığında Melis'in sıcak daveti ile söylenemeyen bir sır arasında yarım kalan, ağır ve düşünceli bir an.",
+    "kind": "calm",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "simit_poseti", "description": "Kapı kolundaki simit poşetinin hışırtısı", "kind": "paper", "atBeat": 1 },
+    { "id": "melis_mesaji", "description": "Masanın kenarındaki telefonun Melis'in mesajıyla kısa titremesi", "kind": "phone", "atBeat": 4 },
+    { "id": "yarim_mesaj_tusu", "description": "Yazmayı bırakan parmağın son tuşa basışı", "kind": "click", "atBeat": 6 }
+  ]
+}

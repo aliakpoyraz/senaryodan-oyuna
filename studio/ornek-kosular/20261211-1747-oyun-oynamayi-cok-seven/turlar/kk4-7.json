@@ -1,0 +1,71 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "alti_asagidayim",
+      "severity": "ciddi",
+      "problem": "Anlatı 'Ablanın yanındaki sandalye boş' diyor ama oyuncu bu noktaya kadar hiçbir yolda ablanın yanında bir sandalye olduğunu öğrenmedi. 'Sandalyen boş' ilk kez kapidaki_gomlek ve merdiven_basi'nde geçiyor. Yol 2 hiç görmüyor. Oyuncu öğrenmediği bir şeyi biliyormuş gibi anlatılıyor.",
+      "fix": "final_sabahi'ndeki Melis mesajına şunu ekle: 'Yanımdaki sandalye senin, kimseyi oturtmadım.' Böylece oyuncu bunu altıdan önce okumuş olur. Alternatif olarak alti_asagidayim'deki cümleyi 'Ablanın yanındaki yer senin' diye yumuşat."
+    },
+    {
+      "node": "dagilan_kale",
+      "severity": "ciddi",
+      "problem": "Metin 'kulaklığı ilk kez kendi elinle masaya bırakırsın' diyor. Oysa Yol 3'te oyuncu merdiven_basi'nde (yaninda_dinle) kulaklığı zaten çıkarıp bırakmıştı. Yol 2'de de arabaya_in'de kulaklığı masaya bırakmıştı. 'İlk kez' ifadesi oyuncunun az önce yaptığıyla çelişiyor. son_tur'daki 'kendi elinle masaya bırakmış' da aynı sorunu taşıyor.",
+      "fix": "'İlk kez' ve 'kendi elinle' vurgusunu kaldır. Şöyle yaz: 'Kulaklığı bu kez kimse seni çağırmadan, kimseye yetişmek için değil, bittiği için çıkarırsın ve masaya bırakırsın.' son_tur'da da aynı değişikliği yap. Ya da merdiven_basi'nde kulaklığın masaya bırakılmasını sil ve boynunda kalsın."
+    },
+    {
+      "node": "dagilan_kale",
+      "severity": "hafif",
+      "problem": "Bu düğüm firina_indi bayrağı olmayan oyuncuya da gösterilebilir. 'Bu gece üçte ilk vardiya başlayacak; aşağıdaki hamur seni beklemeyecek' cümlesini oyuncu, Feride ile yüz yüze konuşmadan hiç duymadı. Feride'nin notunda vardiya geçmiyor.",
+      "fix": "O cümleyi firina_indi koşullu yap. Koşul sağlanmıyorsa 'Perdenin aralığından aşağıdaki fırının ışığı sızıyor' ile yetin."
+    },
+    {
+      "node": "merdiven_basi",
+      "severity": "hafif",
+      "problem": "yaninda_dinle tepkisindeki 'Melis: Dört dakika sonra, telefondan, kendi sesiyle: Nasıl gelirsen gel...' satırı konuşma etiketiyle anlatıyı karıştırıyor. Ablanın konuştuğu cümle ile anlatıcının özeti aynı satırda. Bu, yanında oturan Melis'in o cümleyi söylediği izlenimini veriyor. Kulaklığın 'çıkarıp bırakılması' da dagilan_kale'deki 'ilk kez' iddiasıyla çelişiyor.",
+      "fix": "Satırı anlatıya çevir: 'Dört dakika sonra, telefondan, kendi sesi söylüyor: Nasıl gelirsen gel, yeter ki gel.' Mesajın cümlesini ayrı bir 'Melis (mesajda):' satırına taşı. Kulaklığı boynunda bırakmayı tercih et."
+    },
+    {
+      "node": "son_karar",
+      "severity": "hafif",
+      "problem": "'Onur ondan sonra konuyu bir daha açmadı' diyor ama alti_asagidayim'de Onur 'bana kızgın mısın? Duyuru yüzünden' diye aynı konuyu açıyor. Yol 2'de ise Onur oyuncunun cevabından hemen sonra 'şaka yaptım ya, bakma boş ver... Bakıyor musun gerçekten?' yazıyor, yani cümle ekranda 'mesajın hemen üstünde' değil.",
+      "fix": "Cümleyi şöyle değiştir: 'O cümle ekranda duruyor; Onur altıda yalnızca kızgın olup olmadığını sordu, sonra sustu.' 'Hemen üstünde' ifadesini çıkar."
+    },
+    {
+      "node": "dort_mac",
+      "severity": "hafif",
+      "problem": "'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oysa Yol 1'de (sitem) ve Yol 3'te (geçiştir) oyuncu karakis_duyurusu'nda Onur'un son cevabını ekranda okudu ('Kadroda bir tek ben varım' / 'Tamam abi. Akşam görüşürüz'). Yol 1'de bu cevap ayrıca bir itiraf içeriyor.",
+      "fix": "'Onur'un son cümlesi cevapsız duruyor' diye değiştir. Ya da 'Onur'un yeni mesajı özelde okunmamış duruyor' de ve karakis_duyurusu cevabından sonra yeni bir mesaj geldiğini ima et."
+    },
+    {
+      "node": "kapidaki_gomlek",
+      "severity": "hafif",
+      "problem": "Kapı kolunda 'Feride'nin simit poşeti' ve içinde yeni bir not ('Üçte yan kapı') var. Oysa sabah 10.30'da kapı kolunda zaten simit poşeti vardı ve bir not taşıyordu ('Yan kapı açık'). Oyuncu akşam altıda ikinci bir poşetin neden asıldığını bilemez. Feride de aynı gün iki kez poşet bırakmış olur.",
+      "fix": "Poşeti çıkar. Gömleğin yanında sabahki poşetin 'hâlâ orada, dokunulmamış' durduğunu yaz. Ya da notu sabahki poşetin içindekiyle birleştir."
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "hafif",
+      "problem": "Beyaz gömlek keşfi 'odanın bir köşesinde, askısıyla duruyor' diyor. Yol 1'de oyuncu gömleği sandalyenin arkasına asmıştı. Yol 2'de gömleği arabadan almış ve üstüne götürmüştü. 'Mesaj dünden kalma' ifadesi de Melis'in mesajının 02.15'te yeni geldiği sahnesiyle uyuşmuyor.",
+      "fix": "Gömleğin yerini yola göre koşulla ('sandalyenin arkasında' / 'masanın kenarında'). 'Dünden kalma' yerine 'Gece yarısından kalma' yaz."
+    },
+    {
+      "node": "sabah_besi",
+      "severity": "hafif",
+      "problem": "'Aşağıda, tavanın altında, fırının motoru vınlıyor' cümlesinde mekân karışık: fırın zemin katta, Berk dördüncü katta, yani motor tavanın değil zeminin altında. Ayrıca firin_yan_kapi 'bir saat' diyor (üçten dörde), sabah_besi ise beşi gösteriyor. Bir saatlik fark açıklanmıyor.",
+      "fix": "'Aşağıda, zeminin altında, fırının motoru kesintisiz vınlıyor' yaz. Yan Kapı'da 'Bir saat' yerine 'Bir buçuk saat' de ya da sahne sonuna 'Saat dördü geçerken, odaya dönmeden önce bir süre merdivende oturuyorsun' gibi bir geçiş ekle."
+    },
+    {
+      "node": "araba",
+      "severity": "hafif",
+      "problem": "Anlatı ikinci tekil şahıstan bir anda üçüncü şahsa kayıyor: 'Ablasının yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun.' Bu, oyuncuyu kendi karakterinden dışarı atıyor.",
+      "fix": "'Ablanın yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun' diye düzelt."
+    },
+    {
+      "node": "aralik_kapi",
+      "severity": "hafif",
+      "problem": "Melis defalarca 'Tepsi sende, kimseye vermedim' dedi ve oyuncu bu sözün ağırlığını yaşadı. Son ise tepsinin ne olduğunu hiç söylemiyor. 'Yüzükler tam batı surunu savunurken takılır' deyip geçiyor. Berk'in 20.40'ta eve varışı ve Melis'e sarılışı da anlatılmıyor.",
+      "fix": "Bir cümle ekle: 'Tepsiyi bir kuzenin eline vermişlerdi; Melis'in 'kimseye vermedim' dediği tepsi bu gece kuzenin elinde.' Ardından Berk'in kapıdan girip Melis'e sarılışını kısaca an."
+    }
+  ]
+}

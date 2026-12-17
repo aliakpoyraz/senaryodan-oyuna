@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import * as z from "zod";
 import { UiDesign } from "../src/arayuz";
@@ -19,8 +19,8 @@ import {
 } from "../src/parts";
 
 // The agents' output contracts: each agent reads its schema before writing.
-// Target: KITAP_STUDIO/schemas, else the first argument, else ~/Desktop/studio/schemas.
-const studio = process.env.KITAP_STUDIO ?? process.argv[2] ?? join(homedir(), "Desktop", "studio");
+// Target: KITAP_STUDIO/schemas, else the first argument, else the repo's studio/schemas.
+const studio = process.env.KITAP_STUDIO ?? process.argv[2] ?? fileURLToPath(new URL("../../../studio/", import.meta.url));
 const dir = `${join(studio, "schemas")}/`;
 const schemas: Record<string, z.ZodType> = {
   istek: Request,

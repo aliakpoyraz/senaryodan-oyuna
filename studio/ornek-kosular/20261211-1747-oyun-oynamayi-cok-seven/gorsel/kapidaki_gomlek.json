@@ -1,0 +1,61 @@
+{
+  "node": "kapidaki_gomlek",
+  "shots": [
+    {
+      "id": "kg_kapiyi_acar",
+      "description": "Berk monitörden kalkıp kapıyı açıyor; arkasında mavi oda, önünde merdiven boşluğunun sarı ışığı.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind and slightly to the side, 26-year-old tall thin man with messy ear-length dark brown hair and a few-day stubble, ash-grey zip-up hoodie, black headphones with white cable around neck, opening a bedroom door, behind him the dark room with cold blue monitor glow, in front of him a dim warm yellow stairwell light spilling in, heavy dark green velvet curtains in the background, evening tension, teal and amber contrast, cinematic digital painting, no text",
+      "motionPrompt": "The young man rises from the monitor and pulls the door open, the yellow stairwell light spilling over him while the blue room glows behind; slow handheld follow."
+    },
+    {
+      "id": "kg_kapi_kolu",
+      "description": "Kapı kolunda sabahtan kalma simit poşeti ve yanında askıda ütülü beyaz gömlek asılı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a door handle seen from inside a dark hallway, a paper bag with a sesame bread ring hanging from the handle, beside it a crisp ironed white shirt on a hanger hooked onto the handle, no wrinkles in the collar, warm yellow stairwell light falling on the white fabric, cold blue shadows behind, tender and quiet mood, cinematic still life, shallow depth of field, no text",
+      "motionPrompt": "Locked-off camera; the paper bag and the hanger with the white shirt hang on the handle, swaying very slightly in a faint stairwell draft."
+    },
+    {
+      "id": "kg_kagit_yaka",
+      "description": "Gömleğin yakasına iliştirilmiş küçük kâğıt: el yazısıyla 'Dokuzda. Sandalyen boş.'",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a small folded paper note pinned to the collar of a freshly ironed white shirt, neat handwritten ink script on the note, smooth pressed fabric with a slight sheen, warm golden light from the left, soft cold blue background blur, emotional and intimate, macro photography, shallow depth of field",
+      "motionPrompt": "The small handwritten note pinned to the collar flutters gently in a draft, the shirt fabric shifting softly; slow push-in toward the paper."
+    },
+    {
+      "id": "kg_telefon_masa",
+      "description": "Masadaki telefon ters duruyor; arkada monitörler ve takımın analiz kaydı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a smartphone lying face down on a dusty dark desk, two blurred monitors behind it glowing cold blue with a replay analysis screen, energy drink cans at the edge, a faint thin strip of warm yellow light from the open door touching the desk, waiting silence, unlistened message tension, cinematic, shallow depth of field, no text",
+      "motionPrompt": "Locked-off camera; the face-down phone stays still while the team's match replay plays on the monitors behind, light flickering across the desk."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "kg_kapiyi_acar"
+    },
+    {
+      "beat": 3,
+      "shot": "kg_kapi_kolu"
+    },
+    {
+      "beat": 4,
+      "shot": "kg_kagit_yaka"
+    },
+    {
+      "beat": 5,
+      "shot": "kg_telefon_masa"
+    }
+  ]
+}

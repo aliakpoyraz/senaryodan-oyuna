@@ -1,0 +1,36 @@
+{
+  "node": "sesli_mesaj",
+  "title": "Dört Dakika",
+  "beats": [
+    { "type": "narration", "text": "Dört kat çıkarken nefesin kesilir; ama odaya girince elin kendiliğinden kuyruk düğmesini bulur. Ekranda maç belirir." },
+    { "type": "narration", "text": "İlk raund başlar. Haritada tuz zemini, ufukta gün batımı. Parmakların her şeyin yerini biliyor." },
+    { "type": "narration", "text": "Masanın kenarında telefon, ekranı yukarı dönük. Melis'in adı, altında dört dakikalık bir ses dalgası. Altı gündür kapalı bir kapı." },
+    { "type": "narration", "text": "Gömleğin kumaşını hatırlarsın; elin hâlâ sıcak.", "when": { "type": "var", "var": "aile_bagi", "op": "gte", "value": 6 } },
+    { "type": "line", "speaker": "onur", "text": "Abi, sağ taraf açık. Abi? Bir şey mi oldu? Sen sesini kesince...", "emotion": "tedirgin" },
+    { "type": "narration", "text": "Kanalda başka bir ses de kısık kısık sorar, sanki sormaması gerekiyormuş gibi: kaptan son saatte neredeydi? Cevap vermezsin; raund akıp gider.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Raundun ortasındasın. Kararın yarısı kulaklıkta, yarısı masada." }
+  ],
+  "prompt": "Maç sürüyor; telefon ekranında Melis'in adı.",
+  "options": [
+    {
+      "id": "oyundan_dus",
+      "text": "Cezayı göze al, oyundan düş ve mesajı sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Kulaklığı boynuna indirirsin. Ekranda \"bağlantı koptu\" yazar; takımın sesi bir anda susar. Telefonu kulağına götürürsün." },
+        { "type": "line", "speaker": "melis", "text": "Neyse, uzatmayayım. Aslında uzatacağım, sen de biliyorsun. Pusula, hatırlıyor musun saklambaçları? Herkes nereye saklandığını sana sorardı, çünkü sen haritayı çizerdin. Sen bilirdin. Ben de sana o yüzden Pusula dedim.", "emotion": "sıcak" },
+        { "type": "line", "speaker": "melis", "text": "Yolunu kaybeden herkes sana bakıyordu. Şimdi kendi yolunu kaybettiysen, tamam. Nasıl gelirsen gel, yeter ki gel.", "emotion": "yumuşak" },
+        { "type": "narration", "text": "Mesaj biter. Odada yalnızca fanın sesi kalır. Kulaklığın ucundan Onur'un bir şey dediğini duyarsın ama dönüp bakmazsın." }
+      ],
+      "remember": "Melis'in sesli mesajını sonuna kadar dinledin; 'Nasıl gelirsen gel' sözü aklında kaldı."
+    },
+    {
+      "id": "maci_bitir",
+      "text": "Maçı bitir, ısınmaya dön; mesaj bekleyebilir",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "text": "Sağdan dön. Bekle. Bekle... şimdi.", "emotion": "keskin" },
+        { "type": "narration", "text": "Ses dalgası ekranda sessizce uzar, sen raundu kapatırsın. Maçı kazanırsınız; Onur \"abi helal!\" diye bağırır. Telefonun ekranı kendiliğinden kararır, Melis'in adı karanlıkta kalır." }
+      ],
+      "remember": "Onur, kaptanın maçta yanında kaldığını unutmayacak."
+    }
+  ]
+}

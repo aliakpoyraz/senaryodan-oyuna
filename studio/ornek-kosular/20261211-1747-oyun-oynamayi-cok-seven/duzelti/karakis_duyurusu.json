@@ -1,0 +1,56 @@
+{
+  "node": "karakis_duyurusu",
+  "title": "Karakış",
+  "beats": [
+    { "type": "narration", "text": "Saat on iki buçuk. Monitörün köşesinde bildirim patlıyor, sonra bir tane daha, sonra ardı arkası kesilmiyor.", "fx": "flash" },
+    { "type": "narration", "text": "Karakış Espor, finali 'geleceğin bir yeteneğini izlemek için' takip edeceklerini yazmış. Altında bir profil kartı: kırmızı kulaklık, çillerin arasında utangaç bir yüz, 'Çakıl'. Onur'un fotoğrafı bir kulüp logosunun yanında duruyor." },
+    { "type": "narration", "text": "Taslaktaki yarım mesajın imleci hâlâ Melis'in kutusunda yanıp sönüyor. Onur'un özel mesajı onun üstüne düşüyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi, ben böyle patlasın istemedim, valla. Özür dilerim. Sabah sana söylemiştim ya, böyle olsun istemezdim.", "emotion": "mahcup", "when": { "type": "visited", "node": "gun_isirken" } },
+    { "type": "line", "speaker": "onur", "text": "Abi, ben böyle patlasın istemedim, valla. Özür dilerim. Bir şey daha var aslında, söylemem lazım, yani...", "emotion": "mahcup", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
+    { "type": "narration", "text": "Üç nokta belirir, kaybolur, yine belirir. Sonra Onur'un şakası geliyor; sesi olsa çatallanacağı belli.", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
+    { "type": "line", "speaker": "onur", "text": "Benim bin üç yüz saatim var abi. Seninki kaçtır? Patates bile senden az çalışmıştır.", "emotion": "utangaç" }
+  ],
+  "prompt": "Onur'a ne yazarsın?",
+  "placeholder": "Onur'a cevabın...",
+  "intents": [
+    {
+      "id": "kutla",
+      "description": "Oyuncu Onur'u içtenlikle kutlar, o yeri hak ettiğini, gitmesi gerektiğini söyler; kırgınlık ya da sitem yoktur.",
+      "examples": ["Git oğlum, o yer senin", "Tebrikler Çakıl, hak ettin", "Çok sevindim, sonuna kadar arkandayım"],
+      "outcome": [
+        { "type": "line", "speaker": "onur", "text": "Abi... Yani sen... Tamam. Tamam, ağlamıyorum, klavye ıslanmış sadece.", "emotion": "duygulu" },
+        { "type": "line", "speaker": "onur", "text": "Kadroda bir tek ben varım abi. Sana bunu yüzüne söyleyemedim. Sen bana hâlâ 'git' diyorsun.", "emotion": "titrek", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } }
+      ],
+      "remember": "Onur bu cevabı unutmayacak."
+    },
+    {
+      "id": "sitem",
+      "description": "Oyuncu kırıldığını belli eder; Onur'un bunu neden kendisinden sakladığını sorar ya da onu takıma kendisinin aldığını hatırlatır.",
+      "examples": ["Neden bana önce söylemedin?", "Ben seni bu takıma aldım Onur", "Duyuruyu herkesle birlikte mi öğrenecektim"],
+      "outcome": [
+        { "type": "narration", "text": "Cevabın gidiyor; ekran bir süre sessiz kalıyor. Klavye sesi kulaklıktan değil, aklından geçiyor." },
+        { "type": "line", "speaker": "onur", "text": "Haklısın abi. Sana ilk ben söylemeliydim. Söyleyemedim çünkü beni oraya sen getirdin. Kadroda bir tek ben varım.", "emotion": "kırgın", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
+        { "type": "line", "speaker": "onur", "text": "Haklısın abi. Sabah söylediğimde de böyle bakmıştın.", "emotion": "kırgın", "when": { "type": "visited", "node": "gun_isirken" } }
+      ],
+      "remember": "Onur bu sitemi aklında tutacak."
+    },
+    {
+      "id": "saatini_sor",
+      "description": "Oyuncu Onur'un şakasını ciddiye alır; kendi oyun saatine bakacağını, merak ettiğini söyler.",
+      "examples": ["Bilmiyorum, bakayım", "Kaç saat olmuş acaba", "Dur, profilime bir bakayım"],
+      "outcome": [
+        { "type": "line", "speaker": "onur", "text": "Abi şaka yaptım ya, bakma boş ver... Abi? Bakıyor musun gerçekten?", "emotion": "şaşkın" },
+        { "type": "narration", "text": "Fareyi kendi adına götürüyorsun. Profil sayfası yavaşça açılıyor." }
+      ]
+    },
+    {
+      "id": "gecistir",
+      "description": "Oyuncu cevap vermekten kaçınır; yarım bir cümleyle ya da 'akşam konuşuruz' diyerek konuyu kapatır.",
+      "examples": ["Yani... bilmiyorum işte", "Boş ver, akşam konuşuruz", "Hıh. Neyse."],
+      "outcome": [
+        { "type": "narration", "text": "Yarım bir cümle yazıp gönderiyorsun, sonra telefonu bir daha ters çeviriyorsun. Ekran masaya yapışıyor." },
+        { "type": "line", "speaker": "onur", "text": "Tamam abi. Akşam görüşürüz.", "emotion": "sönük" }
+      ]
+    }
+  ]
+}

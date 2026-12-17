@@ -1,0 +1,43 @@
+{
+  "node": "sessiz_pazarlik",
+  "shots": [
+    {
+      "id": "kaset_avuc",
+      "description": "Deniz'in eli kaseti Sefer'in uzattığı avuca bırakıyor; kırmızı taşlı yüzük şimşekte parlıyor.",
+      "characters": ["deniz", "sefer"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Extreme close-up of a young woman's hand with slightly trembling fingers releasing a small worn audio cassette into the open palm of a heavy older man, thick gold ring with a red stone on his little finger catching a flash of lightning like a drop of blood, cold blue-grey storm light from rain-streaked glass behind, dark lamp room with brass lens frame blurred in the background, dark green parka sleeve with grey cable-knit cuff, khaki gendarmerie parka sleeve with fur collar, shallow depth of field, cinematic moody thriller, 1980s Turkish coast, film grain"
+    },
+    {
+      "id": "sefer_omuz_ustu",
+      "description": "Omuz üstü plan: Deniz'in arkadan görünen başı, karşısında kaseti kavrayan Sefer; fener odası soğuk ışıkta.",
+      "characters": ["deniz", "sefer"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Over-the-shoulder medium shot from behind a tall slim woman with black hair in a loose low bun and dark green hooded parka, facing a heavy-set broad-shouldered man of 52 in a khaki fur-collared gendarmerie parka with thinning slicked-back black hair and drooping black moustache, calm fatherly face with cold eyes, tucking a cassette into his coat, lighthouse lamp room with huge dark Fresnel lens and rain-lashed glass, cold slate-blue storm light with faint amber lamp glow, tense stillness, cinematic thriller, film grain"
+    },
+    {
+      "id": "safak_baba",
+      "description": "Şafakta fırtına dinmiş; sis düdüğü binasının önünde sargılı eli korkuluğa dayalı Kemal bekliyor, Deniz ona doğru yürüyor.",
+      "characters": ["deniz", "kemal"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot at grey dawn after a storm, half-ruined concrete fog-horn building on a cliff edge with wet puddles and drifting mist, a tall gaunt stooped grey-bearded man in a faded yellow oilskin raincoat with collar raised and left hand wrapped in dirty white bandage resting on a rusty railing, a slim woman in a dark green hooded parka walking toward him from behind in the foreground, pale silver light, exhausted stillness, cinematic moody, 1980s Turkish coast, film grain"
+    },
+    {
+      "id": "fener_karanlik_ayrilis",
+      "description": "Baba ve kız sahte adla ayrılırken arkalarında ışıksız fener kulesi; kızın üç adı taşıyan ağır sessizliği.",
+      "characters": ["deniz", "kemal"],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide melancholic shot of an old man in a faded yellow oilskin raincoat and a slim young woman in a dark green parka walking away along a wet coastal road with bags, arm in arm, seen from behind, a whitewashed stone lighthouse with a dark unlit lamp room standing behind them under a heavy grey morning sky, calm grey sea beyond black rocks, desaturated palette with faint rust orange accents, quiet heavy guilt, cinematic, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kaset_avuc" },
+    { "beat": 1, "shot": "sefer_omuz_ustu" },
+    { "beat": 3, "shot": "safak_baba" },
+    { "beat": 5, "shot": "fener_karanlik_ayrilis" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "node": "yuzuk_tepsisi",
+  "title": "Yüzük Tepsisi",
+  "beats": [
+    { "type": "narration", "text": "Taksiye biniyorsun. Saat 19.45 civarı; kadroyu yedek oyuncuyla onaylarken takıma tek kelime yazıyorsun: yokum. O gece kanalı Onur yönetiyor; senden öğrendiği komutları ilk kez kendi sesiyle veriyor.", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "20.40'ta aile evine varıyorsun. Melis seni kapıda görür görmez cümlesini bitirmeden elinden tutuyor, masaya götürüyor, yanındaki boş sandalyeye oturtuyor ve gümüş yüzük tepsisini ellerine veriyor. 'Pusula! Kimseye vermedim, bak. Neyse, uzatmayayım: sıkı tut, düşürme.'", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "Telefon cebinde titredikçe elin cebine gidiyor ama ekrana bir kez bile bakmıyorsun. Yüzükler takılırken finalin nasıl bittiğini bilmiyorsun; bu gece de öğrenmeyeceksin.", "when": { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } } },
+    { "type": "narration", "text": "Gece biterken misafirler kapıda toplanıyor, çaylar soğuyor. Melis seni koridorda yakalıyor ve uzun uzun sarılıyor; kolları sımsıkı, nefesinde hâlâ gülüş var.", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "line", "speaker": "melis", "text": "Geldin ya.", "emotion": "yumuşak", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "narration", "text": "Tepsiyi tutan sen değilsin; ama sofradan da kalkmıyorsun. Bazen bu da yetiyor.", "when": { "type": "visited", "node": "gec_kalan_misafir" } },
+    { "type": "narration", "text": "Kulaklık odada, masada kaldı. İlk kez kimseye yön göstermeden, yalnızca bir sofranın kıyısında oturuyorsun." },
+    { "type": "narration", "text": "Saat üçe doğru taksiden iniyorsun, üstünde Melis'in ütülediği beyaz gömlek. Fırının yan kapısı aralık, turuncu ışık kaldırıma sızıyor. Kapıyı çalıyorsun. Feride bir şey sormadan una bulanmış önlüğü uzatıyor.\n\n'Tut şunu.'", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

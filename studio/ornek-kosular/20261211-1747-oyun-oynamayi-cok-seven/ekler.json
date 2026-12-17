@@ -1,0 +1,180 @@
+{
+  "epilogues": [
+    {
+      "id": "ep_son_tur_kupa",
+      "title": "Kupa, Boş Sandalye",
+      "text": "Kupa kaldırıldı, kanal yavaş yavaş boşaldı ve Berk hayatının en büyük zaferini anlatacak kimse bulamadı. Sabaha karşı telefonu çevirdiğinde ekranda bir nişan fotoğrafı vardı: Melis gülüyordu, yanındaki sandalye boştu. Berk fotoğrafa uzun uzun baktı ve ilk kez kuyruk düğmesine dokunmadı.",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "visited", "node": "son_tur" },
+          { "type": "not", "of": { "type": "visited", "node": "dagilan_kale" } }
+        ]
+      }
+    },
+    {
+      "id": "ep_son_tur_kayip",
+      "title": "Masaya Bırakılan Kulaklık",
+      "text": "Final kaybedildi ve Berk aynı gece iki şeyi birden yitirdiğini bildi. Kulaklığı kendi eliyle masaya bıraktı; kimse onu zorlamamıştı. Perdeyi kapatmadı, sabaha karşı odaya dolan ilk ışıkta nişan fotoğrafına baktı ve bu kez bakışını kaçırmadı.",
+      "when": { "type": "visited", "node": "dagilan_kale" }
+    },
+    {
+      "id": "ep_yuzuk_tepsi",
+      "title": "Tepsi Elinde",
+      "text": "Melis, Berk'i kapıda görür görmez onu yanındaki boş sandalyeye oturttu ve aylardır sakladığı gümüş tepsiyi ellerine verdi. Berk'in eli telefon cebinde titredikçe cebine gitti ama ekrana bir kez bile bakmadı. Yüzükler takılırken tepsi hiç titremedi.",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "visited", "node": "yuzuk_tepsisi" },
+          { "type": "not", "of": { "type": "visited", "node": "gec_kalan_misafir" } }
+        ]
+      }
+    },
+    {
+      "id": "ep_yuzuk_geldin_ya",
+      "title": "Geldin Ya",
+      "text": "Berk salona herkes oturduktan sonra girdi, kalabalıkta bir yabancı gibi kaldı ve tepsiyi bir kuzeni tuttu. Skoru tuvalette gizlice açıp kapattı, kimse görmedi sandı. Gece biterken Melis kapıda ona uzun uzun sarıldı ve 'Geldin ya' dedi; Berk o iki kelimenin bütün gecelik gecikmeyi sildiğini anladı.",
+      "when": { "type": "visited", "node": "gec_kalan_misafir" }
+    },
+    {
+      "id": "ep_aralik_melis_ranza",
+      "title": "Ranzanın Kenarı",
+      "text": "Melis, elbisesinin eteğini toplayıp ranzanın kenarına oturdu ve kardeşinin oyununu hayatında ilk kez izledi. Kuzenler kapıda birikti. Final kaybedildi ama Berk kulaklığı çıkarıp ablasının yanına oturduğunda, iki dünyasının aynı odada durduğunu ilk kez gördü.",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "visited", "node": "aralik_kapi" },
+          { "type": "not", "of": { "type": "visited", "node": "esikte" } }
+        ]
+      }
+    },
+    {
+      "id": "ep_aralik_esikte",
+      "title": "Kapı Hiç Kapanmadı",
+      "text": "Berk maçı da geceyi de eşikte, yarım yaşadı. Salonun sesi kapının ardından geldi, yüzükler kulaklık takılıyken takıldı ve Melis odaya bir kez bakıp sessizce gülümseyerek gitti. Berk kimseyi içeri çağıramadı ama kapıyı da hiç kapatmadı; ertesi gün bunun yetmediğini, yine de bir başlangıç olduğunu düşündü.",
+      "when": { "type": "visited", "node": "esikte" }
+    },
+    {
+      "id": "ep_onur_karakis",
+      "title": "Çakıl, Karakış'ta",
+      "text": "Onur Karakış'ın kadrosuna katıldı ve ilk haftanın sonunda Berk'e kısa bir mesaj yazdı. Telefonunda Berk'in öğlen yazdığı cümle, {soz.karakis_duyurusu|yarım kalan o cevap}, hâlâ ekran görüntüsü olarak duruyordu. Her yeni maçtan önce komutları Berk'in sesiyle içinden tekrar etti.",
+      "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" },
+      "character": "onur"
+    },
+    {
+      "id": "ep_feride_onlukte",
+      "title": "Kancadaki Önlük",
+      "text": "Feride gece vardiyası için kancaya Berk'in adını yazdığı bir önlük astı. Gece üçte hamura girerken artık tavandan komut sesi değil, merdivenden inen ayak sesi bekledi. Berk geldiği gecelerde tepsiyi eline tutuşturdu ve 'Tut şunu' dedi; gelmediği gecelerde de yan kapıyı aralık bıraktı.",
+      "when": { "type": "flag", "flag": "firina_indi" },
+      "character": "feride"
+    },
+    {
+      "id": "ep_feride_simit",
+      "title": "Her Sabah Bir Simit",
+      "text": "Feride simidi asmayı bırakmadı. Her sabah poşeti kapı koluna iliştirdi, bir daha not yazmadı, bir şey sormadı. Kapı bir gün açılırsa hamurun hazır olduğunu biliyordu.",
+      "when": { "type": "flag", "flag": "firina_indi", "is": false },
+      "character": "feride"
+    },
+    {
+      "id": "ep_melis_bos_sandalye",
+      "title": "Sandalye Hâlâ Orada",
+      "text": "Melis nişan fotoğraflarında yanındaki boş sandalyeyi kestirmedi. Berk'e kızmadı; yalnızca ertesi hafta yeni bir sesli mesaj bıraktı ve 'Neyse, uzatmayayım' diye başlayıp uzun uzun konuştu. Bu sefer cevap, bir günden kısa sürede geldi.",
+      "when": { "type": "visited", "node": "son_tur" },
+      "character": "melis"
+    },
+    {
+      "id": "ep_melis_nisan_sonrasi",
+      "title": "Pusula Bulundu",
+      "text": "Melis nişan albümüne Berk'in olduğu bir fotoğraf koydu ve altına çocukluk lakabını yazdı. Berk'in her cevabının bir tek kelime kalmamasını bekledi, beklerken de kapıyı aralık tuttu. Berk bir pazar kahvaltısında ilk kez cümlesini yarım bırakmadı.",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "visited", "node": "yuzuk_tepsisi" },
+          { "type": "visited", "node": "aralik_kapi" }
+        ]
+      },
+      "character": "melis"
+    }
+  ],
+  "codex": [
+    {
+      "id": "berk",
+      "title": "Berk",
+      "category": "character",
+      "text": "Yirmi altı yaşında; oyunda 'Pusula' rumuzuyla bilinen takım kaptanı. Kulaklıkta kısa ve net konuşur, gerçek hayatta ise cümlelerini yarım bırakır. Sekiz ay önce işini kaybetti ve iki yıldır dördüncü kattaki odasından pek çıkmıyor."
+    },
+    {
+      "id": "melis",
+      "title": "Melis",
+      "category": "character",
+      "text": "Otuz bir yaşında, bir çocuk hastanesinde fizyoterapist ve Berk'in ablası. Ona 'Pusula' lakabını çocukken o taktı. Kızdığında bağırmaz, yavaşlar ve her kelimeyi tek tek söyler."
+    },
+    {
+      "id": "onur",
+      "title": "Onur (Çakıl)",
+      "category": "character",
+      "text": "On yedi yaşında, Erzurum'da yaşayan bir lise öğrencisi. Berk onu bir yıl önce dereceli maçlarda keşfetti. Her cümlesine 'abi' diye başlar ve önemli bir şey söyleyeceği zaman lafı şakaya çevirir."
+    },
+    {
+      "id": "feride",
+      "title": "Feride",
+      "category": "character",
+      "text": "Kırk yedi yaşında, apartmanın zemin katındaki fırının sahibi. Kocası hastalanınca fırını tek başına çevirmeye başladı. Her sabah Berk'in kapı koluna bir simit asar ve karşılığında hiçbir şey istemez."
+    },
+    {
+      "id": "berkin_odasi",
+      "title": "Berk'in odası",
+      "category": "location",
+      "text": "Dördüncü kattaki küçük oda, iki yıldır açılmamış koyu yeşil kadife perdelerle kapalı. İki monitörün mavi ışığı, enerji içeceği kutuları ve fırının havalandırma motorunun boğuk vınlaması odanın sesi. Telefon masanın kenarında, hep ekranı aşağı dönük."
+    },
+    {
+      "id": "tuz_kalesi",
+      "title": "Tuz Kalesi",
+      "category": "location",
+      "text": "Oyunun final haritası: bir tuz gölünün ortasında yıkık bir kale. Batı suru son raundun oynandığı yer. Berk burada kimsenin sesini kesmediği kaptandır."
+    },
+    {
+      "id": "patates",
+      "title": "Patates",
+      "category": "lore",
+      "text": "Masanın altındaki eski dizüstü. Geçen kış ana bilgisayar bozulunca eleme maçlarını bununla, düşük ayarda kazandılar. Onur ona sevgiyle 'patates' der.",
+      "unlock": { "type": "visited", "node": "gece_mesajlari" }
+    },
+    {
+      "id": "saklambac_haritasi",
+      "title": "Saklambaç haritası",
+      "category": "lore",
+      "text": "Duvardaki kenarları kıvrılmış mahalle haritası. Berk onu çocukken çizdi: herkesin nerede saklandığı bu kâğıtta duruyordu. Melis'in lakabı bu haritadan geliyor.",
+      "unlock": { "type": "visited", "node": "gece_mesajlari" }
+    },
+    {
+      "id": "sesli_mesaj",
+      "title": "Altı günlük sesli mesaj",
+      "category": "clue",
+      "text": "Melis'in dört dakikalık mesajı. 'Pusula' lakabını neden taktığını anlatıyor: saklambaçta herkesin nerede saklandığını bilen tek çocuk Berk'ti. Mesaj şu cümleyle bitiyor: 'Nasıl gelirsen gel, yeter ki gel.'",
+      "unlock": { "type": "flag", "flag": "sesli_mesaji_dinledi" }
+    },
+    {
+      "id": "karakis_teklifi",
+      "title": "Karakış'ın teklifi",
+      "category": "clue",
+      "text": "Profesyonel Karakış Espor, finali Onur için izleyecek. Kadroda yalnızca ona yer var, Berk'e yok. Onur bunu söyleyemedi, çünkü kendisini bu noktaya getirenin Berk olduğunu biliyor.",
+      "unlock": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }
+    },
+    {
+      "id": "dort_bin_yuz_saat",
+      "title": "4.100 saat",
+      "category": "clue",
+      "text": "Profil sayfasındaki sayaç: son iki yılda oyunda geçen süre. Kaçırılan sabah vardiyaları ve cevaplanmayan akşamlar bu sayının içinde duruyor.",
+      "unlock": { "type": "flag", "flag": "oyun_saatini_gordu" }
+    },
+    {
+      "id": "gece_vardiyasi",
+      "title": "Gece vardiyası",
+      "category": "clue",
+      "text": "Feride, geceleri zaten uyanık olan ve eli çabuk birine ihtiyaç duyuyor. Berk'in komutlarını iki yıldır havalandırma bacasından duydu. Teklif, finalden sonra gece üçte başlıyor ve yan kapı açık.",
+      "unlock": { "type": "flag", "flag": "firina_indi" }
+    }
+  ],
+  "estimatedMinutes": 16
+}

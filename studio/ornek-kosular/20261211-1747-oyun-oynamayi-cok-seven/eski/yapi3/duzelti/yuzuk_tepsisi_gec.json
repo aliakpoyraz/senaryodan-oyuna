@@ -1,0 +1,16 @@
+{
+  "node": "yuzuk_tepsisi_gec",
+  "title": "Yüzük Tepsisi: Geldin Ya",
+  "beats": [
+    { "type": "narration", "text": "Fişi çekiyorsun, takıma \"yokum\" yazıyorsun, gömleği geçiriyorsun. Ama taksiye geç biniyorsun ve yol boyunca telefona bakıyorsun: kadro, Onur, ilk raund." },
+    { "type": "narration", "text": "Salona girdiğinde yemek başlamış. Çay bardakları, kahkahalar, kim olduğunu bilmediğin yüzler. Burada kimse senden komut beklemiyor, sen de ne diyeceğini bilmiyorsun. Gümüş tepsiyi bir kuzenin tuttuğunu görüyorsun. O yer senindi." },
+    { "type": "line", "speaker": "melis", "text": "Pusula... Neyse, gel, otur. Yer var.", "emotion": "kısık" },
+    { "type": "narration", "text": "Bir ara tuvalete kaçıyorsun. Kapıyı kilitleyip telefonu açıyorsun: iki raunt geride. Kapatıyorsun. Birkaç dakika sonra yine açıyorsun." },
+    { "type": "narration", "text": "Onur şimdi kanalda, o izleyicilerin önünde, sensiz. Şafakta sırrını ilk sana anlatmıştı; ona ne söylediğin, neyi söyleyemediğin şimdi içine oturuyor.", "when": { "type": "visited", "node": "gun_isirken" } },
+    { "type": "narration", "text": "Onur şimdi kanalda, o izleyicilerin önünde, sensiz. Öğlen öğrendiğin şeyi ona söylemen ya da söyleyememen şimdi içine oturuyor.", "when": { "type": "all", "of": [ { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } ] } },
+    { "type": "narration", "text": "Onur şimdi kanalda, o izleyicilerin önünde, sensiz.", "when": { "type": "not", "of": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } } },
+    { "type": "narration", "text": "Gece biterken misafirler kapıda toplanıyor. Melis seni kolundan çekip sarılıyor; uzun, sıkı, hiç acele etmeden." },
+    { "type": "line", "speaker": "melis", "text": "Geldin ya.", "emotion": "yumuşak" },
+    { "type": "narration", "text": "Saat üçe doğru fırının yan kapısını çalıyorsun. İçeriden un kokusu ve kısık bir radyo sesi geliyor.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

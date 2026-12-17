@@ -1,0 +1,61 @@
+{
+  "node": "isik_yeniden",
+  "shots": [
+    {
+      "id": "isik_denizde",
+      "description": "Fener altı hafta sonra yanıyor; mercek yüksek yoğunlukta beyaz ışık veriyor, dağılan bulutlu gecede ışık kolu kayalıkları, Yıldız'ın enkazını ve köpüğü tarıyor; yağmur yok.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide cinematic shot, whitewashed stone lighthouse on a black rocky headland at night, the lamp room blazing with a high-intensity white light from the Fresnel lens, a powerful white beam sweeping across churning sea, storm dying and no rain, slate blue and charcoal clouds breaking apart to show a few stars, lighting white-capped waves, sharp anthracite rocks and the wrecked blue-white hull of a small wooden boat, hopeful yet sorrowful, 1980s Turkish coast, film grain"
+    },
+    {
+      "id": "telsiz_kaset",
+      "description": "Penceresiz telsiz odasında kaset çalarda dönüyor; Deniz çaların başında, yalnızca çıplak ampul ve kadran parıltısının altında dinliyor.",
+      "characters": ["deniz"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot, cramped windowless radio room at the foot of a tower, a tall slim young woman in a dark green parka standing before a cassette player with turning reels and an old tube radio with glowing green and orange dials, black hair in a low bun, lit only by a single bare yellow bulb and the green and orange dial glow, no outside light, damp green-painted walls, burn-marked desk, quiet resolve, cinematic, film grain"
+    },
+    {
+      "id": "telsiz_ses",
+      "description": "Telsizin hoparlörü ve yanında boş kulaklık; Nermin yalnızca ses olarak duyuluyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of an old coast radio set in a windowless room, speaker grille and glowing green and orange dials, a black foam-padded headset resting beside it, warm yellow light of a single bare bulb, a cassette player next to it, quiet determined mood, film grain"
+    },
+    {
+      "id": "sefer_teslim",
+      "description": "Sabah ışığında Sefer yavaş ve sessiz, iki sahil güvenlik görevlisinin arasında; ön planda masada gün ışığında imzalı seyir defteri sayfası.",
+      "characters": ["sefer"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot, early morning pale grey-gold light after the storm, no rain, a wet stone courtyard by a lighthouse, in the foreground on a weathered wooden table a yellowed logbook page with handwritten lines and a hurried signature clearly legible in daylight, behind it a heavy-set broad-shouldered paunchy man with slicked-back thinning black hair, pockmarked cheeks, drooping black moustache and fur-collared khaki parka standing silent and deflated between two uniformed coast guard officers, two vehicles parked behind, calm but defeated, cinematic, film grain"
+    },
+    {
+      "id": "baba_kiz_yuruyus",
+      "description": "Deniz sis düdüğü binasından çıkan sargılı elli babasına yürüyor; arkada hâlâ yanan fener, sabah ışığı.",
+      "characters": ["deniz", "kemal"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot at dawn, a tall gaunt stooped 58-year-old man with short grizzled hair, unkempt grey beard, thick old scar splitting his left eyebrow to the temple, patched navy wool fisherman sweater under a faded yellow oilskin raincoat, left hand wrapped in a dirty white bandage, emerging from a half-ruined concrete building, a tall slim young woman in a dark green hooded parka with fair warm-beige skin walking toward him and taking his bandaged hand, lighthouse beam still glowing behind them, clearing clouds and no rain, soft pale grey-gold light on wet rocks, bittersweet, cinematic, film grain"
+    },
+    {
+      "id": "siluet_kayalik",
+      "description": "Derin mavi ve antrasit gecede kayalıkların ardında ışığı izleyen uzak bir siluet; beyaz ışık kolu yalnızca vurgu, yaklaşmıyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide night shot in deep blue and anthracite tones, a lone distant silhouette of a tall stooped man in a long coat standing among dark rocks, watching a lighthouse beam sweep over the sea, calm night waves, thin mist, the white beam only a brief accent lighting the rocks and then leaving them empty, lonely and melancholy, film grain"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "isik_denizde" },
+    { "beat": 1, "shot": "telsiz_kaset" },
+    { "beat": 2, "shot": "telsiz_ses" },
+    { "beat": 4, "shot": "sefer_teslim" },
+    { "beat": 5, "shot": "baba_kiz_yuruyus" },
+    { "beat": 8, "shot": "siluet_kayalik" }
+  ]
+}

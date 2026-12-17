@@ -1,0 +1,55 @@
+{
+  "title": "Kuzgun Burnu",
+  "tagline": "Babanın son kaydı, ışığın o gece bilerek söndürüldüğünü fısıldıyor ve fenerde yalnız değilsin.",
+  "theme": "Sevdiğimiz birinin suçunu öğrendiğimizde ona duyduğumuz sadakat, o suçun bedelini canıyla ödeyenlere borçlu olduğumuz gerçeğin önüne geçebilir mi?",
+  "conflict": "Deniz, fırtına dinmeden babasının o gece neden kaybolduğunu ve fenerin ışığını kimin söndürdüğünü öğrenmek ister; ama yanından ayrılmayan Başçavuş Sefer kaseti ve seyir defterinin eksik sayfasını yok etmek için fenerin her köşesini kolaçan etmektedir, dış dünyayla tek bağı sözlerini tartarak konuşan bir telsiz operatörüdür ve aradığı gerçek, babasını hem kurtarabilecek hem de mahvedebilecek bir itiraftır.",
+  "acts": [
+    {
+      "act": 1,
+      "summary": "1980'lerin sonunda bir sonbahar akşamı Deniz, babası Kemal'in kayalıklardan düşüp boğulduğu söylenen geceden altı hafta sonra eşyalarını toplamak için Kuzgun Burnu'na döner; fırtına yolu kesince kapatılmış fenere kapanıp kalır. Telefon hatları kopmuştur, bekçi evinde ise sobanın külü tazedir, mutfaktaki ekmek kemirilmiştir ve kapı eşiğinde kendisine ait olmayan çamurlu ayak izleri vardır. Çok geçmeden Başçavuş Sefer, onu yalnız bırakmamak için geldiğini söyleyerek kapıda belirir ve yol açılana kadar kalmakta diretir. Deniz telsiz odasında, masanın altındaki gevşek tahtanın altında bir konserve kutusu ve içinde babasının o geceye ait kasetini bulur; kaydın ilk saniyelerinde babasının sesi bir geminin battığını ve ışığın bilerek söndürüldüğünü fısıldar. Tam o sırada koridorda Sefer'in çizmelerinin sesi duyulur.",
+      "dilemma": "Fenerde kim olduğu bilinmeyen biri dolaşıyor ve Deniz'in yanında bu fırtınada güvenebileceği tek kişi, babasının otuz yıllık arkadaşı olan silahlı bir jandarma var. Ayak izlerini Sefer'e gösterip onun korumasına sığınırsa geceyi daha güvende geçirir, ama Sefer'i fenerin her köşesini aramaya, belki de kasetin saklandığı odaya göndermiş olur; kayıttaki 'bilerek söndürüldü' sözü de kimseye güvenmemesi gerektiğini fısıldamaktadır. Susarsa babasının son sözlerini kendine saklar, ama geceyi hem meçhul bir davetsiz misafirle hem de ondan bir şey gizlendiğini sezebilecek bir adamla tek başına geçirir."
+    },
+    {
+      "act": 2,
+      "summary": "Deniz bir fırsatını bulup kaseti sonuna kadar dinler: babasının telsizden geçtiği imdat çağrısını, Yıldız'ın kayalıklara bindiği anı ve kaydın sonunda boğuk bir fısıltıyla Sefer'in adını duyar. Eski lambalı telsizle kasabadaki sahil istasyonuna ulaşır; gece operatörü Nermin yardımseverdir ama o gecenin sorulduğunu duyar duymaz resmî dile sığınır. Deniz fırtınaya rağmen Kuzgun Kayalıkları'na inip Yıldız'ın enkazını, kaçakçıların bıraktığı numarası kazınmış sandıkları ve pruvaya çakılı künyede boğulan üç balıkçının adını görür. Dönüşte çamurlu izleri sis düdüğü binasına kadar sürer, ağır demir kapağı kaldırır ve sarnıçta yaralı babasıyla yüz yüze gelir. Kemal ışığı kendi eliyle söndürdüğünü, Sefer'in onu borç senetleri ve Deniz'in adıyla tehdit ettiğini itiraf eder ve o gecenin seyir defteri sayfasını bekçi evindeki çatlak aile fotoğrafının arkasına sakladığını söyler.",
+      "dilemma": "Nermin bir şey biliyor ama ancak karşısındakinin bütün gerçeği söylediğine inanırsa konuşacak. Deniz ona boğulan üç balıkçının adlarını ve ışığı babasının söndürdüğünü anlatırsa kasabaya ulaşabilecek tek sesi kazanabilir; ama telsiz açık bir kanaldır ve ölü sanılan babasını hem Nermin'e hem de o kanalı dinleyen herkese ele verebilir. Babasının sırrını saklarsa onu korur, ama Nermin'e yarım bir hikâye anlatmış, kadının da kendi sırrını saklamasına göz yummuş olur; altı haftadır açmadığı üç telefonun suçluluğunu taşıyan Deniz, bu kez babasını yarı yolda bırakmakla üç ailenin gerçeğini gömmek arasında kalır."
+    },
+    {
+      "act": 3,
+      "summary": "Fırtına doruğa çıkarken Sefer'in babacan maskesi incelir: odaları tek tek arar, telsiz odasının kapısında bekler, Deniz'e sorularını giderek yavaşlayan, kısalan cümlelerle sorar. Deniz fotoğrafın arkasından ışığın söndürülme saatini ve Sefer'in imzalı talimatını taşıyan sayfayı çıkarır; kaseti de Sefer'in aklına gelmeyecek bir yere, lamba odasındaki merceğin içine saklayabilir. Telsizin öbür ucunda Nermin, istasyonun kayıt bandını Sefer'in isteğiyle sildiğini ve o gecenin frekans saatlerini çekmecesinde sakladığını itiraf etmekten bir adım uzaktadır. Gece yarısı Sefer, Deniz'in ne bildiğini anladığında lamba odasında karşısına dikilir ve sesini hiç yükseltmeden bir pazarlık önerir: kaset ona verilirse Kemal ölü sayılmaya devam edecek, baba kız burundan sessizce ayrılabilecektir.",
+      "dilemma": "Deniz feneri yeniden yakıp kaseti telsizden kasabaya çalarsa Yıldız'da boğulan üç balıkçının ailelerine gerçeği verir ve Sefer'i durdurur, ama ışığı kendi eliyle söndürdüğünü itiraf eden babasını da yargıya ve ömür boyu sürecek bir utanca teslim eder; üstelik anten kesilirse ya da Nermin son anda susarsa bu sesi kimse duymayabilir. Kaseti Sefer'e verirse bir zamanlar 'zavallı bir bekçi' deyip yüzüne telefon kapattığı babasını ikinci kez kaybetmekten kurtulur, ama üç ölümün asıl sorumlusunu serbest bırakır ve hayatının geri kalanını sahte bir adla, bir sırrın içinde yaşamaya razı olur."
+    }
+  ],
+  "arcs": [
+    {
+      "character": "deniz",
+      "arc": "Başta hem burundan hem babasından kaçmış, ona söylediği son sözlerin ve açmadığı üç aramanın suçluluğunu alaycılığın arkasına saklayan bir kadındır; babasını kendisini yüzüstü bırakmış bir yabancı gibi görür. Sonda babasını suçuyla birlikte kabullenip onun söndürdüğü ışığı kendi eliyle yakan ve gerçeğin bedelini omuzlayan biri, babası için üç ailenin hakkından vazgeçip bir sırla yaşamayı seçen bir kız ya da hem babasını hem gerçeği elinden kaçırıp burundan yalnızca bildikleriyle ayrılan biri olabilir."
+    },
+    {
+      "character": "kemal",
+      "arc": "Başta kendini ölüme mahkûm etmiş, suçluluğunu sarnıç duvarındaki gün çentiklerine gömmüş, kızının yanına ancak geceleri iz bırakarak yaklaşabilen bir adamdır; tek derdi Deniz'i korumak ve kaseti kendisi görünmeden dışarı çıkarmaktır. Kızı onu bulup anlamaya çalışırsa saklanmaktan vazgeçip kuleden inecek ve kendini teslim edecek cesareti bulabilir; bulunmazsa ya da kızı ona sırtını dönerse ışığı uzaktan seyreden bir gölge olarak kalır ve bir daha görünmez."
+    },
+    {
+      "character": "sefer",
+      "arc": "Başta fırtınada yetim kalmış bir kızı yalnız bırakmayan babacan bir aile dostu, herkesin saydığı bir kanun adamı gibi görünür ve her soruyu bir atasözüyle savuşturur. Deniz gerçeğe yaklaştıkça maskesi incelir, sesi yavaşlar, emir cümlelerine döner; sonunda ya pazarlık masasından galip kalkan, ya kaseti kayalıklardan denize fırlatan ya da sabah gözaltına alınırken bütün saygınlığını yitirmiş çıplak bir suçlu olur."
+    },
+    {
+      "character": "nermin",
+      "arc": "Başta Deniz'e yardım eden ama resmî dilin arkasına saklanan, sildiği bandın ve çağırmadığı kurtarma ekibinin yükünü altı haftadır sessizce taşıyan bir operatördür. Deniz ona dürüst davranır ve boğulanların adlarını hatırlatırsa kocasını ve işini göze alıp kaydı kasabaya aktaran ve kendi suçunu da itiraf eden birine dönüşebilir; güveni kazanılmazsa çekmecesindeki kâğıtla birlikte susmayı sürdürür."
+    }
+  ],
+  "endings": [
+    {
+      "id": "isik_yeniden",
+      "summary": "Deniz şalterin üstündeki 'DOKUNMA' kâğıdını söküp feneri altı hafta sonra ilk kez yakar ve kaseti telsizden Nermin'e çalar. Nermin kaydı kasabaya ve sahil güvenliğe aktarır, ardından kendi sildiği bandı ve çekmecesinde sakladığı frekans saatlerini de itiraf eder; seyir defterinin imzalı sayfası Sefer'e inkâr edecek yer bırakmaz ve sabah Sefer gözaltına alınır. Deniz babasını bulmuşsa Kemal sarnıçtan çıkıp kuleden iner, kendini teslim eder ve kızının elini tutarak yargılanmaya gider; bulmamışsa fenerin ışığını kayalıkların ardından seyreden, sonra karanlığa karışan bir siluet olarak kalır."
+    },
+    {
+      "id": "sessiz_pazarlik",
+      "summary": "Deniz babasını kurtarmak için kaseti Sefer'in avucuna bırakır; Sefer de karşılığında Kemal'in ölü sayılmaya devam etmesine göz yumar. Fırtına dindiğinde baba kız sahte bir adla burundan birlikte ayrılır, fener arkalarında karanlık kalır. Yıldız'da boğulan balıkçıların aileleri gerçeği hiçbir zaman öğrenmez; Deniz enkazı görmüşse künyedeki o üç adı ömrü boyunca aklında taşır ve babasının yanında her sustuğunda onları hatırlar."
+    },
+    {
+      "id": "karanlikta_kalan",
+      "summary": "Deniz babasını ya hiç bulamaz ya da bulduğu adamı affedemez; gerçeği kasabaya ulaştıracak kanıtı ya da Nermin'in desteğini de toplayamaz. Sefer artık açıkça harekete geçmişse ve kaset saklanmamışsa onu ele geçirip kayalıklardan denize fırlatır, Deniz de sabah burnu yalnızca bildikleriyle terk eder. Kaseti merceğin içine saklamışsa onu yanına alıp gider, ama elindeki tek kanıt bir ses kaydıdır ve onu kimin dinleyeceğini bilmez. Her iki durumda da Kemal kızının arkasından gelmez; fırtına dindiğinde sarnıç boş bulunur, duvardaki gün çentikleri yarıda kalmıştır ve onu bir daha gören olmaz."
+    }
+  ]
+}

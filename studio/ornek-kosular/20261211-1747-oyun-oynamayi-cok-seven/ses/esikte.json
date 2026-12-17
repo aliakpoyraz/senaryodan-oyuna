@@ -1,0 +1,14 @@
+{
+  "node": "esikte",
+  "music": {
+    "mood": "Kapının aralığından sızan salon sesinin üstünde, iki dünya arasında kalmış, yumuşak ve buruk bir bekleyiş.",
+    "kind": "sad",
+    "intensity": 2
+  },
+  "sfx": [
+    { "id": "taksi_motoru", "description": "Taksinin alçak, ağır motor uğultusu; şehrin öbür ucuna akış.", "kind": "engine", "atBeat": 0 },
+    { "id": "kadro_onayi", "description": "Telefon ekranında kadro onay düğmesine kısa, tereddütlü bir dokunuş.", "kind": "click", "atBeat": 1 },
+    { "id": "kasik_bardak", "description": "Kapının ardından, salondan gelen ince bardağa kaşık şıngırtısı.", "kind": "glass", "atBeat": 5 },
+    { "id": "melis_adimlari", "description": "Koridorda Melis'in yaklaşan, sonra uzaklaşan yumuşak ayak sesleri.", "kind": "footsteps", "atBeat": 7 }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "node": "final_sabahi",
+  "shots": [
+    {
+      "id": "oglen_cizgisi",
+      "description": "Berk'in odası öğleye doğru: perdenin kenarından sızan ince gün ışığı kutuların ve yerin üstüne çizgi çiziyor, Berk yataktan yeni kalkmış.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a cramped bedroom late morning, a thin bright line of daylight slipping through the edge of heavy dark green velvet curtains and drawing a stripe across stacked metal drink cans and the floor, a tall thin man with messy dark brown hair and stubble sitting on the edge of a bed in an ash-grey hoodie, dusty air, dim monitors, cold shadows with a single warm gold stripe, heavy quiet mood, cinematic digital painting, no text",
+      "motionPrompt": "The young man sits up slowly on the bed, rubbing his face with one hand, while the thin line of daylight on the floor shimmers with floating dust; slow gentle push-in."
+    },
+    {
+      "id": "simit_poseti",
+      "description": "Kapı kolunda asılı simit poşeti; içinde sıcak bir simit ve (fırına indiyse) katlanmış küçük bir not.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail shot of a paper bag hanging from a brass door handle, a sesame bagel visible at the top and a small folded handwritten note peeking out, soft morning light from the side, wooden apartment door, a hint of steam, warm amber tones against cool grey shadows, gentle kind mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "Locked-off camera; the paper bag hangs on the door handle with the faintest sway, a wisp of warmth rising from the bread inside, light steady."
+    },
+    {
+      "id": "melis_mesaji",
+      "description": "Telefon masanın kenarında, ekranı yanıyor; Melis'in uzun mesajı görünüyor.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view of a smartphone lying at the edge of a cluttered desk, its screen lit with a long chat message bubble from a contact with a warm photo avatar, slight glare of daylight across the glass, metal drink cans and cables blurred behind, cold blue monitor glow mixed with warm daylight, expectant mood, shallow depth of field, detailed digital painting, no readable text",
+      "motionPrompt": "The phone screen glows on the desk edge and the long message scrolls up slightly by itself; ambient light flickers faintly, slow push-in toward the screen."
+    },
+    {
+      "id": "yarim_cevap",
+      "description": "Berk'in başparmağı ekranın üstünde asılı; yarım yazılmış cevabın imleci yanıp sönüyor, yüzü yarı gölgede.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close shot of a thin young man's hands holding a phone with his thumb frozen above the screen, an unfinished message with a blinking cursor, he wears an ash-grey hoodie with black headphones with white cable around his neck, face half in shadow looking down with dark circles under tired eyes and mouth closed, cold blue monitor light and a thin warm line of daylight, indecision and quiet guilt, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "His thumb hovers above the screen, twitches as if to type, then hangs still while the cursor blinks; his eyes lower slightly in half shadow, very slow push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "oglen_cizgisi"
+    },
+    {
+      "beat": 1,
+      "shot": "simit_poseti"
+    },
+    {
+      "beat": 4,
+      "shot": "melis_mesaji"
+    },
+    {
+      "beat": 6,
+      "shot": "yarim_cevap"
+    }
+  ]
+}

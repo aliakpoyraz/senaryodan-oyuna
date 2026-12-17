@@ -1,0 +1,18 @@
+{
+  "decision": "reject",
+  "score": 3,
+  "reasons": [
+    "Karakter kimliği genel olarak sağlam: Berk tüm promptlarda aynı tarifle (kül grisi fermuarlı kapüşonlu, beyaz kablolu siyah kulaklık, kulak hizasında dağınık koyu kahve saç, sol kaş yarığı, göz altı halkaları) geçiyor; Melis (bal uçlu dalgalı kestane saç, sağ gamze, sol altın halka, bilezik, adaçayı tül kollu elbise) ve Feride (beyaz bone altında kır topuz, sağ ön kolda yanık izi, lacivert gömlek, unlu önlük) dünya tarifleriyle birebir uyuşuyor. Küçük sapmalar var: Berk'in görünüş değerinde hairStyle 'curly' (tarif 'dağınık', kıvırcık değil), accessory 'beard' (tarif 'birkaç günlük seyrek sakal').",
+    "Görsel stil tutarlı: Tuz Kalesi'nde mor-turuncu gün batımı, beyaz tuz zemin, neon yeşil arayüz dünya tarifine uygun; oda sahnelerinde soğuk mavi monitör ışığı, koyu yeşil perde ve perde açıldıktan sonra giren amber sokak ışığıyla teal-amber karşıtlığı bütün planlarda korunuyor. Ancak son_karar ve son_tur'un sahne yapılandırması yalnızca mavi önden ışık içeriyor; promptlardaki amber pencere/sokak ışığı ve son_tur'daki gece yarısı-saat üç-şafak ilerleyişi sahne değerlerine yansımamış.",
+    "Ciddi plan-metin çelişkisi: son_tur satır 5'te Berk kapıya kadar gidip geri dönüyor ve yeni maçı başlatıyor (fırına inmeyen dal), ama bu satıra Feride'nin fırın kapısını açtığını gösteren firin_yan_kapi planı atanmış. Oyuncu inmediği dalda Feride'yle karşılaşma görüntüsü görüyor; bu hem o dalın anlamını bozuyor hem de diğer dalı ele veriyor.",
+    "Ses uyumu iyi: hazirlik_maci'nde akıcı elektronik action/3, son_karar'da gerilim 5 anında müziğin çekilip yalnızca oda sesi ve kalp atışının kalması, son_tur'da coşkudan hüzne dönen sad/2 sahnelerin gerilimine uyuyor. Karakter sesleri pitch/rate değerleriyle ayrışıyor (Feride 0.75/0.88, Berk 0.85/0.95, Melis 1.1/1.08, Onur 1.18/1.2). Efektler (telefon titreşimi, fare tıkı, fırın motoru, kupa coşkusu) metindeki olaylara denk düşüyor.",
+    "Kadrajlar genel olarak uygun: konuşma anlarında Berk arkadan, Onur yalnızca uzak ses olarak duyuluyor; tek yakın plan berk_yuz anlatım satırlarında, ağzı kapalı ve yandan. Konuşurken ağız yakın planı yok.",
+    "Üretim riski: telefon_titrer kimliği hazirlik_maci'nde ekranı aşağı dönük, son_karar'da ekranı yukarı dönük iki farklı prompt için kullanılmış; planlar kimlikle önbelleğe alınıyorsa yanlış görsel tekrar kullanılır."
+  ],
+  "fixes": [
+    "görsel: son_tur satır 5'e firin_yan_kapi yerine yeni bir plan ata (ör. kapi_kolu_el: karanlık oda kapısının iç yüzünde kapı koluna değen el, arkada mavi monitör ışığı, kapı altından sızan zayıf turuncu fırın ışığı, Feride görünmüyor); firin_yan_kapi yalnızca satır 6'da (fırına inilen dal) kalsın.",
+    "görsel: son_karar'daki telefon planının kimliğini değiştir (ör. telefon_yukari) ki hazirlik_maci'ndeki ekranı aşağı dönük telefon_titrer ile karışmasın.",
+    "görsel: son_karar ve son_tur oda sahne yapılandırmasına açık perdeden gelen amber sokak ışığını ekle (ör. ambient veya ikincil ışık olarak sıcak turuncu, pencere yönünden) ki promptlardaki teal-amber karşıtlığıyla uyuşsun; son_tur'da monitörlerin söndüğü ve şafağa yaklaşılan bölüm için sahne ışığını gece yarısı sonrası değerlere göre ayarla.",
+    "görsel: Berk'in görünüş değerinde hairStyle'ı 'curly' yerine dağınık orta uzunluk saçı karşılayan değere, accessory'yi mümkünse dolgun 'beard' yerine seyrek sakal/kirli sakal karşılığına çek."
+  ]
+}

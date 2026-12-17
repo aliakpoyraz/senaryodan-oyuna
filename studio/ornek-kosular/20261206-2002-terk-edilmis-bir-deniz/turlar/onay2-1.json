@@ -1,0 +1,21 @@
+{
+  "decision": "reject",
+  "score": 2,
+  "reasons": [
+    "Son seçim sonla bağlı değil: lamba_odasi'ndaki dört seçeneğin dördü de aynı üç sona gidiyor; haritada hangi koşulun hangi sonu açtığı görünmüyor. Kaseti Sefer'e veren oyuncunun 'Işığı Yeniden Yakmak' sonuna, feneri yakan oyuncunun 'Fırtınadan Sonra Sessizlik' sonuna düşmesi mümkün görünüyor. Bu durumda son, oyuncunun kararının mantıklı sonucu olmuyor.",
+    "Dallar hemen birleşiyor: sarnic_baba'nın iki seçeneği de, nermin_telsiz'in üç seçeneği de, bekci_evi_arama'nın iki seçeneği de aynı düğüme dönüyor. Perde 2'nin ortasından sonra oyuncunun yaşadığı sahneler değişmiyor, yalnızca görünmeyen sayaçlar oynuyor.",
+    "Perde 2'deki ikilem sahte kalıyor: kilitli adlari_say seçeneği babayı ele vermeden Nermin'in güvenini kaseti_cal kadar (+2) kazandırıyor, üstelik Sefer'in şüphesini daha az artırıyor. Tretmana göre Nermin ancak bütün gerçeği duyarsa konuşacak, oysa bu seçenek ikilemi bedelsiz çözüyor ve açıkça doğru cevap oluyor.",
+    "kaseti_cal Perde 2'de babanın itirafını açık kanaldan herkese çaldırıyor. Bu, Perde 3'teki asıl doruğu ('kaseti telsizden kasabaya çal') önceden harcıyor; sonra isigi_yak tekrara dönüyor.",
+    "Bilgi tutarsızlığı var: fotoğrafın arkasındaki sayfayı yalnızca sarnıçtaki Kemal söylüyor, ama izleri_goster → kunyeyi_oku yolundan gelen ve babasını hiç bulmamış oyuncu da bekci_evi_arama'da sayfayi_al seçeneğini görüyor.",
+    "Tretmana sadakat kısmen yerinde: üç perdenin ikilemi de seçim olarak var. Ancak Perde 1 tek düğüm ve tretmandaki varış, sönmüş soba, kemirilmiş ekmek, çamurlu izler ve Sefer'in gelişi hiç kurulmadan izleri_goster seçeneği önümüze geliyor.",
+    "Oynanış çeşitliliği eksik: keşif (kayalik_enkaz) ve süreli seçim (lamba_odasi) var, serbest metin hiç yok."
+  ],
+  "fixes": [
+    "lamba_odasi: Her seçeneği sona açık koşullarla bağla. isigi_yak, nermin_bagi yüksekse ve seyir_defterini_buldu varsa isik_yeniden'e, değilse karanlikta_kalan'a gitsin. kaseti_ver yalnızca sessiz_pazarlik'e gitsin (baba_guveni düşükse karanlikta_kalan'a). blof ve donup_kal karanlikta_kalan'a gitsin; kaset saklıysa da bu sonun 'kaset Deniz'de' varyantına gitsin. Koşulları haritaya yaz.",
+    "nermin_telsiz: adlari_say seçeneğinin bedelsiz kazancını kaldır. Ya 'üç adı say ve ışığı babanın söndürdüğünü söyle' diye birleştir, ya da babayı anmadan yapılınca nermin_bagi +1 versin ve Nermin'in frekans itirafını açmasın. kaseti_cal seçeneğini 'babanın itirafını kendi sözlerinle anlat' yap, kaset Perde 3'e saklansın.",
+    "nermin_telsiz → bekci_evi_arama birleşmesini kır: açık kanalda babayı ele veren oyuncu, Sefer'in kanalı duyup doğrudan geldiği ayrı bir düğüme (örneğin telsiz odası kapısında Sefer, tek ve süreli seçim) gitsin; sırrı saklayan normal arama sahnesine gitsin.",
+    "sarnic_baba: babayi_sucla seçeneği nermin_telsiz'e değil, Kemal'in sayfanın yerini söylemediği ve Deniz'in Nermin'e ulaşmadan aramaya yakalandığı bir yola (doğrudan bekci_evi_arama) gitsin. Böylece suçlama sahne düzeyinde bir bedel taşır.",
+    "bekci_evi_arama: sayfayi_al seçeneğini babayi_buldu bayrağına kilitle. Bayrak yoksa yerine bekçi evinde kısa bir keşif seçeneği koy (sayfayı tesadüfen bulma şansı, daha çok zaman kaybı).",
+    "Serbest metin ve Perde 1 kurulumu ekle: kaset_bulunur'dan önce varış ve iz keşfi düğümü koy (soba, ekmek, izler, Sefer'in kapıda belirmesi). nermin_telsiz'de ise Deniz'in künyedeki adları ya da çağrı işaretini serbest metinle yazdığı bir an kur."
+  ]
+}

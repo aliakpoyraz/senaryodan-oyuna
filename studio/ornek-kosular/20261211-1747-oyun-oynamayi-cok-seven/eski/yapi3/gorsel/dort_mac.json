@@ -1,0 +1,43 @@
+{
+  "node": "dort_mac",
+  "shots": [
+    {
+      "id": "ara_tusu",
+      "description": "Telefon ekranında ablanın adı ve yeşil 'Ara' tuşu; başparmak üstünde duruyor.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a thumb hovering over a green call button on a smartphone screen showing a contact name, held in a thin hand with worn grey hoodie cuff, dark room, cold blue monitor glow, blurred unreadable placeholder text, shallow depth of field, hesitation, detailed digital painting, no legible text"
+    },
+    {
+      "id": "kuyruk_dugmesi",
+      "description": "El telefondan ayrılıp monitördeki kuyruk düğmesine gidiyor.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a thin hand leaving a smartphone on the desk and reaching for a mouse, a glowing matchmaking queue button on a monitor in the background, energy drink cans blurred around, cold blue and violet light, quiet guilt, detailed digital painting, no legible text"
+    },
+    {
+      "id": "mac_dongusu",
+      "description": "Berk sırtı dönük, ekranda art arda biten maçlar; Tuz Kalesi'nin turuncu-mor ışığı yüzüne vuruyor.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a tall thin young man in an ash-grey hoodie with black headphones on, hunched in front of two monitors showing a glowing orange-purple salt-flat fortress at sunset with neon green interface, repeating game rounds, messy dark brown hair, dark room with closed velvet curtains, light flickering in a loop, hours slipping away, teal and violet shadows with amber accents, cinematic digital painting, no text"
+    },
+    {
+      "id": "saat_altiya_on",
+      "description": "Saat köşesi altıya on var; pencere kenarındaki ışık değişmiş, altın bir şerit.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close-up of a monitor corner clock reading ten minutes to six, beside it the edge of heavy dark green velvet curtains with a thin changed evening amber light line slipping in, dusty desk, energy drink cans, cold blue screen glow mixing with warm amber, passing time, melancholic, detailed digital painting, no legible text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "ara_tusu" },
+    { "beat": 3, "shot": "kuyruk_dugmesi" },
+    { "beat": 5, "shot": "mac_dongusu" },
+    { "beat": 7, "shot": "saat_altiya_on" }
+  ]
+}

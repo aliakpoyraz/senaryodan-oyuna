@@ -1,0 +1,34 @@
+{
+  "node": "varis_izler",
+  "music": {
+    "mood": "Boş sanılan evde sezilen yabancı bir varlık; alçak, tedirgin ve yavaş bir gizem.",
+    "kind": "mystery",
+    "intensity": 2
+  },
+  "sfx": [
+    {
+      "id": "kapi_omuzlama",
+      "description": "Eski bekçi evi kapısı omuz darbesiyle gıcırdayarak açılır",
+      "kind": "door",
+      "atBeat": 0
+    },
+    {
+      "id": "soba_tikirti",
+      "description": "Sobanın hâlâ ılık dökümünden gelen hafif, tek tük metal tıkırtısı",
+      "kind": "click",
+      "atBeat": 3
+    },
+    {
+      "id": "gaz_lambasi",
+      "description": "Gaz lambasının fitili yanar, hafif bir fısıltıyla alev büyür",
+      "kind": "burner",
+      "atBeat": 3
+    },
+    {
+      "id": "kapi_vurus",
+      "description": "Kapıya ağır, ölçülü iki vuruş",
+      "kind": "door",
+      "atBeat": 4
+    }
+  ]
+}

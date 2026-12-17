@@ -1,0 +1,45 @@
+{
+  "node": "aralik_kapi_esik",
+  "shots": [
+    {
+      "id": "oda_genis",
+      "description": "Çocukluk odası: abajurun turuncu ışığı, mavi ranza, eski çalışma masasında açık dizüstü; Berk sırtı dönük oturuyor, kapının altından ince sarı bir ışık şeridi masaya uzanıyor.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "static",
+      "prompt": "Wide shot of a small childhood bedroom at night, dim warm orange desk lamp glow on the left, blue-painted wooden bunk bed in the back, faded football and video game posters on the walls, an old desk with an open laptop, a tall thin 26-year-old man seen from behind, slightly hunched shoulders, messy ear-length dark brown hair, ash-grey zip-up hoodie, black headphones on his ears, the door behind him left slightly ajar with a thin strip of yellow corridor light sliding under it across the floor, pencil height marks on the inside of the door, dust in the air, melancholic and quiet mood, amber and teal shadows, cinematic digital painting, no text"
+    },
+    {
+      "id": "omuz_ustu_ekran",
+      "description": "Berk'in omzunun üstünden dizüstü ekranı: Tuz Kalesi'nin batı suru, kulaklıklı Berk'in arka profili; arkada aralık kapının ışığı bulanık.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder shot from behind a tall thin young man with messy dark brown hair and black headphones, looking at a laptop screen showing a glowing orange-purple sunset salt-flat ruined fortress with a neon green game interface, warm orange lamp rim light on his hoodie shoulder, out-of-focus ajar door with a sliver of yellow light in the background, shallow depth of field, tense and lonely mood, detailed digital painting, no text"
+    },
+    {
+      "id": "aralik_kapi_detay",
+      "description": "Aralık kapının dar aralığı: koridordan sızan sarı ışık, kapının iç yüzünde kurşun kalem boy çizgileri; kapının ardında salonun bulanık sıcaklığı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a wooden bedroom door left slightly ajar, a narrow vertical gap of warm yellow corridor light, dated pencil height marks and tiny handwriting scratched on the inner side of the door, a blurred festive living room with blurry warm chandelier light visible through the gap, a soft pair of shadows moving in the light, dusty air, nostalgic bittersweet mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "melis_esikte",
+      "description": "Melis kapının eşiğinde, koridor ışığına karşı siluet gibi; içeri girmeden Berk'e bakıyor, Berk sırtı dönük kulaklıkla ekrana gömülmüş.",
+      "characters": ["melis", "berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from inside a dim childhood bedroom toward the doorway, a 31-year-old woman with wavy shoulder-length chestnut hair with honey-dyed ends and a small gold hoop earring, wearing a knee-length sage-green dress with sheer tulle sleeves, standing at the threshold backlit by warm yellow corridor light, one hand resting on the door frame, gentle faint smile with a single dimple, not stepping inside; in the foreground a tall thin young man seen from behind in an ash-grey hoodie and black headphones, hunched at a glowing laptop, orange lamp light, unspoken distance between them, tender and sad mood, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "oda_genis" },
+    { "beat": 1, "shot": "omuz_ustu_ekran" },
+    { "beat": 3, "shot": "aralik_kapi_detay" },
+    { "beat": 5, "shot": "melis_esikte" },
+    { "beat": 6, "shot": "omuz_ustu_ekran" },
+    { "beat": 7, "shot": "oda_genis" }
+  ]
+}

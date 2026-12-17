@@ -1,0 +1,33 @@
+{
+  "node": "firin_yan_kapi",
+  "title": "Yan Kapı",
+  "beats": [
+    { "type": "narration", "text": "Dört kat iniyorsun. İki yıldır bu merdiveni geceleyin inmemiştin; basamaklar ayağının altında tanımadığın bir sesle gıcırdıyor. Aşağı indikçe hava ısınıyor, un ve yanık kabuk kokusu karışıyor." },
+    { "type": "narration", "text": "Yan kapıya elini uzatmadan kapı açılıyor. Feride önlüğünün ucuyla elini siliyor. Yüzünde ne şaşkınlık var ne de bir soru." },
+    { "type": "line", "speaker": "feride", "text": "Tut şunu. Sıcak, dikkat et.", "emotion": "sakin" },
+    { "type": "narration", "text": "Elinde bir tepsi buluyorsun; tabanı avucunu yakıyor. Bir şey diyemeden tepsiyi tezgâha bırakıyorsun. Feride çoktan hamur kesmeye dönmüş." },
+    { "type": "narration", "text": "Bir saat böyle geçiyor. Hamuru bölüyorsun, tepsiye diziyorsun, kürekle taş fırından çekiyorsun. Köşedeki radyodan kısık bir türkü geliyor. İlk kez saatin kaç olduğunu merak etmiyorsun." },
+    { "type": "line", "speaker": "feride", "text": "Sesini iki yıldır bacadan duyuyorum. Eller de çabuk. Yarın gece, maçından sonra, üçte başlıyoruz. Gelirsen yan kapı açık. Gelmezsen de anlarım.", "emotion": "dolaysız" },
+    { "type": "narration", "text": "Cevabını beklemiyor. Sırtı sana dönük, kürekle son tepsiyi çekiyor." }
+  ],
+  "prompt": "Feride cevabı beklemeden arkasını dönmüş, kürekle tepsi çekiyor.",
+  "options": [
+    {
+      "id": "nisani_anlat",
+      "text": "Feride'ye yarın ablanın nişanı olduğunu, gidip gidemeyeceğini bilmediğini söyle",
+      "outcome": [
+        { "type": "narration", "text": "Kelimeler beklediğinden kolay çıkıyor: yarın dokuzda, ablan, yüzük tepsisi, gidip gidemeyeceğin. Feride küreği bırakmadan dinliyor." },
+        { "type": "line", "speaker": "feride", "text": "Tepsiyi sana vermişler demek. Tutarsın sen.", "emotion": "sıcak" }
+      ],
+      "remember": "Feride nişanı ilk ondan duydu."
+    },
+    {
+      "id": "yukari_cik",
+      "text": "Bir şey deme; son tepsiyi çek, Onur'a yetişmek için yukarı çık",
+      "outcome": [
+        { "type": "narration", "text": "Son tepsiyi çekip tezgâha bırakıyorsun, ellerini önlüğe siliyorsun. Feride başını sallamakla yetiniyor." },
+        { "type": "line", "speaker": "feride", "text": "Git. Kapı açık.", "emotion": "sakin" }
+      ]
+    }
+  ]
+}

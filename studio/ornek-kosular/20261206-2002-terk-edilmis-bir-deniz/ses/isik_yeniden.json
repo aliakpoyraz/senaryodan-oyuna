@@ -1,0 +1,34 @@
+{
+  "node": "isik_yeniden",
+  "music": {
+    "mood": "Altı hafta sonra yanan fenerin ardından gelen yorgun, acılı ama umutlu bir arınma.",
+    "kind": "hopeful",
+    "intensity": 3
+  },
+  "sfx": [
+    {
+      "id": "isik_suruyor",
+      "description": "Fener ışığının mercekte dönüp denizin üstünden süzülmesi, derin bir uğultu",
+      "kind": "whoosh",
+      "atBeat": 0
+    },
+    {
+      "id": "kaset_calar",
+      "description": "Kaset çaların tuşuna basılır, bant hışırdayarak döner",
+      "kind": "click",
+      "atBeat": 1
+    },
+    {
+      "id": "nermin_bas_konus",
+      "description": "Nermin'in telsiz repliklerinin başında bas-konuş tıkırtısı ve kısa cızırtı",
+      "kind": "click",
+      "atBeat": 2
+    },
+    {
+      "id": "sahil_guvenlik_araclari",
+      "description": "Sabah yola çıkan iki sahil güvenlik aracının motor sesi",
+      "kind": "engine",
+      "atBeat": 4
+    }
+  ]
+}

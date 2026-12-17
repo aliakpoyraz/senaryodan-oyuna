@@ -1,0 +1,61 @@
+{
+  "node": "dagilan_kale",
+  "shots": [
+    {
+      "id": "kale_acilis",
+      "description": "Tuz Kalesi haritasında final başlıyor: bembeyaz çatlak tuz zemini, yıkık surlar, ufukta turuncudan mora gün batımı, neon yeşil arayüz.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide game-screen style view of a ruined stone fortress on a cracked bright white salt flat, huge orange-to-violet sunset on the horizon, golden backlight, drifting dust, small glowing neon green interface markers above tiny team figures, tournament final atmosphere, cinematic digital painting, no readable text",
+      "motionPrompt": "Salt dust blows across the cracked white flat, the sunset colours shimmer and neon green markers flicker into place; slow sweeping aerial glide over the ruined walls."
+    },
+    {
+      "id": "berk_arkadan",
+      "description": "Berk monitörlerin önünde sırtı dönük, kulaklık kulağında; ekran ışığı ve perdenin aralığından sızan sıcak fırın ışığı.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a 26-year-old tall thin man with messy ear-length dark brown hair, hunched shoulders, ash-grey zip-up hoodie, black headphones with white cable pressed over his ears, facing two glowing monitors showing an orange-violet salt fortress, dark cramped room with cold blue monitor light, a thin warm orange glow from below leaking through the curtain gap, tense and strained mood, shallow depth of field, cinematic digital painting",
+      "motionPrompt": "The young man leans in tight toward the screens, mouse hand jerking in sharp moves, warm bakery light flickering at the curtain gap; tense slow push-in from behind."
+    },
+    {
+      "id": "dagilan_ekran",
+      "description": "Berk'in gözünden ekran: takımın simgeleri surların etrafına dağılmış, kimse toplanmıyor; sol sur boş, kenarlarda parazit.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Point of view of a monitor showing a ruined salt fortress at sunset, team player icons scattered far apart around the walls, an empty left wall, a lone small figure running, glitch distortion and chromatic aberration at the screen edges, neon green interface fading, faint cold blue reflection on the glass, a sense of collapse, cinematic digital painting, no readable text",
+      "motionPrompt": "Team icons scatter and drift apart around the walls, the left wall emptying, static noise crackling along the screen edges; slight unstable handheld drift."
+    },
+    {
+      "id": "kulaklik_masada",
+      "description": "Kulaklık masanın üstünde, sessiz; soluk monitör ışığında, kararmış ekranın yanında beyaz kablosuyla bırakılmış.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of black headphones with a white cable lying still on a dusty desk beside a dimming monitor that shows a single blank defeat screen, cold blue fading light, empty energy drink cans out of focus, warm thin orange light from the curtain gap on the edge, stillness and loss, shallow depth of field, cinematic digital painting",
+      "motionPrompt": "Locked-off camera; the headphones lie silent on the desk, the white cable still, while the dim monitor light fades slowly beside the darkened screen."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "kale_acilis"
+    },
+    {
+      "beat": 1,
+      "shot": "berk_arkadan"
+    },
+    {
+      "beat": 5,
+      "shot": "dagilan_ekran"
+    },
+    {
+      "beat": 8,
+      "shot": "kulaklik_masada"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+- "aralik_kapi" sonu "öteki sonlar olmazsa" diye tanımlanmış; böyle bir son oynanışların çoğunu yutar. Her son kendi son seçimiyle açılsın, başka sonların koşuluna dayanmasın.

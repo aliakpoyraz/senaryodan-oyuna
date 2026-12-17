@@ -1,0 +1,78 @@
+{
+  "node": "sayac",
+  "shots": [
+    {
+      "id": "profil_sayaci",
+      "description": "Profil sayfasında adın altında 4.100 saat yazan sayaç, sabırla bekliyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail of a monitor showing a gaming profile page, a large glowing play-time counter reading 4,100 hours under a player name, neon green interface lines, cold blue room glow, dark cramped bedroom reflected faintly in the screen, heavy and quiet mood, shallow depth of field, digital painting",
+      "motionPrompt": "Locked-off camera on the profile page; the hour counter sits motionless while soft screen flicker and a faint glow pass over the numbers."
+    },
+    {
+      "id": "berk_hesap",
+      "description": "Berk arkadan, monitöre bakıp kafasında hesap yapıyor; omuzları düşük.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a tall thin 26-year-old man in an ash-grey zip-up hoodie, black headphones around neck, slumped shoulders, messy dark brown hair, staring at a monitor with a huge number glowing on it, cold blue light, thin strip of afternoon daylight at the curtain edge, metal cans on desk, stunned reflective mood, digital painting",
+      "motionPrompt": "The young man sits still, then his shoulders drop further with a slow exhale and his head tilts slightly down; monitor glow flickers, slow push-in from behind."
+    },
+    {
+      "id": "parmak_melis",
+      "description": "Berk'in başparmağı telefon ekranında Melis'in adının üstünde, arama tuşunun hemen yanında.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person point of view of a thumb hovering over a smartphone screen at the top contact name, a green call button right beside it, cold blue monitor light and a warm sliver of curtain daylight on the hand, tired pale skin, hesitation, shallow depth of field, digital painting, no readable text",
+      "motionPrompt": "His thumb hovers over the sister's name, trembling slightly, drifting toward the call button and stopping just short; screen glow steady, very slow push-in."
+    },
+    {
+      "id": "el_kuyruk",
+      "description": "Elin arama tuşunu geçip kuyruk düğmesine gittiği an; görüntü hafifçe bozuluyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "subtle",
+      "prompt": "Close shot of a man's hand sliding away from a phone toward a bright match queue button on a monitor, the man's face blurred behind with dark purple eye circles and a small scar notch in the left eyebrow, glitch distortion with cyan and magenta chromatic split, cold blue light, eerie detached mood, digital painting",
+      "motionPrompt": "The hand slides past the call button and moves to the queue button, clicking it; the image wobbles with a brief digital distortion, camera slightly drifting."
+    },
+    {
+      "id": "saat_altiya_on",
+      "description": "Başını kaldırınca saat 17.50; oda turuncuya dönmüş, Berk arkadan şaşkın.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark bedroom, a tall thin man in an ash-grey hoodie seen from behind lifting his head from two glowing monitors, a corner clock reading 17:50, the curtain gap strip now deep amber across cans and cables, cold blue monitor glow against warm orange, jolt of realization, cinematic digital painting",
+      "motionPrompt": "The young man slowly lifts his head from the screen and freezes, his shoulders stiffening; orange evening light flickers across the room as the camera slowly pulls back."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "profil_sayaci"
+    },
+    {
+      "beat": 2,
+      "shot": "berk_hesap"
+    },
+    {
+      "beat": 4,
+      "shot": "parmak_melis"
+    },
+    {
+      "beat": 6,
+      "shot": "el_kuyruk"
+    },
+    {
+      "beat": 7,
+      "shot": "saat_altiya_on"
+    }
+  ]
+}

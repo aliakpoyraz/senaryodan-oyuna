@@ -1,0 +1,13 @@
+{
+  "decision": "pass",
+  "score": 4,
+  "reasons": [
+    "Ana çatallar gerçekten ayrışıyor: 1. perdede kulaklikta_kal (Batı Suru, Onur'un şafak itirafı) ile firina_in (Yan Kapı, vardiya teklifi, Sabah Beş soğukluğu) farklı sahneler ve farklı bilgilerle 2. perdeye giriyor; 2. perdede arabaya_in (araba, sesli_mesaj) ile kanalda_kal (Kızgın Değilim, kapıdaki gömlek) da öyle.",
+    "Son karar sahnesi doğru kurulmuş: koşulu tutmayan oyuncu aynı seçimin ara sonuna düşüyor (son_tur_kayip, yuzuk_tepsisi_gec, aralik_kapi_esik), seçimi yok sayan bir sona değil. Her ana son takim_bagi, aile_bagi, sesli_mesaji_dinledi ve firina_indi birikimiyle mantıklı biçimde renkleniyor.",
+    "İkilemler iki değer arasında: Onur'un son gecesi mi Feride'nin uzattığı el mi; arabadaki abla mı kırılgan Onur mu; final mi, nişan mı, ikisini birden tutup ikisini de yarım yaşamak mı. Bariz doğru seçenek yok, aralik_kapi'nin bedeli (kaybedilen final, kaçırılan yüzük anı) açıkça ödetiliyor.",
+    "Tretmana sadık: üç perdenin ikilemi de birebir seçim anı olarak var (onurun_ricasi, alti_asagidayim, son_karar); ifA/ifB sahneleri ve son varyantları tretmandaki ayrıntılarla örtüşüyor.",
+    "Çeşitlilik iyi: iki keşif sahnesi (gece_mesajlari, yedi_bucuk), bir serbest metin (karakis_duyurusu) ve sonda geri çağrılan oyuncu sözü, 20 saniyelik süreli doruk (alti_asagidayim), iki kilitli seçenek. Gerilim eğrisi perde sonlarında nefes alıyor.",
+    "Engel olmayan notlar: (1) donup_kal (süre dolunca) Kızgın Değilim'e gidiyor ama düğüm metni Berk'in Onur'a etkin biçimde 'Kızgın değilim' dediğini anlatıyor; donup kalan oyuncu tersini yaşıyor. (2) kapiya_seslen 'Abla, bekle' dese de kapidaki_gomlek Melis'in hiçbir karşılık görmeden gittiğini ve kapının ancak ısınma bitince açıldığını anlatıyor; bu seçenek yalnızca stat değiştiriyor. (3) gun_isirken'de Onur sırrını anlattığı hâlde onurun_teklifini_ogrendi bayrağı konmuyor; bu yüzden onura_birak kilidi ve karakis_duyurusu'ndaki 'yalnızca özür diler' varyantı bu oyuncuda tutmayabilir. (4) Arktaki kilit an olan 4.100 saat sayacı yalnızca saatini_sor seçeneğiyle görülüyor; oyuncuların çoğu bu dönüm noktasını kaçırıyor. (5) 3. perde iki düğüm ve sonlardan ibaret, ince ama tretmandaki tek karar yapısıyla tutarlı."
+  ],
+  "fixes": []
+}

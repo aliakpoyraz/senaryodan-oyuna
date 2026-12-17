@@ -1,0 +1,59 @@
+{
+  "score": 4,
+  "issues": [
+    {
+      "node": "yedi_bucuk",
+      "severity": "ciddi",
+      "problem": "Düğümün sabit metni 'Kulağında hâlâ Melis'in sesi: Nasıl gelirsen gel, yeter ki gel.' diyor. Bu düğüme sesli mesajı dinlemeden de gelinebiliyor (maci_bitir, kanala_don, analize_don, onura_birak). O oyuncu cümleyi hiç duymadı, yani öğrenmediği bir şeyi biliyormuş gibi görünür. Örnek yollarda mesaj dinlenmiş, bu yüzden orada çelişki yok.",
+      "fix": "Son satırı sesli_mesaji_dinledi bayrağına göre koşullu yap. Bayrak varsa mevcut cümle kalsın. Yoksa şu satır girsin: 'Telefonda altı gündür dinlenmemiş dört dakikalık bir ses duruyor; Melis'in sesini kulağında değil, yalnızca ekranda görüyorsun.'"
+    },
+    {
+      "node": "yedi_bucuk",
+      "severity": "hafif",
+      "problem": "'Beyaz gömlek' keşfi gömleği 'masanın kenarında, askısıyla' gösteriyor. Yol 1'de kapidaki_gomlek sahnesinde gömlek 'sandalyenin arkasına' asılmıştı.",
+      "fix": "Keşif metnini 'Melis'in ütülediği gömlek sandalyenin arkasında, askısıyla duruyor' olarak değiştir. Ya da kapidaki_gomlek'te 'masanın kenarına asıp' yaz. Yedi_bucuk'un tüm gelişleri için nötr bir ifade de olur: 'odanın bir köşesinde askısıyla'."
+    },
+    {
+      "node": "sabah_besi",
+      "severity": "hafif",
+      "problem": "Oyuncu gece_mesajlari'nda telefonu çevirip Melis'in mesajını zaten okumuş olabiliyor. Buna rağmen metin 'telefon hâlâ ters duruyor' diyor. melise_don tepkisi de aynı mesajı ilk kez görüyormuş gibi tekrar ediyor. Ayrıca 'Aşağıda, tavanın altında, fırının motoru' ifadesi yön olarak çelişiyor: fırın zemin katta, oda dördüncü katta.",
+      "fix": "Tepkiyi 'Telefonu bir kez daha çeviriyorsun. Ekranda hâlâ aynı satır: Yarın dokuzda...' diye kur. Ya da 'ters duruyor' yerine 'ekranı kararmış' de. 'Tavanın altında' yerine 'Aşağıdan, döşemenin altından' yaz."
+    },
+    {
+      "node": "dort_mac",
+      "severity": "hafif",
+      "problem": "'Onur'un son cümlesi özelde okunmamış duruyor' deniyor. Oysa oyuncu Onur'un cevabını (sitem yolunda 'Haklısın abi...', geçiştirme yolunda 'Tamam abi. Akşam görüşürüz.') az önce okudu.",
+      "fix": "'Okunmamış' yerine 'cevapsız' yaz: 'Onur'un son cümlesi özelde cevapsız duruyor.'"
+    },
+    {
+      "node": "son_karar",
+      "severity": "hafif",
+      "problem": "Metin 'Onur ondan sonra konuyu bir daha açmadı' diyor. Oysa alti_asagidayim'da Onur 'Duyuru yüzünden bana kızgın mısın?' diye konuyu yeniden açtı. 'Mesajın hemen üstünde' ifadesi de, arada Onur'un cevabı ve başka mesajlar olduğu için tutmuyor.",
+      "fix": "O cümleyi 'Onur'un o cümleye cevabı ekranda duruyor, 19.40'taki mesajı onun altında' gibi bir şeyle değiştir. 'Bir daha açmadı' kısmını at, ya da 'kızgın mısın' sorusundan sonra yazılmış bir satır olarak ver."
+    },
+    {
+      "node": "yuzuk_tepsisi",
+      "severity": "hafif",
+      "problem": "Melis 'tut şunu, düşürme' diyor. 'Tut şunu' Feride'nin imza cümlesi ve sonun son satırı ('Tut şunu.') olarak ona ait. İki karakterin aynı cümleyi kullanması final yankısını zayıflatıyor, Melis'in konuşma tarzından da çıkıyor. Ayrıca 'Kulaklık çantanın dibinde' deniyor ama oyuncu kulaklığı çantaya koymadı, son_karar tepkisinde de çanta geçmiyor.",
+      "fix": "Melis'in cümlesini 'Neyse, uzatmayayım: al bunu, sakın düşürme' gibi kendi diline çek. Kulaklık satırını 'Kulaklık masada, odada kaldı' olarak değiştir."
+    },
+    {
+      "node": "bati_suru",
+      "severity": "hafif",
+      "problem": "'Merdivene hiç çıkmıyorsun' deniyor ama fırın aşağıda, merdivenden inilir. Aynı yön hatası gun_isirken'deki 'çıkıp bakmadın'da da var.",
+      "fix": "'Merdivene hiç çıkmıyorsun' yerine 'Merdivenden hiç inmiyorsun' yaz. gun_isirken'de 'çıkıp bakmadın' yerine 'inip bakmadın' yaz."
+    },
+    {
+      "node": "araba",
+      "severity": "hafif",
+      "problem": "Gömleğin kimde kaldığı belli değil. Melis gömleği kucağına bırakıyor, erken_kalk tepkisinde alıp 'tekrar sana uzatıyor'. Oyuncunun aldığı yazmıyor, ama aralik_kapi yolunda (son_karar) 'Gömlek çantanın üstüne katlı' deniyor. Ayrıca 'Ablasının yanında oturan adamın...' cümlesi ikinci tekil kişiden üçüncü kişiye kayıyor.",
+      "fix": "erken_kalk tepkisine 'Gömleği alıyorsun' ekle. 'Ablasının yanında oturan adam' yerine 'Ablanın yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun' yaz. sesli_mesaj'daki 'ablasının yavaşlayan sesi' de 'ablanın' olsun."
+    },
+    {
+      "node": "merdiven_basi",
+      "severity": "hafif",
+      "problem": "yaninda_dinle tepkisinde 'Melis: Dört dakika sonra, telefondan, kendi sesiyle: Nasıl gelirsen gel, yeter ki gel.' satırı Melis'in repliği gibi yazılmış ama anlatı cümlesi içeriyor. Oyuncu Melis'in bu cümleyi o an söylediğini sanabilir. Melis'in sesli mesaj sırasında yanında kaldığı ve sonra gittiği de anlatılmıyor, yedi_bucuk'ta sahanlıktan bahsedilmiyor.",
+      "fix": "Satırı iki parçaya böl. Anlatı: 'Dört dakika sonra telefondan kendi sesi son cümleyi söylüyor.' Replik: 'Melis (mesajda): Nasıl gelirsen gel, yeter ki gel.' Sonra bir cümleyle Melis'in kalkıp merdivenden indiğini yaz."
+    }
+  ]
+}

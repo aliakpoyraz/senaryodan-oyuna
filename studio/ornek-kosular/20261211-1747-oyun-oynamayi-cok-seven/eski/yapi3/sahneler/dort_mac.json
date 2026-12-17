@@ -1,0 +1,15 @@
+{
+  "node": "dort_mac",
+  "title": "Bir Maç Daha",
+  "beats": [
+    { "type": "narration", "text": "Telefonu eline alıyorsun. Ekranda Melis'in adı, altında yeşil 'Ara' tuşu." },
+    { "type": "narration", "when": { "type": "flag", "flag": "oyun_saatini_gordu" }, "text": "Az önce profilde gördüğün sayı gözünün önünden gitmiyor: 4.100 saat. Kargodaki kaçırılan sabahlar bu sayının içinde. Melis'e dönmediğin akşamlar da." },
+    { "type": "narration", "when": { "type": "flag", "flag": "oyun_saatini_gordu", "is": false }, "text": "Profil sayacını açmadın. Açmazsan sayı yok sayılır, öyle düşünüyorsun." },
+    { "type": "narration", "text": "Parmağın Melis'in adına değiyor. Ekran 'Ara' diyor. Sonra elin başka bir yere gidiyor: kuyruk düğmesi." },
+    { "type": "line", "speaker": "berk", "text": "Bir maç. Sonra ararım.", "emotion": "yorgun" },
+    { "type": "narration", "text": "Bir maç. Kazanıyorsun. Bir maç daha. Kaybediyorsun, rövanş. Bir maç daha. Kuyruk kısa, sesler tanıdık, her şey yerli yerinde. Bir maç daha.", "fx": "glitch" },
+    { "type": "narration", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" }, "text": "Arkadaş listesinde Onur'un adı gri, çevrimdışı. Karakış'ın kartı ekranın bir köşesinde açık duruyor; sen bakmıyorsun." },
+    { "type": "narration", "text": "Bir maç dörde dönüyor. Başını kaldırdığında pencere kenarındaki ışık değişmiş. Saatin köşesinde yazıyor: altıya on var." }
+  ],
+  "continueText": "Bir maç daha"
+}

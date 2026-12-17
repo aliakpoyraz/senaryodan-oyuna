@@ -1,0 +1,3040 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "id": "kuzgun_burnu",
+    "title": "Kuzgun Burnu",
+    "tagline": "Babanın son kaydı, ışığın o gece bilerek söndürüldüğünü fısıldıyor ve fenerde yalnız değilsin.",
+    "genre": "Gizem ve gerilim",
+    "tone": "Kasvetli ve sürükleyici",
+    "language": "tr",
+    "estimatedMinutes": 12,
+    "coverPrompt": "Cinematic moody poster, lonely whitewashed stone lighthouse on a black rocky headland at dusk, lamp room dark, violent storm clouds of slate blue and charcoal, huge white-capped waves smashing sharp anthracite rocks, a small figure of a slim woman in a dark green hooded parka standing in the foreground looking up at the unlit tower, a single warm amber lantern glow from a small stone keeper's house, rusty orange accents, wet rain-lashed atmosphere, 1980s Turkish coast, mystery thriller, high detail, film grain",
+    "coverLocation": "kuzgun_kayaliklari"
+  },
+  "world": {
+    "characters": [
+      {
+        "id": "deniz",
+        "name": "Deniz Ural",
+        "role": "Oyuncu karakteri; fener bekçisinin kızı",
+        "description": "Yıllar önce burundan kaçıp şehirde dizgici olarak çalışmaya başlamış genç bir kadın. Babasının kaybolmasından altı hafta sonra, kapatılan fenerdeki eşyalarını toplamak için Kuzgun Burnu'na dönmüş; fırtına yolu kesince fenere kapanıp kalmıştır. Telsiz odasında babasının o geceye ait kasetini bulunca geri dönüşü olmayan bir soruşturmaya sürüklenir.",
+        "appearance": "Yirmi altı yaşında, ince ve uzun boylu bir kadın. Omuz hizasındaki düz siyah saçlarını ensesinde gevşek bir topuzla bağlar. Sol kaşının hemen üstünde küçük, beyaz, yarım ay biçiminde eski bir yara izi ve burnunun üstünde soluk çiller vardır. Kalçasına inen, kapüşonlu koyu yeşil bir parka, altında kalın örgülü gri bir boğazlı kazak, koyu lacivert kot pantolon ve bağcıkları kırmızı, aşınmış kahverengi deri botlar giyer.",
+        "speechStyle": "Kısa, keskin cümlelerle konuşur; korktuğunda alaycılığa sığınır. Babasından söz ederken cümlelerini yarıda keser, sözcükleri yutar. Şehirden kalma kuru bir mizahı vardır.",
+        "voice": {
+          "profile": "kadin_genc_bogukca",
+          "description": "Genç bir kadının hafif boğuk, alçak ve gergin, yorgunlukla incelmiş sesi.",
+          "tts": {
+            "pitch": 0.95,
+            "rate": 1
+          }
+        },
+        "look": {
+          "skin": "#e8c9ae",
+          "hair": "#16161a",
+          "hairStyle": "bun",
+          "top": "#2f4a3a",
+          "bottom": "#1c2540",
+          "accent": "#a8302a",
+          "build": "slim",
+          "height": "tall",
+          "accessory": "none"
+        },
+        "appearancePrompt": "26-year-old tall slim woman, fair warm-beige skin with faint freckles across the nose, small pale crescent-shaped scar above the left eyebrow, straight black shoulder-length hair tied in a loose low bun at the nape, tired guarded eyes, dark green hooded hip-length parka, thick grey cable-knit turtleneck, dark navy jeans, worn brown leather boots with red laces",
+        "presence": "body"
+      },
+      {
+        "id": "kemal",
+        "name": "Kemal Ural",
+        "role": "Kayıp fener bekçisi; Deniz'in babası",
+        "description": "Otuz yıl boyunca Kuzgun Burnu fenerini tek başına yakmış, sessiz ve inatçı bir adam. Herkes onun fırtınalı bir gecede kayalıklardan denize düşüp boğulduğuna inanıyor. Aslında yaralı hâlde, sis düdüğü binasının altındaki eski sarnıçta saklanıyor ve fenere yalnızca geceleri, iz bırakarak giriyor.",
+        "appearance": "Elli sekiz yaşında, uzun boylu, kemikli ve omuzları çökük bir adam. Kısa kesilmiş kırçıl saçları ve dağınık uzamış gri sakalı vardır. Sol kaşını ikiye bölen, şakağına uzanan kalın, eski bir yara izi taşır. Dirsekleri yamalı lacivert yün bir balıkçı kazağı, üstünde yırtık sağ cebi tellerle tutturulmuş, solmuş sarı muşamba bir yağmurluk giyer; sol eli kirli beyaz bir bezle sarılıdır.",
+        "speechStyle": "Az ve yavaş konuşur; cümlelerini denizcilik terimleri ve hava durumu benzetmeleriyle kurar. Suçluluk duyduğu konularda soruya soruyla karşılık verir. Kızına hâlâ 'yavrum' der.",
+        "voice": {
+          "profile": "erkek_yasli_kisik",
+          "description": "Yaşlıca bir adamın tuzla aşınmış, kısık ve hırıltılı, alçaktan gelen sesi.",
+          "tts": {
+            "pitch": 0.68,
+            "rate": 0.8
+          }
+        },
+        "look": {
+          "skin": "#c9a283",
+          "hair": "#8d8f91",
+          "hairStyle": "short",
+          "top": "#e0b92e",
+          "bottom": "#1e2a44",
+          "accent": "#e8e4da",
+          "build": "slim",
+          "height": "tall",
+          "accessory": "beard"
+        },
+        "appearancePrompt": "58-year-old tall gaunt bony man with stooped shoulders, weathered tanned skin, short grizzled hair, unkempt grey beard, thick old scar splitting his left eyebrow to the temple, patched navy wool fisherman sweater with patched elbows under a faded yellow oilskin raincoat with a torn right pocket mended with wire, left hand wrapped in a dirty white cloth bandage, exhausted haunted eyes",
+        "presence": "body"
+      },
+      {
+        "id": "sefer",
+        "name": "Başçavuş Sefer Taşkın",
+        "role": "Burnun bağlı olduğu kasabanın jandarma karakol komutanı",
+        "description": "Kasabada herkesin hem saydığı hem çekindiği, Kemal'in eski arkadaşı. Fırtınanın ortasında 'Deniz'i yalnız bırakmamak için' fenere gelir ve yol açılana kadar onunla kalmakta ısrar eder. Babacan tavırlarının altında huzursuz bir aceleyle her odayı kolaçan eder.",
+        "appearance": "Elli iki yaşında, orta boylu, geniş omuzlu ve göbekli, ağır bir adam. Seyrelmiş siyah saçlarını briyantinle geriye tarar; kalın, uçları aşağı kıvrık siyah bir bıyığı ve iki yanağında çiçek bozuğu izleri vardır. Yakası kürklü haki bir jandarma parkası, altında rütbeli zeytin yeşili üniforma gömleği ve parlatılmış siyah çizmeler giyer. Sağ elinin küçük parmağında kırmızı taşlı kalın bir altın yüzük taşır.",
+        "speechStyle": "Babacan ve sakin konuşur; herkese 'kızım', 'evladım' diye hitap eder. Atasözleri ve teselli sözleriyle soruları savuşturur. Sıkıştığında sesi hiç yükselmez, aksine yavaşlar ve kısa emir cümlelerine döner.",
+        "voice": {
+          "profile": "erkek_orta_yas_kalin",
+          "description": "Orta yaşlı bir adamın kalın, tok ve ağır ağır akan, tütünle pürüzlenmiş sesi.",
+          "tts": {
+            "pitch": 0.88,
+            "rate": 0.98
+          }
+        },
+        "look": {
+          "skin": "#d0a083",
+          "hair": "#17171a",
+          "hairStyle": "short",
+          "top": "#6b6e3c",
+          "bottom": "#2a2c22",
+          "accent": "#b3202a",
+          "build": "broad",
+          "height": "average",
+          "accessory": "coat"
+        },
+        "appearancePrompt": "52-year-old heavy-set broad-shouldered paunchy man of average height, thinning black hair slicked back with brilliantine, thick black drooping moustache, pockmarked cheeks, fatherly calm smile with cold eyes, khaki gendarmerie parka with fur collar over an olive green uniform shirt with rank insignia, polished black boots, thick gold ring with a red stone on the right little finger",
+        "presence": "body"
+      },
+      {
+        "id": "nermin",
+        "name": "Nermin Aksoy",
+        "role": "Kasaba limanındaki sahil telsiz istasyonunun gece operatörü",
+        "description": "Fırtınada telefon hatları kopunca Deniz'in dış dünyayla tek bağı, fenerdeki eski telsizin öbür ucundaki bu kadın olur. Kemal'i yıllardır gece vardiyalarındaki telsiz sohbetlerinden tanır. Deniz'le ilk konuşmasında yardımsever ama tuhaf biçimde temkinlidir.",
+        "appearance": "Otuz sekiz yaşında, orta boylu, tıknaz bir kadın. Kınayla kızıla boyanmış kıvırcık saçlarını tepede sıkı bir topuz yapar. Üst dudağının sol üstünde belirgin, kahverengi bir ben vardır; kalın siyah çerçeveli gözlük takar. Bordo örgü bir hırka, altında beyaz yakalı açık mavi bir gömlek giyer; boynunda sürekli siyah, köpük kulaklıklı bir telsiz kulaklığı asılıdır.",
+        "speechStyle": "Telsiz usulüyle konuşur: 'Anlaşıldı', 'Tamam' der, adları kod gibi tekrarlar. Huzursuzlandığında resmî dile sığınır; içtenleştiğinde hızlanır ve sözcükleri birbirine bağlar.",
+        "voice": {
+          "profile": "kadin_orta_yas_yumusak",
+          "description": "Orta yaşlı bir kadının yumuşak ama telsizden geldiği için hafif cızırtılı, dikkatli ve ölçülü sesi.",
+          "tts": {
+            "pitch": 1.2,
+            "rate": 1.1
+          }
+        },
+        "look": {
+          "skin": "#dbb496",
+          "hair": "#b04a2a",
+          "hairStyle": "bun",
+          "top": "#6e1f2e",
+          "bottom": "#3a4350",
+          "accent": "#9cc3e0",
+          "build": "average",
+          "height": "average",
+          "accessory": "glasses"
+        },
+        "appearancePrompt": "38-year-old stocky average-height woman, henna-red curly hair pinned in a tight top bun, prominent brown mole above the upper left lip, thick black-framed glasses, burgundy knit cardigan over a light blue shirt with white collar, black foam-padded radio headset hanging around her neck, cautious kind expression",
+        "presence": "voice"
+      }
+    ],
+    "locations": [
+      {
+        "id": "fener_kulesi",
+        "name": "Fener Kulesi ve Lamba Odası",
+        "description": "Sarmal demir merdivenle çıkılan, beyaz badanası dökülmüş taş kule. Tepedeki lamba odasında dev Fresnel merceği altı haftadır karanlıktır; mercek düzeneğinin şalteri hâlâ yerinde ve üstüne el yazısıyla 'DOKUNMA' yazılmış bir kâğıt yapıştırılmıştır.",
+        "visual": "Soğuk mavi-gri fırtına ışığı içinde, kalın camlardan süzülen yağmur damlaları; ortada pirinç çerçeveli, tozlu, prizmalı dev mercek. Pas tutmuş demir korkuluklar, nemle kararmış taş duvarlar, zaman zaman uzak şimşeklerin merceğe vurup odayı bir anlığına beyaza boğması.",
+        "ambience": "Camlara çarpan sağanak, kulenin tepesinde uğuldayan rüzgâr, merdivenlerde metalin gerilip inlemesi ve uzaktan dalgaların kayalıklara vuruşunun boğuk gümbürtüsü.",
+        "set": {
+          "kind": "indoor",
+          "terrain": "floor",
+          "sky": {
+            "top": "#1a2230",
+            "bottom": "#4a5a70"
+          },
+          "fog": {
+            "color": "#3a4658",
+            "density": 0.25
+          },
+          "light": {
+            "color": "#9fb8d6",
+            "intensity": 1.1,
+            "from": "behind"
+          },
+          "ambient": "#26303f",
+          "props": [
+            {
+              "kind": "column",
+              "count": 1,
+              "color": "#b89a5a",
+              "place": "near"
+            },
+            {
+              "kind": "window",
+              "count": 8,
+              "color": "#5a6c82",
+              "place": "around"
+            },
+            {
+              "kind": "wall",
+              "count": 6,
+              "color": "#8a8f93",
+              "place": "around"
+            },
+            {
+              "kind": "fence",
+              "count": 8,
+              "color": "#6a3f2a",
+              "place": "around"
+            },
+            {
+              "kind": "lamp",
+              "count": 1,
+              "color": "#d9c58a",
+              "place": "near"
+            }
+          ],
+          "weather": "rain"
+        },
+        "soundscape": [
+          "storm",
+          "rain",
+          "wind"
+        ]
+      },
+      {
+        "id": "telsiz_odasi",
+        "name": "Telsiz Odası",
+        "description": "Kulenin dibindeki dar, penceresiz oda. Eski bir lambalı telsiz, bir kaset çalar-kaydedici, duvara raptiyelenmiş frekans çizelgeleri ve yarısı yırtılmış bir seyir defteri buradadır. Kaset, bir konserve kutusunun içinde, telsiz masasının altındaki gevşek tahtanın altında saklıdır.",
+        "visual": "Tek bir çıplak ampulün sarı, titrek ışığı; telsizin kadranlarından yayılan yeşil ve turuncu parıltı. Sigara yanığı izleriyle dolu ahşap masa, sararmış kâğıtlar, kahverengi kaset bantları, bakır kablolar ve nemden kabarmış yeşil boyalı duvarlar.",
+        "ambience": "Telsizin sürekli cızırtısı, arada bir kesik kesik gelen uzak istasyon sesleri, kaset çaların mekanik tıkırtısı ve kalın duvarların ardından gelen boğuk rüzgâr.",
+        "set": {
+          "kind": "indoor",
+          "terrain": "floor",
+          "sky": {
+            "top": "#1c2a22",
+            "bottom": "#2f4034"
+          },
+          "fog": {
+            "color": "#2a3a2e",
+            "density": 0.12
+          },
+          "light": {
+            "color": "#e8b85a",
+            "intensity": 1.3,
+            "from": "above"
+          },
+          "ambient": "#2b3a30",
+          "props": [
+            {
+              "kind": "desk",
+              "count": 1,
+              "color": "#5a3d26",
+              "place": "near"
+            },
+            {
+              "kind": "screen",
+              "count": 2,
+              "color": "#4fd08a",
+              "place": "near"
+            },
+            {
+              "kind": "shelf",
+              "count": 2,
+              "color": "#4a3624",
+              "place": "around"
+            },
+            {
+              "kind": "crate",
+              "count": 3,
+              "color": "#6a5a3a",
+              "place": "near"
+            },
+            {
+              "kind": "wall",
+              "count": 4,
+              "color": "#3f5a46",
+              "place": "around"
+            },
+            {
+              "kind": "chair",
+              "count": 1,
+              "color": "#5a4a36",
+              "place": "near"
+            }
+          ],
+          "weather": "none"
+        },
+        "soundscape": [
+          "machine",
+          "room",
+          "wind"
+        ]
+      },
+      {
+        "id": "bekci_evi",
+        "name": "Bekçi Evi",
+        "description": "Kuleye kapalı bir geçitle bağlanan, Deniz'in çocukluğunun geçtiği iki odalı taş ev. Her şey Kemal'in bıraktığı gibi duruyor; ama sobanın külü taze, mutfaktaki ekmek yeni kemirilmiş ve kapı eşiğinde Deniz'e ait olmayan çamurlu ayak izleri var.",
+        "visual": "Gaz lambasının sıcak turuncu ışığı, köşelerde koyu gölgeler. İsli bir döküm soba, üstü muşambalı tahta masa, duvarda çerçevesi çatlamış bir aile fotoğrafı, rutubetten kabarmış çiçekli duvar kâğıdı ve pencerelerde tuz lekeli tül perdeler.",
+        "ambience": "Pencere çerçevelerinin rüzgârla takırdaması, sobanın içinde odunun çıtırdaması, çatıdan damlayan suyun bir teneke kovaya düşüşü ve tavan arasından gelen belirsiz gıcırtılar.",
+        "set": {
+          "kind": "indoor",
+          "terrain": "floor",
+          "sky": {
+            "top": "#1e242c",
+            "bottom": "#3a2e28"
+          },
+          "fog": {
+            "color": "#2e2a28",
+            "density": 0.1
+          },
+          "light": {
+            "color": "#8aa4c2",
+            "intensity": 0.8,
+            "from": "left"
+          },
+          "ambient": "#33292a",
+          "props": [
+            {
+              "kind": "table",
+              "count": 1,
+              "color": "#7a5c3a",
+              "place": "near"
+            },
+            {
+              "kind": "chair",
+              "count": 3,
+              "color": "#6a4a30",
+              "place": "near"
+            },
+            {
+              "kind": "barrel",
+              "count": 1,
+              "color": "#1c1a19",
+              "place": "near"
+            },
+            {
+              "kind": "window",
+              "count": 3,
+              "color": "#b8c4c8",
+              "place": "around"
+            },
+            {
+              "kind": "shelf",
+              "count": 2,
+              "color": "#5a4430",
+              "place": "around"
+            },
+            {
+              "kind": "bed",
+              "count": 1,
+              "color": "#8a7a68",
+              "place": "far"
+            },
+            {
+              "kind": "door",
+              "count": 2,
+              "color": "#5a3a26",
+              "place": "around"
+            }
+          ],
+          "weather": "none"
+        },
+        "soundscape": [
+          "room",
+          "wind",
+          "rain"
+        ]
+      },
+      {
+        "id": "sis_dudugu_evi",
+        "name": "Sis Düdüğü Binası ve Sarnıç",
+        "description": "Kuleden yüz metre ötede, uçurumun kenarında yarı yıkık beton bir bina. İçindeki paslı sis düdüğü makinesi yıllardır çalışmıyor; zemindeki ağır demir kapak, aşağıdaki kuru sarnıca açılıyor. Kemal'in saklandığı yer burası.",
+        "visual": "Kırık pencerelerden giren yağmurlu, soluk gümüşi ışık; pas kahverengisi borular, yosun tutmuş beton, zemine yayılmış su birikintileri. Sarnıcın içinde bir mum ışığı, ıslak battaniyeler, konserve kutuları ve kömürle duvara çizilmiş gün çentikleri.",
+        "ambience": "Kırık camlardan ıslık çalan rüzgâr, boruların içinde yankılanan damlalar, uzaktan sis düdüğünü andıran derin bir uğultu ve sarnıcın taş duvarlarında yankılanan nefes sesleri.",
+        "set": {
+          "kind": "indoor",
+          "terrain": "floor",
+          "sky": {
+            "top": "#3a444a",
+            "bottom": "#7d8a8c"
+          },
+          "fog": {
+            "color": "#5a666a",
+            "density": 0.35
+          },
+          "light": {
+            "color": "#b4c2c4",
+            "intensity": 0.9,
+            "from": "left"
+          },
+          "ambient": "#2a3236",
+          "props": [
+            {
+              "kind": "wall",
+              "count": 6,
+              "color": "#5f6a5a",
+              "place": "around"
+            },
+            {
+              "kind": "barrel",
+              "count": 4,
+              "color": "#7a4a2a",
+              "place": "near"
+            },
+            {
+              "kind": "crate",
+              "count": 4,
+              "color": "#4a4236",
+              "place": "near"
+            },
+            {
+              "kind": "window",
+              "count": 3,
+              "color": "#8a9a9e",
+              "place": "around"
+            },
+            {
+              "kind": "fire",
+              "count": 1,
+              "color": "#f2b04a",
+              "place": "far"
+            },
+            {
+              "kind": "arch",
+              "count": 1,
+              "color": "#4a504a",
+              "place": "far"
+            }
+          ],
+          "weather": "mist"
+        },
+        "soundscape": [
+          "wind",
+          "room",
+          "machine"
+        ]
+      },
+      {
+        "id": "kuzgun_kayaliklari",
+        "name": "Kuzgun Kayalıkları",
+        "description": "Burnun ucunda denize uzanan sivri kara kayalar ve küçük bir koy. Yıldız teknesinin enkazı hâlâ kayalara sıkışmış durumda; koyun kumunda ise kaçakçıların bıraktığı paslı bir halat ve numarası kazınmış boş sandıklar var.",
+        "visual": "Koyu antrasit kayalar, beyaz köpüklü dev dalgalar, kurşuni gökyüzü. Kayalara saplanmış, mavi-beyaz boyası soyulmuş ahşap tekne enkazı; pruvasında yarı silinmiş 'YILDIZ' yazısı. Islak kumda turuncu, paslı halat ve kararmış tahta sandıklar.",
+        "ambience": "Kayalara çarpıp patlayan dalgaların gürültüsü, martıların çığlıkları, rüzgârın kulakları dolduran uğultusu ve enkazın tahtalarının dalgayla birlikte gıcırdaması.",
+        "set": {
+          "kind": "outdoor",
+          "terrain": "rock",
+          "sky": {
+            "top": "#2c343e",
+            "bottom": "#7a8590"
+          },
+          "fog": {
+            "color": "#6a7480",
+            "density": 0.4
+          },
+          "light": {
+            "color": "#b8c8d8",
+            "intensity": 1,
+            "from": "behind"
+          },
+          "ambient": "#3a4452",
+          "props": [
+            {
+              "kind": "cliff",
+              "count": 6,
+              "color": "#2e3236",
+              "place": "around"
+            },
+            {
+              "kind": "rock",
+              "count": 14,
+              "color": "#3a3e42",
+              "place": "line"
+            },
+            {
+              "kind": "boat",
+              "count": 1,
+              "color": "#7f98a8",
+              "place": "near"
+            },
+            {
+              "kind": "crate",
+              "count": 4,
+              "color": "#3a2c22",
+              "place": "near"
+            },
+            {
+              "kind": "tower",
+              "count": 1,
+              "color": "#d8d8d0",
+              "place": "far"
+            },
+            {
+              "kind": "barrel",
+              "count": 2,
+              "color": "#b4561f",
+              "place": "near"
+            }
+          ],
+          "weather": "rain"
+        },
+        "soundscape": [
+          "sea",
+          "wind",
+          "storm"
+        ]
+      }
+    ]
+  },
+  "state": {
+    "variables": [
+      {
+        "id": "baba_guveni",
+        "label": "Babana İnanç",
+        "description": "Deniz'in, babasının suçunu bilse bile onu anlamaya ve affetmeye ne kadar hazır olduğu. Babasının izlerini takip etmek, aile hatıralarına dokunmak ve kasetteki sesini dinlemek artırır; Sefer'in anlattıklarına inanmak ve babasının suçunu öğrendiğinde onu suçlamak azaltır.",
+        "min": 0,
+        "max": 10,
+        "initial": 4,
+        "hidden": false
+      },
+      {
+        "id": "sefer_suphesi",
+        "label": "Sefer'in Şüphesi",
+        "description": "Sefer'in, Deniz'in kaseti bulduğundan ve gerçeğe yaklaştığından ne kadar emin olduğu. Ona yalan söylerken tutarsızlık göstermek, telsiz odasına yalnız girmek ya da soruları çok kurcalamak artırır; onu oyalamak, saf görünmek ve dikkatini başka yöne çekmek azaltır. 7 ve üzerinde Sefer açıkça harekete geçer ve telsiz antenini keser.",
+        "min": 0,
+        "max": 10,
+        "initial": 2,
+        "hidden": true
+      },
+      {
+        "id": "nermin_bagi",
+        "label": "Nermin'le Bağ",
+        "description": "Nermin'in Deniz'e ne kadar güvendiği ve Sefer'e karşı konuşmayı ne kadar göze alabildiği. Ona dürüst davranmak, Yıldız'da boğulanların adlarını söylemek ve onu suçlamadan dinlemek artırır; onu tehdit etmek ya da Sefer'e onun adını vermek azaltır.",
+        "min": 0,
+        "max": 10,
+        "initial": 3,
+        "hidden": true
+      }
+    ],
+    "flags": [
+      {
+        "id": "kaydi_dinledi",
+        "label": "Kaseti dinledi",
+        "description": "Deniz, telsiz odasında bulduğu kaseti sonuna kadar dinledi; babasının imdat çağrısını, ışığın bilerek söndürüldüğünü ve Sefer'in adının geçtiği fısıltıyı duydu."
+      },
+      {
+        "id": "seyir_defterini_buldu",
+        "label": "Eksik sayfayı buldu",
+        "description": "Deniz, seyir defterinden yırtılmış o gecenin sayfasını buldu; sayfada ışığın söndürülme saati ve Sefer'in imzalı yazılı talimatı yer alıyor."
+      },
+      {
+        "id": "babayi_buldu",
+        "label": "Babasını buldu",
+        "description": "Deniz, izleri takip ederek sarnıca indi ve babasıyla yüz yüze geldi; Kemal'in yaşadığını artık biliyor."
+      },
+      {
+        "id": "enkazi_gordu",
+        "label": "Enkazı gördü",
+        "description": "Deniz, Kuzgun Kayalıkları'na inip Yıldız'ın enkazını ve kaçakçı sandıklarını kendi gözüyle gördü; boğulan üç balıkçının adlarını pruvaya çakılı künyeden öğrendi."
+      },
+      {
+        "id": "kaseti_sakladi",
+        "label": "Kaseti sakladı",
+        "description": "Deniz, kaseti Sefer'in aklına gelmeyecek bir yere, lamba odasındaki mercek düzeneğinin içine sakladı."
+      }
+    ]
+  },
+  "start": "varis_izler",
+  "nodes": [
+    {
+      "type": "scene",
+      "id": "varis_izler",
+      "title": "Taze Kül",
+      "summary": "Fırtına yolu kesince bekçi evine kapanan Deniz, taze sobayı, kemirilmiş ekmeği, çatlak aile fotoğrafını ve eşikteki yabancı çamurlu izleri fark eder; kapıda Başçavuş Sefer belirir ve yol açılana kadar kalmakta diretir.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Fırtına kasaba yolunu kapatınca arabayı bırakıp son yüz metreyi koşuyorsun. Bekçi evinin kapısı hâlâ eskisi gibi, omzunla itince açılıyor.",
+          "shot": "kapi_giris"
+        },
+        {
+          "type": "narration",
+          "text": "İçerisi nemli taş, gaz yağı ve eski ev kokuyor. Altı haftadır kimse girmemiş olmalı. Öyle diyorlardı en azından.",
+          "shot": "kapi_giris"
+        },
+        {
+          "type": "narration",
+          "text": "'Hoş geldin, Deniz,' diye mırıldanıyorsun. 'Çay yok ama tavan hâlâ akıyor, bak, kova yerinde.' Şakan odada yankılanıp ölüyor.",
+          "shot": "gaz_lambasi"
+        },
+        {
+          "type": "narration",
+          "text": "Gaz lambasını yakıyorsun. Köşelerdeki gölgeler geri çekilmiyor, yalnızca yer değiştiriyor. Bir şey yanlış. Ne olduğunu henüz söyleyemiyorsun ama ensendeki tüyler biliyor.",
+          "shot": "gaz_lambasi"
+        },
+        {
+          "type": "narration",
+          "text": "Kapı iki kez vuruluyor. Ağır, ölçülü, acelesiz.",
+          "shot": "esik_izleri"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Kızım, benim, Sefer. Yolda arabanı gördüm, bu havada seni yalnız bırakır mıyım? Aç şu kapıyı, evladım.",
+          "emotion": "babacan",
+          "shot": "kapida_sefer"
+        },
+        {
+          "type": "narration",
+          "text": "Başçavuş Sefer Taşkın. Kasabanın karakol komutanı, babanın otuz yıllık arkadaşı; cenaze günü omzuna elini koyan adam. 'Bir dakika!' diye sesleniyorsun. 'Üstüm başım su içinde, bir toparlanayım.' Neden böyle dediğini kendin de bilmiyorsun.",
+          "shot": "kapida_sefer"
+        }
+      ],
+      "act": 1,
+      "location": "bekci_evi",
+      "tension": 2,
+      "interaction": {
+        "type": "explore",
+        "prompt": "Ev, babanın bıraktığı gibi değil. Sefer kapıda bekliyor; neye bakarsın?",
+        "spots": [
+          {
+            "id": "soba",
+            "label": "Döküm soba",
+            "beats": [
+              {
+                "type": "narration",
+                "text": "Elini sobanın demirine yaklaştırıyorsun. Sıcak. Altı haftalık bir evde soba sıcak olmaz."
+              },
+              {
+                "type": "narration",
+                "text": "Külün içinde yarı yanmış bir odun parçası duruyor, ucu hâlâ kızıl. Biri buradaydı. Belki de hâlâ buradadır."
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "fotograf",
+            "label": "Çatlak aile fotoğrafı",
+            "beats": [
+              {
+                "type": "narration",
+                "text": "Duvardaki çerçevenin camı ortadan çatlamış. Fotoğraf yerinden hafifçe kaymış. On yaşındasın, babanın kolları omuzlarında, yüzü gülüyor."
+              },
+              {
+                "type": "narration",
+                "text": "Son konuşmanı hatırlıyorsun. 'Zavallı bir bekçi.' Gözünü fotoğraftan çekiyorsun ama çerçeveyi düzeltmeden de edemiyorsun."
+              }
+            ],
+            "effects": [
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 1
+              }
+            ]
+          },
+          {
+            "id": "izler",
+            "label": "Eşikteki çamurlu izler",
+            "beats": [
+              {
+                "type": "narration",
+                "text": "Eşiğin tahtasında çamur kurumaya başlamış. Senin botlarının izi değil bunlar; daha büyük, daha ağır. Sol ayak her adımda hafifçe sürünmüş."
+              },
+              {
+                "type": "narration",
+                "text": "İzler içeri girmiyor, geri dönüyor. Rüzgâr kapıyı sallıyor; izlerin gittiği yöne bakıyorsun. Sis düdüğü binasının karaltısı yağmurun ardında zor seçiliyor."
+              },
+              {
+                "type": "narration",
+                "text": "Pencerenin tül perdesinde Sefer'in gölgesi kıpırdıyor. Kapıyı daha ne kadar bekletebileceğini bilmiyorsun."
+              }
+            ],
+            "effects": [
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 1
+              }
+            ]
+          }
+        ],
+        "exit": {
+          "text": "Kapıdaki Sefer'i içeri al, telsiz odasına in",
+          "next": "kaset_bulunur",
+          "transition": "dissolve"
+        }
+      },
+      "time": "sonbahar akşamı",
+      "visual": {
+        "shots": [
+          {
+            "id": "kapi_giris",
+            "description": "Deniz sırılsıklam, omzuyla bekçi evinin kapısını itip karanlık içeri giriyor; arkadan yağmur ve soğuk mavi fırtına ışığı giriyor; köşede ateşsiz, isli soba.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot from inside a stone keeper's cottage, a slim tall young woman with a loose low black bun, dark green hooded parka, navy jeans, brown boots with red laces, shouldering open a heavy wooden door, rain blowing in behind her, cold blue storm dusk outside, dark interior lit only by cold blue storm light from the doorway, deep black shadows, damp floral wallpaper, a cold sooty cast iron stove with no fire in the corner, wet stone floor, melancholic mystery thriller mood, 1980s Turkish coast, cinematic, film grain"
+          },
+          {
+            "id": "gaz_lambasi",
+            "description": "Deniz gaz lambasını yakıyor; sıcak turuncu ışık ilk kez odaya doluyor, köşelerdeki gölgeleri geri itmiyor, yalnızca kaydırıyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Medium shot of a tired guarded young woman, fair warm-beige skin with faint freckles and a small pale crescent scar above the left eyebrow, black hair in a loose low bun, dark green parka, lighting an old gas lamp, warm orange light on her face for the first time in the dark room, huge dark shadows shifting in the corners of a small stone room, unsettled uneasy expression, wet table with oilcloth, cracked framed family photo on the wall, moody cinematic, shallow depth of field, film grain"
+          },
+          {
+            "id": "esik_izleri",
+            "description": "Eşikteki çamurlu, ağır ayak izleri; kapının gerisinde perdeye düşen iri bir gölge.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Detail shot of large muddy boot prints on a weathered wooden threshold, the left print dragged, drying mud, warm gas lamp light from inside, in the background a sheer salt-stained curtain with the large shadow of a heavy broad man moving behind it, rain glistening, tense mystery mood, macro cinematic, film grain"
+          },
+          {
+            "id": "kapida_sefer",
+            "description": "Deniz'in omzu üstünden kapı; ardında yağmurda Sefer'in iri silueti bekliyor.",
+            "characters": [
+              "deniz",
+              "sefer"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Over-the-shoulder shot from behind a slim woman in a dark green parka looking at a closed wooden door with a rain-streaked glass pane, outside the silhouette of a heavy-set broad-shouldered man in a khaki gendarmerie parka with a fur collar, thick drooping black moustache barely visible, patient and calm posture, cold blue storm light behind him, warm gas lamp glow on her shoulder, ominous suspense, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Boş sanılan evde sezilen yabancı bir varlık; alçak, tedirgin ve yavaş bir gizem.",
+          "kind": "mystery",
+          "intensity": 2
+        },
+        "sfx": [
+          {
+            "id": "kapi_omuzlama",
+            "description": "Eski bekçi evi kapısı omuz darbesiyle gıcırdayarak açılır",
+            "kind": "door",
+            "atBeat": 0
+          },
+          {
+            "id": "soba_tikirti",
+            "description": "Sobanın hâlâ ılık dökümünden gelen hafif, tek tük metal tıkırtısı",
+            "kind": "click",
+            "atBeat": 3
+          },
+          {
+            "id": "gaz_lambasi",
+            "description": "Gaz lambasının fitili yanar, hafif bir fısıltıyla alev büyür",
+            "kind": "burner",
+            "atBeat": 3
+          },
+          {
+            "id": "kapi_vurus",
+            "description": "Kapıya ağır, ölçülü iki vuruş",
+            "kind": "door",
+            "atBeat": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "kaset_bulunur",
+      "title": "Tahtanın Altındaki Kaset",
+      "summary": "Deniz telsiz odasında gevşek tahtanın altındaki konserve kutusunda babasının kasetini bulur, ışığın bilerek söndürüldüğünü fısıldayan sesi duyar ve koridorda Sefer'in çizmelerinin yaklaştığını işitir.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Sefer içeri girip ceketindeki suyu silkeliyor. 'Sen dur kızım, ben sobaya bakarım,' diyor; sen de telsiz odasına iniyorsun. Merdivenin altındaki demir kapı, çocukluğundan beri aynı sesle inliyor.",
+          "shot": "telsiz_odasi_genis"
+        },
+        {
+          "type": "narration",
+          "text": "Telsiz odasında çıplak ampul sallanıyor, kadranlar yeşil yeşil yanıyor. Masanın altındaki bir tahta ayağının altında yaylanıyor. Gevşek.",
+          "shot": "telsiz_odasi_genis"
+        },
+        {
+          "type": "narration",
+          "text": "Tahtayı kaldırıyorsun. Altında bir konserve kutusu, içinde bir kaset var. Üstünde babanın el yazısı, kalem silik. Tek kelime: 'Yıldız'.",
+          "shot": "tahta_kutu"
+        },
+        {
+          "type": "narration",
+          "text": "Kaseti çalara takıp tuşa basıyorsun. Bant bir an hışırdıyor, sonra babanın sesi geliyor. Kısık, hırıltılı, çok yakın.",
+          "fx": "glitch",
+          "shot": "kaset_calar"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Yıldız kayalara bindi... Işığı bilerek söndürdüler yavrum. Bilerek.",
+          "emotion": "fısıltı",
+          "shot": "deniz_dinler"
+        },
+        {
+          "type": "narration",
+          "text": "Elin tuşun üstünde donuyor. Altı haftadır bu sesi bir daha duyamayacağını sanıyordun. Bant hışırdıyor; ardında dalga sesi, bir boğuşma, söylenmeye başlayan bir isim gibi bir şey.",
+          "shot": "deniz_dinler"
+        },
+        {
+          "type": "narration",
+          "text": "Koridorda bir çizme sesi. Taş zemine ağır, tok bir adım. Sonra bir tane daha.",
+          "shot": "kapi_alti_cizme"
+        },
+        {
+          "type": "narration",
+          "text": "Sefer'in çizmeleri. Telsiz odasının kapısına doğru, acele etmeden geliyor.",
+          "shot": "kapi_alti_cizme"
+        }
+      ],
+      "act": 1,
+      "location": "telsiz_odasi",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer'in çizmeleri kapıya yaklaşıyor. Ne yaparsın?",
+        "options": [
+          {
+            "id": "izleri_goster",
+            "text": "Kaydı durdur, Sefer'e eşikteki çamurlu izleri göster, aramayı ona bırak",
+            "effects": [
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": -1
+              },
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": -1
+              }
+            ],
+            "next": "kayalik_enkaz",
+            "remember": "Deniz yabancı izleri Sefer'e gösterdi ve kaseti dinlemeden cebine attı.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Çaları susturup kaseti cebine kaydırıyorsun. Kapı açılınca 'Evde biri var,' diyorsun; sesin olduğundan ince çıkıyor. 'Eşikte iz var, benim değil.'"
+              },
+              {
+                "type": "line",
+                "speaker": "sefer",
+                "text": "Sakin ol kızım. Fırtınada insanın ürkmesi âdettendir. Ben bir bakarım, sen burada kal.",
+                "emotion": "babacan"
+              },
+              {
+                "type": "narration",
+                "text": "Sefer'in gözü bir an masanın altındaki sökük tahtaya takılıyor. Hiçbir şey demiyor. Ama cebindeki kaset birden daha ağır geliyor."
+              }
+            ]
+          },
+          {
+            "id": "kaydi_dinle",
+            "text": "Kapıyı sürgüle, kaydı sonuna kadar dinle; izleri sonra tek başına sür",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "kaydi_dinledi"
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 2
+              },
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 1
+              }
+            ],
+            "next": "sarnic_baba",
+            "remember": "Deniz Sefer'i kapıda bekletip babasının kaydını sonuna kadar dinledi.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sürgüyü çekiyorsun. Çelik taşa vuruyor, Sefer'in adımı bir an kesiliyor."
+              },
+              {
+                "type": "line",
+                "speaker": "sefer",
+                "text": "Kızım? Neden kilitledin kapıyı evladım?",
+                "emotion": "ölçülü"
+              },
+              {
+                "type": "narration",
+                "text": "Cevap vermiyorsun. Çaların sesini kısıp bandı sonuna kadar dinliyorsun. Sefer'in adı, bir fısıltının içinde, en sonda geliyor. Kapıya yumuşak, sabırlı iki vuruş iniyor."
+              }
+            ]
+          }
+        ]
+      },
+      "time": "akşamın geç saati",
+      "visual": {
+        "shots": [
+          {
+            "id": "telsiz_odasi_genis",
+            "description": "Penceresiz telsiz odası; sallanan çıplak ampul, yeşil kadranlı lambalı telsiz, Deniz masanın yanında.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot of a cramped windowless radio room, swinging bare yellow bulb, old valve radio with glowing green and orange dials, burn-marked wooden desk, yellowed papers, pinned frequency charts, damp peeling green painted walls, a slim tall young woman in a dark green parka with a loose low bun standing by the desk, flickering shadows, claustrophobic moody thriller, 1980s, cinematic, film grain"
+          },
+          {
+            "id": "tahta_kutu",
+            "description": "Gevşek tahta kaldırılmış; altında konserve kutusu ve silik el yazılı kaset.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Detail shot of a lifted loose floorboard under a desk, a rusty tin can opened, inside a cassette tape with faint handwritten label 'Yildiz', a woman's hand with pale fingers reaching in, green radio glow and warm bulb light, dust, tense discovery mood, macro cinematic, film grain"
+          },
+          {
+            "id": "kaset_calar",
+            "description": "Kaset çalara takılıyor; makaralar dönüyor, yeşil ışık yüzüne vuruyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Close detail of an old cassette recorder with spinning reels, a woman's finger frozen on the play button, green dial glow reflecting, tape hiss feel, slight glitch distortion, dark room, moody cinematic, film grain"
+          },
+          {
+            "id": "deniz_dinler",
+            "description": "Deniz'in donmuş yüzü, sesi dinliyor; ağzı kapalı, gözleri dolu.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "close",
+            "motion": "subtle",
+            "prompt": "Close portrait of a young woman listening in silence, mouth closed, light olive skin with faint freckles, small pale crescent scar above the left eyebrow, wet dark hair strands, eyes wide and glistening, green radio glow on one side and warm bulb on the other, grief and fear, shallow depth of field, cinematic, film grain"
+          },
+          {
+            "id": "kapi_alti_cizme",
+            "description": "Kapı altından koridorun ışığı; ağır çizme gölgeleri yaklaşıyor.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Low angle detail at the bottom of a heavy wooden door in a stone corridor, light seeping underneath, the shadows of two polished black boots approaching slowly, stone floor with damp puddles, ominous slow suspense, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Dar odada babanın sesiyle gelen sır ve yaklaşan çizmelerin boğucu gerilimi.",
+          "kind": "tense",
+          "intensity": 4
+        },
+        "sfx": [
+          {
+            "id": "demir_kapi",
+            "description": "Merdiven altındaki demir kapı çocukluktan tanıdık bir sesle inler",
+            "kind": "door",
+            "atBeat": 0
+          },
+          {
+            "id": "kaset_tusu",
+            "description": "Kaset çaların tuşu basılır, mekanik tıkırtı ve bant hışırtısı",
+            "kind": "click",
+            "atBeat": 3
+          },
+          {
+            "id": "cizme_adimlari",
+            "description": "Koridorda taş zemine ağır, tok çizme adımları yaklaşır",
+            "kind": "footsteps",
+            "atBeat": 6
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "kayalik_enkaz",
+      "title": "Yıldız'ın Enkazı",
+      "summary": "Sefer evi ve kuleyi davetsiz misafir için ararken Deniz fırtınada Kuzgun Kayalıkları'na iner, kayıttaki batan teknenin enkazını ve kaçakçıların sandıklarını bulur; yağmur, dönüş yolundaki çamurlu izleri hızla silmektedir.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Sefer evi ve kuleyi 'davetsiz misafir için' arıyor. Sen bir bahaneyle dışarı çıkıyorsun; cebinde kaset, ensende yağmur.",
+          "shot": "patika_inis"
+        },
+        {
+          "type": "narration",
+          "text": "Kayalıklara inen patika kayganlaşmış. Rüzgâr parkanın kapüşonunu başından söküp alıyor. Aşağıda deniz kurşuni bir et gibi kabarıp çöküyor.",
+          "shot": "patika_inis"
+        },
+        {
+          "type": "narration",
+          "text": "Koya inince önce ıslak kumda paslı, turuncu bir halat görüyorsun. Sonra kararmış, numarası kazınmış boş sandıklar. Kimse bunları rastgele bırakmaz.",
+          "shot": "halat_sandik"
+        },
+        {
+          "type": "narration",
+          "text": "Sonra enkaz. Mavi-beyaz boyası soyulmuş, kayalara sıkışmış bir tekne gövdesi. Her dalgayla tahtaları inliyor, sanki hâlâ eve dönmeye çalışıyor.",
+          "shot": "enkaz_genis"
+        },
+        {
+          "type": "narration",
+          "text": "Pruvada yarı silinmiş harfler: YILDIZ. Altında çakılı bir künye, tuz ve karanlıkla kararmış üç ad.",
+          "shot": "kunye_detay"
+        },
+        {
+          "type": "narration",
+          "text": "Dönüş yoluna bakıyorsun. İzlerin olduğu yer yağmurdan şimdiden bulanmış. Her dakika biraz daha siliniyor.",
+          "shot": "donus_yolu_pov"
+        }
+      ],
+      "act": 2,
+      "location": "kuzgun_kayaliklari",
+      "tension": 3,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Dalgalar enkazı dövüyor; izler yağmurda siliniyor.",
+        "options": [
+          {
+            "id": "kunyeyi_oku",
+            "text": "Dalgaları göze alıp pruvaya tırman, künyedeki üç adı oku",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "enkazi_gordu"
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 1
+              }
+            ],
+            "next": "nermin_telsiz",
+            "remember": "Deniz Yıldız'da boğulan üç balıkçının adını künyeden okudu; o arada izler silindi.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Kayalara yapışıp pruvaya çıkıyorsun. Bir dalga dizlerine kadar vuruyor, buz gibi. Parmaklarınla künyenin üstündeki tuzu kazıyorsun."
+              },
+              {
+                "type": "narration",
+                "text": "Üç ad. Biri senin yaşında. Seslendiğinde rüzgâr onları ağzından alıp götürüyor."
+              },
+              {
+                "type": "narration",
+                "text": "Yukarı döndüğünde patikadaki izler gitmiş. Yalnızca yağmur var."
+              }
+            ]
+          },
+          {
+            "id": "izleri_sur",
+            "text": "Enkazı bırak, silinmeden çamurlu izleri sis düdüğüne kadar sür",
+            "effects": [
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 1
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 1
+              }
+            ],
+            "next": "sarnic_baba",
+            "remember": "Deniz enkaza sırtını dönüp izlerin peşine düştü.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Enkaza son bir kez bakıp sırtını dönüyorsun. Pruvadaki ad gözünün kenarında kalıyor, vicdanın ardından yürüyor."
+              },
+              {
+                "type": "narration",
+                "text": "İzleri yarı çömelip, parmak uçlarınla çamurun çukurunu izleyerek sürüyorsun. Sol ayak her adımda sürünmüş. Sis düdüğü binasının karaltısı yağmurun içinden yaklaşıyor."
+              }
+            ]
+          }
+        ]
+      },
+      "time": "karanlık basarken, fırtına",
+      "visual": {
+        "shots": [
+          {
+            "id": "patika_inis",
+            "description": "Deniz fırtınada kayganlaşmış patikadan kayalıklara iniyor; kapüşonu rüzgârla savruluyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "full",
+            "prompt": "Wide shot of a slim woman in a dark green hooded parka descending a slippery cliff path toward a rocky cove, hood torn back by the wind, black hair coming loose, huge slate-grey sea heaving below, white-capped waves, rain lashing sideways, dusk storm light, dramatic, cinematic, film grain"
+          },
+          {
+            "id": "halat_sandik",
+            "description": "Islak kumda paslı turuncu halat ve numarası kazınmış kararmış sandıklar.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Detail shot of wet dark sand with a rusty orange rope coiled, blackened wooden crates with scratched numbers, foam sliding over sand, rain drops, anthracite rocks behind, cold blue-grey light, sinister smuggler evidence mood, cinematic, film grain"
+          },
+          {
+            "id": "enkaz_genis",
+            "description": "Kayalara sıkışmış mavi-beyaz tekne enkazı, dalgalar tahtaları dövüyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot of a wrecked wooden fishing boat wedged between sharp anthracite rocks, blue and white paint peeling, half-erased letters YILDIZ on the bow, giant waves smashing, white foam, a small figure of a woman in a dark green parka standing on the wet sand looking at it, leaden sky, distant lighthouse silhouette, haunting, cinematic, film grain"
+          },
+          {
+            "id": "kunye_detay",
+            "description": "Pruvaya çakılı tuz ve karanlıkla kararmış künye; üç ad.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Detail shot of a corroded metal plaque nailed to a boat's bow with three engraved names, salt crust and dark stains, seawater dripping, wet peeling blue paint around, cold rain light, somber, macro cinematic, film grain"
+          },
+          {
+            "id": "donus_yolu_pov",
+            "description": "Deniz'in bakışıyla dönüş yolu; yağmur izleri bulandırıp siliyor.",
+            "characters": [],
+            "framing": "pov",
+            "motion": "subtle",
+            "prompt": "First-person view looking back up a muddy cliff path, boot prints filling with rainwater and dissolving, rain streaking across the lens, dim blue dusk, tiny lighthouse tower on the headland far above, urgency and dread, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Fırtınalı kayalıkta ölülerin adını taşıyan enkazın kasvetli, ağır ve yalnız havası.",
+          "kind": "dark",
+          "intensity": 3
+        },
+        "sfx": [
+          {
+            "id": "ruzgar_kapuson",
+            "description": "Sert bir rüzgâr patikada kapüşonu başından söker",
+            "kind": "wind_gust",
+            "atBeat": 1
+          },
+          {
+            "id": "dalga_enkaz",
+            "description": "Dalga enkaza çarpar, tahtalar gıcırdayarak inler",
+            "kind": "splash",
+            "atBeat": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "sarnic_baba",
+      "title": "Sarnıçtaki Adam",
+      "summary": "Deniz sis düdüğü binasındaki demir kapağı kaldırıp sarnıçta yaralı babasını bulur; Kemal ışığı kendi eliyle söndürdüğünü ve Sefer'in tehdidini itiraf eder, eksik sayfanın yerini ise ancak kızı onu suçlamadan dinlerse söyler.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Sürgüyü açıyorsun. Kaseti çalardan çıkarıp cebine koymuştun bile. 'Biraz hava almam lazım, Başçavuş,' diyorsun. 'Sobaya göz kulak ol.' Sefer gülümsüyor; gülümsemesi gözlerine ulaşmıyor. Yağmura çıkıp çamurlu izlerin peşinden sis düdüğü binasına yürüyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi"
+          },
+          "shot": "dudukten_kapak"
+        },
+        {
+          "type": "narration",
+          "text": "Kayalıklardan dönerken bekçi evinin ışıkları yanıyor. Sefer içeride çekmece çekmece geziyor, gölgesi perdede dolaşıyor. Kaset cebinde, dinlenmemiş. Dışarıdan dolanıp silinmekte olan izlerin son parçasını buluyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi",
+            "is": false
+          },
+          "shot": "dudukten_kapak"
+        },
+        {
+          "type": "narration",
+          "text": "İzler sis düdüğü binasının ortasında, ağır demir kapağın önünde bitiyor. Kapağı iki elinle kaldırıyorsun. Aşağıdan mum ışığı yükseliyor; ıslak battaniye, konserve, duvara kömürle çizilmiş gün çentikleri. Kırk iki tane. Merdivenin dibinde sol eli kirli bezle sarılı bir adam duruyor; kırçıl sakal, kaşı ikiye bölen eski yara. Onu mezara koymuşlardı. Boğazın kapanıyor; alaycılık, o her zaman işe yarayan kalkan, hiçbir yere gitmiyor.",
+          "shot": "sarnic_pov"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Yavrum... Fırtına seni buraya mı attı?",
+          "emotion": "şaşkın",
+          "shot": "deniz_dinler_sarnic"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Kasette 'söndürdüler' dedim. Kendi adımı söylemeye dilim varmadı. Işığı ben söndürdüm. Sefer'in teknesi koya girecekti. Senin adını andı, yavrum. Borç senetlerini. Ben de... söndürdüm.",
+          "emotion": "suçlu",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi"
+          },
+          "fx": "pulse",
+          "shot": "kemal_omuz_ustu"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Işığı ben söndürdüm. Sefer'in teknesi koya girecekti. Senin adını andı, yavrum. Borç senetlerini. Ben de... söndürdüm.",
+          "emotion": "suçlu",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi",
+            "is": false
+          },
+          "fx": "pulse",
+          "shot": "kemal_omuz_ustu"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Yıldız eve dönüyordu. Karanlıkta nereye bastığını göremedi. Üç kişi. Üç. Sayfayı o gece ben yazdım, yerini söylerim. Ama önce... beni dinleyecek misin yavrum, yoksa hüküm mü vereceksin?",
+          "emotion": "yorgun",
+          "shot": "deniz_dinler_sarnic"
+        },
+        {
+          "type": "narration",
+          "text": "Sarnıçta yalnızca damlalar var. Kemal gözlerini kaçırmıyor ama senden bir şey de beklemiyor. Altı hafta önceki telefonu, açmadığın üç aramayı düşünüyorsun.",
+          "shot": "sargili_el"
+        }
+      ],
+      "act": 2,
+      "location": "sis_dudugu_evi",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Babanın itirafına nasıl karşılık verirsin?",
+        "options": [
+          {
+            "id": "babayi_anla",
+            "text": "Babanın sargılı elini tut, onu suçlamadan sonuna kadar dinle",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "babayi_buldu"
+              },
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 2
+              }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "visited",
+                    "node": "kayalik_enkaz"
+                  },
+                  "to": "bekci_evi_arama"
+                }
+              ],
+              "else": "nermin_telsiz"
+            },
+            "remember": "Deniz sarnıçta babasının elini tuttu; Kemal sayfanın çatlak fotoğrafın arkasında olduğunu söyledi.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sargılı eli tutuyorsun. Bez nemli, parmaklar buz gibi. Sonuna kadar dinliyorsun; arada kesilen sesini, yarım kalan cümlelerini tamamlamadan. Kayalıklarda okuduğun üç ad dilinin ucunda ama söylemiyorsun.",
+                "when": {
+                  "type": "flag",
+                  "flag": "enkazi_gordu"
+                }
+              },
+              {
+                "type": "narration",
+                "text": "Sargılı eli tutuyorsun. Bez nemli, parmaklar buz gibi. Sonuna kadar dinliyorsun; arada kesilen sesini, yarım kalan cümlelerini tamamlamadan.",
+                "when": {
+                  "type": "flag",
+                  "flag": "enkazi_gordu",
+                  "is": false
+                }
+              },
+              {
+                "type": "line",
+                "speaker": "kemal",
+                "text": "Sayfa evde. Çatlak fotoğrafın arkasında. Seni kimsenin elinden alamasınlar diye... hiçbirimizi koruyamadım.",
+                "emotion": "yumuşak"
+              },
+              {
+                "type": "narration",
+                "text": "Yukarı çıktığında yağmur biraz dinmiş gibi. Kayalıklarda yitirdiğin zaman şimdi kulağına sızıyor: uzaktan, bekçi evinde bir çekmece gürültüyle kapanıyor.",
+                "when": {
+                  "type": "visited",
+                  "node": "kayalik_enkaz"
+                }
+              }
+            ]
+          },
+          {
+            "id": "babayi_sucla",
+            "text": "Üç ölünün hesabını sor, ona sırtını dönüp çabucak fenere dön",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "babayi_buldu"
+              },
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": -2
+              }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz babasını üç ölüyle yüzleştirip sarnıçta bıraktı; Kemal sustu, sayfanın yerini söylemedi.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "'Üç kişi, baba,' diyorsun. Sesin kendi kulağına yabancı. 'Onlara ne diyeceksin? Cevap ver.'"
+              },
+              {
+                "type": "narration",
+                "text": "Kemal cevap vermiyor. Dudakları kıpırdıyor, sonra kapanıyor. Sayfa nerede diye sormadan sırtını dönüp merdivene uzanıyorsun. Arkandan hiçbir ses gelmiyor. Bu, bağırmasından daha ağır."
+              }
+            ]
+          }
+        ]
+      },
+      "time": "gece",
+      "visual": {
+        "shots": [
+          {
+            "id": "dudukten_kapak",
+            "description": "Yarı yıkık sis düdüğü binasında Deniz izlerin bittiği demir kapağı kaldırıyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot inside a half-ruined concrete fog-horn building, broken windows letting in pale silver rain light, rusty brown pipes, moss on concrete, puddles on the floor, a slim woman in a dark green parka straining to lift a heavy iron hatch in the floor, faint candlelight rising from below, misty cold atmosphere, cinematic, film grain"
+          },
+          {
+            "id": "sarnic_pov",
+            "description": "Deniz'in bakışıyla sarnıç: mum ışığı, ıslak battaniyeler, kömürle çizilmiş çentikler.",
+            "characters": [],
+            "framing": "pov",
+            "motion": "subtle",
+            "prompt": "First-person view looking down a stone ladder into a dry cistern, a single candle glowing, wet blankets, tin cans, forty-two charcoal tally marks scratched on the stone wall, a tall gaunt man standing at the foot of the ladder half in shadow with a dirty white bandage on his left hand, damp air, dripping water, cinematic, film grain"
+          },
+          {
+            "id": "kemal_omuz_ustu",
+            "description": "Deniz'in omzu üstünden, mum ışığında çökük omuzlu Kemal; konuşurken yalnızca silueti ve eli.",
+            "characters": [
+              "deniz",
+              "kemal"
+            ],
+            "framing": "medium",
+            "motion": "static",
+            "prompt": "Over-the-shoulder shot from behind a young woman in a dark green parka facing a tall gaunt stooped older man seen in profile and shadow, grey unkempt beard, faded yellow oilskin raincoat over navy fisherman sweater, left hand wrapped in a dirty white bandage, candlelight from below, stone cistern walls, heavy guilt, face partly turned away, cinematic, film grain"
+          },
+          {
+            "id": "deniz_dinler_sarnic",
+            "description": "Deniz'in sarsılmış yüzü, babasını dinlerken; alaycılık yok, yalnızca sessizlik.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "close",
+            "motion": "subtle",
+            "prompt": "Close portrait of a young woman with wet black hair, freckles and a small pale crescent scar above the left eyebrow, mouth closed, eyes shining with held back tears, listening, warm candlelight flickering on one side of her face, cold silver glow on the other, stone wall behind, emotional, shallow depth of field, cinematic, film grain"
+          },
+          {
+            "id": "sargili_el",
+            "description": "Kızın eli babasının kirli bezle sarılı elini kavrıyor; damlalar düşüyor.",
+            "characters": [
+              "deniz",
+              "kemal"
+            ],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Detail shot of a young woman's hand and an older weathered hand wrapped in a dirty damp white cloth bandage, candle glow, water droplets falling in the dark cistern, quiet sorrow, macro cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Sarnıçta ölü sanılan babayla yüzleşmenin suçluluk ve üzüntü yüklü, yavaş ve kırılgan sessizliği.",
+          "kind": "sad",
+          "intensity": 3
+        },
+        "sfx": [
+          {
+            "id": "demir_kapak",
+            "description": "Ağır demir kapak iki elle kaldırılır, paslı menteşeler inler",
+            "kind": "door",
+            "atBeat": 2
+          },
+          {
+            "id": "kalp_itiraf",
+            "description": "Kemal ışığı söndürdüğünü itiraf ederken yavaş, boğuk kalp atışı",
+            "kind": "heartbeat",
+            "atBeat": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "nermin_telsiz",
+      "title": "Açık Kanal",
+      "summary": "Deniz eski lambalı telsizle sahil istasyonuna ulaşır ve kendini kendi sözleriyle tanıtmak zorundadır; o geceyi duyar duymaz resmî dile sığınan Nermin ancak bütün gerçeği duyarsa konuşacaktır, ama kanal açıktır ve dinleyen herkes duyar.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Telsiz odasının çıplak ampulü rüzgârla birlikte titriyor. Lambalı telsizin kadranları ısınırken yeşil ışık elinin üstüne vuruyor.",
+          "shot": "telsiz_isinir"
+        },
+        {
+          "type": "narration",
+          "text": "Parkan hâlâ sırılsıklam. Cebinde, pruvadan okuduğun üç ad bir türlü ısınmıyor.",
+          "when": {
+            "type": "flag",
+            "flag": "enkazi_gordu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Sarnıçtaki mum kokusu üstüne sinmiş. Babanın hırıltılı sesi hâlâ kulağında.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Mikrofona basıp frekansı tarıyorsun. Cızırtının içinden önce bir kayık düdüğü, sonra yorgun bir kadın sesi çıkıyor.",
+          "shot": "mikrofon_detay"
+        },
+        {
+          "type": "line",
+          "speaker": "nermin",
+          "text": "Kuzgun Feneri, burası sahil istasyonu. Fener kapalı görünüyor. Kimsiniz? Tamam.",
+          "emotion": "temkinli",
+          "shot": "telsiz_uzak"
+        },
+        {
+          "type": "narration",
+          "text": "Bir an duraksıyorsun. Bu kanalı yalnız Nermin dinlemiyor; kuleden kasabaya kadar kulağı olan herkes dinliyor. Kapının ardında bir yerde, Sefer'in çizmeleri taş zemine vuruyor.",
+          "shot": "kapi_golge"
+        },
+        {
+          "type": "line",
+          "speaker": "nermin",
+          "text": "Tekrar ediyorum, kimsiniz ve ne istiyorsunuz? Kanal açık. Tamam.",
+          "emotion": "resmi",
+          "shot": "telsiz_uzak"
+        }
+      ],
+      "act": 2,
+      "location": "telsiz_odasi",
+      "tension": 4,
+      "interaction": {
+        "type": "freeText",
+        "prompt": "Nermin: 'Kuzgun Feneri, burası sahil istasyonu. Kimsiniz, ne istiyorsunuz? Tamam.'",
+        "placeholder": "Nermin'e ne söylersin?",
+        "intents": [
+          {
+            "id": "babayi_ele_ver",
+            "description": "Babasını açık kanalda anar: ışığı babasının söndürdüğünü, kaydını ya da onun yaşadığını söyler",
+            "examples": [
+              "Işığı o gece babam söndürmüş.",
+              "Babamın kaydını buldum, ışık bilerek söndürülmüş.",
+              "Kemal Ural ölmedi.",
+              "Babamın sesini kasette dinledim, Yıldız battığında imdat çağrısını o geçmiş."
+            ],
+            "effects": [
+              {
+                "type": "add",
+                "var": "nermin_bagi",
+                "by": 2
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 1
+              },
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": -1
+              }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz babasının sırrını açık kanaldan Nermin'e anlattı; kanalı Sefer de dinliyordu.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sözler ağzından çıkınca geri dönmüyor. Kanalın öbür ucunda uzun bir cızırtı, sonra bir sandalye geriye itiliyor."
+              },
+              {
+                "type": "line",
+                "speaker": "nermin",
+                "text": "Anlaşıldı... Kemal Ural. Anlaşıldı. Sen... sen devam et, Deniz. Dinliyorum. Tamam.",
+                "emotion": "sarsilmis"
+              },
+              {
+                "type": "narration",
+                "text": "Sesi artık resmî değil. Ama koridorda çizmelerin ritmi de değişmiş; ağır adımlar durmuş, dinliyor."
+              }
+            ]
+          },
+          {
+            "id": "adlari_say",
+            "description": "Babasını anmadan Yıldız'ı ve boğulanları sorar ya da künyedeki adları sayar",
+            "examples": [
+              "Yıldız'da boğulanları hatırlıyor musun?",
+              "O gece batan teknede üç kişi vardı.",
+              "Bu adları sana okuyacağım.",
+              "Yıldız'a kimse yardıma gitmedi, değil mi?"
+            ],
+            "effects": [
+              {
+                "type": "add",
+                "var": "nermin_bagi",
+                "by": 1
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 1
+              }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz Nermin'e boğulanları hatırlattı ama babasını anmadı; Nermin frekans saatlerinden söz etmedi.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Babanın adını ağzına almadan Yıldız'ı söylüyorsun. Kanal bir süre yalnız rüzgâr taşıyor."
+              },
+              {
+                "type": "line",
+                "speaker": "nermin",
+                "text": "Yıldız... Anlaşıldı. O konuda... o konuda kayıtlarımda bir şey yok. Tamam.",
+                "emotion": "gergin"
+              },
+              {
+                "type": "narration",
+                "text": "Cümle bitiyor ama mikrofon açık kalıyor; Nermin'in nefesi bir saniye daha duyuluyor. Bir şey daha söylemek istedi, söylemedi."
+              }
+            ]
+          },
+          {
+            "id": "sirri_sakla",
+            "description": "O geceyi açmaz; yalnızca kimliğini bildirir ya da yolun ne zaman açılacağını sorar",
+            "examples": [
+              "Ben Deniz, fenerde mahsur kaldım.",
+              "Yol ne zaman açılır?",
+              "Bir şey yok, sadece haber vermek istedim.",
+              "Kemal Bekçi'nin kızıyım, eşyaları almaya geldim."
+            ],
+            "effects": [
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": 1
+              },
+              {
+                "type": "add",
+                "var": "nermin_bagi",
+                "by": -1
+              }
+            ],
+            "next": "bekci_evi_arama",
+            "remember": "Deniz babasının sırrını Nermin'den sakladı.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sesin düz çıkıyor; şehirde telefon başında öğrendiğin kuru, kayıtsız ses. Ama avucun terden mikrofona yapışıyor."
+              },
+              {
+                "type": "line",
+                "speaker": "nermin",
+                "text": "Anlaşıldı, Deniz Ural. Yol sabaha kadar kapalı. Fenerde kalın, kimseyi dışarı çıkarmayın. Tamam.",
+                "emotion": "resmi"
+              },
+              {
+                "type": "narration",
+                "text": "Nermin'in sesinde bir rahatlama var, ama garip biçimde bir hayal kırıklığı da. Kanal kapanıyor."
+              }
+            ]
+          }
+        ],
+        "fallback": "sirri_sakla"
+      },
+      "time": "gece, fırtınanın ortası",
+      "visual": {
+        "shots": [
+          {
+            "id": "telsiz_isinir",
+            "description": "Deniz'in sırılsıklam parkası ve eli, ısınan lambalı telsizin yeşil kadranlarının önünde; çıplak ampul rüzgârla titriyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Medium shot, cramped windowless 1980s radio room, a tall slim 26-year-old woman seen from behind the shoulder, soaked dark green hooded hip-length parka, black hair in a loose low bun, hand resting on an old tube radio whose dials glow green and orange, a bare swinging yellow bulb casting flickering warm light, damp green-painted walls, wooden desk with cigarette burns, yellowed papers, copper cables, tense lonely mood, cinematic, film grain, shallow depth of field"
+          },
+          {
+            "id": "mikrofon_detay",
+            "description": "Elin mikrofonun tuşuna basması; kadranların yeşil ışığı parmaklara vuruyor, frekans ibresi cızırtıda geziniyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Extreme close-up detail, a woman's wet hand with pale skin pressing the push-to-talk button of an old black microphone, glowing green radio dial needle sweeping through static, orange dial light, copper wires, worn wooden desk, dim moody lighting, 1980s Turkish coast, thriller atmosphere, film grain"
+          },
+          {
+            "id": "kapi_golge",
+            "description": "Deniz telsizin başında dururken, açık kapının ardındaki koridorda Sefer'in iri gölgesi taş duvara vuruyor; kanal açık, dinleyen var.",
+            "characters": [
+              "deniz",
+              "sefer"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot, small windowless radio room seen from inside, a tall slim woman in a dark green hooded parka sitting stiffly at an old tube radio on the left, green glow on her cheek, through the open doorway at right a long heavy shadow of a broad-shouldered paunchy man in a fur-collared parka falls across the stone corridor floor, his polished black boots just visible at the threshold, bare bulb overhead, ominous suspense, cinematic, film grain"
+          },
+          {
+            "id": "telsiz_uzak",
+            "description": "Telsizin hoparlörü ve sallanan ampul; Nermin'in sesi yalnızca cızırtıyla geliyor, ekranda görünmüyor.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Close-up of an old 1980s coast radio speaker grille and tube dials glowing green, a black foam-padded headset hanging on a hook beside it, static-filled signal, bare bulb reflecting on metal, damp green wall behind, moody, quiet tension, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Cızırtılı telsiz başında, açık kanalı herkesin dinlediği bastırılmış bir gerilim.",
+          "kind": "tense",
+          "intensity": 3
+        },
+        "sfx": [
+          {
+            "id": "mikrofon_tusu",
+            "description": "Telsiz mikrofonunun tuşuna basılır, kısa bir tık ve ardından frekans cızırtısı",
+            "kind": "click",
+            "atBeat": 3
+          },
+          {
+            "id": "sefer_cizmeleri",
+            "description": "Kapının ardında taş zemine vuran ağır çizme adımları",
+            "kind": "footsteps",
+            "atBeat": 5
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "bekci_evi_arama",
+      "title": "Oda Oda",
+      "summary": "Fırtına doruğa çıkarken Sefer'in babacan maskesi incelir ve odaları tek tek aramaya başlar (açık kanalı duyduysa önce telsiz odasına yönelir); Deniz'in ya seyir defterinin eksik sayfasını, ya kaseti ya da Nermin'e son bir sesi kurtaracak kadar vakti vardır.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Fırtına doruğa çıkmış. Bekçi evinin pencereleri çerçevelerinde takırdıyor, çatıdan damlayan su kovada saymaya başlıyor.",
+          "shot": "ev_firtina"
+        },
+        {
+          "type": "narration",
+          "text": "Telsizin cızırtısı hâlâ kulağında. Sefer önce telsiz odasının kapısına yöneldi; bir şey bulamayınca sesi şimdi evin içine dönüyor.",
+          "when": {
+            "type": "visited",
+            "node": "nermin_telsiz"
+          }
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Kızım, bir şey arıyorum, ayıp mı? Baban burayı bana emanet etmişti.",
+          "emotion": "sakin",
+          "shot": "kapi_arasi_sefer"
+        },
+        {
+          "type": "narration",
+          "text": "Bir kapı açılıp kapanıyor. Sonra bir dolap. Sonra yine bir kapı. Her seferinde cümleleri biraz daha kısalıyor.",
+          "shot": "fotograf_detay"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Mutfak. Boş. Şimdi yatak odası.",
+          "emotion": "soğuk",
+          "shot": "kapi_arasi_sefer"
+        },
+        {
+          "type": "narration",
+          "text": "Kaset cebinde, babanın fısıltısı kulağında: ışık bilerek söndürülmüş. Şimdi o sesi arayan adamın adımlarını dinliyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi"
+          },
+          "shot": "deniz_dinler"
+        },
+        {
+          "type": "narration",
+          "text": "Bir oda daha ve Sefer karşına çıkacak. Hepsini kurtaramazsın; yalnızca bir şeyi.",
+          "shot": "ev_firtina"
+        }
+      ],
+      "act": 3,
+      "location": "bekci_evi",
+      "tension": 4,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer odaları tek tek arıyor. Neyi kurtarırsın?",
+        "options": [
+          {
+            "id": "sayfayi_al",
+            "text": "Çatlak aile fotoğrafını çerçevesinden sök, arkasındaki sayfayı al",
+            "requires": {
+              "type": "all",
+              "of": [
+                {
+                  "type": "flag",
+                  "flag": "babayi_buldu"
+                },
+                {
+                  "type": "var",
+                  "var": "baba_guveni",
+                  "op": "gte",
+                  "value": 6
+                }
+              ]
+            },
+            "lockedHint": "Sayfanın nerede olduğunu bilmiyorsun. Babanla yüz yüze gelmen ve ona yeterince inanman gerek.",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "seyir_defterini_buldu"
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 1
+              }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz Sefer'in imzalı talimatını taşıyan sayfayı fotoğrafın arkasından aldı.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Çerçevenin arkalığını tırnağınla kaldırıyorsun. Camın çatlağı parmağını kesiyor ama aldırmıyorsun."
+              },
+              {
+                "type": "narration",
+                "text": "Katlanmış, nemden yumuşamış bir sayfa. Kemal'in el yazısı, bir saat, altında da acele atılmış bir imza: Sefer Taşkın. Sonraki kapı açılırken sayfayı kazağının altına sokuyorsun."
+              }
+            ]
+          },
+          {
+            "id": "evi_ara",
+            "text": "Sefer'in bir oda gerisinden evi didik didik ara; o gecenin izi bir yerde olmalı",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "seyir_defterini_buldu"
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 2
+              }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz çekmeceleri ve dolapları karıştırırken sayfayı çatlak fotoğrafın arkasında buldu; Sefer gürültüyü duydu.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Çekmeceleri çekiyorsun, dolap kapaklarını açıyorsun, yatağın altına bakıyorsun. Çocukluğunun oyuncakları, babanın yağlı fenerleri, eski bir pusula."
+              },
+              {
+                "type": "narration",
+                "text": "Sonunda aile fotoğrafı. Çerçeveyi çevirince arkalıktan bir sayfa kayıp yere düşüyor. Ama sayfanın çıkardığı ses ve masadan devrilen kutu Sefer'in adımlarını durduruyor."
+              },
+              {
+                "type": "line",
+                "speaker": "sefer",
+                "text": "Orada kimse var mı?",
+                "emotion": "yavaş"
+              }
+            ]
+          },
+          {
+            "id": "kaseti_mercege",
+            "text": "Sefer'in arkasından kuleye kay, kaseti merceğin içine sakla",
+            "effects": [
+              {
+                "type": "flag",
+                "flag": "kaseti_sakladi"
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": -1
+              }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz kaseti lamba odasındaki merceğin içine sakladı.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sefer yatak odasına girerken sen mutfaktan geçide kayıyorsun. Kuleye açılan kapalı geçit soğuk ve karanlık."
+              },
+              {
+                "type": "narration",
+                "text": "Sarmal merdiveni ikişer basamak çıkıyorsun. Lamba odasında, dev merceğin pirinç çerçevesinin altında küçük bir boşluk buluyorsun. Kaseti oraya bırakıp prizmaların ardına itiyorsun. Mercek karanlıkta soğuk soğuk parlıyor."
+              }
+            ]
+          },
+          {
+            "id": "adlari_oku",
+            "text": "Telsize koş, Sefer yetişmeden künyedeki üç adı açık kanaldan Nermin'e oku",
+            "requires": {
+              "type": "flag",
+              "flag": "enkazi_gordu"
+            },
+            "lockedHint": "Boğulanların adlarını bilmiyorsun. Enkaza inmen gerekirdi.",
+            "effects": [
+              {
+                "type": "add",
+                "var": "nermin_bagi",
+                "by": 1
+              },
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 2
+              }
+            ],
+            "next": "lamba_odasi",
+            "remember": "Deniz, Sefer telsiz odasına girerken üç balıkçının adını açık kanaldan okudu; Nermin Sefer'in sesini duydu.",
+            "transition": "dissolve",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Geçide, oradan telsiz odasına koşuyorsun. Mikrofona basıp üç adı okumaya başlıyorsun. Sesin kırılıyor ama okuyorsun."
+              },
+              {
+                "type": "line",
+                "speaker": "nermin",
+                "text": "Anlaşıldı... anlaşıldı, Deniz. Bir dakika. Bir dakika, kanalda başka biri var mı?",
+                "emotion": "sarsılmış"
+              },
+              {
+                "type": "narration",
+                "text": "Kapı arkanda sertçe açılıyor. Telsizin parıltısında Sefer'in gölgesi duvara düşüyor."
+              }
+            ]
+          }
+        ]
+      },
+      "time": "gece yarısına doğru",
+      "visual": {
+        "shots": [
+          {
+            "id": "ev_firtina",
+            "description": "Fırtınada takırdayan pencereler, kovaya damlayan su; gaz lambası ve soba ışığındaki bekçi evi, Deniz odanın ortasında diken üstünde.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot, two-room stone keeper's cottage interior at night during a storm, warm orange gas lamp and cast-iron stove glow, deep dark corners, rattling salt-stained tulle curtains, a tin bucket collecting drips from the ceiling, flowery peeling wallpaper, a cracked framed family photo on the wall, a tall slim young woman in a dark green hooded parka standing tense in the middle of the room, black hair in a low bun, 1980s Turkish coast, mystery thriller, cinematic, film grain"
+          },
+          {
+            "id": "kapi_arasi_sefer",
+            "description": "Yarı açık kapı aralığında Sefer'in sırtı ve geniş omuzları; yan odada çekmece çekmece arıyor.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Medium shot through a half-open wooden door, back of a heavy-set broad-shouldered paunchy man with slicked-back thinning black hair, khaki gendarmerie parka with fur collar, searching drawers in a dim bedroom lit by a single orange lamp, long shadow on the wall, gold ring with a red stone glinting on his hand, menacing calm, cinematic, film grain"
+          },
+          {
+            "id": "fotograf_detay",
+            "description": "Duvardaki çatlak cam çerçeveli aile fotoğrafı; baba ve küçük kızı, turuncu ışıkta.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Close-up detail of a cracked glass picture frame on a floral wallpaper wall, faded old photograph of a smiling tall man with his arms around the shoulders of a ten-year-old girl, warm orange lamplight, deep shadows, dust and damp, melancholy, film grain"
+          },
+          {
+            "id": "deniz_dinler",
+            "description": "Deniz çarpık bir duvarın dibinde gizlenmiş, cebindeki kasetin üstünde elini sıkarak yan odadaki adımları dinliyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "close",
+            "motion": "subtle",
+            "prompt": "Close-up of a 26-year-old woman with light olive freckled skin, small pale crescent scar above her left eyebrow, tired guarded eyes looking sideways toward off-screen footsteps, hand pressed over her jacket pocket, hood of dark green parka, warm orange lamp light on one side and cold blue storm light from a window on the other, held breath, thriller mood, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Babacan maskenin düştüğü, oda oda yaklaşan bir avın sıkıştırıcı gerilimi.",
+          "kind": "tense",
+          "intensity": 4
+        },
+        "sfx": [
+          {
+            "id": "kapi_acilir",
+            "description": "Bir oda kapısı gıcırdayarak açılıp kapanır, ardından dolap kapağı",
+            "kind": "door",
+            "atBeat": 3
+          },
+          {
+            "id": "sefer_adimlari",
+            "description": "Evin tahta zemininde ağır, ölçülü çizme adımları",
+            "kind": "footsteps",
+            "atBeat": 4
+          },
+          {
+            "id": "kalp_atisi",
+            "description": "Saklanan Deniz'in kulaklarında çarpan kalp atışı",
+            "kind": "heartbeat",
+            "atBeat": 6
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene",
+      "id": "lamba_odasi",
+      "title": "Lamba Odasında Pazarlık",
+      "summary": "Gece yarısı Sefer lamba odasında Deniz'in karşısına dikilir ve sesini hiç yükseltmeden pazarlık önerir; Sefer'in şüphesi 7 veya üzerindeyse anteni çoktan kesmiştir. Işığı yakmak kayıt dinlenmiş, sayfa bulunmuş, Nermin'le bağ 5 ve üzeri, şüphe 7'nin altındaysa Işığı Yeniden Yakmak'a; kaseti vermek baba bulunmuş ve inanç 6 ve üzerindeyse Fırtınadan Sonra Sessizlik'e; geri kalan her yol Karanlıkta Kalan'a çıkar (kaset saklandıysa Deniz'de kalır, saklanmadıysa ve şüphe 7 ve üzerindeyse Sefer denize atar).",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Gece yarısı. Lamba odası, cam duvarların ardında kıvrılan yağmurla dolu. Dev mercek tepende, altı haftadır ilk kez bir şey bekliyormuş gibi sessiz.",
+          "shot": "lamba_odasi_genis"
+        },
+        {
+          "type": "narration",
+          "text": "Merdivenden ağır, ölçülü adımlar yükseliyor. Sefer parkasını omzundan çıkarmış. Yüzünde hâlâ aynı babacan ifade var ama gözleri artık gülmüyor.",
+          "shot": "sefer_merdiven"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Otur, kızım. Kimse kimseye bağırmayacak.",
+          "emotion": "sakin",
+          "shot": "karsi_karsiya"
+        },
+        {
+          "type": "narration",
+          "text": "Telsiz odasından geçerken anten kablosunun kesik ucunu görmüştün. Sefer bunu saklamıyor bile; parmaklarının arasında küçük bir kerpeten çevirip duruyor.",
+          "when": {
+            "type": "var",
+            "var": "sefer_suphesi",
+            "op": "gte",
+            "value": 7
+          },
+          "shot": "kerpeten_detay"
+        },
+        {
+          "type": "narration",
+          "text": "Sayfa kazağının altında, tenine değiyor. Sefer'in bakışı bir an oraya kayıyor, sonra çekiliyor. Biliyor.",
+          "when": {
+            "type": "flag",
+            "flag": "seyir_defterini_buldu"
+          },
+          "shot": "deniz_yuz"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Eşikteki izleri ben de gördüm, kızım. Sol ayağını sürüyen bir adam. Altı haftadır ölü dediğimiz adam sobayı yakıyor. Sen babanı istiyorsun, ben bir kaset. Bu gece ikimiz de istediğimizi alabiliriz.",
+          "emotion": "yavaş",
+          "shot": "karsi_karsiya"
+        },
+        {
+          "type": "narration",
+          "text": "Kaset hemen yanında, merceğin pirinç çerçevesinin altında. Gözün istemeden oraya kayıyor.",
+          "when": {
+            "type": "flag",
+            "flag": "kaseti_sakladi"
+          },
+          "shot": "kaset_mercek_detay"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Elim açık. Bekliyorum.",
+          "emotion": "soğuk",
+          "fx": "flash",
+          "shot": "karsi_karsiya"
+        }
+      ],
+      "act": 3,
+      "location": "fener_kulesi",
+      "tension": 5,
+      "interaction": {
+        "type": "choice",
+        "prompt": "Sefer elini uzatmış, bekliyor.",
+        "options": [
+          {
+            "id": "isigi_yak",
+            "text": "'DOKUNMA' kâğıdını sök, feneri yak ve kaseti telsizden kasabaya çal",
+            "effects": [
+              {
+                "type": "add",
+                "var": "baba_guveni",
+                "by": -1
+              }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      {
+                        "type": "flag",
+                        "flag": "kaydi_dinledi"
+                      },
+                      {
+                        "type": "flag",
+                        "flag": "seyir_defterini_buldu"
+                      },
+                      {
+                        "type": "var",
+                        "var": "nermin_bagi",
+                        "op": "gte",
+                        "value": 5
+                      },
+                      {
+                        "type": "var",
+                        "var": "sefer_suphesi",
+                        "op": "lt",
+                        "value": 7
+                      }
+                    ]
+                  },
+                  "to": "isik_yeniden"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            },
+            "remember": "Deniz feneri yaktı ve kaseti kasabaya çalmaya çalıştı.",
+            "transition": "fade",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Kâğıdı söküp avucunda buruşturuyorsun. Şalter kolu buz gibi. Çevirdiğinde içeriden derin, uykulu bir uğultu yükseliyor. Mercek altı hafta sonra ilk kez ışıkla doluyor; beyaz bir şerit denizin üstünden kayalıklara uzanıyor."
+              },
+              {
+                "type": "line",
+                "speaker": "sefer",
+                "text": "Ne yaptığını bilmiyorsun.",
+                "emotion": "öfkeli"
+              }
+            ]
+          },
+          {
+            "id": "kaseti_ver",
+            "text": "Babanı kurtarmak için kaseti Sefer'in avucuna bırak",
+            "effects": [
+              {
+                "type": "add",
+                "var": "nermin_bagi",
+                "by": -2
+              }
+            ],
+            "next": {
+              "cases": [
+                {
+                  "when": {
+                    "type": "all",
+                    "of": [
+                      {
+                        "type": "flag",
+                        "flag": "babayi_buldu"
+                      },
+                      {
+                        "type": "var",
+                        "var": "baba_guveni",
+                        "op": "gte",
+                        "value": 6
+                      }
+                    ]
+                  },
+                  "to": "sessiz_pazarlik"
+                }
+              ],
+              "else": "karanlikta_kalan"
+            },
+            "remember": "Deniz kaseti Sefer'e verdi.",
+            "transition": "fade",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun. Sarnıçta babana sırtını dönmüştün; hâlâ affetmiş değilsin. Ama onu kendi elinle kayalıklara göndermeyi de göze alamıyorsun. Sefer'in parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor.",
+                "when": {
+                  "type": "all",
+                  "of": [
+                    {
+                      "type": "flag",
+                      "flag": "babayi_buldu"
+                    },
+                    {
+                      "type": "var",
+                      "var": "baba_guveni",
+                      "op": "lt",
+                      "value": 6
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "narration",
+                "text": "Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun. Küçük, hafif, eskimiş bir plastik. Bir insanın sesi bu kadar küçük bir şeye sığmamalı. Sarnıçtaki sargılı eli düşünüyorsun. Sefer'in parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor.",
+                "when": {
+                  "type": "all",
+                  "of": [
+                    {
+                      "type": "flag",
+                      "flag": "babayi_buldu"
+                    },
+                    {
+                      "type": "var",
+                      "var": "baba_guveni",
+                      "op": "gte",
+                      "value": 6
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "narration",
+                "text": "Sarnıcı hiç görmedin ama sol ayağını sürüyen izler birinin hâlâ nefes aldığını söylüyor. Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun; onu kurtarabilmek için. Parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor.",
+                "when": {
+                  "type": "flag",
+                  "flag": "babayi_buldu",
+                  "is": false
+                }
+              },
+              {
+                "type": "line",
+                "speaker": "sefer",
+                "text": "Akıllı kız. Baban seninle gurur duyardı.",
+                "emotion": "memnun"
+              }
+            ]
+          },
+          {
+            "id": "blof",
+            "text": "Kaseti denize attığını söyle, Sefer'i eli boş kayalıklara gönder",
+            "requires": {
+              "type": "flag",
+              "flag": "kaseti_sakladi"
+            },
+            "lockedHint": "Kaset hâlâ üstünde; Sefer yalanı anlar.",
+            "effects": [
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": -1
+              }
+            ],
+            "next": "karanlikta_kalan",
+            "remember": "Deniz Sefer'i kandırdı; kaset merceğin içinde, onda kaldı.",
+            "transition": "fade",
+            "outcome": [
+              {
+                "type": "line",
+                "speaker": "deniz",
+                "text": "Kayalıklara fırlattım, Başçavuş. İstersen inip bak.",
+                "emotion": "alaycı"
+              },
+              {
+                "type": "narration",
+                "text": "Sesin tuhaf biçimde kuru çıkıyor; şehirde yalan söylerken öğrendiğin ses. Sefer uzun uzun yüzüne bakıyor, sonra elini indiriyor. Merdivenden inen çizme seslerini dinliyorsun. Kaset hâlâ pirinç çerçevenin altında. Ne kadar süre kazandığını bilmiyorsun."
+              }
+            ]
+          },
+          {
+            "id": "donup_kal",
+            "text": "Sefer'in karşısında donup kal",
+            "hidden": true,
+            "effects": [
+              {
+                "type": "add",
+                "var": "sefer_suphesi",
+                "by": 2
+              }
+            ],
+            "next": "karanlikta_kalan",
+            "remember": "Deniz Sefer'in karşısında tek söz edemedi.",
+            "transition": "shock",
+            "outcome": [
+              {
+                "type": "narration",
+                "text": "Sözcükler boğazında düğümleniyor. Babana 'zavallı bir bekçi' dediğin gece de aynı düğüm vardı."
+              },
+              {
+                "type": "narration",
+                "text": "Süre doluyor. Sefer elini yavaşça indiriyor; bu sessizliğin ne anlama geldiğine artık o karar verecek."
+              }
+            ]
+          }
+        ],
+        "timer": {
+          "seconds": 15,
+          "onTimeout": "donup_kal"
+        }
+      },
+      "time": "gece yarısı",
+      "visual": {
+        "shots": [
+          {
+            "id": "lamba_odasi_genis",
+            "description": "Gece yarısı karanlık lamba odası: cam duvarlarda akan yağmur, tepede dev prizmalı mercek, ortada Deniz tek başına.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot, lighthouse lamp room at midnight, enormous dark brass-framed Fresnel lens with dusty prisms, curved glass walls streaming with rain, rusty iron railings, cold blue-grey storm light, a tall slim young woman in a dark green hooded parka standing small beside the lens, black hair in a low bun, distant lightning reflecting in the prisms, ominous silence, cinematic, film grain"
+          },
+          {
+            "id": "sefer_merdiven",
+            "description": "Sarmal merdivenin ağzından yükselen Sefer; parkasını omzundan çıkarmış, yüzünde babacan ama gülmeyen ifade.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide low-angle shot, a heavy-set broad-shouldered paunchy man of average height rising from a spiral iron staircase hatch into a glass lamp room, thinning slicked-back black hair, thick drooping black moustache, pockmarked cheeks, olive uniform shirt with rank insignia, fur-collared khaki parka slung over one shoulder, polished black boots, cold blue lightning light behind him, calm fatherly smile with cold eyes, menacing, film grain"
+          },
+          {
+            "id": "karsi_karsiya",
+            "description": "Omuz üstü: Deniz'in sırtı önde, karşısında elini uzatmış bekleyen Sefer; kırmızı taşlı yüzük şimşekte parlıyor.",
+            "characters": [
+              "deniz",
+              "sefer"
+            ],
+            "framing": "medium",
+            "motion": "full",
+            "prompt": "Over-the-shoulder medium shot from behind a slim woman in a dark green hooded parka with black low bun, facing a heavy-set man with slicked-back black hair and drooping moustache standing a few steps away in a glass lamp room, face in half shadow, his palm held open toward her, gold ring with a red stone flashing in lightning, giant dark Fresnel lens looming above, white lightning flash washing the room, rain on glass, extreme tension, cinematic, film grain"
+          },
+          {
+            "id": "kerpeten_detay",
+            "description": "Sefer'in parmakları arasında çevrilen küçük kerpeten; yüzük ve kesilmiş anten kablosu ipucu.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Extreme close-up of a thick hand turning a small pair of pliers between the fingers, gold ring with a red stone on the little finger, a cut bare copper wire end, cold blue storm light, blurred dark lens glass in background, menacing, film grain"
+          },
+          {
+            "id": "kaset_mercek_detay",
+            "description": "Merceğin pirinç çerçevesinin altında, prizmaların ardına sıkıştırılmış küçük kaset; Deniz'in bakışı istemeden oraya kayıyor.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Close-up detail, a small old audio cassette tape wedged in a gap beneath the brass frame of a huge dusty Fresnel lens, prism reflections, cold blue light, rust and tarnished brass, hidden secret, suspense, film grain"
+          },
+          {
+            "id": "deniz_yuz",
+            "description": "Deniz'in yüzü: sözcükler boğazında düğümlenmiş, gözleri Sefer'e kilitli (konuşma yok, dinleyen plan).",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "close",
+            "motion": "subtle",
+            "prompt": "Close-up of a 26-year-old woman listening in silence, fair warm-beige skin with faint freckles, small pale crescent scar above the left eyebrow, tired frightened guarded eyes, mouth closed, damp black strands escaping her low bun, dark green parka hood, cold blue lightning and rain-streaked glass behind, held breath, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Sakin sesli bir tehdidin, dev merceğin altında nefes kesen karanlık ağırlığı.",
+          "kind": "dark",
+          "intensity": 5
+        },
+        "sfx": [
+          {
+            "id": "merdiven_adimlari",
+            "description": "Demir sarmal merdivenden yükselen ağır, ölçülü adımlar",
+            "kind": "footsteps",
+            "atBeat": 1
+          },
+          {
+            "id": "kerpeten_tikirti",
+            "description": "Sefer'in parmakları arasında çevirdiği küçük kerpetenin metalik tıkırtısı",
+            "kind": "click",
+            "atBeat": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "ending",
+      "id": "isik_yeniden",
+      "title": "Işığı Yeniden Yakmak",
+      "summary": "Deniz feneri altı hafta sonra ilk kez yakar, kaset Nermin aracılığıyla kasabaya ulaşır, Nermin kendi sildiği bandı itiraf eder ve imzalı sayfa Sefer'e inkâr edecek yer bırakmaz; babayi_buldu varsa Kemal kızının elini tutup kendini teslim eder, yoksa ışığı uzaktan seyreden bir siluet olarak kalır.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Işık, Kuzgun Burnu'nun üstünden altı hafta sonra ilk kez denize uzanıyor. Beyaz kol kayalıkları, Yıldız'ın enkazını, köpüğü tek tek aydınlatıyor, sonra yine karanlığa bırakıyor.",
+          "shot": "isik_denizde"
+        },
+        {
+          "type": "narration",
+          "text": "Telsiz odasında kaseti çalıyorsun. Babanın sesi cızırtının içinden fısıldıyor: ışığın bilerek söndürüldüğünü, Sefer'in adını, batan teknenin imdadını. Öbür uçta kimse konuşmuyor.",
+          "shot": "telsiz_kaset"
+        },
+        {
+          "type": "line",
+          "speaker": "nermin",
+          "text": "Anlaşıldı, Deniz. Hepsini aldım. Kasabaya ve sahil güvenliğe aktarıyorum. Tamam.",
+          "emotion": "kararlı",
+          "shot": "telsiz_ses"
+        },
+        {
+          "type": "line",
+          "speaker": "nermin",
+          "text": "Bir şey daha var. O gece bandı ben sildim. Frekans saatlerini çekmecemde sakladım. Hepsini yazacağım, hepsini.",
+          "emotion": "titrek"
+        },
+        {
+          "type": "narration",
+          "text": "Sabah yol açılıyor. Karakolun jipi değil, sahil güvenliğin iki aracı geliyor. Sefer'in sesi hiç yükselmiyor; bir atasözü de bulamıyor. Masadaki sayfada kendi imzası gün ışığında okunuyor.",
+          "shot": "sefer_teslim"
+        },
+        {
+          "type": "narration",
+          "text": "Sis düdüğü binasından yavaş yavaş bir adam çıkıyor. Muşambası solmuş, eli bezle sarılı. Kuleden iniyorsun, ona doğru yürüyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          },
+          "shot": "baba_kiz_yuruyus"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Yavrum. Hava açmış. Gel, birlikte gidelim.",
+          "emotion": "yumuşak",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Elini tutuyorsun ve onunla yargıya yürüyorsun. Fener arkanda yanıyor; üç ailenin adı artık yüksek sesle söyleniyor ve sen, bir kez olsun, açmadığın telefonun öteki ucunda değilsin.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Geceleri kayalıkların ardında bir siluet duruyor, ışığı izliyor. Yaklaşmıyor. Işık bir daha geçtiğinde yok oluyor. Fener yanıyor; üç ailenin adı artık yüksek sesle söyleniyor.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu",
+            "is": false
+          },
+          "shot": "siluet_kayalik"
+        }
+      ],
+      "ending": "main",
+      "location": "fener_kulesi",
+      "visual": {
+        "shots": [
+          {
+            "id": "isik_denizde",
+            "description": "Fener altı hafta sonra yanıyor; mercek yüksek yoğunlukta beyaz ışık veriyor, dağılan bulutlu gecede ışık kolu kayalıkları, Yıldız'ın enkazını ve köpüğü tarıyor; yağmur yok.",
+            "characters": [],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide cinematic shot, whitewashed stone lighthouse on a black rocky headland at night, the lamp room blazing with a high-intensity white light from the Fresnel lens, a powerful white beam sweeping across churning sea, storm dying and no rain, slate blue and charcoal clouds breaking apart to show a few stars, lighting white-capped waves, sharp anthracite rocks and the wrecked blue-white hull of a small wooden boat, hopeful yet sorrowful, 1980s Turkish coast, film grain"
+          },
+          {
+            "id": "telsiz_kaset",
+            "description": "Penceresiz telsiz odasında kaset çalarda dönüyor; Deniz çaların başında, yalnızca çıplak ampul ve kadran parıltısının altında dinliyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Medium shot, cramped windowless radio room at the foot of a tower, a tall slim young woman in a dark green parka standing before a cassette player with turning reels and an old tube radio with glowing green and orange dials, black hair in a low bun, lit only by a single bare yellow bulb and the green and orange dial glow, no outside light, damp green-painted walls, burn-marked desk, quiet resolve, cinematic, film grain"
+          },
+          {
+            "id": "telsiz_ses",
+            "description": "Telsizin hoparlörü ve yanında boş kulaklık; Nermin yalnızca ses olarak duyuluyor.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Close-up of an old coast radio set in a windowless room, speaker grille and glowing green and orange dials, a black foam-padded headset resting beside it, warm yellow light of a single bare bulb, a cassette player next to it, quiet determined mood, film grain"
+          },
+          {
+            "id": "sefer_teslim",
+            "description": "Sabah ışığında Sefer yavaş ve sessiz, iki sahil güvenlik görevlisinin arasında; ön planda masada gün ışığında imzalı seyir defteri sayfası.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot, early morning pale grey-gold light after the storm, no rain, a wet stone courtyard by a lighthouse, in the foreground on a weathered wooden table a yellowed logbook page with handwritten lines and a hurried signature clearly legible in daylight, behind it a heavy-set broad-shouldered paunchy man with slicked-back thinning black hair, pockmarked cheeks, drooping black moustache and fur-collared khaki parka standing silent and deflated between two uniformed coast guard officers, two vehicles parked behind, calm but defeated, cinematic, film grain"
+          },
+          {
+            "id": "baba_kiz_yuruyus",
+            "description": "Deniz sis düdüğü binasından çıkan sargılı elli babasına yürüyor; arkada hâlâ yanan fener, sabah ışığı.",
+            "characters": [
+              "deniz",
+              "kemal"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot at dawn, a tall gaunt stooped 58-year-old man with short grizzled hair, unkempt grey beard, thick old scar splitting his left eyebrow to the temple, patched navy wool fisherman sweater under a faded yellow oilskin raincoat, left hand wrapped in a dirty white bandage, emerging from a half-ruined concrete building, a tall slim young woman in a dark green hooded parka with fair warm-beige skin walking toward him and taking his bandaged hand, lighthouse beam still glowing behind them, clearing clouds and no rain, soft pale grey-gold light on wet rocks, bittersweet, cinematic, film grain"
+          },
+          {
+            "id": "siluet_kayalik",
+            "description": "Derin mavi ve antrasit gecede kayalıkların ardında ışığı izleyen uzak bir siluet; beyaz ışık kolu yalnızca vurgu, yaklaşmıyor.",
+            "characters": [],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide night shot in deep blue and anthracite tones, a lone distant silhouette of a tall stooped man in a long coat standing among dark rocks, watching a lighthouse beam sweep over the sea, calm night waves, thin mist, the white beam only a brief accent lighting the rocks and then leaving them empty, lonely and melancholy, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Altı hafta sonra yanan fenerin ardından gelen yorgun, acılı ama umutlu bir arınma.",
+          "kind": "hopeful",
+          "intensity": 3
+        },
+        "sfx": [
+          {
+            "id": "isik_suruyor",
+            "description": "Fener ışığının mercekte dönüp denizin üstünden süzülmesi, derin bir uğultu",
+            "kind": "whoosh",
+            "atBeat": 0
+          },
+          {
+            "id": "kaset_calar",
+            "description": "Kaset çaların tuşuna basılır, bant hışırdayarak döner",
+            "kind": "click",
+            "atBeat": 1
+          },
+          {
+            "id": "nermin_bas_konus",
+            "description": "Nermin'in telsiz repliklerinin başında bas-konuş tıkırtısı ve kısa cızırtı",
+            "kind": "click",
+            "atBeat": 2
+          },
+          {
+            "id": "sahil_guvenlik_araclari",
+            "description": "Sabah yola çıkan iki sahil güvenlik aracının motor sesi",
+            "kind": "engine",
+            "atBeat": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": "ending",
+      "id": "sessiz_pazarlik",
+      "title": "Fırtınadan Sonra Sessizlik",
+      "summary": "Deniz babasını kurtarmak için kaseti Sefer'e bırakır; fırtına dindiğinde baba kız sahte bir adla burundan ayrılır ve Yıldız'ın aileleri gerçeği hiç öğrenmez; enkazi_gordu varsa Deniz künyedeki üç adı ömrü boyunca taşır.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Kaseti Sefer'in uzattığı avucuna bırakıyorsun. Kırmızı taşlı yüzük şimşekte bir damla kan gibi parlıyor. Parmakların onu bırakırken titremiyor; titremek için artık çok geç.",
+          "shot": "kaset_avuc"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Akıllı kızsın. Baban gibi inatçı değilsin. Ölü, ölü kalır evladım. Kimse mezar kazmaz.",
+          "emotion": "yavaş",
+          "shot": "sefer_omuz_ustu"
+        },
+        {
+          "type": "narration",
+          "text": "Kasetteki ses, o gecenin fısıltısı, bir parka cebinin içinde kayboluyor. Kaydı dinlemiş olmanın, her sözünü ezbere bilmenin artık önemi yok.",
+          "when": {
+            "type": "flag",
+            "flag": "kaydi_dinledi"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Şafakta fırtına nihayet dinmiş. Sis düdüğü binasının önünde, yağmurluğunun yakasını kaldırmış bir adam bekliyor; sargılı eli korkuluğa dayalı.",
+          "shot": "safak_baba"
+        },
+        {
+          "type": "line",
+          "speaker": "kemal",
+          "text": "Rüzgâr kesildi yavrum. Ama içimdeki deniz dinmedi. Bana bakma. Yürü.",
+          "emotion": "bitkin"
+        },
+        {
+          "type": "narration",
+          "text": "Sahte bir adla otobüs bileti alıyorsunuz. Fener arkanızda karanlık kalıyor; kimse onu bir daha yakmıyor. Babanın koluna giriyorsun ama bu kurtuluşun bir borç gibi ağır olduğunu hissediyorsun.",
+          "shot": "fener_karanlik_ayrilis"
+        },
+        {
+          "type": "narration",
+          "text": "Pruvaya çakılı künyedeki üç ad, kayalıkta okuduğun gibi aklında duruyor. Aileleri sahilde hâlâ bir haber bekleyecek; sen her sustuğunda o adları yeniden sayacaksın.",
+          "when": {
+            "type": "flag",
+            "flag": "enkazi_gordu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Yıldız'da boğulan üç balıkçının adlarını hiç öğrenmedin. Ama onlar var: sahilde bekleyen üç aile, hiç gelmeyecek bir haber ve her gün biraz daha derinleşen sessizliğin.",
+          "when": {
+            "type": "flag",
+            "flag": "enkazi_gordu",
+            "is": false
+          }
+        }
+      ],
+      "ending": "main",
+      "location": "fener_kulesi",
+      "visual": {
+        "shots": [
+          {
+            "id": "kaset_avuc",
+            "description": "Deniz'in eli kaseti Sefer'in uzattığı avuca bırakıyor; kırmızı taşlı yüzük şimşekte parlıyor.",
+            "characters": [
+              "deniz",
+              "sefer"
+            ],
+            "framing": "detail",
+            "motion": "subtle",
+            "prompt": "Extreme close-up of a young woman's hand with slightly trembling fingers releasing a small worn audio cassette into the open palm of a heavy older man, thick gold ring with a red stone on his little finger catching a flash of lightning like a drop of blood, cold blue-grey storm light from rain-streaked glass behind, dark lamp room with brass lens frame blurred in the background, dark green parka sleeve with grey cable-knit cuff, khaki gendarmerie parka sleeve with fur collar, shallow depth of field, cinematic moody thriller, 1980s Turkish coast, film grain"
+          },
+          {
+            "id": "sefer_omuz_ustu",
+            "description": "Omuz üstü plan: Deniz'in arkadan görünen başı, karşısında kaseti kavrayan Sefer; fener odası soğuk ışıkta.",
+            "characters": [
+              "deniz",
+              "sefer"
+            ],
+            "framing": "medium",
+            "motion": "static",
+            "prompt": "Over-the-shoulder medium shot from behind a tall slim woman with black hair in a loose low bun and dark green hooded parka, facing a heavy-set broad-shouldered man of 52 in a khaki fur-collared gendarmerie parka with thinning slicked-back black hair and drooping black moustache, calm fatherly face with cold eyes, tucking a cassette into his coat, lighthouse lamp room with huge dark Fresnel lens and rain-lashed glass, cold slate-blue storm light with faint amber lamp glow, tense stillness, cinematic thriller, film grain"
+          },
+          {
+            "id": "safak_baba",
+            "description": "Şafakta fırtına dinmiş; sis düdüğü binasının önünde sargılı eli korkuluğa dayalı Kemal bekliyor, Deniz ona doğru yürüyor.",
+            "characters": [
+              "deniz",
+              "kemal"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot at grey dawn after a storm, half-ruined concrete fog-horn building on a cliff edge with wet puddles and drifting mist, a tall gaunt stooped grey-bearded man in a faded yellow oilskin raincoat with collar raised and left hand wrapped in dirty white bandage resting on a rusty railing, a slim woman in a dark green hooded parka walking toward him from behind in the foreground, pale silver light, exhausted stillness, cinematic moody, 1980s Turkish coast, film grain"
+          },
+          {
+            "id": "fener_karanlik_ayrilis",
+            "description": "Baba ve kız sahte adla ayrılırken arkalarında ışıksız fener kulesi; kızın üç adı taşıyan ağır sessizliği.",
+            "characters": [
+              "deniz",
+              "kemal"
+            ],
+            "framing": "wide",
+            "motion": "static",
+            "prompt": "Wide melancholic shot of an old man in a faded yellow oilskin raincoat and a slim young woman in a dark green parka walking away along a wet coastal road with bags, arm in arm, seen from behind, a whitewashed stone lighthouse with a dark unlit lamp room standing behind them under a heavy grey morning sky, calm grey sea beyond black rocks, desaturated palette with faint rust orange accents, quiet heavy guilt, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Kurtuluşun ağır bir borç gibi çöktüğü, vicdan azabıyla yoğrulmuş, ağır ve hüzünlü bir şafak.",
+          "kind": "sad",
+          "intensity": 3
+        },
+        "sfx": [
+          {
+            "id": "simsek_yuzuk",
+            "description": "Kırmızı taşlı yüzüğün parladığı anda uzaktan gelen boğuk bir gök gürültüsü",
+            "kind": "thunder",
+            "atBeat": 0
+          },
+          {
+            "id": "otobus",
+            "description": "Şafakta kalkış yapan eski bir otobüsün motoru",
+            "kind": "engine",
+            "atBeat": 5
+          }
+        ]
+      }
+    },
+    {
+      "type": "ending",
+      "id": "karanlikta_kalan",
+      "title": "Karanlıkta Kalan",
+      "summary": "Deniz ne babasını ne de gerçeği tutabilir; kaseti_sakladi varsa kaset kimin dinleyeceği belirsiz tek kanıt olarak Deniz'le burnu terk eder, yoksa ve Sefer'in şüphesi 7 ve üzerindeyse Sefer onu kayalıklardan denize atar; sarnıç sabah boş bulunur.",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "Fırtına sabaha doğru yoruluyor; sağanak dağılıyor, yalnızca çatıdan damlayan su kalıyor. Merceğin pirinç çerçevesinin ardından kaseti çıkarıyorsun. Konserve kutusunun kokusunu hâlâ taşıyor. Parkanın iç cebine, kalbinin hizasına koyuyorsun. Elinde artık tek bir şey var: bir ses. Onu kimin dinleyeceğini bilmiyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "kaseti_sakladi"
+          },
+          "shot": "kaset_mercekte"
+        },
+        {
+          "type": "narration",
+          "text": "Fırtına sabaha doğru yoruluyor. Sefer kaseti avucunda tartıyor, sonra kayalıkların kenarına yürüyüp dönüp bakmadan karanlığa fırlatıyor. Bant, dalgaların arasında bir çakıl kadar bile ses çıkarmıyor. Anteni kesilmiş telsiz arkanda ölü bir demir parçası gibi duruyor.",
+          "when": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "kaseti_sakladi",
+                "is": false
+              },
+              {
+                "type": "var",
+                "var": "sefer_suphesi",
+                "op": "gte",
+                "value": 7
+              }
+            ]
+          },
+          "fx": "shake",
+          "shot": "sefer_kayalik_firlatma"
+        },
+        {
+          "type": "line",
+          "speaker": "sefer",
+          "text": "Denizin tuzu her şeyi yer, kızım. Bant da, söz de, insan da.",
+          "emotion": "soğuk",
+          "when": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "kaseti_sakladi",
+                "is": false
+              },
+              {
+                "type": "var",
+                "var": "sefer_suphesi",
+                "op": "gte",
+                "value": 7
+              }
+            ]
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Fırtına sabaha doğru yoruluyor. Kaset Sefer'in cebinde kaldı; onu bir daha ne gördün ne duydun. Elini açtığın o saniyeyi aklından çıkaramıyorsun. Verdiğine pişmansın ama geri alacak bir elin kalmadı.",
+          "when": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "kaseti_sakladi",
+                "is": false
+              },
+              {
+                "type": "var",
+                "var": "sefer_suphesi",
+                "op": "lt",
+                "value": 7
+              }
+            ]
+          },
+          "shot": "kaset_mercekte"
+        },
+        {
+          "type": "narration",
+          "text": "Sayfa hâlâ kazağının altında, teninde. Sefer'in imzası gerçek ama kasetsiz, tanıksız, Nermin'siz bu sayfa tek başına bir kâğıttan ibaret. Karakolunda kimse bir kâğıt için onun sözünü bırakmaz. Yine de yakmıyorsun; katlayıp cebine koyuyorsun. Tek başına işe yaramayacağını biliyorsun.",
+          "when": {
+            "type": "flag",
+            "flag": "seyir_defterini_buldu"
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Sabah yol açıldığında biri sis düdüğü binasındaki demir kapağı kaldırıyor. Sarnıç boş: ıslak battaniyeler, sönmüş bir mum, kömürle çizilmiş gün çentikleri; sonuncusu yarıda kalmış. Sefer sarnıca hiç inmedi, kimse ona orayı söylememişti. Kemal, kızının yaptıklarından ve yapamadıklarından habersiz, fırtına dinmeden kendi başına çekip gitmiş. Arkandan gelmedi; onu bir daha gören olmadı.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          },
+          "shot": "bos_sarnic"
+        },
+        {
+          "type": "narration",
+          "text": "Sabah yol açıldığında biri sis düdüğü binasındaki demir kapağı kaldırıyor. Sarnıç boş. Altı haftadır orada kimin yattığını, kimin kaçtığını hiç öğrenemeyeceksin. Çamurlu izler çoktan silinmiş; geriye yalnızca yağmurun kokusu kalmış.",
+          "when": {
+            "type": "flag",
+            "flag": "babayi_buldu",
+            "is": false
+          }
+        },
+        {
+          "type": "narration",
+          "text": "Valizini alıp burundan yürüyerek ayrılıyorsun. Dönüp bakmıyorsun; zaten bakacak bir ışık yok. Kuzgun Feneri arkanda sabahın gri sisine karışıyor. Işığı söndüren el de, onu yakacak el de ortada görünmüyor.",
+          "shot": "deniz_ayrilis"
+        }
+      ],
+      "ending": "main",
+      "location": "sis_dudugu_evi",
+      "visual": {
+        "shots": [
+          {
+            "id": "kaset_mercekte",
+            "description": "Deniz merceğin pirinç çerçevesinin ardından kaseti çıkarıp parkasının iç cebine koyuyor; sabah ışığı yeni sızıyor.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "medium",
+            "motion": "subtle",
+            "prompt": "Medium shot inside a lighthouse lamp room at first grey dawn after a storm, a tall slim woman with black hair in a loose low bun and dark green hooded parka reaching behind the brass frame of a huge dusty prismatic Fresnel lens to retrieve a small cassette, then slipping it into the inner pocket of her parka over her heart, rain drops dripping on glass, cold blue-grey light, tired guarded eyes, cinematic moody thriller, film grain"
+          },
+          {
+            "id": "sefer_kayalik_firlatma",
+            "description": "Sefer kayalıkların kenarında kaseti karanlığa fırlatıyor; geniş planda arkadan görünen silüet.",
+            "characters": [
+              "sefer"
+            ],
+            "framing": "wide",
+            "motion": "full",
+            "prompt": "Wide shot from behind of a heavy-set broad-shouldered man in a khaki fur-collared gendarmerie parka standing at the edge of black anthracite sea cliffs at dawn, arm swung back hurling a small cassette into churning white-capped waves, spray, slate-grey sky, a distant whitewashed lighthouse small on the headland, cold wind, menacing and final, cinematic thriller, 1980s Turkish coast, film grain"
+          },
+          {
+            "id": "bos_sarnic",
+            "description": "Sabah demir kapak kalkmış; boş sarnıç, ıslak battaniyeler, sönmüş mum ve yarıda kalmış gün çentikleri.",
+            "characters": [],
+            "framing": "detail",
+            "motion": "static",
+            "prompt": "Detail shot looking down through an open heavy iron hatch into an empty stone cistern, damp wet blankets, a burned-out candle stub, tin cans, charcoal tally marks scratched on the wall with the last mark unfinished, puddles on mossy concrete, pale silver morning light through broken windows, mist, abandoned and haunting, cinematic, film grain"
+          },
+          {
+            "id": "deniz_ayrilis",
+            "description": "Deniz valiziyle burundan yürüyerek ayrılıyor; arkada sisle karışan ışıksız fener.",
+            "characters": [
+              "deniz"
+            ],
+            "framing": "wide",
+            "motion": "subtle",
+            "prompt": "Wide shot of a tall slim woman in a dark green hooded parka carrying a suitcase walking away along a wet coastal road, not looking back, a whitewashed lighthouse with dark lamp room dissolving into grey morning fog behind her, wet black rocks and grey sea, desaturated palette with faint rust orange accents, loneliness, cinematic, film grain"
+          }
+        ]
+      },
+      "audio": {
+        "music": {
+          "mood": "Fırtına dinmiş, geriye kanıtsız, yalnız ve boşlukta kalmış bir kadının soğuk, kederli sessizliği.",
+          "kind": "dark",
+          "intensity": 2
+        },
+        "sfx": [
+          {
+            "id": "kaset_denize",
+            "description": "Kasetin karanlığa fırlatılışı ve dalgaların arasında zar zor duyulan küçük bir su sesi",
+            "kind": "splash",
+            "atBeat": 1
+          },
+          {
+            "id": "kapak_baba",
+            "description": "Sis düdüğü binasındaki ağır demir kapağın gıcırdayarak kaldırılışı",
+            "kind": "door",
+            "atBeat": 5
+          },
+          {
+            "id": "kapak_bos",
+            "description": "Sis düdüğü binasındaki ağır demir kapağın gıcırdayarak kaldırılışı",
+            "kind": "door",
+            "atBeat": 6
+          },
+          {
+            "id": "valiz_adimlari",
+            "description": "Islak patikada uzaklaşan tek kişilik yorgun adımlar",
+            "kind": "footsteps",
+            "atBeat": 7
+          }
+        ]
+      }
+    }
+  ],
+  "epilogues": [
+    {
+      "id": "isik_yeniden_baba",
+      "title": "Işık Sabaha Kadar Yandı",
+      "text": "Fener altı hafta sonra ilk kez yandı ve kaset sabaha kadar kasabanın telsizlerinde çaldı. Sefer, imzalı sayfa elinde bekleyen jandarmalarla karşılaştığında tek söz edemedi. Kemal sarnıçtan çıkıp kuleden indi, kızının elini tuttu ve kendi söndürdüğü ışığın altında yargılanmaya yürüdü.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "isik_yeniden"
+          },
+          {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "isik_yeniden_siluet",
+      "title": "Kayalıkların Ardındaki Siluet",
+      "text": "Fener altı hafta sonra ilk kez yandı ve kaset sabaha kadar kasabanın telsizlerinde çaldı. Sefer sabah gözaltına alındı; inkâr edecek bir yeri kalmamıştı. Deniz kimseye söylemedi ama ışığın altında, kayalıkların ardında, bir siluetin uzun uzun feneri seyrettiğini gördü. Sonra siluet karanlığa karıştı.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "isik_yeniden"
+          },
+          {
+            "type": "flag",
+            "flag": "babayi_buldu",
+            "is": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "sessiz_pazarlik_son",
+      "title": "Sahte Bir Ad",
+      "text": "Fırtına dindiğinde Deniz ile Kemal sahte bir adla burundan ayrıldı. Fener arkalarında karanlık kaldı. Yıldız'da boğulanların aileleri o geceyi hiçbir zaman öğrenmedi ve kimse onlara bir şey borçlu olduğunu söylemedi.",
+      "when": {
+        "type": "visited",
+        "node": "sessiz_pazarlik"
+      }
+    },
+    {
+      "id": "karanlik_kaset",
+      "title": "Cebindeki Ses",
+      "text": "Deniz sabah burnu terk etti ve kaset ceketinin cebinde onunla gitti. Elindeki tek kanıt bir ses kaydıydı. Onu kimin dinleyeceğini, dinlese bile kimin inanacağını bilmiyordu. Kaseti yıllarca çekmecesinde sakladı ve her yıl bir kez dinledi.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "karanlikta_kalan"
+          },
+          {
+            "type": "flag",
+            "flag": "kaseti_sakladi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "karanlik_bos",
+      "title": "Yalnızca Bildikleri",
+      "text": "Kaset Sefer'in eline geçti ve bir daha kimse onu duymadı. Deniz sabah burnu yalnızca bildikleriyle terk etti. Bildikleri kimsenin duymak istemediği, kimsenin kanıtlayamayacağı şeylerdi. Şehre döndüğünde dizgi masasında cümleleri hep yarıda bıraktı.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "karanlikta_kalan"
+          },
+          {
+            "type": "flag",
+            "flag": "kaseti_sakladi",
+            "is": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "kemal_teslim",
+      "title": "Kemal: Teslim Olan Bekçi",
+      "text": "Kemal otuz yıl yaktığı fenerin ışığı altında teslim oldu. Mahkemede kimseden af dilemedi; yalnızca üç boğulanın adını tek tek okudu. Kızı her duruşmada ön sırada oturdu.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "isik_yeniden"
+          },
+          {
+            "type": "flag",
+            "flag": "babayi_buldu"
+          }
+        ]
+      },
+      "character": "kemal"
+    },
+    {
+      "id": "kemal_kayip",
+      "title": "Kemal: Boş Sarnıç",
+      "text": "Fırtına dindiğinde sarnıç boş bulundu. Duvardaki gün çentikleri yarıda kalmıştı. Kemal kızının arkasından gitmedi ve onu bir daha gören olmadı.",
+      "when": {
+        "type": "visited",
+        "node": "karanlikta_kalan"
+      },
+      "character": "kemal"
+    },
+    {
+      "id": "sefer_gozalti",
+      "title": "Sefer: Çıplak Suçlu",
+      "text": "Sefer sabah kendi karakolunun jandarmaları tarafından gözaltına alındı. Kimseye atasözü söylemedi, kimseye 'evladım' demedi. Kırmızı taşlı yüzüğü, eşya makbuzunda tek satırlık bir kayıt olarak kaldı.",
+      "when": {
+        "type": "visited",
+        "node": "isik_yeniden"
+      },
+      "character": "sefer"
+    },
+    {
+      "id": "nermin_itiraf",
+      "title": "Nermin: Çekmecedeki Kâğıt",
+      "text": "Nermin çekmecesindeki frekans saatlerini savcıya kendi eliyle teslim etti. İşini kaybetti, kocasıyla yıllarca küs yaşadı. Altı haftadır ilk kez uyudu.",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "isik_yeniden"
+          },
+          {
+            "type": "var",
+            "var": "nermin_bagi",
+            "op": "gte",
+            "value": 5
+          }
+        ]
+      },
+      "character": "nermin"
+    },
+    {
+      "id": "deniz_uc_isim",
+      "title": "Deniz: Taşınan Adlar",
+      "text": "Deniz künyedeki üç adı hiç unutmadı. Babasının yanında her sustuğunda o adları içinden saydı. Yıllar sonra bir gece, babasına kimseye söyleyemediği bir şeyi sordu: Bu sessizliğe değdi mi?",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "visited",
+            "node": "sessiz_pazarlik"
+          },
+          {
+            "type": "flag",
+            "flag": "enkazi_gordu"
+          }
+        ]
+      },
+      "character": "deniz"
+    }
+  ],
+  "codex": [
+    {
+      "id": "kuzgun_burnu",
+      "title": "Kuzgun Burnu",
+      "category": "location",
+      "text": "Kasabadan fırtınada kopan bir yolla ayrılan, denize uzanan kayalık bir burun. Fener, bekçi evi ve yıllardır çalışmayan sis düdüğü binası burada durur. Fırtına çıktığında dış dünyayla tek bağ eski bir telsizdir."
+    },
+    {
+      "id": "deniz_ural",
+      "title": "Deniz Ural",
+      "category": "character",
+      "text": "Fener bekçisinin kızı. Yıllar önce burundan kaçıp şehirde dizgici oldu. Babası kaybolduktan altı hafta sonra eşyalarını toplamak için döndü."
+    },
+    {
+      "id": "sefer_taskin",
+      "title": "Başçavuş Sefer Taşkın",
+      "category": "character",
+      "text": "Kasabanın jandarma komutanı ve babanın eski arkadaşı. Herkes ondan hem saygıyla hem çekinerek söz eder. Fırtınada Deniz'i yalnız bırakmamak için fenere gelir ve yol açılana kadar ayrılmaz."
+    },
+    {
+      "id": "nermin_aksoy",
+      "title": "Nermin Aksoy",
+      "category": "character",
+      "text": "Sahil istasyonunun gece operatörü. Kemal'i yıllardır gece vardiyalarındaki telsiz sohbetlerinden tanır. Telsiz usulüyle, kısa ve ölçülü konuşur."
+    },
+    {
+      "id": "kemal_yasiyor",
+      "title": "Kemal Ural: Sarnıçtaki Adam",
+      "category": "character",
+      "text": "Kemal ölmemişti. Yaralı hâlde sarnıçta saklanıyordu ve fenere yalnızca geceleri girip iz bırakıyordu. Işığı o gece kendi eliyle söndürmüştü; Sefer onu borç senetleri ve kızının adıyla tehdit etmişti.",
+      "unlock": {
+        "type": "flag",
+        "flag": "babayi_buldu"
+      }
+    },
+    {
+      "id": "sarnic",
+      "title": "Sarnıç",
+      "category": "location",
+      "text": "Sis düdüğü binasının zemin kapağının altında kuru bir taş sarnıç. Mum, ıslak battaniyeler, konserve kutuları ve duvara kömürle çizilmiş gün çentikleri vardı. Kemal altı hafta burada yaşadı.",
+      "unlock": {
+        "type": "flag",
+        "flag": "babayi_buldu"
+      }
+    },
+    {
+      "id": "babanin_kaseti",
+      "title": "Babanın Kaseti",
+      "category": "clue",
+      "text": "Telsiz odasındaki gevşek tahtanın altında, konserve kutusunda saklıydı. Kayıtta Kemal'in imdat çağrısı, Yıldız'ın kayalıklara bindiği an ve boğuk bir fısıltıyla Sefer'in adı geçer. Işığın bilerek söndürüldüğünü söyleyen tek ses budur.",
+      "unlock": {
+        "type": "flag",
+        "flag": "kaydi_dinledi"
+      }
+    },
+    {
+      "id": "yildiz_enkazi",
+      "title": "Yıldız'ın Enkazı",
+      "category": "clue",
+      "text": "Mavi-beyaz boyası soyulmuş balıkçı teknesi, Kuzgun Kayalıkları'na sıkışıp kalmıştı. Pruvadaki künyede boğulan üç balıkçının adı okunuyordu. Koyda numarası kazınmış boş sandıklar ve paslı bir halat vardı.",
+      "unlock": {
+        "type": "flag",
+        "flag": "enkazi_gordu"
+      }
+    },
+    {
+      "id": "eksik_sayfa",
+      "title": "Seyir Defterinin Eksik Sayfası",
+      "category": "clue",
+      "text": "O geceye ait yırtılmış sayfa, çatlak aile fotoğrafının arkasına gizlenmişti. Işığın söndürülme saatini ve Sefer'in imzalı yazılı talimatını taşır.",
+      "unlock": {
+        "type": "flag",
+        "flag": "seyir_defterini_buldu"
+      }
+    },
+    {
+      "id": "yildiz_gecesi",
+      "title": "Yıldız Gecesi",
+      "category": "lore",
+      "text": "Karanlıkta eve dönen balıkçı teknesi Yıldız kayalıklara bindi ve üç kişi boğuldu. Kurtarma ekibi hiç çağrılmadı. Sahil istasyonunun o geceki kayıt bandı silindi.",
+      "unlock": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "kaydi_dinledi"
+          },
+          {
+            "type": "flag",
+            "flag": "enkazi_gordu"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "node": "aralik_kapi",
+  "shots": [
+    {
+      "id": "kapida_sarilma_cocukluk",
+      "description": "Aile evinin kapısında Melis, Berk'e sessizce sarılıyor; Berk'in sırtında dizüstü çantası.",
+      "characters": ["melis", "berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot at an old apartment doorway, 31-year-old woman with round cheeks and wavy chestnut hair with honey ends in a sage-green tulle-sleeved dress hugging a tall thin young man with messy dark brown hair and a backpack, a white shirt over his arm, warm hallway light, party glow behind her, tender relieved mood"
+    },
+    {
+      "id": "cocukluk_odasi_genis",
+      "description": "Çocukluk odası: abajurun turuncu ışığı, mavi ranza, aralık kapıdan koridorun sarı şeridi; Berk dizüstü başında.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a small childhood bedroom, blue-painted wooden bunk bed, faded football and game posters, an old desk with an orange desk lamp and an open laptop, a tall thin young man seen from behind wearing an ash-grey hoodie and black headphones, door left ajar with a thin strip of yellow corridor light, pencil height marks on the back of the door, muffled party warmth, cozy nostalgic mood, warm orange and teal"
+    },
+    {
+      "id": "kapi_arasi_melis",
+      "description": "Kapının aralığından salon ışığı; Melis ranzanın kenarına ilişmiş ekrana bakıyor, kuzenler kapıda birikmiş.",
+      "characters": ["melis", "berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from over the shoulder of a young man in headphones at a laptop, a 31-year-old woman with wavy chestnut hair in a sage-green tulle-sleeved dress sitting on the edge of a blue bunk bed, gently leaning to watch the screen with curious smile and a dimple, several curious relatives peeking through the door ajar, warm amber desk lamp light, intimate funny tender mood"
+    },
+    {
+      "id": "ekran_dagilan_takim",
+      "description": "Laptop ekranında Tuz Kalesi'nde takımın dağılması; kırmızı yenilgi yazısı.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail of an old laptop screen on a wooden desk lit by an orange lamp, game view of a ruined white salt fortress at sunset, team icons scattering, red defeat banner, a black headphone cable and a child's pencil marks on the wall in the background, bittersweet mood, no readable text"
+    },
+    {
+      "id": "ranza_omuz_omuza",
+      "description": "Berk kulaklığı çıkarmış, Melis'le ranzanın kenarında omuz omuza; Melis başını omzuna yaslamış.",
+      "characters": ["melis", "berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of two siblings sitting side by side on the edge of a blue bunk bed in a small childhood room, a tall thin young man with messy dark hair and black headphones around his neck, a woman with chestnut hair in a sage-green dress resting her head on his shoulder, laptop glowing on the desk behind, door ajar with warm yellow corridor light, quiet warm peaceful and bittersweet mood"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kapida_sarilma_cocukluk" },
+    { "beat": 1, "shot": "cocukluk_odasi_genis" },
+    { "beat": 4, "shot": "kapi_arasi_melis" },
+    { "beat": 5, "shot": "ekran_dagilan_takim" },
+    { "beat": 7, "shot": "ranza_omuz_omuza" }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "characters": [
+    { "id": "deniz", "tts": { "pitch": 0.95, "rate": 1.0 } },
+    { "id": "kemal", "tts": { "pitch": 0.68, "rate": 0.8 } },
+    { "id": "sefer", "tts": { "pitch": 0.88, "rate": 0.98 } },
+    { "id": "nermin", "tts": { "pitch": 1.2, "rate": 1.1 } }
+  ],
+  "locations": [
+    { "id": "fener_kulesi", "soundscape": ["storm", "rain", "wind"] },
+    { "id": "telsiz_odasi", "soundscape": ["machine", "room", "wind"] },
+    { "id": "bekci_evi", "soundscape": ["room", "wind", "rain"] },
+    { "id": "sis_dudugu_evi", "soundscape": ["wind", "room", "machine"] },
+    { "id": "kuzgun_kayaliklari", "soundscape": ["sea", "wind", "storm"] }
+  ]
+}

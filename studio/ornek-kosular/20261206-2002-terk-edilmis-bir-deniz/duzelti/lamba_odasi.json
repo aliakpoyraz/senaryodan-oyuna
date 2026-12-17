@@ -1,0 +1,56 @@
+{
+  "node": "lamba_odasi",
+  "title": "Lamba Odasında Pazarlık",
+  "beats": [
+    { "type": "narration", "text": "Gece yarısı. Lamba odası, cam duvarların ardında kıvrılan yağmurla dolu. Dev mercek tepende, altı haftadır ilk kez bir şey bekliyormuş gibi sessiz." },
+    { "type": "narration", "text": "Merdivenden ağır, ölçülü adımlar yükseliyor. Sefer parkasını omzundan çıkarmış. Yüzünde hâlâ aynı babacan ifade var ama gözleri artık gülmüyor." },
+    { "type": "line", "speaker": "sefer", "emotion": "sakin", "text": "Otur, kızım. Kimse kimseye bağırmayacak." },
+    { "type": "narration", "when": { "type": "var", "var": "sefer_suphesi", "op": "gte", "value": 7 }, "text": "Telsiz odasından geçerken anten kablosunun kesik ucunu görmüştün. Sefer bunu saklamıyor bile; parmaklarının arasında küçük bir kerpeten çevirip duruyor." },
+    { "type": "narration", "when": { "type": "flag", "flag": "seyir_defterini_buldu" }, "text": "Sayfa kazağının altında, tenine değiyor. Sefer'in bakışı bir an oraya kayıyor, sonra çekiliyor. Biliyor." },
+    { "type": "line", "speaker": "sefer", "emotion": "yavaş", "text": "Eşikteki izleri ben de gördüm, kızım. Sol ayağını sürüyen bir adam. Altı haftadır ölü dediğimiz adam sobayı yakıyor. Sen babanı istiyorsun, ben bir kaset. Bu gece ikimiz de istediğimizi alabiliriz." },
+    { "type": "narration", "when": { "type": "flag", "flag": "kaseti_sakladi" }, "text": "Kaset hemen yanında, merceğin pirinç çerçevesinin altında. Gözün istemeden oraya kayıyor." },
+    { "type": "line", "speaker": "sefer", "emotion": "soğuk", "text": "Elim açık. Bekliyorum.", "fx": "flash" }
+  ],
+  "prompt": "Sefer elini uzatmış, bekliyor.",
+  "options": [
+    {
+      "id": "isigi_yak",
+      "text": "'DOKUNMA' kâğıdını sök, feneri yak ve kaseti telsizden kasabaya çal",
+      "outcome": [
+        { "type": "narration", "text": "Kâğıdı söküp avucunda buruşturuyorsun. Şalter kolu buz gibi. Çevirdiğinde içeriden derin, uykulu bir uğultu yükseliyor. Mercek altı hafta sonra ilk kez ışıkla doluyor; beyaz bir şerit denizin üstünden kayalıklara uzanıyor." },
+        { "type": "line", "speaker": "sefer", "emotion": "öfkeli", "text": "Ne yaptığını bilmiyorsun." }
+      ],
+      "remember": "Deniz feneri yaktı ve kaseti kasabaya çalmaya çalıştı."
+    },
+    {
+      "id": "kaseti_ver",
+      "text": "Babanı kurtarmak için kaseti Sefer'in avucuna bırak",
+      "outcome": [
+        { "type": "narration", "when": { "type": "all", "of": [ { "type": "flag", "flag": "babayi_buldu" }, { "type": "var", "var": "baba_guveni", "op": "lt", "value": 6 } ] }, "text": "Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun. Sarnıçta babana sırtını dönmüştün; hâlâ affetmiş değilsin. Ama onu kendi elinle kayalıklara göndermeyi de göze alamıyorsun. Sefer'in parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor." },
+        { "type": "narration", "when": { "type": "all", "of": [ { "type": "flag", "flag": "babayi_buldu" }, { "type": "var", "var": "baba_guveni", "op": "gte", "value": 6 } ] }, "text": "Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun. Küçük, hafif, eskimiş bir plastik. Bir insanın sesi bu kadar küçük bir şeye sığmamalı. Sarnıçtaki sargılı eli düşünüyorsun. Sefer'in parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor." },
+        { "type": "narration", "when": { "type": "flag", "flag": "babayi_buldu", "is": false }, "text": "Sarnıcı hiç görmedin ama sol ayağını sürüyen izler birinin hâlâ nefes aldığını söylüyor. Kaseti cebinden çıkarıp Sefer'in avucuna bırakıyorsun; onu kurtarabilmek için. Parmakları kapanıyor, kırmızı taşlı yüzük şimşekte parlıyor." },
+        { "type": "line", "speaker": "sefer", "emotion": "memnun", "text": "Akıllı kız. Baban seninle gurur duyardı." }
+      ],
+      "remember": "Deniz kaseti Sefer'e verdi."
+    },
+    {
+      "id": "blof",
+      "text": "Kaseti denize attığını söyle, Sefer'i eli boş kayalıklara gönder",
+      "lockedHint": "Kaset hâlâ üstünde; Sefer yalanı anlar.",
+      "outcome": [
+        { "type": "line", "speaker": "deniz", "emotion": "alaycı", "text": "Kayalıklara fırlattım, Başçavuş. İstersen inip bak." },
+        { "type": "narration", "text": "Sesin tuhaf biçimde kuru çıkıyor; şehirde yalan söylerken öğrendiğin ses. Sefer uzun uzun yüzüne bakıyor, sonra elini indiriyor. Merdivenden inen çizme seslerini dinliyorsun. Kaset hâlâ pirinç çerçevenin altında. Ne kadar süre kazandığını bilmiyorsun." }
+      ],
+      "remember": "Deniz Sefer'i kandırdı; kaset merceğin içinde, onda kaldı."
+    },
+    {
+      "id": "donup_kal",
+      "text": "Sefer'in karşısında donup kal",
+      "outcome": [
+        { "type": "narration", "text": "Sözcükler boğazında düğümleniyor. Babana 'zavallı bir bekçi' dediğin gece de aynı düğüm vardı." },
+        { "type": "narration", "text": "Süre doluyor. Sefer elini yavaşça indiriyor; bu sessizliğin ne anlama geldiğine artık o karar verecek." }
+      ],
+      "remember": "Deniz Sefer'in karşısında tek söz edemedi."
+    }
+  ]
+}

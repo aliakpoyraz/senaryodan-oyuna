@@ -1,0 +1,27 @@
+{
+  "scores": {
+    "theme": 4,
+    "conflict": 4,
+    "dilemmas": 3,
+    "endings": 4,
+    "fidelity": 4,
+    "tutarlilik": 3,
+    "dallanma": 4
+  },
+  "quotes": {
+    "theme": "İnsan kendini değerli hissettiği tek yerle onu hâlâ bekleyen insanlar arasında kaldığında, birini bırakmadan ötekine geri dönebilir mi?",
+    "conflict": "Bu gece saat dokuzda hem takımının büyük finali hem ablası Melis'in nişan yemeği var",
+    "dilemmas": "C tarafı: Dizüstünü sırt çantasına koy, nişana git ve finali çocukluk odanda, kapıyı aralık bırakarak oyna; iki dünyasını aynı eve taşımayı dener ama ikisinde de tam olarak orada olamama bedelini göze alır.",
+    "endings": "Mesajı dinlememişse kapıyı aralık bırakır ama kimseyi çağıramaz",
+    "fidelity": "Berk sayıya bakıp hesabı yapar ve son iki yılda uyanık geçirdiği neredeyse her saatin burada geçtiğini görür.",
+    "tutarlilik": "Berk Melis'in getirdiği beyaz gömleğe, masadaki kulaklığa ve kargo şirketinde rota çizdiği günlerden kalma, yatağın altında tozlanmış eski dizüstüne bakar; dizüstünü açıp oyunun düşük ayarda çalıştığını görür.",
+    "dallanma": "Onur da Berk'e özelden uzun bir mesaj yazar: Karakış'ta yalnızca kendisine yer olduğunu düz cümlelerle söyler, özür diler ve 'finalde senin sesinle oynamak istiyorum abi' diye bitirir."
+  },
+  "notes": [
+    "3. perdenin C yolu (aralık kapı) bariz doğru seçenek gibi duruyor: ikilemde 'ikisinde de tam olarak orada olamama bedeli' vaat ediliyor ama sesli mesaj dinlenmişse sonda hiçbir bedel ödenmiyor; Melis ranzaya oturuyor, kaptanlık ailenin önünde yapılıyor, her şey kazanılıyor. Düzeltme: aralik_kapi sonunun iyi versiyonuna da somut bir kayıp yaz; örneğin Berk Melis'i içeri çağırdığı an takım kritik raundu kaybeder ya da yüzükler takılırken Berk kanaldadır ve o anı kaçırır, böylece C bir hile değil bir bedel olur.",
+    "Fırın dalı ölü bir dal: 1. perdenin B tarafı Feride'nin gece vardiyası teklifini getiriyor ama teklif 2. perdede, 3. perdede ve üç sonun hiçbirinde bir daha geçmiyor (3. perdede yalnızca 'aşağıda fırının ışığı yanıyor'). Düzeltme: Feride'nin teklifine bu geceye bağlı bir süre koy (vardiya finalden sonra gece üçte başlıyor) ve her sonun son cümlesine, Berk fırına inmişse o gece üçte merdiveni inip inmediğini ekle.",
+    "Tesadüf birikimi inandırıcılığı zayıflatıyor: Feride iki yıl sonra tam finalden önceki gece not bırakıyor, C yolunu mümkün kılan eski dizüstü 3. perdede tam zamanında yatağın altından çıkıyor ve düşük ayarda profesyonel bir finali kaldırıyor, Onur'un 4.100 saatlik ekran görüntüsü tam bayrağı tetikleyecek anda geliyor. Düzeltme: dizüstünü 1. perdede odanın tarifinde ya da Melis'in mesajında ('eski bilgisayarın da burada duruyor') önceden göster, Feride'nin notunu ise tavandan duyduğu 'yarın final' komutlarına bağlayarak nedenli yap.",
+    "Bağımlılık fikri yumuşamış: final, profesyonel takımın izlediği meşru bir kariyer anına dönüştüğü için hikâye bağımlılıktan çok iki geçerli randevu arasındaki saat çakışması gibi okunuyor; bağımlılığın bedelini gösteren 4.100 saat yüzleşmesi ise yalnızca 1. perdenin A dalında var. Düzeltme: saat sayacıyla yüzleşmeyi iki dalın da geçtiği 2. ya da 3. perde özetine taşı (örneğin turnuva kadro onay ekranı oyun süresini gösterir) ve en az bir sonda bağımlılığın sürdüğünü açıkça hissettir.",
+    "2. perde özeti 1. perdenin B tarafını varsayıyor: A dalında Onur sırrını şafakta zaten kendi ağzından anlatmışken 2. perde onu yeniden 'düz cümlelerle' söyletiyor. Düzeltme: özel mesajı iki dala uyacak biçimde yaz; A'da açıklama değil yalnızca özür ve 'senin sesinle oynamak istiyorum' olsun, B'de ilk itiraf olsun."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "node": "son_tur",
+  "title": "Son Tur",
+  "beats": [
+    { "type": "narration", "text": "Kulaklığı takıyorsun, telefonu ters çeviriyorsun; Tuz Kalesi'nin rüzgârı kulaklığında uğulduyor. Son raund batı surunda kararlaşıyor." },
+    { "type": "narration", "text": "'Sağdan dön. Bekle. Şimdi.' diyorsun. Onur tek seferde dönüyor, takım tek ağızdan konuşuyor. Kale düşmüyor. Kupa ekranda beliriyor." },
+    { "type": "line", "speaker": "onur", "text": "Abi... ilk teşekkürüm Pusula abime. O olmasa ben bu kanalda bile olamazdım.", "emotion": "çatallanan", "fx": "flash" },
+    { "type": "narration", "text": "Karakış'ın izlediğini, kadroda yalnızca onun yeri olduğunu biliyorsun; yine de ağzından senin adın çıkıyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Kanal birer birer boşalıyor. Herkes kutluyor, herkes gidiyor. Sen kalkamıyorsun. Bir maç daha başlatıyorsun." },
+    { "type": "narration", "text": "Melis'in mesajını dinlemiştin. Kupanın ışığında 'Nasıl gelirsen gel' cümlesi kulağından gitmiyor.", "when": { "type": "flag", "flag": "sesli_mesaji_dinledi" } },
+    { "type": "narration", "text": "Sabaha karşı telefonu çeviriyorsun. Ekranda bir nişan fotoğrafı: Melis gülüyor, yanındaki sandalye boş." },
+    { "type": "narration", "text": "Gece üçte yan kapıya kadar gidip dönmüştün. Sabah kapı kolunda simit poşeti yine asılı.", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

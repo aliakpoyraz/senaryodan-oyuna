@@ -1,0 +1,43 @@
+{
+  "node": "kanalda_kal",
+  "shots": [
+    {
+      "id": "tuz_kalesi_isinma",
+      "description": "Tuz Kalesi'nde ısınma: beyaz çatlak zeminde yıkık surlar, gün batımı, beş küçük takım simgesi sağ koridora giriyor.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide game-engine style shot of a ruined fortress in the middle of a white cracked salt lake, broken stone walls and towers, huge violet-to-orange sunset on the horizon, five small glowing team markers moving in formation along the right corridor, neon green interface elements at the edges, dust wind over the salt, epic yet lonely mood, detailed digital painting, no text"
+    },
+    {
+      "id": "berk_ekran_basinda",
+      "description": "Karanlık odada iki monitörün mavi ışığında Berk'in arkadan görüntüsü; kulaklık kulağında, omuzları bu kez biraz gevşemiş.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind a tall thin young man with messy ear-length dark brown hair wearing an ash-grey zip-up hoodie and black headphones with a white cable, seated at a desk with two glowing monitors showing a white salt-flat fortress at sunset, cold blue monitor light on dusty energy drink cans, heavy dark green velvet curtains closed, shoulders slightly relaxed, tender focus, purple-teal shadows, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "titreyen_telefon",
+      "description": "Masada ekranı aşağı dönük telefon iki kez titrer; ahşap yüzeyde küçük titreşim, kenardan sızan ışık.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail shot of a smartphone lying face down on a dusty wooden desk, a thin line of white light leaking from under its edge, faint vibration ripples in the dust and tipping energy drink can beside it, cold blue monitor glow in the background, tense quiet mood, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "kapi_alti_golge",
+      "description": "Kapının altındaki ince sarı ışık şeridinde bir gölge; kapının ardında biri bekliyor.",
+      "characters": ["melis"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom, closed wooden door at the far end, a thin warm golden strip of hallway light under the door with the silhouette of a pair of feet and the hem of a knee-length dress casting a soft shadow in it, cold blue monitor glow in the foreground, dust in the air, anticipatory hopeful mood, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "tuz_kalesi_isinma" },
+    { "beat": 1, "shot": "berk_ekran_basinda" },
+    { "beat": 6, "shot": "titreyen_telefon" },
+    { "beat": 7, "shot": "kapi_alti_golge" }
+  ]
+}

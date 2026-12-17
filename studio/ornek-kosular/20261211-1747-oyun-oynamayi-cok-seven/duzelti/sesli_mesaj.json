@@ -1,0 +1,34 @@
+{
+  "node": "sesli_mesaj",
+  "title": "Dört Dakika",
+  "beats": [
+    { "type": "narration", "text": "Dört kat çıkıyorsun. Kapıyı kapatmadan kulaklık kulağında, elin klavyede; parmağın yine önce kuyruk düğmesini buluyor. Maç saniyeler içinde kuruluyor." },
+    { "type": "line", "speaker": "onur", "emotion": "telaşlı", "text": "Abi, sağ kanat boş kaldı! Abi? Abi sen misin?" },
+    { "type": "narration", "text": "Kanalda ısınma kaptansız sürüyor. Kimse 'Pusula nerede' demiyor; herkes boşluğu kendi sesiyle doldurmaya çalışıyor." },
+    { "type": "narration", "text": "İlk raundun ortasında masanın kenarında telefon aydınlanıyor. Ekranda tek bir ad: Melis. Altı gündür dinlenmemiş, dört dakikalık bir ses.", "fx": "pulse" },
+    { "type": "narration", "text": "Arabadan beri kulağında ablanın yavaşlayan sesi var: 'Dinle. Sonra ne yaparsan yap.'" },
+    { "type": "narration", "text": "Raund bitmek üzere. Elin fareyle ekran arasında havada kalıyor." }
+  ],
+  "prompt": "Maç sürüyor; telefon ekranında Melis'in adı.",
+  "options": [
+    {
+      "id": "oyundan_dus",
+      "text": "Kulaklığı çıkar, cezayı göze alıp oyundan düş, mesajı sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Oyundan düşüyorsun. Ekranda ceza sayacı beliriyor, kulaklıktaki sesler bir anda kesiliyor. Telefonu kulağına götürüp oynat tuşuna basıyorsun." },
+        { "type": "line", "speaker": "melis", "emotion": "sıcak", "text": "Neyse, uzatmayayım... Çocukken saklambaçta herkesin nerede saklandığını bilen tek çocuğa neden 'Pusula' dedim, hiç sormadın. Sana şimdi söyleyeyim." },
+        { "type": "narration", "text": "Dört dakika boyunca oda sessiz kalıyor. Mesaj tek bir cümleyle bitiyor." },
+        { "type": "line", "speaker": "melis", "emotion": "yumuşak", "text": "Nasıl gelirsen gel, yeter ki gel." }
+      ],
+      "remember": "Melis'in mesajını sonuna kadar dinledin. Bu akşam bunu hatırlayacaksın."
+    },
+    {
+      "id": "maci_bitir",
+      "text": "Maçı bitir ve ısınmaya yetiş; mesaj bekleyebilir",
+      "outcome": [
+        { "type": "narration", "text": "Telefonu bir kez daha ters çeviriyorsun. Sağ kanada dönüyorsun; 'Şimdi' diyorsun, sesin yeniden keskin." },
+        { "type": "line", "speaker": "onur", "emotion": "rahatlamış", "text": "Geldin abi! Tamam, tamam, buradayım, şimdi biz de buradayız." }
+      ]
+    }
+  ]
+}

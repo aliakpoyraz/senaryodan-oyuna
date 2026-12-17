@@ -1,0 +1,14 @@
+{
+  "node": "aralik_kapi",
+  "title": "Aralık Kapı",
+  "beats": [
+    { "type": "narration", "text": "Kapı aralık. Koridordan sızan sarı ışık, ranzanın önünde ince bir şerit çiziyor; öbür tarafta kaşık sesleri, bir kahkaha, eski bir şarkı. Patates evin internetine bağlanmış, düşük ayarda ama dimdik." },
+    { "type": "narration", "text": "Final başlar. Komutların keskin, sesin alçak; kapının aralığını bir an bile unutmuyorsun. Yüzükler tam batı surunu savunurken takılır. Anı yalnızca duvarın ardından yükselen alkıştan anlarsın.", "when": { "type": "not", "of": { "type": "visited", "node": "esikte" } } },
+    { "type": "narration", "text": "Melis'in sesli mesajındaki cümle kulağında: 'Nasıl gelirsen gel, yeter ki gel.' Maçın ortasında mikrofonu kısıp koridora seslenirsin: 'Abla! Gel, bak.'", "when": { "type": "not", "of": { "type": "visited", "node": "esikte" } } },
+    { "type": "narration", "text": "Melis elbisesinin eteğini toplayıp ranzanın kenarına oturur, ekrana bakar, hiçbir şey anlamaz, hepsini anlar. Kuzenler kapıda birikir. İlk kez kardeşinin oyununu izliyor.", "when": { "type": "not", "of": { "type": "visited", "node": "esikte" } } },
+    { "type": "narration", "text": "Ona baktığın o tek saniyede komutun gecikir. Takım son raundu, seninle birlikte finali kaybeder. Kulaklığı çıkarıp ablanın yanına oturursun; kaybetmek bu kadar hafif olabilir mi, diye düşünürsün.", "when": { "type": "not", "of": { "type": "visited", "node": "esikte" } }, "fx": "pulse" },
+    { "type": "narration", "text": "Maç boyunca kimseyi içeri çağıramazsın. Salonun sesi kapının ardından gelir; yüzükler sen kulaklıkla bir raundu savunurken takılır. Melis kapıdan bir kez bakar, sessizce gülümser ve gider.", "when": { "type": "visited", "node": "esikte" } },
+    { "type": "narration", "text": "Gecenin kalanını eşikte, yarım yaşarsın, ama kapıyı hiç kapatmazsın.", "when": { "type": "visited", "node": "esikte" } },
+    { "type": "narration", "text": "Melis'in ısrarıyla geceyi ranzada geçirirsin. Saat üçte uyanık yatıp şehrin öbür ucundaki açık yan kapıyı düşünürsün. Ertesi sabah eve döndüğünde kapı kolunda simidin yanında Feride'nin yeni notu asılıdır: 'Yarın üçte. Kapı açık.'", "when": { "type": "flag", "flag": "firina_indi" } }
+  ]
+}

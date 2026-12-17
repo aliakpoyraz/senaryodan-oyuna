@@ -1,0 +1,35 @@
+{
+  "node": "gun_isirken",
+  "title": "Gün Işırken",
+  "beats": [
+    { "type": "narration", "text": "Perdenin kenarından solgun bir ışık sızıyor; monitörlerin mavisi artık ona direnemiyor. Saat yediyi geçti. Aşağıda fırının ışığı hâlâ yanıyor, sen bir kez bile inip bakmadın." },
+    { "type": "line", "speaker": "onur", "text": "Abi, son raund güzeldi. Yani... patates bile kaldırırdı bunu.", "emotion": "yorgun" },
+    { "type": "narration", "text": "Gülmüyorsun. Onur da gülmüyor. Kulaklıkta yalnızca onun nefesi var; şakaları bitmiş." },
+    { "type": "line", "speaker": "onur", "text": "Abi, sana bir şey diyeceğim. Şaka değil bu sefer.", "emotion": "gergin" },
+    { "type": "line", "speaker": "onur", "text": "Karakış yazdı. Finali izleyecekler. Beni alırlarmış. Beni, abi. Sadece beni.", "emotion": "kısık" },
+    { "type": "line", "speaker": "onur", "text": "Kimseye söylemedim. Annemlere de. Önce sana söylemek istedim.", "emotion": "titrek" },
+    { "type": "narration", "text": "Anlıyorsun. Finali kazanmak, Onur'u senden uzağa götürecek. Bunu ilk sana söylemeyi seçmiş olması da boğazını düğümlüyor." },
+    { "type": "narration", "text": "Ters duran telefon masada sessiz. Onur klavyeye vurmuyor, bekliyor." }
+  ],
+  "prompt": "Onur susuyor; cevabını bekliyor.",
+  "options": [
+    {
+      "id": "git_de",
+      "text": "Kızma. 'Git, o yer senin' de",
+      "outcome": [
+        { "type": "narration", "text": "'Git. O yer senin.' Sesin düşündüğünden sağlam çıkıyor. Onur'un nefesi bir an kesiliyor, sonra gülmeye benzer bir ses geliyor." },
+        { "type": "line", "speaker": "onur", "text": "Abi... tamam. Tamam.", "emotion": "çatallanan" }
+      ],
+      "remember": "Onur, o yeri hak ettiğini senden duydu."
+    },
+    {
+      "id": "sessiz_kal",
+      "text": "Bir şey diyemeden kanaldan çık, ters duran telefonu çevir",
+      "outcome": [
+        { "type": "narration", "text": "Ağzını açıyorsun, kelime çıkmıyor. Kanaldan çıkıyorsun; Onur'un adı listede soluklaşıyor." },
+        { "type": "narration", "text": "Telefonu çeviriyorsun. Melis'in mesajı ekranda duruyor; ona bakmak, Onur'un sessizliğine bakmaktan kolay." }
+      ],
+      "remember": "Onur, cevabını bekledi ve alamadı."
+    }
+  ]
+}

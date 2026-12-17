@@ -1,0 +1,43 @@
+{
+  "node": "firin_yan_kapi",
+  "shots": [
+    {
+      "id": "merdiven_inis",
+      "description": "Karanlık merdiven boşluğunda Berk, ekmek kokusunu izleyerek aşağı iniyor; dizleri titriyor, kulaklığı boynunda yok.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot looking down a dim apartment stairwell at night, a tall thin 26-year-old man with messy ear-length dark brown hair, sparse stubble, dark circles under tired eyes, ash-grey zip-up hoodie and baggy black sweatpants, hand gripping the railing, descending slowly with hesitant legs, warm orange light glowing from the bottom of the stairs, cold dark blue shadows above, faint dust in the air, tense hopeful mood, cinematic, detailed digital painting, no text"
+    },
+    {
+      "id": "yan_kapi_acilir",
+      "description": "Fırının yan kapısı içeriden açılıyor; turuncu ışık eşikten koridora taşıyor, Feride siluet olarak kapıda.",
+      "characters": ["feride", "berk"],
+      "framing": "medium",
+      "motion": "static",
+      "prompt": "Medium shot of a side door of a small neighborhood bakery opening at night, a short stocky broad-shouldered 47-year-old woman with graying hair in a bun under a white baker's cap, navy work shirt with rolled sleeves and flour-dusted white apron, seen mostly from the side as she holds the door and steps aside, warm orange oven glow spilling into a dark corridor onto the shoes of a tall thin young man in an ash-grey hoodie standing at the threshold, floating flour dust in the light, calm welcoming mood, cinematic, detailed digital painting, no text"
+    },
+    {
+      "id": "sicak_tepsi",
+      "description": "Berk'in unlu elleri sıcak tepsiyi bezle kavrıyor; tepsinin üstünde buğu, arka planda fırının ağzı.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail shot of a young man's pale hands in the sleeves of an ash-grey hoodie gripping a hot baking tray of fresh dough with a cloth, steam rising, flour on his fingers and wrists, a long shiny burn scar on another forearm just visible at the edge of frame offering the cloth, glowing stone oven mouth blurred in the background, warm amber light, shallow depth of field, tactile and warm, detailed digital painting, no text"
+    },
+    {
+      "id": "hamur_saati",
+      "description": "Berk ve Feride yan yana, sessizce hamur kesip tepsi diziyor; fırının turuncu ışığı ve havada una.",
+      "characters": ["berk", "feride"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot inside a small neighborhood bakery before dawn, a tall thin young man with messy dark brown hair in a grey hoodie with sleeves pushed up, cutting and rolling dough side by side with a short stocky middle-aged woman in a white baker's cap, navy shirt and flour-dusted apron, wooden floury counters, steel shelves of trays, a glowing stone oven at the back, single bare bulb, fine flour dust glowing in warm orange light, quiet rhythmic labor, peaceful relieved mood, cinematic, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "merdiven_inis" },
+    { "beat": 2, "shot": "yan_kapi_acilir" },
+    { "beat": 5, "shot": "sicak_tepsi" },
+    { "beat": 7, "shot": "hamur_saati" }
+  ]
+}

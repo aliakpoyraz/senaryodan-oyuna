@@ -1,0 +1,27 @@
+{
+  "scores": {
+    "theme": 4,
+    "conflict": 4,
+    "dilemmas": 4,
+    "endings": 4,
+    "fidelity": 4,
+    "tutarlilik": 4,
+    "dallanma": 4
+  },
+  "quotes": {
+    "theme": "İnsan kendini değerli hissettiği tek yerle onu hâlâ bekleyen insanlar arasında kaldığında, birini bırakmadan ötekine geri dönebilir mi?",
+    "conflict": "Bu gece saat dokuzda hem takımının büyük finali hem ablası Melis'in nişan yemeği var.",
+    "dilemmas": "Aşağıda, kapıda motoru çalışan bir arabada ablası; kulaklıkta en kırılgan saatindeki Onur.",
+    "endings": "Ama başını kapıya çevirdiği o bir saniyede verdiği komut gecikir ve takım son raundu, onunla birlikte de finali kaybeder",
+    "fidelity": "ablasının adına dokunup günler sonra ilk kez onu aramaya niyetlenir, ama eli arama tuşuna değil tek kişilik dereceli maç kuyruğuna gider",
+    "tutarlilik": "Berk yukarı çıktığında eli yine önce kuyruk düğmesine gider, maç bulunur; ilk raundun ortasında kulaklığı çıkarır, cezayı göze alıp oyundan düşer",
+    "dallanma": "ve Onur, sesi titreyerek, Berk'e ona kızgın olup olmadığını sorar."
+  },
+  "notes": [
+    "2. perde özeti 1. perdenin B tarafına yaslanıyor: A'da Onur sırrını gün ışırken Berk'e kendi ağzından söylemiş ve Berk 'kızamaz' olmuşken, özet Onur'un öğlen sırrı yeniden 'kadroda yalnızca ona yer olduğunu yazar, özür diler' diye açıklamasını ve saat altıda 'kızgın olup olmadığını' sormasını iki dal için de ortak olay gibi anlatıyor. Düzeltme: Onur'un saat altıdaki sorusunu iki dalda da anlamlı olacak bir soruya çevir (ör. 'Abi bu gece gerçekten benim yanımda mısın, yoksa beni artık rakip mi görüyorsun?') ve öğlen mesajını 'duyurunun böyle patlamasını istemedim' cümlesiyle sınırla, sırrın yeniden açıklanmasını çıkar.",
+    "Aralık Kapı sonu dünyadaki koşulla örtüşmüyor: dünyada mesajı dinlemiş dal 'iki dünyası ilk kez aynı odada durur' diye bitiyor, tretman ise takım bağına bakmaksızın finali kesin olarak kaybettiriyor. Ayrıca sonun 'Mesajı dinlememişse' kolu, sonu sesli_mesaji_dinledi bayrağına bağlayan dünya şartıyla hiç oynanamaz. Düzeltme: final kaybını takım bağının zayıf olduğu duruma bağla (bağ güçlüyse bir saniyelik gecikmeyi Onur'un kapatmasına izin ver) ve 'dinlememişse' kolunu ya sil ya da dünyadaki şartla eşleşecek biçimde yeniden yaz.",
+    "2. perde ifA'da Berk arabadan döndüğünde takımının finalden önceki son ısınması sürerken tek kişilik dereceli maça giriyor. Bağımlılığı göstermek istiyor ama kaptanın kendi kurduğu ısınmayı bırakıp dereceliye geçmesi, bu kişi için inandırıcı değil. Düzeltme: zorlantıyı ısınmanın içine taşı. Berk kanala döner, mesajı dinlemek yerine 'bir raund daha' diye ertelemeyi sürdürür, sonra ısınmanın ortasında kulaklığı çıkarıp mesajı dinler. Böylece bedeli takım öder ve sahne mantıklı kalır.",
+    "1. ve 3. perde ikilemleri bağımlılığı iki meşru iyilik arasındaki bir takvim çakışmasına indirgiyor: Onur'la çalışmak da finali oynamak da değerli işler olarak sunuluyor, kullanıcının fikrindeki zorlantı ise yalnızca 2. perdedeki kuyruk sahnesinde görünüyor. Düzeltme: 3. perdenin A tarafına zorlantıyı açıkça yaz (ör. 'final bittiğinde de kalkamayacağını bilir') ya da 1. perdenin A tarafında Onur'la çalışmanın bir noktada Onur'u bırakıp Berk'in kendi kuyruğuna döndüğü bir ana bağla.",
+    "1. perdede B tarafının bedeli oyuncu için belirsiz: Feride'nin notu yalnızca 'konuşacağımız bir iş var' diyor, bu yüzden seçim Onur'un somut ve gözyaşlı ricası ile adı konmamış bir davet arasında kalıyor ve A tarafı daha ağır basıyor. Düzeltme: nota bir somut ipucu ekle (ör. 'Gece uyanık birine ihtiyacım var. Senin ellerin çabuk.'). Böylece oyuncu neyi geri çevirdiğini bilir."
+  ]
+}

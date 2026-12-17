@@ -1,0 +1,36 @@
+{
+  "node": "onurun_ricasi",
+  "title": "Saat Üç",
+  "beats": [
+    { "type": "narration", "text": "Saat üçe doğru zemin titriyor. Bacadan fırının havalandırma motoru vınlıyor; sonra koku geliyor, sıcak, tatlı, taze ekmek." },
+    { "type": "narration", "text": "Perdeler kapalı ama koku kapalı tanımıyor. Odaya sızıyor, monitörlerin soğuk ışığına karışıyor." },
+    { "type": "narration", "text": "Kulaklık yine ötüyor. Onur çevrimiçi." },
+    { "type": "line", "speaker": "onur", "emotion": "çatallanan", "text": "Abi. Abi uyuyor musun? Yok, uyumuyorsun, biliyorum." },
+    { "type": "line", "speaker": "onur", "emotion": "gergin", "text": "Batı suru. Son raund. Sabaha kadar çalışalım mı? Sen söyle, ben oynarım." },
+    { "type": "line", "speaker": "onur", "emotion": "kırılgan", "text": "Yarın hata yapamam abi." },
+    { "type": "narration", "text": "Aşağıdan bir kapı sesi geliyor, ekmek kokusu hâlâ odada. Simit poşetindeki kâğıdı açtın ya da açmadın; ikisinde de aynı şeyi söylüyor gibi: yan kapı açık, orada seni bekleyen bir iş var." },
+    { "type": "narration", "text": "Kulaklıkta ise sesi çatallanan bir çocuk. İkisine birden gidemezsin." }
+  ],
+  "prompt": "Aşağıda yan kapı açık; kulaklıkta Onur bekliyor.",
+  "options": [
+    {
+      "id": "kulaklikta_kal",
+      "text": "Kulaklıkta kal, sabaha kadar Onur'la batı surunu çalış",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "emotion": "sakin", "text": "Tamam. Haritayı aç. Batıdan başlıyoruz." },
+        { "type": "line", "speaker": "onur", "emotion": "rahatlamış", "text": "Abi yemin ederim bu gece seni bırakmam, yani... ben seni, yani sen beni... neyse, açtım haritayı!" },
+        { "type": "narration", "text": "Bacadaki vınlama sürüyor. Sen sesini kısıyorsun." }
+      ],
+      "remember": "Onur, bu gece yalnız bırakılmadığını unutmayacak."
+    },
+    {
+      "id": "firina_in",
+      "text": "Kulaklığı çıkar, merdivenden in ve fırının yan kapısını çal",
+      "outcome": [
+        { "type": "line", "speaker": "berk", "emotion": "yarım", "text": "Çakıl, ben... bir şeye bakmam lazım. Yani, bilmiyorum işte. Az sonra dönerim." },
+        { "type": "narration", "text": "Cevabı beklemeden kulaklığı boynundan çıkarıyorsun. Kapı kolu soğuk. İki yıldır bu kapıdan yalnızca sabah poşetini almak için çıktın." }
+      ],
+      "remember": "Feride, yan kapıyı çaldığını unutmayacak."
+    }
+  ]
+}

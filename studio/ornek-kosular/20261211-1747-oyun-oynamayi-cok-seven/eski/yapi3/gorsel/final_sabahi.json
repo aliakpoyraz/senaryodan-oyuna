@@ -1,0 +1,43 @@
+{
+  "node": "final_sabahi",
+  "shots": [
+    {
+      "id": "sabah_odasi",
+      "description": "Final sabahı oda: perde kenarından sızan gün ışığı monitörün mavisine karışıyor.",
+      "characters": ["berk"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom in the early morning, a thin line of pale daylight slipping past the edge of heavy dark green velvet curtains and mixing with the cold blue glow of two monitors, dusty desk with energy drink cans, a tall thin young man in an ash-grey hoodie sitting hunched with flour in his messy dark hair, black headphones with white cable around his neck, a paper bag of simit cooling on the desk edge, teal and amber light, melancholic quiet, cinematic digital painting, no text"
+    },
+    {
+      "id": "unlu_el_telefon",
+      "description": "Telefonu alan unlu el; ekranda un izi kalıyor.",
+      "characters": ["berk"],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a thin hand with flour on the fingers picking up a smartphone from a dusty desk, leaving white smudges on the glass, cold blue monitor glow, warm morning light edge, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "melis_mesaji",
+      "description": "Telefon ekranında Melis'in mesajı belirir; sıcak bir bildirim ışığı masaya yayılır.",
+      "characters": [],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "First-person view of a smartphone lit on a dusty desk showing a new message notification bubble from a sister, warm soft glow spreading across the desk, blurred unreadable placeholder text, thumb hovering near the keyboard of a monitor with an unfinished typing line, cold blue monitor background, hopeful and anxious mood, cinematic digital painting, no legible text"
+    },
+    {
+      "id": "kararan_ekran",
+      "description": "Berk yarım mesajı taslakta bırakıp ekranı karartıyor; arkadan omuz üstü, takvimdeki altı kaydı soluk.",
+      "characters": ["berk"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium over-the-shoulder shot of a tall thin young man with messy dark brown hair and sparse stubble in an ash-grey hoodie, face turned away, watching a monitor go dark, a faint calendar entry glowing and fading on the screen, thin daylight line at the curtain, undecided heavy stillness, cold blue fading into warm amber, cinematic digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "sabah_odasi" },
+    { "beat": 1, "shot": "unlu_el_telefon" },
+    { "beat": 3, "shot": "melis_mesaji" },
+    { "beat": 5, "shot": "kararan_ekran" }
+  ]
+}

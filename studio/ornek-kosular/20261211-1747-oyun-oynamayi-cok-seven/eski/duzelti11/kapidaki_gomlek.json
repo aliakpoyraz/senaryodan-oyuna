@@ -1,0 +1,35 @@
+{
+  "node": "kapidaki_gomlek",
+  "title": "Sandalyen Boş",
+  "beats": [
+    { "type": "narration", "text": "Isınma onsuz başlamış. Kapı 18.20'de çalınmış, sen yerinden kalkmamışsın; şimdi saat 18.30.", "when": { "type": "not", "of": { "type": "visited", "node": "kanalda_kal" } } },
+    { "type": "narration", "text": "Kapının ardından gelen 'Neyse, uzatmayayım' hâlâ kulağında. Sonra merdivende kaybolan adımlar, sonra hiçbir şey.", "when": { "type": "visited", "node": "kanalda_kal" } },
+    { "type": "narration", "text": "Isınma 18.30'da bitiyor. Kanalda kısa bir sessizlik; biri 'analize geçiyoruz' diyor. Sen kapıyı açıyorsun." },
+    { "type": "narration", "text": "Kapı kolunda iki şey asılı duruyor: Feride'nin simit poşeti ve yanında bir askıya takılı beyaz gömlek." },
+    { "type": "narration", "text": "Poşetin içinde küçük bir not var: 'Üçte yan kapı.'", "when": { "type": "flag", "flag": "firina_indi" } },
+    { "type": "narration", "text": "Poşet bu kez notsuz; Feride kapıyı zorlamamış.", "when": { "type": "flag", "flag": "firina_indi", "is": false } },
+    { "type": "narration", "text": "Gömleğin yakasında Melis'in el yazısıyla bir kâğıt: 'Dokuzda. Sandalyen boş.' Ütü izi hâlâ taze; yakasında tek bir kırışık yok.", "fx": "pulse" },
+    { "type": "narration", "text": "Masadaki telefon ters duruyor. Altı gündür dinlenmemiş sesli mesaj hâlâ orada, beklemeyi biliyor." }
+  ],
+  "prompt": "Gömlek elinde; takım analiz için kanalda bekliyor.",
+  "options": [
+    {
+      "id": "mesaji_dinle",
+      "text": "Kapıyı kapat, telefonu çevir, ablanın bıraktığı mesajı sonuna kadar dinle",
+      "outcome": [
+        { "type": "narration", "text": "Kapıyı kapatıyorsun. Gömleği sandalyenin arkasına asıp telefonu çeviriyorsun. Kulaklıktan sızan analiz sesleri kısılıyor." },
+        { "type": "line", "speaker": "melis", "emotion": "sıcak", "text": "Neyse, uzatmayayım... Nasıl gelirsen gel, yeter ki gel." },
+        { "type": "narration", "text": "Dört dakika bitiyor. Oda eskisinden biraz daha açık." }
+      ],
+      "remember": "Melis'in mesajını sonunda dinledin."
+    },
+    {
+      "id": "analize_don",
+      "text": "Gömleği askıda bırak, takımla ısınmanın kaydını izle",
+      "outcome": [
+        { "type": "narration", "text": "Gömleği kapının koluna asılı bırakıyorsun. Kaydı açıyorsun; sağ kanatta kimsenin sormadığı bir boşluk var." },
+        { "type": "line", "speaker": "onur", "emotion": "temkinli", "text": "Abi, kaydı gördün mü? Sağ kanat boş kalmış." }
+      ]
+    }
+  ]
+}

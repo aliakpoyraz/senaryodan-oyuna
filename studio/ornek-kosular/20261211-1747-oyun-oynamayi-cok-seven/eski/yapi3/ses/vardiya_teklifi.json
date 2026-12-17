@@ -1,0 +1,7 @@
+{
+  "node": "vardiya_teklifi",
+  "music": { "mood": "Sessizce dinlenmiş olmanın verdiği utangaç sıcaklık ve cevapsız kalan bir teklifin hafif gerginliği.", "kind": "hopeful", "intensity": 2 },
+  "sfx": [
+    { "id": "firin_nefesi", "description": "Fırının ağzı açılıp kapanırken turuncu, boğuk alev nefesi", "kind": "burner", "atBeat": 0 }
+  ]
+}

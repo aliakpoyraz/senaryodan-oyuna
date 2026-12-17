@@ -1,0 +1,43 @@
+{
+  "node": "araba",
+  "shots": [
+    {
+      "id": "kapidan_gun_isigina",
+      "description": "Berk apartman kapısından çıkarken gün ışığı yüzüne vuruyor; karşıda fırının önünde motoru çalışan araba ve direksiyondaki Melis uzaktan görünüyor.",
+      "characters": ["berk", "melis"],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide cinematic shot from inside a dim stairwell doorway looking out, a tall thin 26-year-old man with messy dark brown hair, stubble, ash-grey zip-up hoodie, baggy black sweatpants, black headphones with white cable around his neck, squinting and shielding his eyes from the first daylight in months; outside in golden low evening sun a small neighborhood bakery storefront with warm orange glow from its window, a parked compact car with engine running, a 31-year-old woman with wavy chestnut hair and honey ends, sage-green tulle-sleeved dress, one arm resting out of the open driver window, smiling; warm amber backlight, dust motes, cool shadow interior versus warm exterior, hopeful and tender mood, detailed digital painting, no text"
+    },
+    {
+      "id": "arabada_iki_kisi",
+      "description": "Arka koltuktan iki kardeş: Berk ve Melis ön koltuklarda, yan yana, gün ışığı camdan giriyor; sessizlik.",
+      "characters": ["berk", "melis"],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from the back seat of a small car, two people seen from behind and slightly from the side in the front seats: left a 31-year-old woman with wavy shoulder-length chestnut hair with honey-dyed ends, small gold hoop earring, sage-green dress with sheer tulle sleeves, hands on the steering wheel; right a tall thin young man with messy dark brown hair, ash-grey hoodie, headphones around his neck, shoulders slightly hunched, face turned toward the window; warm golden sunset light through the windshield, bakery orange glow reflected in the glass, quiet intimate silence, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "kucaktaki_gomlek",
+      "description": "Ütülü beyaz gömlek Berk'in kucağında; Melis'in bileğindeki ince altın bilezik gömleğin yanında görünüyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close detail shot of a freshly ironed white dress shirt folded on a man's lap in a car, the black baggy sweatpants knees visible beneath it, a woman's hand with a thin gold bracelet on the wrist just letting go of the fabric, soft warm golden sunlight across the cloth, a faint trace of steam-warmth feel, sage-green tulle sleeve edge in the corner, tender emotional tone, shallow depth of field, detailed digital painting, no text"
+    },
+    {
+      "id": "yan_kapiya_bakis",
+      "description": "Berk'in arabanın camından fırının yan kapısına ve içeriden sızan turuncu ışığa bakışı; Melis bulanık arka planda.",
+      "characters": ["berk"],
+      "framing": "pov",
+      "motion": "subtle",
+      "prompt": "Point-of-view shot through a car passenger window at a small neighborhood bakery side door, warm orange light spilling from the half-open door onto the pavement, flour dust drifting in the beam, a white baker's apron hanging on a hook visible inside, evening sky violet and amber above the apartment building, soft reflection of a tall man's tired face with headphones around his neck in the window glass, quiet melancholic hopeful mood, detailed digital painting, no text"
+    }
+  ],
+  "beatShots": [
+    { "beat": 0, "shot": "kapidan_gun_isigina" },
+    { "beat": 2, "shot": "arabada_iki_kisi" },
+    { "beat": 6, "shot": "kucaktaki_gomlek" },
+    { "beat": 8, "shot": "yan_kapiya_bakis" }
+  ]
+}

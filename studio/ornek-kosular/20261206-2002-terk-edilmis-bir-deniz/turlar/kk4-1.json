@@ -1,0 +1,65 @@
+{
+  "score": 3,
+  "issues": [
+    {
+      "node": "varis_izler",
+      "severity": "ciddi",
+      "problem": "Üç yolda da seçim 'Kapıdaki Sefer'i içeri al' diye adlandırılıyor, ama düğüm metninde kapıda kimse yok ve Sefer hiç tanıtılmamış. Oyuncu henüz öğrenmediği bir kişiyi ve onun kapıda olduğunu biliyor. Çamurlu izler dalında 'kapıda biri var' denmesine rağmen kapı çalınmıyor.",
+      "fix": "Düğümün sonuna Sefer'in kapıyı çalıp 'Kızım, benim, Sefer' diye seslendiği iki satır ekle. Sefer'in jandarma başçavuşu ve babanın eski arkadaşı olduğu da bu satırda söylensin. Seçim etiketini bundan sonra göster."
+    },
+    {
+      "node": "sarnic_baba",
+      "severity": "ciddi",
+      "problem": "kaset_bulunur sahnesi, Deniz'in sürgülü telsiz odasında, kapıda Sefer'in iki vuruşuyla bitiyor. sarnic_baba hiçbir geçiş olmadan sis düdüğü binasında başlıyor. Deniz'in Sefer'den nasıl kurtulduğu, kaseti nasıl aldığı ve izlere ne zaman çıktığı anlatılmıyor. Sefer de bu sahnede ortada yok.",
+      "fix": "sarnic_baba'nın başına iki üç cümlelik geçiş koy. Deniz Sefer'i bir bahaneyle oyalıyor ya da kapıyı açıp 'hava almaya çıkıyorum' diyor. Kaseti çalardan çıkarıp cebine koyuyor ve izlerin peşine düşüyor."
+    },
+    {
+      "node": "sarnic_baba",
+      "severity": "hafif",
+      "problem": "Kasette Kemal 'Işığı bilerek söndürdüler' diyor. Sarnıçta ise 'Işığı ben söndürdüm' diyor. Deniz bu farka tepki vermiyor, Kemal de açıklamıyor.",
+      "fix": "Kemal'in sarnıçtaki itirafının başına 'Kasette 'söndürdüler' dedim, çünkü kendi adımı söylemeye dilim varmadı' gibi bir cümle ekle."
+    },
+    {
+      "node": "lamba_odasi",
+      "severity": "ciddi",
+      "problem": "Yol 1'de Deniz babasına hesap sorup sırtını dönmüş, ona 'sayfa nerede' bile dememiş. Yine de bu düğümde kaseti 'Babanı kurtarmak için' veriyor. Sefer de 'Sen babanı istiyorsun' diyor. Oysa Deniz'in babayı bulduğunu Sefer'e söylediği bir yer yok.",
+      "fix": "Seçim tepkisine Deniz'in içinden geçen bir cümle ekle. Yol 1'de sırtını dönmüş olsa da babasını kendi eliyle ölüme göndermeyi göze alamıyor. Sefer'in 'Sen babanı istiyorsun' repliğini Yol 1 için, Sefer'in Kemal'in yaşadığını nasıl bildiğini gösterecek biçimde değiştir. Örneğin Sefer izleri kendisi de görmüş olsun."
+    },
+    {
+      "node": "karanlikta_kalan",
+      "severity": "ciddi",
+      "problem": "Yol 1'de Deniz kaseti 'Babanı kurtarmak için' Sefer'e vermiş. Son bu pazarlığın ne olduğunu hiç anmıyor. Sefer'in sözünü tutup tutmadığı, Kemal'in akıbetinin bu takasla ilgisi belli değil. Kemal'in 'kızının arkasından gitmediği' ve bir daha görülmediği söyleniyor. Takasın karşılığı olan baba yok oluyor, bu da oraya götüren seçimle çelişiyor.",
+      "fix": "Sona iki üç cümle ekle. Sefer'in sözü tutup tutmadığı ya da Kemal'in takastan habersiz sarnıçtan kendiliğinden kaybolduğu açıkça yazılsın. Deniz kaseti verdiğine pişman olsun."
+    },
+    {
+      "node": "karanlikta_kalan",
+      "severity": "hafif",
+      "problem": "Son 'Elinde yalnızca o gece boyunca duyduklarının ağırlığı var' diyor. Oysa lamba_odasi'nda sayfa Deniz'in kazağının altında, yani elinde yazılı bir kanıt var. Sefer'in imzası da o sayfada. Deniz'in 'kimseye söyleyemem, kimse inanmaz' demesi bu yüzden zayıf kalıyor.",
+      "fix": "Sonda sayfanın ne olduğunu söyle. Sefer'in aldığını ya da Deniz'in sayfayı yaktığını yaz. Ya da Deniz'in sayfayı yanında götürüp tek başına işe yaramayacağını bildiğini belirt."
+    },
+    {
+      "node": "bekci_evi_arama",
+      "severity": "hafif",
+      "problem": "Yol 1 tepkisinde sayfa arkalıktan yere düşüyor, gürültü Sefer'i durduruyor ve sahne orada bitiyor. Deniz'in sayfayı aldığı yazılmıyor. lamba_odasi ise 'Sayfa kazağının altında, teninde' diyor.",
+      "fix": "Yol 1 tepkisine Deniz'in sayfayı kapıp kazağının altına soktuğunu ekle. Sayfada Kemal'in yazısı, bir saat ve Sefer'in imzası olduğunu da söylesin."
+    },
+    {
+      "node": "bekci_evi_arama",
+      "severity": "hafif",
+      "problem": "'Kaset cebinde, babanın fısıltısı kulağında... Şimdi o sesi tutan adamın adımlarını dinliyorsun.' cümlesinde kaset Deniz'in cebinde. Sefer'in sesi tutan kişi gibi anılması çelişkili. Sefer'in kasetten haberi olduğu da bu noktada henüz belli değil.",
+      "fix": "Cümleyi 'şimdi o sesi susturmak isteyen adamın adımlarını dinliyorsun' diye değiştir."
+    },
+    {
+      "node": "nermin_telsiz",
+      "severity": "hafif",
+      "problem": "Deniz'in sesi 'şehirde telefon başında öğrendiğin kuru, kayıtsız ses' diye anlatılıyor. Dünyada Deniz şehirde dizgici olarak çalışıyor. Telefon başında çalışan biri değil.",
+      "fix": "'Şehirde dizgi atölyesinde öğrendiğin kuru, kayıtsız ses' ya da 'şehirde öğrendiğin kuru ses' yaz."
+    },
+    {
+      "node": "kaset_bulunur",
+      "severity": "hafif",
+      "problem": "Sefer'in 'ceketindeki suyu silkelediği' yazılıyor. Karakter tarifinde ve lamba_odasi'nda Sefer'in üstünde jandarma parkası var.",
+      "fix": "'Ceketindeki' yerine 'parkasındaki' yaz."
+    }
+  ]
+}

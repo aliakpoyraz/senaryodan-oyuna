@@ -1,0 +1,10 @@
+{
+  "node": "sesli_mesaj",
+  "music": { "mood": "Kaptansız ısınmanın telaşı ile telefondaki dört dakikalık sesin arasında sıkışmış gerilim.", "kind": "tense", "intensity": 4 },
+  "sfx": [
+    { "id": "merdiven_cikis", "description": "Dört kat merdiveni çıkan hızlı adımlar", "kind": "footsteps", "atBeat": 0 },
+    { "id": "kuyruk_tusu", "description": "Kuyruk düğmesine basış tıkı", "kind": "click", "atBeat": 0 },
+    { "id": "telefon_ekrani", "description": "Masadaki telefonun titreyerek aydınlanması", "kind": "phone", "atBeat": 3 },
+    { "id": "kalp_atisi", "description": "Parmağı asılı kalırken hızlanan kalp atışı", "kind": "heartbeat", "atBeat": 5 }
+  ]
+}

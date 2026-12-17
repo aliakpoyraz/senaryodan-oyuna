@@ -1,0 +1,65 @@
+{
+  "node": "onurun_ricasi",
+  "shots": [
+    {
+      "id": "baca_vinlama",
+      "description": "Tavandaki havalandırma ızgarası ve baca ağzı; loş odaya aşağıdan sızan sıcak turuncu ışık, havada un ve toz zerreleri.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of a rusty ceiling ventilation grille in a dark cramped bedroom at 3 a.m., faint warm orange glow seeping through the slats from the bakery below, drifting flour dust particles caught in the light, cold blue monitor glow at the edge of frame, teal and amber contrast, melancholic quiet mood, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The ventilation grille hums with a faint vibration, flour and dust particles swirl slowly upward through the warm orange light seeping from below; camera locked-off with a slight upward tilt."
+    },
+    {
+      "id": "unlu_not",
+      "description": "Berk'in elleri simit poşetinden çıkan un lekeli, katlanmış notu açıyor; masada monitör ışığı.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Close-up of a thin young man's hands unfolding a small flour-stained paper note next to a paper bag with a sesame bagel, he wears an ash-grey zip-up hoodie with worn thin elbows, black headphones with white cable hanging at his neck, dark desk with metal energy drink cans, cold blue monitor light on the paper and warm orange rim light from the side, face not visible, tender uneasy mood, detailed digital painting, no text",
+      "motionPrompt": "The hands slowly unfold the creased flour-stained note and hold it still, a fine puff of flour dust drifting off the paper; monitor light flickers, camera nearly static."
+    },
+    {
+      "id": "kulaklik_cagrisi",
+      "description": "Berk monitörlerin önünde omuz üstünden görünüyor; ekranda kanala dönen Onur'un kırmızı kulaklıklı simgesi, bir elinde not.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder medium shot from behind of a tall thin man with messy ear-length dark brown hair and hunched shoulders in an ash-grey hoodie, black headphones around his neck, sitting in front of two glowing monitors that show a team voice channel with a small red headset avatar lighting up, he holds a folded note in one hand, dark room, cold blue monitor glow with a thin warm orange line under the door, teal and amber shadows, anxious tender mood, cinematic digital painting, no text",
+      "motionPrompt": "The young man's head lifts slightly toward the screen as the red-headphone avatar icon pulses in the channel, his hand holding the note lowers a little; slow over-the-shoulder push-in."
+    },
+    {
+      "id": "iki_cagri",
+      "description": "Geniş plan: karanlık odada Berk sırtı dönük oturuyor; bir yanda mavi monitörler, öbür yanda kapı altından sızan sıcak turuncu şerit; ikisi arasında kalmış.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a cramped dark bedroom seen slightly from behind, a tall thin man in an ash-grey hoodie sitting hunched at a desk with two cold blue monitors on the right, on the left a closed door with a thin strip of warm orange light slipping under it, metal drink cans, dusty air, split composition between cold blue and warm amber, longing and indecision, cinematic digital painting, no text",
+      "motionPrompt": "The seated figure turns his head slightly from the blue monitors toward the warm orange strip under the door, then holds still; the orange light flickers faintly as the camera slowly creeps forward."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "baca_vinlama"
+    },
+    {
+      "beat": 1,
+      "shot": "unlu_not"
+    },
+    {
+      "beat": 4,
+      "shot": "kulaklik_cagrisi"
+    },
+    {
+      "beat": 7,
+      "shot": "iki_cagri"
+    }
+  ]
+}

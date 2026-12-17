@@ -1,0 +1,69 @@
+{
+  "node": "araba",
+  "shots": [
+    {
+      "id": "firin_onu",
+      "description": "Berk son basamakta, buğulu fırın camının önünde; kaldırımın kenarında motoru çalışan bir araba bekliyor. Gün ışığı gözünü yakıyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide cinematic shot, early evening low golden sun, a narrow street in front of a small neighborhood bakery with a steamy fogged glass window and warm orange glow inside, a car with its engine running parked at the curb with faint exhaust, a 26-year-old tall thin man with messy ear-length dark brown hair, sparse stubble, ash-grey zip-up hoodie with hood half pulled up, baggy black sweatpants, black headphones with white cable hanging around neck, standing on the last step squinting against the light, hunched shoulders, pale tired face, warm amber and teal palette, melancholic hopeful mood, detailed digital painting, no text",
+      "motionPrompt": "The young man squints and raises a hand to shield his eyes from the daylight, exhaust smoke curling from the idling car and steam fogging the bakery window; gentle handheld drift."
+    },
+    {
+      "id": "arabada_omuz_ustu",
+      "description": "Arabanın içi; Berk'in omzunun üstünden, direksiyon başında gülümseyen Melis görünüyor. Dışarıdaki akşam ışığı yüzüne vuruyor.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Over-the-shoulder shot inside a parked car, back of the head and hunched shoulders of a thin young man in an ash-grey hoodie in the foreground, opposite him a 31-year-old woman with round full cheeks, wavy shoulder-length chestnut hair with honey-dyed ends, small gold hoop earring in left ear, knee-length sage-green dress with sheer tulle sleeves, thin gold bracelet, seen in three-quarter view looking at him with warm laughing eyes, soft golden evening light through the windshield, dust motes, shallow depth of field, tender mood, detailed digital painting, no text",
+      "motionPrompt": "The woman at the wheel smiles softly and tilts her head, evening light shifting across her face as the car idles with a faint vibration; slow handheld drift over his shoulder."
+    },
+    {
+      "id": "kas_yarigi",
+      "description": "Berk'in yüzü yakından: sol kaşındaki küçük yarık, kaşına uzanan bir parmak ucu. Gözleri yorgun ve ürkek.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "close",
+      "motion": "static",
+      "prompt": "Close-up of a tired young man's face, small hairless scar notch in the middle of the left eyebrow, a woman's fingertip with a thin gold bracelet at the edge of frame gently touching the scar, dark purple circles under his eyes, sparse stubble, eyes lowered and vulnerable, warm side light from a car window, soft bokeh, intimate emotional mood, detailed digital painting, no text",
+      "motionPrompt": "A fingertip gently touches the small scar on his left eyebrow; he blinks slowly, eyes wary; camera locked-off, almost no other movement."
+    },
+    {
+      "id": "utulu_gomlek",
+      "description": "Berk'in kucağında ütülü beyaz gömlek; kumaştan hafif buhar yükseliyor. Arka planda Melis saatine bakıyor, yüzü ciddi.",
+      "characters": [
+        "berk",
+        "melis"
+      ],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail shot of a crisp freshly ironed white dress shirt lying folded on the lap of a man in baggy black sweatpants, faint wisps of steam rising from the fabric, his thin hands resting on it, in the soft out-of-focus background a woman in a sage-green tulle-sleeved dress with a gold bracelet checking her wristwatch with a serious unsmiling face, warm amber car interior light, quiet tension, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "Faint steam curls up from the pressed white shirt in his lap; in the background the woman glances at her watch and lowers her wrist, slow subtle push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "firin_onu"
+    },
+    {
+      "beat": 2,
+      "shot": "arabada_omuz_ustu"
+    },
+    {
+      "beat": 3,
+      "shot": "kas_yarigi"
+    },
+    {
+      "beat": 5,
+      "shot": "utulu_gomlek"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "node": "bati_suru",
+  "shots": [
+    {
+      "id": "bati_sur_wide",
+      "description": "Tuz Kalesi'nin batı suru; bir takım oyuncusu köşeyi dönerken uzun gölgeler, turuncu gün batımı.",
+      "characters": [],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide in-game view of the west wall of a ruined stone fortress on a white cracked salt flat, a small lone player avatar rounding a corner, long shadows, huge orange-violet sunset behind, neon green interface markers, wind-blown salt dust, repetitive tense calm, cinematic digital painting, no text",
+      "motionPrompt": "A teammate figure rounds the corner of the western wall at a steady run, long shadows sliding across the salt; dust drifts in the wind and the camera pans slowly to follow."
+    },
+    {
+      "id": "berk_komut",
+      "description": "Berk arkadan, ekrana odaklı, parmakları klavyede; saatler geçtikçe yorgun ama keskin.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot from behind of a tall thin man in an ash-grey hoodie with black headphones on, hunched shoulders, hands on keyboard, two monitors showing a salt fortress map, cold blue light, more empty energy drink cans on the desk than before, dark room, intense focused exhaustion, shallow depth of field, detailed digital painting",
+      "motionPrompt": "Fingers tap quickly on the keyboard and the mouse hand makes sharp small flicks while the head stays locked on the screen; monitor glow flickers with in-game action, gentle slow push-in."
+    },
+    {
+      "id": "sayac_detay",
+      "description": "Ekranın köşesinde sıfırı gösteren izleyici sayacı; kimse izlemiyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "static",
+      "prompt": "Detail of a game screen corner with a live viewer counter showing zero, neon green interface frame, blurred fortress scene behind, cold blue glow, lonely quiet mood, shallow depth of field, digital painting, minimal text",
+      "motionPrompt": "Locked-off camera on the screen corner; the viewer counter stays at zero while faint screen flicker and scanline shimmer pass over it."
+    },
+    {
+      "id": "zemin_isik",
+      "description": "Kapı altından sızan sıcak turuncu çizgi ve yerdeki un kokulu ışık; Berk kıpırdamıyor.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Detail of a dark wooden floor beneath a closed bedroom door with a thin line of warm orange light and faint flour dust leaking in from the stairwell, cold blue monitor glow on the other side of the frame, sense of something warm being ignored, shallow depth of field, cinematic digital painting",
+      "motionPrompt": "The warm orange line under the door glows and flickers softly, faint flour dust drifting through it across the floor; camera locked-off with a barely perceptible slow push-in."
+    },
+    {
+      "id": "perde_safak",
+      "description": "Kadife perdenin kenarında beliren ilk solgun gri çizgi; monitörler hâlâ yanıyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot of a dark cramped bedroom, a thin pale grey line of dawn light at the edge of heavy dark green velvet curtains, two monitors still glowing blue, a tall thin young man in an ash-grey hoodie seen from behind slumped slightly at the desk, empty cans on the desk, exhausted quiet mood, teal and grey palette with faint amber, detailed digital painting",
+      "motionPrompt": "A thin pale grey line of dawn slowly brightens at the curtain's edge, the velvet barely swaying, while the monitors keep flickering blue; slow, steady push-in toward the gap."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "bati_sur_wide"
+    },
+    {
+      "beat": 1,
+      "shot": "berk_komut"
+    },
+    {
+      "beat": 2,
+      "shot": "bati_sur_wide"
+    },
+    {
+      "beat": 3,
+      "shot": "berk_komut"
+    },
+    {
+      "beat": 4,
+      "shot": "sayac_detay"
+    },
+    {
+      "beat": 5,
+      "shot": "zemin_isik"
+    },
+    {
+      "beat": 6,
+      "shot": "perde_safak"
+    }
+  ]
+}

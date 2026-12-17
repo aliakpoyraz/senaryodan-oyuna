@@ -1,0 +1,104 @@
+{
+  "node": "son_tur",
+  "shots": [
+    {
+      "id": "kupa_ani",
+      "description": "Berk'in odasında monitörlerde Tuz Kalesi'nin zafer ekranı; Berk arkadan, kulaklıkta kutlama sesleri, kanal boşalırken eli farede.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "wide",
+      "motion": "subtle",
+      "prompt": "Wide shot from behind of a tall thin young man with messy ear-length dark brown hair in an ash-grey hoodie with black headphones on his ears, sitting at a desk with two monitors showing a glowing orange-purple salt-flat fortress at sunset with a golden victory banner, neon green interface, a nearly empty greyed-out friends list, hand on the mouse, cold blue monitor light filling the dark room, open curtains showing night with a warm amber street-lamp glow at the window, bittersweet triumph, detailed digital painting, no text",
+      "motionPrompt": "Victory effects burst and sparkle on the monitors, light flashing over the walls, while the young man sits still with his hand on the mouse, shoulders slowly lowering; slow push-in from behind."
+    },
+    {
+      "id": "yalniz_berk",
+      "description": "Gece boş odada Berk; monitörler sönük, kulaklık masada, açık perdeden sokak lambası ışığı.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium shot of a tall thin 26-year-old man with messy ear-length dark brown hair and sparse stubble, ash-grey hoodie, sitting alone on a chair in a small dark room well after midnight, hands loosely on his knees, head slightly bowed, switched-off dark monitors behind him, curtain open letting in a soft amber street-lamp glow on his face, black headphones with white cable lying on the desk, dark purple circles under his eyes, dust in the light, quiet resignation, detailed digital painting, no text",
+      "motionPrompt": "The young man sits motionless in the empty room, chest rising with a slow breath, the streetlight through the open curtain flickering faintly across the floor; very slow push-in."
+    },
+    {
+      "id": "nisan_foto",
+      "description": "Telefon ekranında nişan fotoğrafı: Melis gülüyor, yanında boş sandalye ve kurdeleli tepsi.",
+      "characters": [
+        "melis"
+      ],
+      "framing": "pov",
+      "motion": "static",
+      "prompt": "Point-of-view shot of a hand holding a smartphone in a dark room before dawn, on the screen an engagement party photo of a smiling 31-year-old woman with chestnut wavy shoulder-length hair with honey-dyed tips, a single dimple on her right cheek, a small gold hoop in her left ear, a thin gold bracelet on her wrist, sage-green tulle-sleeved dress, beside her an empty wooden chair and a silver tray with a red ribbon on a white lace tablecloth, the screen glow lighting the fingers, faint amber street light at the edge, aching quiet mood, detailed digital painting, no text",
+      "motionPrompt": "Locked-off camera on the phone; the engagement photo stays still while the screen brightness dims very slightly and a faint reflection shifts across the glass."
+    },
+    {
+      "id": "kapi_kolu_el",
+      "description": "Karanlık odanın kapısının iç yüzünde kapı koluna değen el; arkada mavi monitör ışığı, kapı altından sızan zayıf turuncu fırın ışığı. Feride görünmüyor.",
+      "characters": [
+        "berk"
+      ],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a thin pale hand in an ash-grey hoodie sleeve resting on a door handle on the inside of a dark room's door, fingers touching but not turning it, faint cold blue monitor light behind him, a thin weak strip of warm orange bakery light slipping under the door onto the floor, stillness around three in the morning, hesitation, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The hand rests on the door handle and slowly presses it down, then pauses; the faint orange light under the door flickers, blue monitor light behind, camera locked-off."
+    },
+    {
+      "id": "firin_yan_kapi",
+      "description": "Berk'in omzunun üstünden, aralanan fırın yan kapısında Feride; arkasında taş fırının turuncu ışığı ve havada un tozu.",
+      "characters": [
+        "berk",
+        "feride"
+      ],
+      "framing": "medium",
+      "motion": "subtle",
+      "prompt": "Medium over-the-shoulder shot from behind a tall thin man in an ash-grey hoodie, facing a side door opening inward, in the doorway a 47-year-old short broad-shouldered stocky woman in a white baker's cap over a graying bun at the nape, navy work shirt with sleeves rolled to the elbows, flour-dusted white apron, a long shiny burn scar on her right forearm, calm tired steady gaze, behind her a stone oven glowing warm orange and fine flour dust hanging in the light, deep night outside, quiet welcome, detailed digital painting, no text",
+      "motionPrompt": "The bakery side door swings open a little more, the woman in the apron looking out, flour dust swirling in the orange oven light and heat shimmer rising; slow push-in over his shoulder."
+    },
+    {
+      "id": "kapi_simit",
+      "description": "Kapı kolunda sabah ışığında asılı simit poşeti.",
+      "characters": [],
+      "framing": "detail",
+      "motion": "subtle",
+      "prompt": "Close detail of a door handle with a paper bag holding a sesame simit hanging from it, first pale dawn light from a stairwell window, warm orange glow rising from the stairs below, a faint dusting of flour on the bag, tender and hopeful, shallow depth of field, detailed digital painting, no text",
+      "motionPrompt": "The paper bag sways gently on the door handle as soft morning light slowly brightens across the door; camera locked-off with a faint push-in."
+    }
+  ],
+  "beatShots": [
+    {
+      "beat": 0,
+      "shot": "kupa_ani"
+    },
+    {
+      "beat": 1,
+      "shot": "kupa_ani"
+    },
+    {
+      "beat": 2,
+      "shot": "kupa_ani"
+    },
+    {
+      "beat": 3,
+      "shot": "yalniz_berk"
+    },
+    {
+      "beat": 4,
+      "shot": "nisan_foto"
+    },
+    {
+      "beat": 5,
+      "shot": "kapi_kolu_el"
+    },
+    {
+      "beat": 6,
+      "shot": "firin_yan_kapi"
+    },
+    {
+      "beat": 7,
+      "shot": "kapi_simit"
+    }
+  ]
+}

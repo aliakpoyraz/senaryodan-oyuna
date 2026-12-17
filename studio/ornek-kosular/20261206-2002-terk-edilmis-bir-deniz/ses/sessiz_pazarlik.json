@@ -1,0 +1,12 @@
+{
+  "node": "sessiz_pazarlik",
+  "music": {
+    "mood": "Kurtuluşun ağır bir borç gibi çöktüğü, vicdan azabıyla yoğrulmuş, ağır ve hüzünlü bir şafak.",
+    "kind": "sad",
+    "intensity": 3
+  },
+  "sfx": [
+    { "id": "simsek_yuzuk", "description": "Kırmızı taşlı yüzüğün parladığı anda uzaktan gelen boğuk bir gök gürültüsü", "kind": "thunder", "atBeat": 0 },
+    { "id": "otobus", "description": "Şafakta kalkış yapan eski bir otobüsün motoru", "kind": "engine", "atBeat": 5 }
+  ]
+}
