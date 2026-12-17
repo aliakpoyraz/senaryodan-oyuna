@@ -59,6 +59,8 @@ const VoiceEntry = z.strictObject({
   elevenlabs: z.string().optional(),
   piper: z.union([z.string(), PiperVoice]).optional(),
   rate: z.number().min(0.5).max(2).optional(),
+  /** Piper: pitch factor (1 natural); overrides the character's `voice.tts.pitch`. Needs ffmpeg. */
+  pitch: z.number().min(0.5).max(2).optional(),
 });
 export type VoiceEntry = z.infer<typeof VoiceEntry>;
 

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:
 import { basename, isAbsolute, resolve } from "node:path";
 import type { PiperVoice, VoiceConfig } from "../config";
 import type { VoiceProvider, VoiceRequest, VoiceResult } from "../types";
-import { type CommandRunner, runCommand, tempOutBase, wavDurationMs } from "../util";
+import { type CommandRunner, runCommand, tempOutBase, wavDurationMs, wavSampleRate } from "../util";
 
 export interface PiperOptions {
   voices: VoiceConfig;
@@ -24,9 +24,16 @@ interface ResolvedVoice {
   speaker?: number;
 }
 
+/** Pitch factors this close to 1 are left alone. */
+const PITCH_EPSILON = 0.02;
+
 /**
  * Piper (piper-tts) neural TTS: local, free, Windows/macOS/Linux. Writes WAV
  * (duration from the header); converts to mp3 when ffmpeg is there.
+ *
+ * The Turkish Piper voices are all male, so with ffmpeg each line is also shifted to the
+ * character's `voice.tts.pitch` (or the profile's `pitch`): 1.25 lifts a male voice about four
+ * semitones, enough to tell a woman or a child apart. Duration stays the same.
  */
 export class PiperVoiceProvider implements VoiceProvider {
   readonly name = "piper";
@@ -78,6 +85,19 @@ export class PiperVoiceProvider implements VoiceProvider {
     return Math.round((1 / Math.min(2, Math.max(0.5, rate))) * 1000) / 1000;
   }
 
+  /** Frequency factor for the line, clamped to 0.75-1.35 (beyond that Piper's voice breaks up). */
+  pitch(req: VoiceRequest): number {
+    const raw = this.entry(req)?.pitch ?? req.voice.tts?.pitch ?? 1;
+    const p = Math.min(1.35, Math.max(0.75, raw));
+    return Math.abs(p - 1) < PITCH_EPSILON ? 1 : Math.round(p * 100) / 100;
+  }
+
+  /** The pitch that will really be applied: without ffmpeg there is no shifting. */
+  private async appliedPitch(req: VoiceRequest): Promise<number> {
+    const p = this.pitch(req);
+    return p !== 1 && (await this.hasFfmpeg()) ? p : 1;
+  }
+
   /** Whether `ffmpeg -version` runs; asked once. */
   hasFfmpeg(): Promise<boolean> {
     this.ffmpegFound ??= this.run(this.opts.ffmpeg || "ffmpeg", ["-version"], { timeoutMs: 15_000 }).then(
@@ -97,7 +117,7 @@ export class PiperVoiceProvider implements VoiceProvider {
 
   async cacheKey(req: VoiceRequest): Promise<string> {
     const { model, speaker } = this.voice(req);
-    return `piper|${basename(model)}|${speaker ?? 0}|${this.lengthScale(req) ?? 1}|${await this.format()}`;
+    return `piper|${basename(model)}|${speaker ?? 0}|${this.lengthScale(req) ?? 1}|${await this.format()}|p${await this.appliedPitch(req)}`;
   }
 
   async speak(req: VoiceRequest): Promise<VoiceResult> {
@@ -105,28 +125,35 @@ export class PiperVoiceProvider implements VoiceProvider {
     if (!existsSync(model)) throw new Error(`Piper modeli bulunamadı: ${model} (PIPER_MODEL_DIR ya da sesler.json piper.modelDir)`);
     if (!existsSync(`${model}.json`)) throw new Error(`Piper model ayarı yok: ${model}.json (modelin .onnx.json dosyası yanında olmalı)`);
     const format = await this.format();
+    const pitch = await this.appliedPitch(req);
     const base = req.outBase ?? tempOutBase(req.id);
     const txt = `${base}.piper.txt`;
-    const wav = format === "wav" ? `${base}.wav` : `${base}.piper.wav`;
-    const file = format === "wav" ? wav : `${base}.mp3`;
+    const raw = `${base}.piper.wav`;
+    const file = `${base}.${format}`;
     const scale = this.lengthScale(req);
     try {
       // Piper reads the file line by line; one line keeps it a single utterance.
       writeFileSync(txt, `${req.text.replace(/\s+/g, " ").trim()}\n`, "utf8");
-      const args = ["-m", model, "-i", txt, "-f", wav];
+      const args = ["-m", model, "-i", txt, "-f", raw];
       if (speaker !== undefined) args.push("-s", String(speaker));
       if (scale !== undefined) args.push("--length_scale", String(scale));
       if (this.opts.voices.piper.cuda) args.push("--cuda");
       await this.run(this.bin, args, { timeoutMs: this.timeoutMs });
-      const durationMs = existsSync(wav) ? wavDurationMs(readFileSync(wav)) : 0;
+      const bytes = existsSync(raw) ? readFileSync(raw) : new Uint8Array();
+      const durationMs = wavDurationMs(bytes);
       if (durationMs <= 0) throw new Error(`piper çıktısı boş ya da WAV değil: ${req.id}`);
-      if (format === "mp3") {
-        await this.run(
-          this.opts.ffmpeg || "ffmpeg",
-          ["-y", "-loglevel", "error", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "64k", file],
-          { timeoutMs: this.timeoutMs },
-        );
-        if (!statSync(file, { throwIfNoEntry: false })?.size) throw new Error(`ffmpeg mp3 üretmedi: ${req.id}`);
+      if (format === "wav" && pitch === 1) {
+        writeFileSync(file, bytes);
+      } else {
+        const ff = ["-y", "-loglevel", "error", "-i", raw];
+        if (pitch !== 1) {
+          // Raise the sample rate (pitch and speed up), resample back, slow down again: same length.
+          const rate = wavSampleRate(bytes) || 22050;
+          ff.push("-af", `asetrate=${Math.round(rate * pitch)},aresample=${rate},atempo=${Math.round((1 / pitch) * 10000) / 10000}`);
+        }
+        ff.push(...(format === "mp3" ? ["-codec:a", "libmp3lame", "-b:a", "64k"] : []), file);
+        await this.run(this.opts.ffmpeg || "ffmpeg", ff, { timeoutMs: this.timeoutMs });
+        if (!statSync(file, { throwIfNoEntry: false })?.size) throw new Error(`ffmpeg ${format} üretmedi: ${req.id}`);
       }
       return { file, durationMs };
     } catch (error) {
@@ -134,7 +161,7 @@ export class PiperVoiceProvider implements VoiceProvider {
       throw error;
     } finally {
       rmSync(txt, { force: true });
-      if (wav !== file) rmSync(wav, { force: true });
+      rmSync(raw, { force: true });
     }
   }
 }
