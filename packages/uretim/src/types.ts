@@ -12,8 +12,11 @@ export interface ImageRequest {
   width: number;
   height: number;
   seed?: number;
-  /** Absolute path of a reference image (a character portrait). */
-  reference?: string;
+  /**
+   * Absolute paths of reference images: the portraits of the characters in the shot, most
+   * important first. A provider uses at most `maxReferences` of them.
+   */
+  references?: string[];
   /** Absolute path without extension; the provider appends one. Defaults to a temp file. */
   outBase?: string;
 }
@@ -25,8 +28,8 @@ export interface ImageResult {
 
 export interface ImageProvider {
   readonly name: string;
-  /** Whether `reference` changes the output (IPAdapter workflow present, etc.). */
-  readonly supportsReference: boolean;
+  /** How many `references` change the output (0: none; IPAdapter: 1; FLUX.2 klein: 2). */
+  readonly maxReferences: number;
   /**
    * Everything besides the request that changes the output (model, workflow,
    * size snapping). Part of the content hash, so changing it invalidates the cache.

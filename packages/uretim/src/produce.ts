@@ -256,23 +256,27 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     };
 
     const shotJobs = shots.map(({ node, shot }): Job => {
-      const refChar = imageProvider.supportsReference ? shot.characters?.find((id) => characters.has(id)) : undefined;
+      // The first characters listed (the director lists the most important first) go with the shot.
+      const refChars = [...new Set(shot.characters ?? [])].filter((id) => characters.has(id)).slice(0, imageProvider.maxReferences);
+      const names = refChars.map((id) => characters.get(id)!.name);
+      const lead = refChars.length === 0 ? undefined : (refChars.length === 1 ? style.reference.one : style.reference.two).replace(/\{(\d)\}/g, (_m, k: string) => names[Number(k) - 1] ?? "");
       const req = {
-        prompt: joinPrompt(shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, style.suffix),
+        prompt: joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, style.suffix),
         negative: style.negative,
         width: style.shot.width,
         height: style.shot.height,
         seed: seedFrom(`shot/${node}/${shot.id}`, style.seed),
       };
-      const ref = refChar ? portraitOf(refChar) : undefined;
+      const refs = refChars.map((id) => ({ id, done: portraitOf(id) }));
       return {
         id: checkedId(`img/shot/${node}/${shot.id}`),
         node,
         kind: "image",
-        key: { p: providerKey, ...req, ref: ref?.hash ?? null },
+        key: { p: providerKey, ...req, ref: refs.length ? refs.map((r) => r.done?.hash ?? null) : null },
         run: (outBase) => {
-          if (refChar && !ref) throw new Error(`${refChar} portresi yok, referanslı çekim üretilemez`);
-          return imageProvider.generate({ id: `img/shot/${node}/${shot.id}`, ...req, reference: ref?.file, outBase });
+          const missing = refs.find((r) => !r.done);
+          if (missing) throw new Error(`${missing.id} portresi yok, referanslı çekim üretilemez`);
+          return imageProvider.generate({ id: `img/shot/${node}/${shot.id}`, ...req, references: refs.map((r) => r.done!.file), outBase });
         },
         apply: (g, id) => {
           const target = g.nodes.find((n) => n.id === node)?.visual?.shots.find((s) => s.id === shot.id);

@@ -28,6 +28,20 @@ export interface ProviderEnv {
 
 const num = (v: string | undefined) => (v && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
+/**
+ * Workflow sets in `$KITAP_STUDIO/uretim/comfyui/`, chosen with COMFYUI_GORSEL. Each file can
+ * still be overridden one by one (COMFYUI_WORKFLOW, COMFYUI_WORKFLOW_REF, COMFYUI_WORKFLOW_REF2).
+ * - klein: FLUX.2 [klein] 4B for everything; shots get up to two character portraits as
+ *   references, so faces and clothes stay the same from shot to shot (fits 8 GB).
+ * - zimage: Z-Image Turbo; no references.
+ * - sdxl: SDXL with an IPAdapter reference for one character.
+ */
+export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2?: string }> = {
+  klein: { txt2img: "flux2-klein-txt2img.json", ref: "flux2-klein-ref.json", ref2: "flux2-klein-ref2.json" },
+  zimage: { txt2img: "zimage-txt2img.json" },
+  sdxl: { txt2img: "sdxl-txt2img.json", ref: "sdxl-ipadapter.json" },
+};
+
 /** Builds the image provider for a mode from env vars; `undefined` for "threejs". */
 export function createImageProvider(mode: ImageMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): ImageProvider | undefined {
   switch (mode) {
@@ -35,15 +49,20 @@ export function createImageProvider(mode: ImageMode, { env = process.env, config
       return undefined;
     case "comfyui": {
       const dir = join(configDir, "comfyui");
-      const defaultRef = join(dir, "sdxl-ipadapter.json");
-      // "" or "yok" turns references off ("yok" because cmd.exe cannot set an empty variable).
-      const refEnv = env.COMFYUI_WORKFLOW_REF?.trim().toLowerCase() === "yok" ? "" : env.COMFYUI_WORKFLOW_REF;
-      const refFile = refEnv ?? (existsSync(defaultRef) ? defaultRef : "");
+      const preset = IMAGE_PRESETS[(env.COMFYUI_GORSEL ?? "sdxl").trim().toLowerCase()];
+      if (!preset) throw new Error(`COMFYUI_GORSEL şunlardan biri olmalı: ${Object.keys(IMAGE_PRESETS).join(", ")}`);
+      const pick = (value: string | undefined, fallback: string | undefined): string => {
+        // "" or "yok" turns a reference workflow off ("yok" because cmd.exe cannot set an empty variable).
+        if (value !== undefined) return value.trim().toLowerCase() === "yok" ? "" : value;
+        return fallback && existsSync(join(dir, fallback)) ? join(dir, fallback) : "";
+      };
+      const refFile = pick(env.COMFYUI_WORKFLOW_REF, preset.ref);
+      const ref2File = refFile ? pick(env.COMFYUI_WORKFLOW_REF2, preset.ref2) : "";
       return new ComfyUIProvider({
         url: env.COMFYUI_URL || "http://127.0.0.1:8188",
-        workflow: loadWorkflow(resolve(env.COMFYUI_WORKFLOW ?? join(dir, "sdxl-txt2img.json"))),
-        // COMFYUI_WORKFLOW_REF="" turns references off.
+        workflow: loadWorkflow(resolve(env.COMFYUI_WORKFLOW ?? join(dir, preset.txt2img))),
         referenceWorkflow: refFile ? loadWorkflow(resolve(refFile)) : undefined,
+        referenceWorkflow2: ref2File ? loadWorkflow(resolve(ref2File)) : undefined,
         timeoutMs: num(env.COMFYUI_TIMEOUT_MS),
       });
     }

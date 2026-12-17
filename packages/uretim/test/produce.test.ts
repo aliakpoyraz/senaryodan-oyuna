@@ -300,14 +300,44 @@ describe("produce", () => {
     expect(checkProduction(again.out, gameDir, { image: "threejs", voice: "say" })).toEqual({ passed: true, findings: [] });
   });
 
+  it("gives a shot the portraits of its first two characters and names them in the prompt", async () => {
+    const calls: { id: string; prompt: string; refs: string[] }[] = [];
+    const image: ImageProvider = {
+      name: "klein",
+      maxReferences: 2,
+      cacheKey: () => "klein",
+      generate: async (req) => {
+        calls.push({ id: req.id, prompt: req.prompt, refs: req.references ?? [] });
+        writeFileSync(`${req.outBase}.png`, Buffer.concat([PNG, Buffer.from(req.id)]));
+        return { file: `${req.outBase}.png`, mime: "image/png" };
+      },
+    };
+    const game = miniGame();
+    const shots = game.nodes.find((n) => n.id === "n1")!.visual!.shots;
+    shots.push({ id: "s3", description: "İkisi", characters: ["kaptan", "ada", "kaptan"], framing: "medium", prompt: "captain and young woman talking on deck" });
+    await produce(game, { gameDir, image: "comfyui", voice: "browser", configDir, providers: { image } });
+    const portrait = (id: string) => calls.find((c) => c.id === `img/portrait/${id}`)!;
+    expect(portrait("ada").refs).toEqual([]);
+    expect(portrait("ada").prompt).toContain("from the waist up");
+    const two = calls.find((c) => c.id === "img/shot/n1/s3")!;
+    expect(two.refs).toHaveLength(2);
+    expect(two.refs[0]).toContain("portrait/kaptan");
+    expect(two.refs[1]).toContain("portrait/ada");
+    expect(two.prompt).toMatch(/^Two people from the reference images .*Kaptan is the person from image 1, Ada is the person from image 2/);
+    const one = calls.find((c) => c.id === "img/shot/n1/s2")!;
+    expect(one.refs).toHaveLength(1);
+    expect(one.prompt).toMatch(/^The person from image 1 \(Kaptan\)/);
+    expect(calls.find((c) => c.id === "img/shot/n1/s1")!.refs).toEqual([]);
+  });
+
   it("passes no reference to providers that cannot use one", async () => {
     const seen: (string | undefined)[] = [];
     const image: ImageProvider = {
       name: "api",
-      supportsReference: false,
+      maxReferences: 0,
       cacheKey: () => "api",
       generate: async (req) => {
-        seen.push(req.reference);
+        seen.push(req.references?.[0]);
         writeFileSync(`${req.outBase}.png`, PNG);
         return { file: `${req.outBase}.png`, mime: "image/png" };
       },

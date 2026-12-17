@@ -12,8 +12,10 @@ export interface ComfyUIOptions {
   url?: string;
   /** Text-to-image workflow (required). */
   workflow: Workflow;
-  /** Variant that reads `{{reference}}` (IPAdapter etc.); without it references are ignored. */
+  /** Variant that reads `{{reference}}` (IPAdapter, FLUX.2 klein…); without it references are ignored. */
   referenceWorkflow?: Workflow;
+  /** Variant for two characters: reads `{{reference}}` and `{{reference2}}`. */
+  referenceWorkflow2?: Workflow;
   /** Total wait for one image, queue time included. Default 10 min. */
   timeoutMs?: number;
   pollMs?: number;
@@ -27,6 +29,7 @@ export interface PlaceholderValues {
   width: number;
   height: number;
   reference?: string;
+  reference2?: string;
   /** Video workflows: the uploaded first frame, clip length and frame rate. */
   image?: string;
   frames?: number;
@@ -223,21 +226,26 @@ class ComfyUIClient {
 
 export class ComfyUIProvider extends ComfyUIClient implements ImageProvider {
   readonly name = "comfyui";
-  readonly supportsReference: boolean;
+  readonly maxReferences: number;
+  /** Index n-1: the workflow for n references. */
+  private readonly byCount: Workflow[];
 
   constructor(private readonly opts: ComfyUIOptions) {
     super(opts);
-    this.supportsReference = !!opts.referenceWorkflow && workflowUses(opts.referenceWorkflow, "reference");
+    const one = opts.referenceWorkflow && workflowUses(opts.referenceWorkflow, "reference") ? opts.referenceWorkflow : undefined;
+    const two = one && opts.referenceWorkflow2 && workflowUses(opts.referenceWorkflow2, "reference2") ? opts.referenceWorkflow2 : undefined;
+    this.byCount = [one, two].filter((w): w is Workflow => !!w);
+    this.maxReferences = this.byCount.length;
   }
 
   cacheKey(): string {
-    return `comfyui|${sha256(stableJson([this.opts.workflow, this.opts.referenceWorkflow ?? null]))}`;
+    return `comfyui|${sha256(stableJson([this.opts.workflow, this.opts.referenceWorkflow ?? null, this.opts.referenceWorkflow2 ?? null]))}`;
   }
 
   async generate(req: ImageRequest): Promise<ImageResult> {
-    const useRef = !!req.reference && this.supportsReference;
-    const template = useRef ? this.opts.referenceWorkflow! : this.opts.workflow;
-    const reference = useRef ? await this.upload(req.reference!) : undefined;
+    const refs = (req.references ?? []).slice(0, this.maxReferences);
+    const template = refs.length > 0 ? this.byCount[refs.length - 1]! : this.opts.workflow;
+    const [reference, reference2] = await Promise.all(refs.map((r) => this.upload(r)));
     const prompt = fillWorkflow(template, {
       prompt: req.prompt,
       negative: req.negative ?? "",
@@ -245,6 +253,7 @@ export class ComfyUIProvider extends ComfyUIClient implements ImageProvider {
       width: req.width,
       height: req.height,
       reference,
+      reference2,
     });
 
     const promptId = await this.queue(prompt);
