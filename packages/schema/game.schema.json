@@ -477,6 +477,30 @@
       ],
       "additionalProperties": false
     },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "endings": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema38"
+          }
+        },
+        "variables": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema39"
+          }
+        }
+      },
+      "required": [
+        "endings",
+        "variables"
+      ],
+      "additionalProperties": false
+    },
     "assets": {
       "type": "object",
       "propertyNames": {
@@ -1134,6 +1158,12 @@
                     },
                     "fallback": {
                       "$ref": "#/$defs/__schema0"
+                    },
+                    "rejects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema1"
+                      }
                     }
                   },
                   "required": [
@@ -1893,6 +1923,12 @@
             "$ref": "#/$defs/__schema1"
           }
         },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
         "effects": {
           "$ref": "#/$defs/__schema28"
         },
@@ -1978,6 +2014,50 @@
         "prompt",
         "default",
         "maxLength"
+      ],
+      "additionalProperties": false
+    },
+    "__schema38": {
+      "type": "object",
+      "properties": {
+        "ending": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "text": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "ending",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "__schema39": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "high": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "low": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "highTrait": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "lowTrait": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "id",
+        "high",
+        "low",
+        "highTrait",
+        "lowTrait"
       ],
       "additionalProperties": false
     }

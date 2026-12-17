@@ -338,6 +338,8 @@ export class Run {
       [this.passed("kk4") || this.nextRound("kk4") > 2, `kitap yollar → kk4-sureklilik (tur ${this.nextRound("kk4")}) → kitap kontrol kk4 ${this.nextRound("kk4")}`],
       [this.editsDone(), this.gates().some((g) => g.step === "duzelti") ? "turkce-editor (yalnızca kalıp bulunan düğümler) → kitap kontrol duzelti 2" : "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
       [this.passed("ekler"), "epilog-kodeks → kitap kontrol ekler"],
+      [this.passed("yorum") || this.nextRound("yorum") > MAX_ROUNDS, `yorumcu (serbest metin düğümleri; tur ${this.nextRound("yorum")}) → kitap kontrol yorum ${this.nextRound("yorum")}`],
+      [this.passed("ozet") || this.nextRound("ozet") > MAX_ROUNDS, `ozet (tur ${this.nextRound("ozet")}) → kitap kontrol ozet ${this.nextRound("ozet")}`],
       [this.passed("gorsel"), `gorsel-yonetmen (genel, sonra gruplar) → kitap kontrol gorsel ${this.nextRound("gorsel")}`],
       [this.passed("ses"), `ses-yonetmeni (genel, sonra gruplar) → kitap kontrol ses ${this.nextRound("ses")}`],
       [this.passed("onayarayuz") || this.uiRound() > MAX_ROUNDS, `arayuz-tasarimci (tur ${this.uiRound()}) → kitap kontrol arayuz ${this.uiRound()} → onay-arayuz (tur ${this.uiRound()}) → kitap kontrol onayarayuz ${this.uiRound()}`],

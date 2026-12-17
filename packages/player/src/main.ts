@@ -15,8 +15,8 @@ import {
   type VoiceSettings,
 } from "./logic/defaults";
 import { luminance, mix } from "./logic/hash";
-import { matchIntent } from "./logic/intent";
-import { fallbackProfile, fallbackSummary, readSummary, type Summary, type SummaryRequest, type SummaryStep } from "./logic/summary";
+import { interpretLocal } from "./logic/intent";
+import { fallbackProfile, fallbackSummary, kitSummary, type Summary, type SummaryRequest, type SummaryStep } from "./logic/summary";
 import { Stage, type Framing, type Motion } from "./stage/stage";
 import { depths, renderMap } from "./ui/map";
 import { drawCard, saveCard } from "./ui/card";
@@ -972,36 +972,17 @@ function renderBoxes(items: BoxItem[]): void {
 }
 
 /**
- * `accepted` only when the interpreter agent itself matched an intent. A text
- * it refused (intent null), or one matched locally while it was unreachable,
- * is never quoted back to the player.
+ * Free text is matched in the browser against the examples and rejects written at build time;
+ * no agent runs during play. `accepted` (the text may be quoted back) only for a clear match of
+ * a text fit to show again; a refused text goes to the node's fallback and is never quoted.
  */
 async function interpret(v: View, text: string): Promise<{ intent: string; accepted: boolean }> {
   const node = v.node;
   if (node.type !== "scene" || node.interaction.type !== "freeText") return { intent: v.freeText!.fallback, accepted: false };
   const inter = node.interaction;
-  const intents = inter.intents.map((i) => ({ id: i.id, description: i.description, examples: i.examples ?? [] }));
-  const ids = new Set(intents.map((i) => i.id));
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000);
-  try {
-    const res = await fetch("./api/yorumla", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ node: node.id, prompt: inter.prompt, text, intents }),
-      signal: controller.signal,
-    });
-    if (res.ok) {
-      const body = (await res.json()) as { intent?: string | null };
-      if (body.intent === null) return { intent: inter.fallback, accepted: false };
-      if (typeof body.intent === "string" && ids.has(body.intent)) return { intent: body.intent, accepted: true };
-    }
-  } catch {
-    /* offline or slow: local match below */
-  } finally {
-    clearTimeout(timeout);
-  }
-  return { intent: matchIntent(text, intents).intent ?? inter.fallback, accepted: false };
+  const intents = inter.intents.map((i) => ({ id: i.id, description: i.description, examples: i.examples ?? [], keywords: i.keywords ?? [] }));
+  const local = interpretLocal(text, intents, inter.rejects ?? []);
+  return local.intent ? { intent: local.intent, accepted: local.accepted } : { intent: inter.fallback, accepted: false };
 }
 
 // ---------------------------------------------------------------------------
@@ -1189,26 +1170,9 @@ function closeFinal(): void {
   stage.orbit = false;
 }
 
-/** The ozet agent's summary and profile; each falls back to local templates on its own. */
+/** Summary and profile from the build-time kit (`game.summary`), or plain templates without one. */
 async function summarize(req: SummaryRequest): Promise<Summary> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-  try {
-    const res = await fetch("./api/ozet", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(req),
-      signal: controller.signal,
-    });
-    if (res.ok) {
-      const body = readSummary(await res.json());
-      if (body.text) return { text: body.text, profil: body.profil ?? fallbackProfile(req) };
-    }
-  } catch {
-    /* fall back */
-  } finally {
-    clearTimeout(timeout);
-  }
+  if (game.summary) return kitSummary(req, game.summary, (text) => session.fill(text));
   return { text: fallbackSummary(req), profil: fallbackProfile(req) };
 }
 

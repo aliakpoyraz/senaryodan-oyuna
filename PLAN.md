@@ -80,7 +80,7 @@ Zaten var olanlar: seçeneklerdeki `remember` bildirimi (oynatıcıda toast), oy
 
 ### K3. Oyuncunun sözleri geri döner
 - Motor `freeText` cevabını `said[nodeId]` olarak saklar. Bu değer `PlayState`'e girer ama `stateKey`'e girmez; geri sarmada geri alınır.
-- Metinde `{soz.<sahne>|yedek metin}` yazılır. Cevap yoksa yedek metin gösterilir: sahne hiç görülmediyse, yorumcu `intent: null` döndüyse ya da sunucuya ulaşılamadıysa. `intent: null` dönen metin saklanmaz; böylece oyuna yazılan küfür ya da talimat oyuncuya geri yansımaz.
+- Metinde `{soz.<sahne>|yedek metin}` yazılır. Cevap yoksa yedek metin gösterilir: sahne hiç görülmediyse ya da tarayıcıdaki eşleştirici cevabı kabul etmediyse (hiçbir niyete yakın değil, ret örneklerine benziyor, çok kısa ya da uzun, uygunsuz kelime içeriyor). Kabul edilmeyen metin saklanmaz; böylece oyuna yazılan küfür ya da talimat oyuncuya geri yansımaz.
 - `sahne-yazari` için kural: her `freeText` sahnesinden sonra cevap en az bir yerde alıntılanır. Hangi düğümde olacağını yapı aşaması belirler. KK3: her `soz.` referansı var olan bir `freeText` düğümünü göstermeli.
 - `ozet` girdisine `said` eklenir; final özeti oyuncunun kendi cümlesini anabilir.
 

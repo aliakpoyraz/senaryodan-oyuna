@@ -76,14 +76,14 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 
 1. **Güncel yapıyla hiç tam koşu yapılmadı.** 15.12'deki arayüz ve video değişikliklerinden sonra fikirden oyuna uçtan uca bir koşu çalıştırılmalı. Arayüz aşaması yalnızca bir koşunun kopyasında denendi.
 2. **Gerçek ComfyUI denemesi.** Görsel ve video yalnızca sahte bir ComfyUI sunucusuyla denendi. GPU'lu makinede `COMFYUI_URL` verilip önce tek düğümle (`--sadece d1`) denenmeli. Son çıktı 24 GB VRAM'li makinede alınacak; 8 GB'lık kartta yapılanlar yalnız deneme.
-3. **Oynatma anında Claude çağrısı kalmamalı.** Alınan karar: oyun oynanırken anlık işlem olmayacak, her şey derlemede üretilip pakete girecek. Şu an iki ajan buna uymuyor: `yorumcu` (serbest metni niyete eşliyor) ve `ozet` (son özeti ve profili yazıyor) oynatma anında `claude` çağırıyor. İkisinin işi derleme anına taşınmalı (ör. serbest metin için önceden hazırlanmış örnek cevap kümeleri ve eşleme, özet için değişkenlere göre önceden yazılmış kalıplar). `kitap oyna --yorumcusuz` bugün de bu ajanlar olmadan oynatır.
+3. ~~**Oynatma anında Claude çağrısı kalmamalı.**~~ Yapıldı (`oynatma-claudesuz` dalı). `yorumcu` ve `ozet` artık derleme sırasında çalışır (3. aşama 6. adım): yorumcu her serbest metin sahnesi için 12-30 örnek cevap, tek kelimelik anahtar kelimeler ve ret örnekleri yazar (`yorum/<düğüm>.json`); ozet her son ve değişken için özet satırları yazar (`ozet.json`). `kitap kontrol yorum` tarayıcının eşleştiricisiyle bir-dışarıda sınaması yapar (örneklerin en az %80'i doğru niyete, retlerin en az %60'ı yedeğe). Oynatıcı serbest metni ve özeti tamamen tarayıcıda kurar; sunucudaki `/api/yorumla` ve `/api/ozet` uçları ve `canli.ts` kaldırıldı. Oyun artık durağan dosyadır, Netlify gibi yerlerde de birebir çalışır. `--yorumcusuz` bayrağı geriye uyumluluk için kabul edilir, etkisi yoktur.
 4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir.
 5. **Windows'ta gerçek deneme.** `kitap.cmd`, `claude.exe` ve Piper yolu yalnızca kodda hazır.
 6. **Temizlik.** `packages/pipeline` ve ona bağlı `npm run derle` betiği kaldırılabilir. PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
 
 ## Bilinmesi gerekenler
 
-- Ajanlar (oynatma anındaki `yorumcu` ve `ozet` dışında) yalnızca Read ve Write kullanır; komut çalıştırmaz. Orkestrasyon mantığını TS koduna taşımayın: yeni bir aşama = ajan `.md`'si + `CLAUDE.md`'ye bir adım + `kitap kontrol` denetimi. Motor ve kapılar TS'de kalır.
+- Ajanlar yalnızca Read ve Write kullanır; komut çalıştırmaz. Orkestrasyon mantığını TS koduna taşımayın: yeni bir aşama = ajan `.md`'si + `CLAUDE.md`'ye bir adım + `kitap kontrol` denetimi. Motor ve kapılar TS'de kalır.
 - Bir tam derleme 100'den fazla ajan çağrısı demek, abonelik kotasından düşer. Paralel sahne yazarı sayısı 3-4'ü geçmemeli.
 - `studio/schemas/` elle düzenlenmez: Zod tanımı `packages/kitap/src` altında değişir, sonra `npm run semalar`.
 - Jüri önünde canlı derleme kotaya ve ağa bağlı; önceden derlenmiş bir yedek oyun hazır tutulmalı.

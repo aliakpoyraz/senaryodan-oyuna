@@ -140,6 +140,12 @@
                     },
                     "fallback": {
                       "$ref": "#/$defs/__schema0"
+                    },
+                    "rejects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema2"
+                      }
                     }
                   },
                   "required": [
@@ -902,6 +908,12 @@
           "$ref": "#/$defs/__schema2"
         },
         "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "keywords": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/__schema2"

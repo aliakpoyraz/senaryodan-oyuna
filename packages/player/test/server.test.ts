@@ -14,7 +14,7 @@ writeFileSync(join(gameDir, "ses", "a.mp3"), Buffer.alloc(100, 7));
 writeFileSync(join(distDir, "index.html"), "<!doctype html><title>oynatıcı</title>");
 writeFileSync(join(root, "gizli.txt"), "dışarıda");
 
-describe("player server without an agent api", () => {
+describe("player server", () => {
   let server: RunningServer;
   let base: string;
   beforeAll(async () => {
@@ -32,12 +32,12 @@ describe("player server without an agent api", () => {
     expect(await game.json()).toEqual({ schemaVersion: 1 });
   });
 
-  it("answers 503 on both endpoints so the client falls back", async () => {
+  it("has no agent endpoints: play needs nothing but static files", async () => {
     for (const path of ["api/yorumla", "api/ozet"]) {
       const res = await fetch(new URL(path, base), { method: "POST", body: JSON.stringify({ text: "merhaba" }) });
-      expect(res.status).toBe(503);
+      expect(res.status).toBe(405);
+      expect((await fetch(new URL(path, base))).status).toBe(404);
     }
-    expect((await fetch(new URL("api/yorumla", base))).status).toBe(405);
   });
 
   it("supports byte ranges for audio", async () => {
@@ -52,36 +52,5 @@ describe("player server without an agent api", () => {
     expect(safeJoin(gameDir, "/%2e%2e/gizli.txt")).toBeNull();
     const res = await fetch(`${base}%2e%2e/gizli.txt`);
     expect(res.status).toBe(404);
-  });
-});
-
-describe("player server with an agent api", () => {
-  it("passes bodies through and reports failures as 502", async () => {
-    const seen: unknown[] = [];
-    const server = await startServer({
-      gameDir,
-      distDir,
-      port: 0,
-      host: "127.0.0.1",
-      log: false,
-      api: {
-        async interpret(body) {
-          seen.push(body);
-          return { intent: "durust" };
-        },
-        async summarize() {
-          throw new Error("model yok");
-        },
-      },
-    });
-    try {
-      const ok = await fetch(new URL("api/yorumla", server.url), { method: "POST", body: JSON.stringify({ text: "korkuyorum" }) });
-      expect(await ok.json()).toEqual({ intent: "durust" });
-      expect(seen).toEqual([{ text: "korkuyorum" }]);
-      const bad = await fetch(new URL("api/ozet", server.url), { method: "POST", body: "{}" });
-      expect(bad.status).toBe(502);
-    } finally {
-      await server.close();
-    }
   });
 });

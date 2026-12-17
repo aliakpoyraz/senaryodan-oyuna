@@ -142,6 +142,8 @@ export const Intent = z.strictObject({
   id: Id,
   description: Text,
   examples: z.array(Text).optional(),
+  /** Single-word stems that point to this intent on their own; matched in the browser with the examples. */
+  keywords: z.array(Text).optional(),
   ...exitCommon,
 });
 export type Intent = z.infer<typeof Intent>;
@@ -168,8 +170,14 @@ export const Interaction = z.discriminatedUnion("type", [
     prompt: Text,
     placeholder: Text.optional(),
     intents: z.array(Intent).min(2).max(4),
-    /** Used when the text matches nothing or the interpreter is unreachable. */
+    /** Used when the text matches no intent. */
     fallback: Id,
+    /**
+     * Sample answers that fit no intent (off topic, nonsense, attempts to break the game). Written
+     * at build time with the intents' examples; text close to these goes to the fallback and is
+     * never quoted back.
+     */
+    rejects: z.array(Text).optional(),
   }),
   z.strictObject({
     type: z.literal("explore"),
@@ -560,6 +568,29 @@ export const Meta = z.strictObject({
 });
 export type Meta = z.infer<typeof Meta>;
 
+/**
+ * Final summary and player profile, written at build time so nothing is generated during play.
+ * The player picks the ending's text and the phrases of the variables that ended highest and
+ * lowest; `{ad}`-style personal slots may appear in the texts.
+ */
+export const SummaryKit = z.strictObject({
+  endings: z.array(z.strictObject({ ending: Id, text: Text })).min(1),
+  variables: z
+    .array(
+      z.strictObject({
+        id: Id,
+        /** Second-person line for when the value ended high / low ("Kenan sana sonuna kadar güvendi."). */
+        high: Text,
+        low: Text,
+        /** One- or two-word traits for the profile title ("Merhametli" / "tedbirsiz"). */
+        highTrait: Text,
+        lowTrait: Text,
+      }),
+    )
+    .min(1),
+});
+export type SummaryKit = z.infer<typeof SummaryKit>;
+
 export const Game = z.strictObject({
   $schema: z.string().optional(),
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -577,6 +608,7 @@ export const Game = z.strictObject({
   epilogues: z.array(Epilogue).optional(),
   codex: z.array(CodexEntry).optional(),
   personal: Personal.optional(),
+  summary: SummaryKit.optional(),
   assets: z.record(AssetId, Asset).optional(),
 });
 export type Game = z.infer<typeof Game>;
