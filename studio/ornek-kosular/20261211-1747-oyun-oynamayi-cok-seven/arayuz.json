@@ -1,0 +1,30 @@
+{
+  "palette": { "ink": "#140d0a", "paper": "#f3e6d4", "accent": "#e7a25a" },
+  "fonts": {
+    "text": { "family": "Newsreader", "fallback": "serif" },
+    "label": { "family": "Instrument Sans", "fallback": "sans" },
+    "box": { "family": "Kalam", "fallback": "hand" }
+  },
+  "caption": "anlati",
+  "reveal": "kelime",
+  "texture": "kagit",
+  "box": {
+    "object": "Berk'in çocukken herkesin saklandığı yeri çizdiği saklambaç haritasından yırtılmış kareli defter kâğıdı; seçenekler onun kurşun kalem yazısıyla, köşede ona 'Pusula' adını veren yön gülü",
+    "surface": "kagit",
+    "fill": "#f4efe2",
+    "ink": "#2b2926",
+    "accent": "#b4532f",
+    "pattern": "kareli",
+    "edge": "yirtik",
+    "extras": ["bant"],
+    "keys": ["K", "D", "G", "B"],
+    "keyStyle": "daire",
+    "ornament": {
+      "svg": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\"/><g class=\"don\"><polygon points=\"12,3 14,12 12,21 10,12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\"/><polygon points=\"12,3 14,12 10,12\" fill=\"currentColor\"/><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"0.9\"/></g></svg>",
+      "motion": "salinim"
+    },
+    "tilt": true,
+    "active": "alti-cizili",
+    "freeLabel": "NOT"
+  }
+}

@@ -3,7 +3,7 @@
   "title": "On Beş Dakika",
   "beats": [
     { "type": "narration", "text": "Dört kat iniyorsun. Son basamakta kulaklığın yokluğunu kulaklarında hissediyorsun. Fırının camı buğulu, kapıda kimse yok." },
-    { "type": "narration", "text": "Kaldırımın kenarında motoru çalışan bir araba bekliyor. Aylardır gün ışığında kimsenin yanına oturmadın; ışık gözünü yakıyor, kapüşonunu istemsizce çekiyorsun." },
+    { "type": "narration", "text": "Kaldırımın kenarında motoru çalışan bir araba bekliyor. Sokak lambaları daha yanmamış. Aylardır gün ışığında kimsenin yanına oturmadın; günün son ışığı bile gözünü yakıyor, kapüşonunu istemsizce çekiyorsun." },
     { "type": "line", "speaker": "melis", "emotion": "sıcak", "text": "Geldin ya! Bak, gelmiş. Yüzüne bir bakayım... Hâlâ orada." },
     { "type": "narration", "text": "Parmağı sol kaşındaki çocukluk yarığına dokunuyor. Beş yaşında bir ranza demirine çarpmıştın; o gün de bu kadar korkmuştu." },
     { "type": "narration", "text": "Aklında hâlâ o sayı var: 4.100. Ablanın yanında oturan adamın bu sayının içinden çıktığını düşünüyorsun.", "when": { "type": "flag", "flag": "oyun_saatini_gordu" } },

@@ -3,7 +3,7 @@
   "title": "Geç Kalan",
   "beats": [
     { "type": "narration", "text": "Taksi şehri geçerken kadroyu yedek oyuncuyla onaylıyorsun; parmağın ekranın üstünde bir an duruyor. Takıma tek kelime gönderiyorsun: yokum." },
-    { "type": "narration", "text": "Onur'un 'yazıyor' işareti yanıp söner, söner, yine yanar. Sonra telefon susar.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
+    { "type": "narration", "text": "Onur'un 'yazıyor' işareti yanıp sönüyor, sönüyor, yine yanıyor. Sonra telefon susuyor.", "when": { "type": "flag", "flag": "onurun_teklifini_ogrendi" } },
     { "type": "narration", "text": "Aile evinin kapısına geliyorsun. Zile bakıyorsun ama basmıyorsun. Bloğun etrafında bir tur atıyorsun, sonra bir tur daha; ikincide sardunyalı pencereye bakıp 'Hâlâ geç değil' diyorsun. Geçti." },
     { "type": "narration", "text": "Salona 21.20'de giriyorsun; herkes oturmuş, kaşıklar bardaklara çarpıyor. Biri 'Berk geldi' diyor, biri seni hatırlamak için bir an duraklıyor. Kalabalığın ortasında yabancı gibisin." },
     { "type": "narration", "text": "Melis'in yanındaki boş sandalyeyi görüyorsun, ama gümüş tepsiyi çoktan bir kuzenin tutuyor. Kimse sana kızmıyor; bu daha kötü." },
