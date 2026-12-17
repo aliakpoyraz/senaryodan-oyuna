@@ -75,7 +75,7 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 Önem sırasıyla:
 
 1. **Güncel yapıyla hiç tam koşu yapılmadı.** 15.12'deki arayüz ve video değişikliklerinden sonra fikirden oyuna uçtan uca bir koşu çalıştırılmalı. Arayüz aşaması yalnızca bir koşunun kopyasında denendi.
-2. **Gerçek ComfyUI denemesi.** Görsel ve video yalnızca sahte bir ComfyUI sunucusuyla denendi. GPU'lu makinede `COMFYUI_URL` verilip önce tek düğümle (`--sadece d1`) denenmeli. Son çıktı 24 GB VRAM'li makinede alınacak; 8 GB'lık kartta yapılanlar yalnız deneme.
+2. **Gerçek ComfyUI denemesi: 8 GB'ta yapıldı.** Örnek koşu `20261211-1747-oyun-oynamayi-cok-seven`'in tamamı RTX 4060 Laptop (8 GB) ile gerçek ComfyUI'de üretildi: 108 görsel, 103 klip, ~12,5 saat (Z-Image Turbo + Wan 2.2 I2V 14B GGUF; ayrıntı `studio/uretim/README.md` "8 GB'ta gerçek deneme"). 24 GB'lık makine şart değil. Açık kalan: karakter tutarlılığı (Z-Image iş akışında referans yok, aynı karakter çekimden çekime değişiyor) ve görsel promptlarına marka/logo yasağı (bazı karelerde gerçek içecek markası çıktı).
 3. **Oynatma anında Claude çağrısı kalmamalı.** Alınan karar: oyun oynanırken anlık işlem olmayacak, her şey derlemede üretilip pakete girecek. Şu an iki ajan buna uymuyor: `yorumcu` (serbest metni niyete eşliyor) ve `ozet` (son özeti ve profili yazıyor) oynatma anında `claude` çağırıyor. İkisinin işi derleme anına taşınmalı (ör. serbest metin için önceden hazırlanmış örnek cevap kümeleri ve eşleme, özet için değişkenlere göre önceden yazılmış kalıplar). `kitap oyna --yorumcusuz` bugün de bu ajanlar olmadan oynatır.
 4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir.
 5. **Windows'ta gerçek deneme.** `kitap.cmd`, `claude.exe` ve Piper yolu yalnızca kodda hazır.
@@ -87,3 +87,6 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 - Bir tam derleme 100'den fazla ajan çağrısı demek, abonelik kotasından düşer. Paralel sahne yazarı sayısı 3-4'ü geçmemeli.
 - `studio/schemas/` elle düzenlenmez: Zod tanımı `packages/kitap/src` altında değişir, sonra `npm run semalar`.
 - Jüri önünde canlı derleme kotaya ve ağa bağlı; önceden derlenmiş bir yedek oyun hazır tutulmalı.
+- `kitap uret` eskiden üretim bitince `oyna`'ya düşüp sunucu açıyordu (`case "uret"` sonunda `break` yoktu); düzeltildi.
+- Oynatıcı Vite 8 ile derleniyor: Node 20.19+ ya da 22.12+ gerekir. Daha eski Node'da (ör. 22.8) `kitap oyna` derlemede düşer.
+- `kitap.cmd` başka bir `.cmd`'den çağrılacaksa `call` ile çağrılmalı; yoksa çağıran betik onunla birlikte biter.
