@@ -7,6 +7,7 @@ import {
   createImageProvider,
   createVideoProvider,
   createVoiceProvider,
+  videoFrames,
   DEFAULT_VIDEO,
   loadVideoDefaults,
   defaultConfigDir,
@@ -81,6 +82,15 @@ describe("fillWorkflow", () => {
     expect(JSON.stringify(fillWorkflow(txt, values))).not.toMatch(/\{\{(prompt|negative|seed|width|height)\}\}/);
     expect(JSON.stringify(fillWorkflow(ref, { ...values, reference: "r.png" }))).toContain('"image":"r.png"');
     expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).maxReferences).toBe(1);
+  });
+});
+
+describe("clip length", () => {
+  it("takes COMFYUI_VIDEO_FRAMES as 4n+1 and rejects other values", () => {
+    expect(videoFrames({})).toBeUndefined();
+    expect(videoFrames({ COMFYUI_VIDEO_FRAMES: "49" })).toBe(49);
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "50" })).toThrow(/4n\+1/);
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "9" })).toThrow(/4n\+1/);
   });
 });
 

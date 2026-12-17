@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { AssetId, collectSites, type Asset, type Beat, type Character, type Game } from "@oyun/schema";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
 import { createImageProvider, createVideoProvider, createVoiceProvider } from "./providers";
-import type { ImageMode, ImageProvider, VideoMode, VideoProvider, VoiceMode, VoiceProvider, VoiceRequest, VoiceSpec } from "./types";
+import { clipShots, type ImageMode, type ImageProvider, type VideoMode, type VideoProvider, type VideoScope, type VoiceMode, type VoiceProvider, type VoiceRequest, type VoiceSpec } from "./types";
 import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson } from "./util";
 
 export interface ProduceOptions {
@@ -16,6 +16,8 @@ export interface ProduceOptions {
    * from this run's image provider or from an earlier run. Default "none".
    */
   video?: VideoMode;
+  /** Which shots get a clip; default "all". See `VideoScope`. */
+  videoScope?: VideoScope;
   /** Only these node ids (plus the portraits their shots need). Add "cover" for the cover. */
   only?: string[];
   /** Requests in flight per provider. Default 1 for ComfyUI, 3 otherwise. */
@@ -357,9 +359,11 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     const providerKey = videoProvider.cacheKey();
     const v = videoProvider.settings;
     const jobs: Job[] = [];
+    const wanted = clipShots(game, opts.videoScope ?? "all");
     for (const node of game.nodes) {
       if (!selected(node.id)) continue;
       for (const shot of node.visual?.shots ?? []) {
+        if (!wanted.has(`${node.id}/${shot.id}`)) continue;
         const still = shot.asset ? game.assets?.[shot.asset] : undefined;
         const id = checkedId(`vid/shot/${node.id}/${shot.id}`);
         if (!still || still.kind !== "image" || !still.hash || !nonEmptyFile(join(gameDir, still.src))) {
@@ -391,7 +395,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         });
       }
     }
-    log(`video: ${jobs.length} klip (${v.width}x${v.height}, ${v.frames} kare, ${v.fps} fps)`);
+    log(`video: ${jobs.length} klip (${v.width}x${v.height}, ${v.frames} kare, ${v.fps} fps; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})`);
     await runAll(jobs, opts.concurrency ?? 1);
   };
 
@@ -474,3 +478,46 @@ export function pruneAssets(game: Game, gameDir: string, { dryRun = false } = {}
 }
 
 export type { StyleConfig };
+
+/** Measured on an RTX 4060 Laptop (8 GB): ~27 s per image, ~6.5-7 min per 5 s clip. */
+export const DEFAULT_RATES = { imageSeconds: 30, clipSeconds: 420 };
+
+export interface ProductionEstimate {
+  images: number;
+  clips: number;
+  /** Upper bound: cached requests are skipped and take no time. */
+  seconds: number;
+}
+
+/**
+ * How long a production would take at most, before running it. Rates come from the arguments,
+ * else URETIM_GORSEL_SN / URETIM_KLIP_SN, else `DEFAULT_RATES`.
+ */
+export function estimateProduction(
+  game: Game,
+  opts: { image: ImageMode; video?: VideoMode; videoScope?: VideoScope; only?: string[] },
+  env: NodeJS.ProcessEnv = process.env,
+): ProductionEstimate {
+  const rate = (v: string | undefined, f: number) => (v && Number(v) > 0 ? Number(v) : f);
+  const imageSeconds = rate(env.URETIM_GORSEL_SN, DEFAULT_RATES.imageSeconds);
+  const clipSeconds = rate(env.URETIM_KLIP_SN, DEFAULT_RATES.clipSeconds);
+  const only = opts.only ? new Set(opts.only) : undefined;
+  const nodes = game.nodes.filter((n) => !only || only.has(n.id));
+  const shots = nodes.flatMap((n) => (n.visual?.shots ?? []).filter((s) => s.prompt));
+  const used = new Set(shots.flatMap((s) => s.characters ?? []));
+  const portraits = only ? game.world.characters.filter((c) => used.has(c.id)).length : game.world.characters.length;
+  const cover = game.meta.coverPrompt && (!only || only.has("cover")) ? 1 : 0;
+  const images = opts.image === "threejs" ? 0 : portraits + shots.length + cover;
+  const wanted = clipShots({ nodes }, opts.videoScope ?? "all");
+  const clips = (opts.video ?? "none") === "none" ? 0 : [...wanted].length;
+  // The measured rate is for 81-frame clips; time grows a bit faster than the frame count.
+  const frames = Number(env.COMFYUI_VIDEO_FRAMES) || 81;
+  const perClip = clipSeconds * Math.max(0.25, (frames / 81) ** 1.1);
+  return { images, clips, seconds: Math.round(images * imageSeconds + clips * perClip) };
+}
+
+/** "3 sa 20 dk", "12 dk". */
+export function formatDuration(seconds: number): string {
+  const m = Math.max(1, Math.round(seconds / 60));
+  return m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}`;
+}

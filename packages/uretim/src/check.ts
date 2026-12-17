@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { collectSites, type Asset, type Game } from "@oyun/schema";
-import type { Finding, ImageMode, ProductionReport, VideoMode, VoiceMode } from "./types";
+import { clipShots, type Finding, type ImageMode, type ProductionReport, type VideoMode, type VideoScope, type VoiceMode } from "./types";
 import { hasPlaceholder } from "./util";
 
 interface Ref {
@@ -47,7 +47,7 @@ function references(game: Game): Ref[] {
 export function checkProduction(
   game: Game,
   gameDir: string,
-  { image, voice, video = "none" }: { image: ImageMode; voice: VoiceMode; video?: VideoMode },
+  { image, voice, video = "none", videoScope = "all" }: { image: ImageMode; voice: VoiceMode; video?: VideoMode; videoScope?: VideoScope },
 ): ProductionReport {
   const root = resolve(gameDir);
   const findings: Finding[] = [];
@@ -135,9 +135,10 @@ export function checkProduction(
   }
 
   if (video !== "none") {
+    const wanted = clipShots(game, videoScope);
     for (const node of game.nodes) {
       for (const shot of node.visual?.shots ?? []) {
-        if (shot.asset && !shot.video) {
+        if (shot.asset && !shot.video && wanted.has(`${node.id}/${shot.id}`)) {
           add("error", "SHOT_VIDEO_MISSING", `Çekimin videosu üretilmemiş: ${shot.id}`, { node: node.id, path: `nodes[${node.id}].visual.shots[${shot.id}]` });
         }
       }

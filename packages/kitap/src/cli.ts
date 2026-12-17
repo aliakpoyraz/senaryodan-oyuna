@@ -46,7 +46,7 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap oyna <koşu> [--port N] [--yorumcusuz]
   kitap durum <koşu>
@@ -57,7 +57,7 @@ const studio = process.env.KITAP_STUDIO ?? fileURLToPath(new URL("../../../studi
 const runsDir = join(studio, "runs");
 const [command, ...rest] = process.argv.slice(2);
 
-const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--video", "--ses", "--sadece", "--port"]);
+const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--video", "--ses", "--sadece", "--port", "--video-kapsam"]);
 const flag = (name: string) => {
   const at = rest.indexOf(name);
   return at >= 0 ? rest[at + 1] : undefined;
@@ -168,10 +168,19 @@ switch (command) {
     const image = flag("--gorsel") ?? "threejs";
     const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
-    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video) fail(USAGE);
-    const { produce, checkProduction, UretimHatasi } = await import("@oyun/uretim");
+    // --hizli: clips only for the key shots (first shot of every scene, motion "full").
+    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (rest.includes("--hizli") ? "onemli" : "tumu")];
+    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video || !videoScope) fail(USAGE);
+    // --hizli also shortens clips to 3 s (49 frames) unless a length is set.
+    if (rest.includes("--hizli") && !process.env.COMFYUI_VIDEO_FRAMES) process.env.COMFYUI_VIDEO_FRAMES = "49";
+    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration } = await import("@oyun/uretim");
     const gameDir = run.path("oyun");
     const only = flag("--sadece")?.split(",").filter(Boolean);
+    const estimate = estimateProduction(run.read("oyun/game.json") as never, { image: image as "threejs", video: video as "none", videoScope: videoScope as "all", only });
+    if (estimate.images + estimate.clips > 0) {
+      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip; önbellektekiler atlanır)`);
+    }
+    if (rest.includes("--tahmin")) break;
     let game: Awaited<ReturnType<typeof produce>>;
     try {
       game = await produce(run.read("oyun/game.json") as never, {
@@ -179,6 +188,7 @@ switch (command) {
         image: image as "threejs",
         voice: voice as "browser",
         video: video as "none",
+        videoScope: videoScope as "all",
         only,
         configDir: join(studio, "uretim"),
         log: (line: string) => console.log(`  ${line}`),
@@ -190,7 +200,7 @@ switch (command) {
       print("kk6", 1, run.record("kk6", 1, { passed: false, score: -error.failures.length, notes: [`${error.failures.length} varlık üretilemedi; aynı komutu yeniden çalıştırmak yalnızca bunları dener.`, ...error.failures.slice(0, 20).map((f) => `${f.id}: ${f.message}`)] }));
     }
     run.write("oyun/game.json", game);
-    const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none" });
+    const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none", videoScope: videoScope as "all" });
     const notes = kk6.findings.map((f: { node?: string; message: string }) => (f.node ? `[${f.node}] ${f.message}` : f.message));
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
     break;
