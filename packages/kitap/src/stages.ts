@@ -6,6 +6,7 @@ import { gotoTargets, collectSites } from "@oyun/schema";
 import { checkEndingShares, ENDING_SHARE, formatShares, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
 import type { Finding, SimulationResult } from "@oyun/gates";
 import { Approval, cardEntries, Treatment, World } from "./book";
+import { brandMentions } from "./checks";
 import { ALL_LAYERS, assemble } from "./compose";
 import type { Layers, Problem } from "./compose";
 import {
@@ -504,11 +505,28 @@ function checkPlan(
   if (redo.size === 0) {
     const { game, problems } = assemble(run, { ...ALL_LAYERS, ...layers });
     for (const p of problems) say(p.node ?? "genel", [p.message]);
+    if (step === "gorsel") for (const [node, texts] of brandProblems(game)) say(node, texts);
     for (const f of runKK3(game).findings.filter((f) => f.severity === "error")) say(f.node ?? "genel", [describe(f)]);
     if (redo.size === 0) writeGame(run, game);
   }
   const result = run.record(step, round, { passed: redo.size === 0, score: -notes.length, notes });
   return { ...result, redo: [...redo] };
+}
+
+/** Image models draw a named brand as its real logo, so prompts must describe products without one. */
+function brandProblems(game: Game): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const add = (node: string, where: string, text: string | undefined) => {
+    const found = text ? brandMentions(text) : [];
+    if (found.length) out.set(node, [...(out.get(node) ?? []), `${where} marka adı geçiyor (${found.join(", ")}). Ürünü markasız tarif et; ör. "plain unlabeled metal cans", "old black laptop with no logo".`]);
+  };
+  add("genel", "Kapak promptunda", game.meta.coverPrompt);
+  for (const c of game.world.characters) add("genel", `${c.id} karakterinin görünüş promptunda`, c.appearancePrompt);
+  for (const node of game.nodes) for (const shot of node.visual?.shots ?? []) {
+    add(node.id, `${shot.id} planının promptunda`, shot.prompt);
+    add(node.id, `${shot.id} planının hareket promptunda`, shot.motionPrompt);
+  }
+  return out;
 }
 
 export const checkVisuals = (run: Run, round: number) => checkPlan(run, "gorsel", round, VisualGlobal, VisualNode, { audio: false });

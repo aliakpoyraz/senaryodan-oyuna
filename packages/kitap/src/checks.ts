@@ -235,3 +235,22 @@ export function kk1Passed(rubric: KK1Rubric): { passed: boolean; mean: number } 
   const passed = mean >= 4 && Math.min(...scores) >= 3 && rubric.scores.tutarlilik >= 4 && rubric.scores.dallanma >= 4;
   return { passed, mean };
 }
+
+/**
+ * Brand and product names that image models draw as real logos. Only names that are not
+ * ordinary words are listed, so a "monster" in a horror story or an "apple" on a table passes.
+ */
+export const BRAND_NAMES = [
+  "coca-cola", "coca cola", "pepsi", "red bull", "monster energy", "sprite", "fanta", "nescafe", "nescafé", "starbucks",
+  "mcdonald's", "mcdonalds", "burger king", "kfc", "heineken", "efes", "ülker", "marlboro",
+  "nike", "adidas", "puma", "converse", "supreme",
+  "iphone", "ipad", "macbook", "airpods", "samsung", "playstation", "ps5", "xbox", "nintendo", "razer", "logitech", "alienware", "steelseries", "hyperx",
+  "discord", "twitch", "youtube", "instagram", "tiktok", "whatsapp", "facebook", "steam", "spotify", "netflix",
+  "valorant", "league of legends", "minecraft", "fortnite", "counter-strike", "turkcell", "vodafone", "migros",
+];
+
+/** Brand names found in an image or video prompt, in the order of BRAND_NAMES. */
+export function brandMentions(text: string): string[] {
+  const lower = text.toLowerCase();
+  return BRAND_NAMES.filter((b) => new RegExp(`(^|[^\\p{L}\\p{N}])${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(lower));
+}
