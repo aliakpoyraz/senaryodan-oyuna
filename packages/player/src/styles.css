@@ -1796,6 +1796,29 @@ input[type="range"] {
     gap: 12px;
   }
 
+  /* One row per option: the mark beside the text, not above it, so five options still fit
+     on a phone without scrolling. The ornament is a desktop flourish; the mark carries the object. */
+  .opts .box {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: 0.75em;
+    min-height: 52px;
+    padding: 0.55em 0.85em 0.65em;
+  }
+
+  .opts .box-head {
+    min-height: 0;
+  }
+
+  .opts .box-orn {
+    display: none;
+  }
+
+  .opts .box-hint {
+    grid-column: 1 / -1;
+  }
+
   .hint {
     display: none;
   }
