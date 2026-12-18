@@ -10,12 +10,14 @@ import {
   Continuity,
   Direction,
   Extras,
+  Ozet,
   ReleaseApproval,
   ScenePatch,
   Structure,
   VisualGlobal,
   VisualNode,
   VisualReview,
+  Yorum,
 } from "../src/parts";
 
 // The agents' output contracts: each agent reads its schema before writing.
@@ -35,6 +37,8 @@ const schemas: Record<string, z.ZodType> = {
   sahne: ScenePatch,
   kk4: Continuity,
   ekler: Extras,
+  yorum: Yorum,
+  ozet: Ozet,
   "gorsel-genel": VisualGlobal,
   "gorsel-dugum": VisualNode,
   "ses-genel": AudioGlobal,

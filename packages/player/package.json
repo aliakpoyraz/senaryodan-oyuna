@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./intent": "./src/logic/intent.ts"
   },
   "scripts": {
     "build": "vite build"

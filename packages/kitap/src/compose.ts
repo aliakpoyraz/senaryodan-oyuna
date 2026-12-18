@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { Personal, UiTheme } from "@oyun/schema";
 import type { Asset, Beat, Game, GameNode } from "@oyun/schema";
 import { Brief, Treatment, World } from "./book";
-import { AudioGlobal, AudioNode, Direction, Extras, ScenePatch, Structure, VisualGlobal, VisualNode } from "./parts";
+import { AudioGlobal, AudioNode, Direction, Extras, Ozet, ScenePatch, Structure, VisualGlobal, VisualNode, Yorum } from "./parts";
 import type { Run } from "./run";
 
 /**
@@ -23,13 +23,15 @@ export interface Layers {
   scenes?: boolean;
   edits?: boolean;
   extras?: boolean;
+  /** Free-text examples and rejects (yorum/<node>.json) and the summary kit (ozet.json). */
+  play?: boolean;
   visuals?: boolean;
   audio?: boolean;
   /** The interface theme that passed `kitap kontrol arayuz` (arayuz/secili.json). */
   ui?: boolean;
 }
 
-export const ALL_LAYERS: Layers = { scenes: true, edits: true, extras: true, visuals: true, audio: true, ui: true };
+export const ALL_LAYERS: Layers = { scenes: true, edits: true, extras: true, play: true, visuals: true, audio: true, ui: true };
 
 /** The interface recipe that passed the code checks, with its downloaded font files. */
 export interface Chosen {
@@ -121,6 +123,8 @@ export function assemble(run: Run, layers: Layers = {}): { game: Game; problems:
     game.codex = extras.codex;
     game.meta.estimatedMinutes = extras.estimatedMinutes;
   }
+
+  if (layers.play) applyPlay(run, game, problems);
 
   if (layers.visuals) applyVisuals(run, game, nodes, problems);
   if (layers.audio) applyAudio(run, game, nodes, problems);
@@ -331,4 +335,48 @@ function applyAudio(run: Run, game: Game, nodes: Map<string, GameNode>, problems
     }
     node.audio = { music: a.music, sfx: a.sfx };
   }
+}
+
+/**
+ * Free text and the summary work offline: each free-text node gets its intents' examples and
+ * its rejects from yorum/<node>.json, and the game gets its summary kit from ozet.json. A
+ * missing file leaves the node on the scene writer's own examples and the plain templates.
+ */
+function applyPlay(run: Run, game: Game, problems: Problem[]): void {
+  for (const node of game.nodes) {
+    if (node.type !== "scene" || node.interaction.type !== "freeText") continue;
+    const file = `yorum/${node.id}.json`;
+    if (!run.has(file)) continue;
+    const parsed = Yorum.safeParse(run.read(file));
+    if (!parsed.success) {
+      problems.push({ node: node.id, message: `${file} biçim hatası: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` });
+      continue;
+    }
+    const inter = node.interaction;
+    for (const written of parsed.data.intents) {
+      const intent = inter.intents.find((i) => i.id === written.id);
+      if (!intent) {
+        problems.push({ node: node.id, message: `${file}: "${written.id}" bu düğümün niyetlerinden biri değil (${inter.intents.map((i) => i.id).join(", ")}).` });
+        continue;
+      }
+      intent.examples = unique([...(intent.examples ?? []), ...written.examples]);
+      intent.keywords = unique(written.keywords);
+    }
+    inter.rejects = unique(parsed.data.rejects);
+  }
+  if (run.has("ozet.json")) {
+    const parsed = Ozet.safeParse(run.read("ozet.json"));
+    if (parsed.success) game.summary = parsed.data;
+    else problems.push({ message: `ozet.json biçim hatası: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` });
+  }
+}
+
+function unique(texts: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return texts.map((t) => t.trim()).filter((t) => {
+    const key = t.toLocaleLowerCase("tr");
+    if (!t || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

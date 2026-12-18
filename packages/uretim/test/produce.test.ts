@@ -6,6 +6,8 @@ import {
   checkProduction,
   ComfyUIProvider,
   ElevenLabsVoiceProvider,
+  estimateProduction,
+  formatDuration,
   loadVoices,
   produce,
   PiperVoiceProvider,
@@ -300,14 +302,44 @@ describe("produce", () => {
     expect(checkProduction(again.out, gameDir, { image: "threejs", voice: "say" })).toEqual({ passed: true, findings: [] });
   });
 
+  it("gives a shot the portraits of its first two characters and names them in the prompt", async () => {
+    const calls: { id: string; prompt: string; refs: string[] }[] = [];
+    const image: ImageProvider = {
+      name: "klein",
+      maxReferences: 2,
+      cacheKey: () => "klein",
+      generate: async (req) => {
+        calls.push({ id: req.id, prompt: req.prompt, refs: req.references ?? [] });
+        writeFileSync(`${req.outBase}.png`, Buffer.concat([PNG, Buffer.from(req.id)]));
+        return { file: `${req.outBase}.png`, mime: "image/png" };
+      },
+    };
+    const game = miniGame();
+    const shots = game.nodes.find((n) => n.id === "n1")!.visual!.shots;
+    shots.push({ id: "s3", description: "İkisi", characters: ["kaptan", "ada", "kaptan"], framing: "medium", prompt: "captain and young woman talking on deck" });
+    await produce(game, { gameDir, image: "comfyui", voice: "browser", configDir, providers: { image } });
+    const portrait = (id: string) => calls.find((c) => c.id === `img/portrait/${id}`)!;
+    expect(portrait("ada").refs).toEqual([]);
+    expect(portrait("ada").prompt).toContain("from the waist up");
+    const two = calls.find((c) => c.id === "img/shot/n1/s3")!;
+    expect(two.refs).toHaveLength(2);
+    expect(two.refs[0]).toContain("portrait/kaptan");
+    expect(two.refs[1]).toContain("portrait/ada");
+    expect(two.prompt).toMatch(/^Two people from the reference images .*Kaptan is the person from image 1, Ada is the person from image 2/);
+    const one = calls.find((c) => c.id === "img/shot/n1/s2")!;
+    expect(one.refs).toHaveLength(1);
+    expect(one.prompt).toMatch(/^The person from image 1 \(Kaptan\)/);
+    expect(calls.find((c) => c.id === "img/shot/n1/s1")!.refs).toEqual([]);
+  });
+
   it("passes no reference to providers that cannot use one", async () => {
     const seen: (string | undefined)[] = [];
     const image: ImageProvider = {
       name: "api",
-      supportsReference: false,
+      maxReferences: 0,
       cacheKey: () => "api",
       generate: async (req) => {
-        seen.push(req.reference);
+        seen.push(req.references?.[0]);
         writeFileSync(`${req.outBase}.png`, PNG);
         return { file: `${req.outBase}.png`, mime: "image/png" };
       },
@@ -371,6 +403,34 @@ describe("produce: video", () => {
     const out = await produce(withStills, { gameDir, image: "threejs", voice: "browser", video: "comfyui", configDir, providers: { video } });
     expect(video.calls.find((c) => c.id === "vid/shot/n1/s1")!.prompt).toBe("waves roll, slow pan left, no text");
     expect(out.nodes[0]!.visual!.shots[0]!.video).toBe("vid/shot/n1/s1");
+  });
+
+  it("in fast mode clips only the first shot of each node and full-motion shots", async () => {
+    const game = miniGame();
+    game.nodes[0]!.visual!.shots.push({ id: "s3", description: "Dalga", motion: "full", prompt: "wave hits the bow" });
+    const video = fakeVideo();
+    const p = providers();
+    const { out, lines } = await full(game, p, { voice: "browser", video: "comfyui", videoScope: "key", providers: { image: p.image, video } });
+    expect(video.calls.map((c) => c.id).sort()).toEqual(["vid/shot/n1/s1", "vid/shot/n1/s3", "vid/shot/n2/s1"]);
+    expect(out.nodes[0]!.visual!.shots[1]!.video).toBeUndefined();
+    expect(lines.some((l) => l.includes("kapsam: önemli anlar"))).toBe(true);
+    // KK 6 asks only for the clips this scope wants.
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui", videoScope: "key" })).toEqual({ passed: true, findings: [] });
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui" }).findings.map((f) => f.code)).toEqual(["SHOT_VIDEO_MISSING"]);
+  });
+
+  it("estimates the production time before running it", () => {
+    const game = miniGame();
+    // 2 portraits + 3 shots + cover; 3 clips, or 2 in fast mode.
+    expect(estimateProduction(game, { image: "comfyui", video: "comfyui" }, {})).toEqual({ images: 6, clips: 3, seconds: 6 * 30 + 3 * 420 });
+    expect(estimateProduction(game, { image: "comfyui", video: "comfyui", videoScope: "key" }, {}).clips).toBe(2);
+    expect(estimateProduction(game, { image: "threejs", video: "none" }, {})).toEqual({ images: 0, clips: 0, seconds: 0 });
+    const short = estimateProduction(game, { image: "threejs", video: "comfyui" }, { COMFYUI_VIDEO_FRAMES: "49", URETIM_KLIP_SN: "400" });
+    expect(short.seconds).toBeLessThan(3 * 400 * 0.6);
+    expect(short.seconds).toBeGreaterThan(3 * 400 * 0.5);
+    expect(formatDuration(150)).toBe("3 dk");
+    expect(formatDuration(3 * 3600 + 20 * 60)).toBe("3 sa 20 dk");
+    expect(formatDuration(7200)).toBe("2 sa");
   });
 
   it("fails shots without a still and KK 6 asks for the missing clips", async () => {

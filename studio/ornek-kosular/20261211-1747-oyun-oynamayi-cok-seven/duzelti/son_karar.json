@@ -4,7 +4,7 @@
   "beats": [
     { "type": "narration", "text": "19.40. Telefon masada titriyor." },
     { "type": "line", "speaker": "onur", "text": "Abi gelmezsen anlarım. Kanalı ben yönetirim. Ama gelirsen senin sesinle oynamak istiyorum.", "emotion": "titrek" },
-    { "type": "narration", "text": "Öğlen Onur'a {soz.karakis_duyurusu|geçiştiren bir cümle} yazmıştın. Akşam altıda bir kez 'Kızgın mısın?' diye sordu; sonra sustu." },
+    { "type": "narration", "text": "Öğlen Onur'a {soz.karakis_duyurusu|geçiştiren bir cümle} yazmıştın. Akşam altıda bir kez 'Kızgın mısın?' diye sordu; duyuruyu ikiniz de bir daha açmadınız." },
     { "type": "narration", "text": "Aşağıda Feride'nin hamuru dinleniyor. Gece üçe kadar acele eden yok.", "when": { "type": "flag", "flag": "firina_indi" } },
     { "type": "narration", "text": "Dört kat aşağıda fırının ışığı yanıyor; kapı koluna asılı, notsuz simit aklından çıkmıyor.", "when": { "type": "flag", "flag": "firina_indi", "is": false } },
     { "type": "narration", "text": "Açık perdenin önündesin. Arkanda monitörler, önünde şehir. Duvarda kenarları kıvrılmış saklambaç haritası; çocukken herkesin yerini bu kâğıda çizen sendin." },
@@ -27,7 +27,7 @@
       "text": "Bilgisayarı fişten çek, takıma 'yokum' yaz ve nişana git",
       "outcome": [
         { "type": "narration", "text": "Fişi çekiyorsun. Fan uğultusu bir nefes gibi yavaşlayıp kesiliyor; oda ilk kez bu kadar sessiz." },
-        { "type": "narration", "text": "Gömleği koluna alıyorsun. Kanalda Onur'un adı hâlâ yeşil yanıyor; kimse seni atmadan kendin çıkmış oluyorsun." }
+        { "type": "narration", "text": "Gömleği koluna alıyorsun. Telefondan takıma tek kelime yazıyorsun: 'Yokum.' Kimse seni atmadan, kendin çıkıyorsun." }
       ],
       "remember": "Takım, 'yokum' dediğin geceyi unutmayacak."
     },

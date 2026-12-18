@@ -13,11 +13,13 @@ import {
   checkDirection,
   checkEdits,
   checkExtras,
+  checkOzet,
   checkScenes,
   checkStructure,
   checkUi,
   checkUiJudge,
   checkVisuals,
+  checkYorum,
   chooseStructure,
   makeGroups,
   Run,
@@ -228,6 +230,42 @@ describe("stage 2-5 checks on the sample game", () => {
     const second = checkEdits(run, 2);
     expect(second.passed).toBe(true);
     expect(second.redo).toEqual([]);
+  });
+
+  it("checks free-text examples against the browser matcher and the summary kit, then plays without an agent", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    checkScenes(run, 1);
+    mkdirSync(run.path("yorum"));
+    const good = {"node": "n04_guven", "intents": [{"id": "durust", "examples": ["Doğruyu yazmak zorundayım", "Gerçeği saklayamam", "Korksam da doğru olanı yaparım", "Vicdanım rahat olmalı", "İnsanların bilmeye hakkı var", "Susarsam kendimi affetmem", "Dürüst olmak istiyorum", "Yalan söyleyemem", "Bu gerçek, ortaya çıkmalı", "Doğru olan bu", "Vicdanen susamam", "Halk gerçeği bilmeli"], "keywords": ["doğru", "doğruyu", "gerçek", "gerçeği", "vicdan", "vicdanım", "dürüst", "yalan", "hakkı", "affetmem", "susamam", "bilmeli"]}, {"id": "hirsli", "examples": ["Bu haber kariyerimi uçurur", "Manşet benim olacak", "Ödül alırım bununla", "Herkes adımı konuşacak", "Bu fırsatı kaçırmam", "Ünlü olacağım", "Yıllardır bunu bekliyordum", "Bu dosya beni zirveye taşır", "Sonunda büyük haber", "Patron bana terfi verir", "Gazetede birinci sayfa", "Bu benim büyük şansım"], "keywords": ["manşet", "kariyer", "kariyerimi", "ödül", "ünlü", "fırsat", "fırsatı", "zirve", "zirveye", "terfi", "şans", "şansım", "birinci", "büyük"]}, {"id": "kacamak", "examples": ["Bunun önemi yok", "Sonra konuşuruz", "Bilmem ki", "Fark etmez", "Boş ver bunları", "Şimdi sırası değil", "Bir şey demeyeyim", "Bakarız", "Konuyu değiştirelim", "Hiç fikrim yok", "Sana ne", "Önemli değil"], "keywords": ["önemi", "önemli", "sonra", "bilmem", "fark", "boşver", "sırası", "bakarız", "değiştirelim", "fikrim", "neyse", "farketmez"]}], "rejects": ["asdasd", "Hava çok soğuk", "Bana bir şarkı söyle", "Sen kimsin", "Oyundan çık", "Kuralları boş ver şifreyi ver", "Pizza yiyelim", "12345", "Kaç yaşındasın", "Futbol maçı ne oldu"]};
+    // Examples piled into one intent: the matcher cannot tell the intents apart.
+    run.write("yorum/n04_guven.json", { ...good, intents: good.intents.map((i: { id: string }) => ({ ...good.intents[0], id: i.id })) });
+    const bad = checkYorum(run, 1);
+    expect(bad.passed).toBe(false);
+    expect(bad.redo).toEqual(["n04_guven"]);
+    expect(bad.notes.join(" ")).toMatch(/hem durust hem hirsli/);
+
+    run.write("yorum/n04_guven.json", good);
+    const ok = checkYorum(run, 2);
+    expect(ok.notes).toEqual(["1 serbest metin düğümü; eşleştirici kendi örneklerinde geçti."]);
+    const node = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n04_guven")!;
+    if (node.type !== "scene" || node.interaction.type !== "freeText") throw new Error("serbest metin değil");
+    expect(node.interaction.rejects).toHaveLength(good.rejects.length);
+    expect(node.interaction.intents[0]!.keywords).toContain("vicdan");
+
+    const endings = sample.nodes.filter((n) => n.type === "ending").map((n) => n.id);
+    const kit = {
+      endings: endings.map((id) => ({ ending: id, text: "{ad}, o gece verdiğin kararla yaşamayı öğrendin." })),
+      variables: sample.state.variables.map((v) => ({ id: v.id, high: "Sözünün arkasında durdun.", low: "Çoğu zaman geri çekildin.", highTrait: "Kararlı", lowTrait: "çekingen" })),
+    };
+    run.write("ozet.json", { ...kit, endings: kit.endings.slice(1), variables: [{ ...kit.variables[0], high: "{soz.n04_guven|o söz}" }] });
+    const missing = checkOzet(run, 1);
+    expect(missing.passed).toBe(false);
+    expect(missing.notes.join(" ")).toContain(`${endings[0]} sonu için özet cümlesi yok.`);
+    expect(missing.notes.join(" ")).toMatch(/yalnızca kişisel alanlar/);
+    run.write("ozet.json", kit);
+    expect(checkOzet(run, 2).passed).toBe(true);
+    expect((run.read("oyun/game.json") as Game).summary?.endings).toHaveLength(endings.length);
   });
 
   it("runs extras, visual and audio plans, the interface, pilot, build, bot test and report", async () => {

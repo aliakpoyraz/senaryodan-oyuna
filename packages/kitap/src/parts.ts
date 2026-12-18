@@ -12,6 +12,7 @@ import {
   Shot,
   Soundscape,
   StageSet,
+  SummaryKit,
   Transition,
 } from "@oyun/schema";
 import { Approval } from "./book";
@@ -133,6 +134,32 @@ export const Extras = z.strictObject({
   estimatedMinutes: z.int().min(1).max(120),
 });
 export type Extras = z.infer<typeof Extras>;
+
+/**
+ * yorum/<node>.json, one per free-text node: the sample answers the browser matches typed text
+ * against, so no agent runs during play. Many short, varied answers per intent, and answers
+ * that fit nothing, which send the player to the fallback.
+ */
+export const Yorum = z.strictObject({
+  node: Id,
+  intents: z
+    .array(
+      z.strictObject({
+        id: Id,
+        examples: z.array(z.string().min(2).max(140)).min(12).max(30),
+        /** Single words (stems) that point to this intent alone: "tebrik", "gurur", "aferin". */
+        keywords: z.array(z.string().regex(/^\p{L}{3,20}$/u, "tek kelime, 3-20 harf")).min(6).max(30),
+      }),
+    )
+    .min(2)
+    .max(4),
+  rejects: z.array(z.string().min(1).max(140)).min(8).max(20),
+});
+export type Yorum = z.infer<typeof Yorum>;
+
+/** ozet.json: the lines the final summary and the share card are built from in the browser. */
+export const Ozet = SummaryKit;
+export type Ozet = z.infer<typeof Ozet>;
 
 // ---------------------------------------------------------------------------
 // Aşama 4 · Görsel ve ses planı

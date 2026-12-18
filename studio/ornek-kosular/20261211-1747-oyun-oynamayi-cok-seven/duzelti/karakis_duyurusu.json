@@ -7,7 +7,7 @@
     { "type": "narration", "text": "Taslaktaki yarım mesajın imleci hâlâ Melis'in kutusunda yanıp sönüyor. Onur'un özel mesajı onun üstüne düşüyor." },
     { "type": "line", "speaker": "onur", "text": "Abi, ben böyle patlasın istemedim, valla. Özür dilerim. Sabah sana söylemiştim ya, böyle olsun istemezdim.", "emotion": "mahcup", "when": { "type": "visited", "node": "gun_isirken" } },
     { "type": "line", "speaker": "onur", "text": "Abi, ben böyle patlasın istemedim, valla. Özür dilerim. Bir şey daha var aslında, söylemem lazım, yani...", "emotion": "mahcup", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
-    { "type": "narration", "text": "Üç nokta belirir, kaybolur, yine belirir. Sonra Onur'un şakası geliyor; sesi olsa çatallanacağı belli.", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
+    { "type": "narration", "text": "Üç nokta beliriyor, kayboluyor, yine beliriyor. Sonra Onur'un şakası geliyor; sesi olsa çatallanacağı belli.", "when": { "type": "not", "of": { "type": "visited", "node": "gun_isirken" } } },
     { "type": "line", "speaker": "onur", "text": "Benim bin üç yüz saatim var abi. Seninki kaçtır? Patates bile senden az çalışmıştır.", "emotion": "utangaç" }
   ],
   "prompt": "Onur'a ne yazarsın?",

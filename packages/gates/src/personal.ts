@@ -84,7 +84,7 @@ export function checkPersonal(game: Game, opts: { skeleton?: boolean } = {}): Fi
       for (const intent of node.interaction.intents) {
         const texts = [intent.description, ...(intent.examples ?? [])];
         if (texts.some((t) => scanPlaceholders(t).length > 0)) {
-          out.push(err("PLACEHOLDER_FIELD", "Niyet açıklaması ve örneklerinde yer tutucu doldurulmaz; yorumcu bunları olduğu gibi okur.", { node: node.id, path: `${base}.interaction.intents[${intent.id}]` }));
+          out.push(err("PLACEHOLDER_FIELD", "Niyet açıklaması ve örneklerinde yer tutucu doldurulmaz; eşleştirici bunları olduğu gibi okur.", { node: node.id, path: `${base}.interaction.intents[${intent.id}]` }));
         }
       }
     }

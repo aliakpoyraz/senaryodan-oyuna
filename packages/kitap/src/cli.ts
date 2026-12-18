@@ -5,8 +5,6 @@ import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
 import { checkUi, checkUiJudge } from "./arayuz";
-import { INTERPRET_SCHEMA, runLiveAgent, SUMMARY_SCHEMA } from "./canli";
-import type { SummaryOutput } from "./canli";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
 import {
@@ -17,6 +15,8 @@ import {
   checkDirection,
   checkEdits,
   checkExtras,
+  checkOzet,
+  checkYorum,
   checkJudge,
   checkRelease,
   checkScenes,
@@ -38,7 +38,7 @@ const USAGE = `Kullanım:
   kitap kontrol <koşu> <adım> [tur]
       hikâye: fikir | dunya | tretman | kk1 | onay1
       yapı:   yapi | yonetim | onay2
-      içerik: sahneler | kk4 | duzelti [tur] | ekler
+      içerik: sahneler | kk4 | duzelti [tur] | ekler | yorum [tur] | ozet [tur]
       plan:   gorsel | ses | arayuz | onayarayuz | onay3
       yayın:  kk5 | bot | onay4
   kitap sec <koşu> <dunya|tretman|yapi> [--zorla]   (--zorla: yapıda Onay 2'siz en iyi turu al)
@@ -46,9 +46,9 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
-  kitap oyna <koşu> [--port N] [--yorumcusuz]
+  kitap oyna <koşu> [--port N]
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
 
@@ -57,7 +57,7 @@ const studio = process.env.KITAP_STUDIO ?? fileURLToPath(new URL("../../../studi
 const runsDir = join(studio, "runs");
 const [command, ...rest] = process.argv.slice(2);
 
-const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--video", "--ses", "--sadece", "--port"]);
+const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--video", "--ses", "--sadece", "--port", "--video-kapsam"]);
 const flag = (name: string) => {
   const at = rest.indexOf(name);
   return at >= 0 ? rest[at + 1] : undefined;
@@ -114,6 +114,8 @@ switch (command) {
       kk4: () => checkContinuity(run, round),
       duzelti: () => checkEdits(run, round),
       ekler: () => checkExtras(run),
+      yorum: () => checkYorum(run, round),
+      ozet: () => checkOzet(run, round),
       gorsel: () => checkVisuals(run, round),
       ses: () => checkAudio(run, round),
       onayarayuz: () => checkUiJudge(run, round),
@@ -168,10 +170,19 @@ switch (command) {
     const image = flag("--gorsel") ?? "threejs";
     const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
-    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video) fail(USAGE);
-    const { produce, checkProduction, UretimHatasi } = await import("@oyun/uretim");
+    // --hizli: clips only for the key shots (first shot of every scene, motion "full").
+    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (rest.includes("--hizli") ? "onemli" : "tumu")];
+    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video || !videoScope) fail(USAGE);
+    // --hizli also shortens clips to 3 s (49 frames) unless a length is set.
+    if (rest.includes("--hizli") && !process.env.COMFYUI_VIDEO_FRAMES) process.env.COMFYUI_VIDEO_FRAMES = "49";
+    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration } = await import("@oyun/uretim");
     const gameDir = run.path("oyun");
     const only = flag("--sadece")?.split(",").filter(Boolean);
+    const estimate = estimateProduction(run.read("oyun/game.json") as never, { image: image as "threejs", video: video as "none", videoScope: videoScope as "all", only });
+    if (estimate.images + estimate.clips > 0) {
+      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip; önbellektekiler atlanır)`);
+    }
+    if (rest.includes("--tahmin")) break;
     let game: Awaited<ReturnType<typeof produce>>;
     try {
       game = await produce(run.read("oyun/game.json") as never, {
@@ -179,6 +190,7 @@ switch (command) {
         image: image as "threejs",
         voice: voice as "browser",
         video: video as "none",
+        videoScope: videoScope as "all",
         only,
         configDir: join(studio, "uretim"),
         log: (line: string) => console.log(`  ${line}`),
@@ -190,9 +202,10 @@ switch (command) {
       print("kk6", 1, run.record("kk6", 1, { passed: false, score: -error.failures.length, notes: [`${error.failures.length} varlık üretilemedi; aynı komutu yeniden çalıştırmak yalnızca bunları dener.`, ...error.failures.slice(0, 20).map((f) => `${f.id}: ${f.message}`)] }));
     }
     run.write("oyun/game.json", game);
-    const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none" });
+    const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none", videoScope: videoScope as "all" });
     const notes = kk6.findings.map((f: { node?: string; message: string }) => (f.node ? `[${f.node}] ${f.message}` : f.message));
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
+    break;
   }
   case "oyna": {
     const run = open(positional[0]);
@@ -211,17 +224,8 @@ switch (command) {
       if (built.status !== 0) fail("Oynatıcı derlenemedi.");
     }
     const { startServer } = await import("@oyun/player/server");
-    const live = !rest.includes("--yorumcusuz");
-    await startServer({
-      gameDir: run.path("oyun"),
-      port: Number(flag("--port") ?? 4173),
-      api: live
-        ? {
-            interpret: (body: unknown) => runLiveAgent<{ intent: string | null }>(studio, "yorumcu", body, INTERPRET_SCHEMA, 15_000),
-            summarize: (body: unknown) => runLiveAgent<SummaryOutput>(studio, "ozet", body, SUMMARY_SCHEMA, 40_000),
-          }
-        : undefined,
-    });
+    // --yorumcusuz is still accepted: play needs no agent anymore, free text and the summary come from the build.
+    await startServer({ gameDir: run.path("oyun"), port: Number(flag("--port") ?? 4173) });
     console.log("Durdurmak için Ctrl+C.");
     break;
   }

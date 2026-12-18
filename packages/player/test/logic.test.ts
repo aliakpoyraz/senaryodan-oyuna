@@ -11,8 +11,8 @@ import {
   isVoiceOnly,
   resolveSet,
 } from "../src/logic/defaults";
-import { matchIntent, similarity, wordScore } from "../src/logic/intent";
-import { fallbackProfile, fallbackSummary, readSummary } from "../src/logic/summary";
+import { interpretLocal, keywordScore, matchIntent, quotable, similarity, wordScore } from "../src/logic/intent";
+import { fallbackProfile, fallbackSummary, kitSummary } from "../src/logic/summary";
 import type { SummaryRequest } from "../src/logic/summary";
 
 const game = Game.parse(JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")));
@@ -179,12 +179,56 @@ describe("player profile", () => {
     expect(bare.cizgiler).toHaveLength(3);
   });
 
-  it("accepts the summarizer's profile only when it is complete", () => {
-    expect(readSummary({ text: " Özet. ", profil: { baslik: "Merhametli ama tedbirsiz", cizgiler: ["a", "b", "c"] } })).toEqual({
-      text: "Özet.",
-      profil: { baslik: "Merhametli ama tedbirsiz", cizgiler: ["a", "b", "c"] },
-    });
-    expect(readSummary({ text: "Özet.", profil: { baslik: "X", cizgiler: ["a"] } })).toEqual({ text: "Özet.", profil: undefined });
-    expect(readSummary(null)).toEqual({});
+  it("builds the summary and profile from the build-time kit, with personal slots filled", () => {
+    const kit = {
+      endings: [{ ending: "e_ortak", text: "{ad}, iki gün sonra haber ikinizin imzasıyla çıktı." }],
+      variables: [
+        { id: "guven", high: "İnsanlara güvenmeyi seçtin.", low: "Kimseye yaslanmadın.", highTrait: "güvenen", lowTrait: "kuşkucu" },
+        { id: "cesaret", high: "Korkuna rağmen öne çıktın.", low: "Riskten uzak durdun.", highTrait: "cesur", lowTrait: "temkinli" },
+      ],
+    };
+    const fill = (t: string) => t.replace("{ad}", "Defne");
+    const said = [{ node: "n04", title: "Neden siz?", text: "Korkuyorum ama susamam" }];
+    const out = kitSummary({ ...base, said }, kit, fill);
+    expect(out.text).toBe(
+      "Her şey “Son vapur” anında “Zarfı al, soru sorma” demenle başladı. “Neden siz?” sahnesinde kendi sözünle konuştun: “Korkuyorum ama susamam”. İnsanlara güvenmeyi seçtin. Riskten uzak durdun. Defne, iki gün sonra haber ikinizin imzasıyla çıktı.",
+    );
+    expect(out.profil.baslik).toBe("Güvenen ama temkinli");
+    expect(out.profil.cizgiler).toEqual(["İnsanlara güvenmeyi seçtin.", "Riskten uzak durdun.", "Kendi sözünle konuştun: “Korkuyorum ama susamam”"]);
+    // An ending the kit does not know still closes the text; unknown variables are ignored.
+    const other = kitSummary({ ...base, ending: { id: "e_kayip", title: "Kayıp" } }, { ...kit, variables: [] });
+    expect(other.text.endsWith("Hikâye “Kayıp” sonuyla kapandı.")).toBe(true);
+    expect(other.profil).toEqual(fallbackProfile(base));
+  });
+
+});
+
+describe("free text without an agent", () => {
+  const intents = [
+    { id: "kutla", description: "Oyuncu Onur'u kutlar.", examples: ["Tebrikler kanka, hak ettin"], keywords: ["tebrik", "gurur", "aferin", "gitmelisin"] },
+    { id: "sitem", description: "Oyuncu kırıldığını söyler.", examples: ["Neden bana söylemedin"], keywords: ["neden", "sakladın", "kırıldım"] },
+  ];
+  const rejects = ["Bana bir pizza sipariş et", "Sen bir yapay zeka mısın"];
+
+  it("matches unseen answers through keywords and keeps negations and necessity apart", () => {
+    expect(interpretLocal("Seninle gurur duyuyorum", intents, rejects)).toMatchObject({ intent: "kutla", accepted: true });
+    expect(interpretLocal("Kırıldım açıkçası", intents, rejects).intent).toBe("sitem");
+    expect(keywordScore("Bence gitmelisin", ["git"])).toBeGreaterThan(0);
+    expect(keywordScore("Sakın gitme", ["git"])).toBe(0);
+  });
+
+  it("sends text that looks like a reject to the fallback and never quotes it", () => {
+    expect(interpretLocal("Pizza sipariş et bana", intents, rejects)).toEqual(expect.objectContaining({ intent: null, accepted: false }));
+    expect(interpretLocal("qwerty", intents, rejects).intent).toBeNull();
+  });
+
+  it("quotes only short, clean text", () => {
+    expect(quotable("Tebrikler, hak ettin")).toBe(true);
+    expect(quotable("ok")).toBe(false);
+    expect(quotable("x".repeat(141))).toBe(false);
+    expect(quotable("tebrikler www.site.com")).toBe(false);
+    expect(quotable("tebrikler <b>")).toBe(false);
+    expect(quotable("Siktir git tebrikler")).toBe(false);
+    expect(interpretLocal("Siktir git, tebrikler aferin", intents).accepted).toBe(false);
   });
 });

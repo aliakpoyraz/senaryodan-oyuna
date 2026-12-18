@@ -196,6 +196,19 @@ export function mp3DurationMs(buf: Uint8Array): number {
  * size. A missing or oversized data size (streamed output) falls back to the
  * bytes actually present. Returns 0 when the buffer is not a WAV file.
  */
+/** Sample rate from the `fmt ` chunk of a RIFF/WAVE file; 0 if it is not one. */
+export function wavSampleRate(buf: Uint8Array): number {
+  const ascii = (from: number) => String.fromCharCode(...buf.subarray(from, from + 4));
+  if (buf.length < 12 || ascii(0) !== "RIFF" || ascii(8) !== "WAVE") return 0;
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  for (let i = 12; i + 8 <= buf.length; ) {
+    const size = view.getUint32(i + 4, true);
+    if (ascii(i) === "fmt " && i + 16 <= buf.length) return view.getUint32(i + 12, true);
+    i += 8 + size + (size & 1);
+  }
+  return 0;
+}
+
 export function wavDurationMs(buf: Uint8Array): number {
   const ascii = (from: number) => String.fromCharCode(...buf.subarray(from, from + 4));
   if (buf.length < 12 || ascii(0) !== "RIFF" || ascii(8) !== "WAVE") return 0;

@@ -11,7 +11,6 @@
     "schema": "tsx packages/schema/scripts/export-json-schema.ts",
     "check": "tsx packages/cli/src/check.ts",
     "play": "tsx packages/cli/src/play.ts",
-    "derle": "tsx packages/pipeline/src/cli.ts",
     "semalar": "tsx packages/kitap/scripts/semalar.ts",
     "oynatici": "tsx packages/player/src/cli.ts",
     "oynatici:derle": "npm run build -w @oyun/player"

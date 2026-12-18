@@ -15,7 +15,7 @@
       "id": "beyaz_gomlek",
       "label": "Beyaz gömlek",
       "beats": [
-        { "type": "narration", "text": "Melis'in ütülediği gömlek askısıyla duruyor. Yakasında tek bir kırışık yok. Bir işi en son ne zaman bu kadar özenle yaptığını hatırlamıyorsun." }
+        { "type": "narration", "text": "Melis'in ütülediği beyaz gömlek. Yakasında tek bir kırışık yok. Bir işi en son ne zaman bu kadar özenle yaptığını hatırlamıyorsun." }
       ]
     },
     {
@@ -30,7 +30,7 @@
       "id": "tepsi_mesaji",
       "label": "Telefondaki 'Tepsi sende' mesajı",
       "beats": [
-        { "type": "narration", "text": "'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Mesaj dünden kalma; tepsi hâlâ kimseye verilmedi. Altına tek kelime yazmadın." }
+        { "type": "narration", "text": "'Yarın dokuzda. Tepsi sende, kimseye vermedim.' Mesaj gece ikiden kalma; tepsi hâlâ kimseye verilmedi. Altına tek kelime yazmadın." }
       ]
     },
     {
