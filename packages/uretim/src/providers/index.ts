@@ -88,14 +88,30 @@ export const DEFAULT_VIDEO: VideoSettings = {
   negative: "static, frozen, blurry, low quality, worst quality, jpeg artifacts, deformed, distorted, disfigured, extra limbs, flicker, jitter, text, subtitles, watermark, logo",
 };
 
+/**
+ * COMFYUI_VIDEO_FRAMES: clip length in frames, overriding the workflow's `_defaults`. Wan takes
+ * 4n+1 frames; 49 at 16 fps is a 3 s clip and takes about 60 % of the time of 81 (5 s).
+ */
+export function videoFrames(env: NodeJS.ProcessEnv = process.env): number | undefined {
+  const raw = env.COMFYUI_VIDEO_FRAMES?.trim();
+  if (!raw) return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 17 || n > 161 || (n - 1) % 4 !== 0) {
+    throw new Error(`COMFYUI_VIDEO_FRAMES 17 ile 161 arasında 4n+1 olmalı (33, 49, 81 gibi); verilen: ${raw}`);
+  }
+  return n;
+}
+
 /** Builds the image-to-video provider; `undefined` for "none". */
 export function createVideoProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
   const file = resolve(env.COMFYUI_VIDEO_WORKFLOW || join(configDir, "comfyui", "wan22-ti2v-5b.json"));
+  const settings = loadVideoDefaults(file, DEFAULT_VIDEO);
+  const frames = videoFrames(env);
   return new ComfyUIVideoProvider({
     url: env.COMFYUI_URL || "http://127.0.0.1:8188",
     workflow: loadWorkflow(file),
-    settings: loadVideoDefaults(file, DEFAULT_VIDEO),
+    settings: frames ? { ...settings, frames } : settings,
     timeoutMs: num(env.COMFYUI_VIDEO_TIMEOUT_MS),
   });
 }

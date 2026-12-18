@@ -38,6 +38,8 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | `COMFYUI_WORKFLOW_REF2` | takımın iki referanslı dosyası (`klein`) | `{{reference}}` ve `{{reference2}}` okur; `yok` iki karakterli çekimleri tek referansa indirir |
 | `COMFYUI_VIDEO_WORKFLOW` | `comfyui/wan22-ti2v-5b.json` | Son çıktı için `comfyui/wan22-i2v-14b.json` |
 | `COMFYUI_VIDEO_TIMEOUT_MS` | `1800000` | Bir klip için kuyruk dahil bekleme |
+| `COMFYUI_VIDEO_FRAMES` | iş akışının `_defaults.frames`'i | Klip uzunluğu (kare); Wan için 4n+1 (49 = 3 sn, 81 = 5 sn, 16 fps) |
+| `URETIM_GORSEL_SN`, `URETIM_KLIP_SN` | `30`, `420` | `--tahmin` için görsel ve 5 sn'lik klip başına saniye |
 | `COMFYUI_TIMEOUT_MS` | `600000` | Bir görsel için kuyruk dahil bekleme; aşılırsa iş kuyruktan silinir |
 | `IMAGE_API_URL` | | `https://api.openai.com/v1` gibi taban ya da tam `/images/generations` |
 | `IMAGE_API_KEY` | | `Authorization: Bearer` |
@@ -59,6 +61,8 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 4. Kendi iş akışınızı kullanmak için ComfyUI'de "Save (API)" ile dışa aktarın, metin/tohum/boyut/referans alanlarına `"{{prompt}}"`, `"{{negative}}"`, `"{{seed}}"`, `"{{width}}"`, `"{{height}}"`, `"{{reference}}"` yazın. Tek başına duran yer tutucu sayıya dönüşür (`"{{seed}}"` → `1234`). Çıktıyı bir `SaveImage` düğümü vermeli.
 
 ## Video (görselden klip)
+
+**Hızlı üretim:** `--hizli` (ya da `--video-kapsam onemli`) yalnızca her düğümün ilk çekimine ve `motion: "full"` çekimlere klip üretir; diğer çekimler görsel kalır ve oynatıcı onları kendisi yavaşça hareketlendirir. `--hizli` ayrıca klipleri 3 saniyeye indirir (`COMFYUI_VIDEO_FRAMES=49`; ortamda bir değer varsa ona dokunmaz). Pusula örneğinde 103 klip yerine 26 klip: tahmini süre 12 sa 55 dk'dan 2 sa 39 dk'ya iner. `--tahmin` yalnızca tahmini yazar, üretmez. Tahmin 8 GB'taki ölçümlere dayanır (görsel ~30 sn, 5 sn'lik klip ~7 dk); `URETIM_GORSEL_SN` ve `URETIM_KLIP_SN` ile değiştirilebilir.
 
 `kitap uret <koşu> --gorsel comfyui --video comfyui`: önce görseller, sonra her çekimin görseli ilk kare olarak ComfyUI'ye yüklenir ve 5 saniyelik klip üretilir. Klip `assets/vid/shot/<düğüm>/<çekim>.<hash>.mp4` olur, çekimin `video` alanına yazılır; oynatıcı görselin yerine onu döngüde oynatır (hareket azaltma açıksa görsel kalır). Görseller daha önce üretildiyse `--gorsel threejs --video comfyui` yalnız klipleri üretir.
 

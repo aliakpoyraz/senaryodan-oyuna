@@ -41,6 +41,24 @@ export interface ImageProvider {
 /** Image-to-video: "none" makes no clips; the player animates the still itself. */
 export type VideoMode = "none" | "comfyui";
 
+/**
+ * Which shots get a clip. "all": every shot. "key": the first shot of every node (the moment a
+ * scene opens) and every `motion: "full"` shot; the rest stay stills that the player moves
+ * slowly itself. A clip takes minutes on 8 GB, so "key" cuts production to about a quarter.
+ */
+export type VideoScope = "all" | "key";
+
+/** `node/shot` keys of the shots that get a clip under `scope`. */
+export function clipShots(game: { nodes: readonly { id: string; visual?: { shots: readonly { id: string; motion?: string }[] } }[] }, scope: VideoScope): Set<string> {
+  const out = new Set<string>();
+  for (const node of game.nodes) {
+    (node.visual?.shots ?? []).forEach((shot, i) => {
+      if (scope === "all" || i === 0 || shot.motion === "full") out.add(`${node.id}/${shot.id}`);
+    });
+  }
+  return out;
+}
+
 /** Clip settings a video workflow is tuned for; read from its `_defaults` key. */
 export interface VideoSettings {
   width: number;
