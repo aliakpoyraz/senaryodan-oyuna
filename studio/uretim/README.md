@@ -153,9 +153,15 @@ Türkçe modeller (hepsi tek konuşmacılı, erkek sesi, 22 kHz, ~63 MB):
 | `tr_TR-fettah-medium` | CC0 | `huggingface.co/csukuangfj/vits-piper-tr_TR-fettah-medium` |
 | `tr_TR-dfki-medium` | CC BY-NC-SA 4.0 (ticari değil) | resmi liste `rhasspy/piper-voices`; `python -m piper.download_voices` ile iner |
 
+**Kadın ve çocuk sesleri:** Türkçe Piper seslerinin hepsi erkek. ffmpeg kuruluysa her replik karakterin `voice.tts.pitch`'ine (ya da `sesler.json`'daki `profiles.<kimlik>.pitch`'e) göre inceltilir ya da kalınlaştırılır, süre değişmez: 1.25 sesi yaklaşık dört yarım ton inceltir, bir kadın ya da çocuk karakteri ayırmaya yeter. Değer 0.75-1.35 arasına sıkıştırılır. ffmpeg yoksa perde değişmez.
+
 Resmi listede (11.12.2026) yalnız `dfki` var; `fahrettin` ve `fettah` aynı dosya adlarıyla yukarıdaki aynalarda duruyor. `sesler.json` varsayılanı: anlatıcı `fahrettin`, diğer herkes `fettah`. Karaktere ayrı ses vermek için `profiles.<kimlik>.piper`; çok konuşmacılı bir model için `{"model": "ad", "speaker": 3}`. Hız: karakterin `voice.tts.rate`'i (yoksa eşlemedeki `rate`) `--length_scale = 1 / rate` olarak gider; 1 ise modelin kendi değeri kalır.
 
 ### Windows kurulumu
+
+**Tek tıkla:** `studio\uretim\piper-kur.cmd` dosyasına çift tıklayın. Yönetici izni gerekmez. Python yoksa kurar, `%LOCALAPPDATA%\piper` altına piper-tts'i ve iki Türkçe modeli indirir, `PIPER_BIN` ve `PIPER_MODEL_DIR`'i ayarlar, ffmpeg yoksa kurmayı sorar ve bir deneme cümlesi seslendirir. Sonra yeni bir terminalde `kitap uret <koşu> --ses piper`.
+
+Elle kurmak isterseniz:
 
 1. Python 3.10+ kurun (python.org; "Add python.exe to PATH" işaretli).
 2. PowerShell'de sanal ortam ve piper:

@@ -5,5 +5,5 @@ export type { ProduceOptions, ProductionFailure, ProductionEstimate } from "./pr
 export { defaultConfigDir, DEFAULT_STYLE, loadStyle, loadVoices, StyleConfig, VoiceConfig } from "./config";
 export type { PiperVoice, VoiceEntry } from "./config";
 export * from "./providers";
-export { runCommand, mp3DurationMs, wavDurationMs, hasPlaceholder } from "./util";
+export { runCommand, mp3DurationMs, wavDurationMs, wavSampleRate, hasPlaceholder } from "./util";
 export type { CommandRunner, CommandResult } from "./util";

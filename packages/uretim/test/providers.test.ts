@@ -22,6 +22,7 @@ import {
   SayVoiceProvider,
   VoiceConfig,
   wavDurationMs,
+  wavSampleRate,
   type Workflow,
 } from "../src";
 import { fakeMp3, fakePiper, fakePiperModel, fakeSay, fakeServer, fakeWav, json, PNG, tempDir, type FakeServer } from "./helpers";
@@ -466,11 +467,12 @@ describe("PiperVoiceProvider", () => {
     expect(out).toEqual({ file: join(dir, "b0.wav"), durationMs: 1400 });
     expect(wavDurationMs(readFileSync(out.file))).toBe(1400);
     const run = fake.calls.find((c) => c.cmd === "piper")!;
-    expect(run.args).toEqual(["-m", model, "-i", join(dir, "b0.piper.txt"), "-f", join(dir, "b0.wav"), "-s", "2", "--length_scale", "0.8"]);
+    expect(run.args).toEqual(["-m", model, "-i", join(dir, "b0.piper.txt"), "-f", join(dir, "b0.piper.wav"), "-s", "2", "--length_scale", "0.8"]);
+    expect(existsSync(join(dir, "b0.piper.wav"))).toBe(false);
     expect(fake.texts).toEqual(["-Merhaba dünya\n"]);
     expect(existsSync(join(dir, "b0.piper.txt"))).toBe(false);
     // no ffmpeg on the fake PATH → wav, and the format is part of the cache key
-    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("piper|tr_TR-coklu-medium.onnx|2|1|wav");
+    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("piper|tr_TR-coklu-medium.onnx|2|1|wav|p1");
   });
 
   it("resolves models: narrator, id map, profile map, default; PIPER_MODEL_DIR wins; absolute paths stay", () => {
@@ -514,7 +516,35 @@ describe("PiperVoiceProvider", () => {
     expect(existsSync(join(dir, "v.piper.wav"))).toBe(false);
     expect(fake.calls.map((c) => c.cmd)).toEqual(["ffmpeg", "piper", "ffmpeg"]);
     expect(fake.calls[2]!.args).toContain("libmp3lame");
-    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3");
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3|p1");
+  });
+
+  it("shifts the pitch with ffmpeg so the male Turkish voices can speak for women, keeping the length", async () => {
+    const dir = tmp();
+    fakePiperModel(dir, "tr");
+    const fake = fakePiper({ ffmpeg: true });
+    const p = new PiperVoiceProvider({
+      voices: voices({ narrator: {}, profiles: { melis: { pitch: 1.3 } }, piper: { defaultModel: "tr", output: "wav" } }),
+      configDir: dir,
+      runner: fake.runner,
+    });
+    const out = await p.speak({ id: "v", text: "Selam", voice: { profile: "genç kadın", tts: { pitch: 1.25, rate: 1 } }, outBase: join(dir, "v") });
+    expect(out).toEqual({ file: join(dir, "v.wav"), durationMs: 500 });
+    const ff = fake.calls.filter((c) => c.cmd === "ffmpeg" && c.args[0] !== "-version");
+    expect(ff).toHaveLength(1);
+    const filter = ff[0]!.args[ff[0]!.args.indexOf("-af") + 1]!;
+    const rate = wavSampleRate(fakeWav(100));
+    expect(filter).toBe(`asetrate=${Math.round(rate * 1.25)},aresample=${rate},atempo=0.8`);
+    expect(ff[0]!.args).not.toContain("libmp3lame");
+    // The profile's pitch wins over the character's; extremes are clamped; ~1 is left alone.
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.1, rate: 1 } }, speaker: "melis" })).toBe(1.3);
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 2, rate: 1 } } })).toBe(1.35);
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.01, rate: 1 } } })).toBe(1);
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 0.85, rate: 1 } } })).toBe("piper|tr.onnx|0|1|wav|p0.85");
+
+    // Without ffmpeg the pitch cannot be shifted and is left out of the cache key.
+    const plain = new PiperVoiceProvider({ voices: voices({ narrator: {}, piper: { defaultModel: "tr" } }), configDir: dir, runner: fakePiper().runner });
+    expect(await plain.cacheKey({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.25, rate: 1 } } })).toBe("piper|tr.onnx|0|1|wav|p1");
   });
 
   it("fails clearly: missing model, missing config, mp3 without ffmpeg, broken output", async () => {
