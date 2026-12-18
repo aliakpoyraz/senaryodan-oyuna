@@ -26,4 +26,4 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 - Konuşma anında ağzı yakından gösteren görsel var mı?
 - Bariz bozulmalar (fazla parmak, erimiş yüz, okunmaz yazı)?
 
-Her sorun için `node`, `shot` (plan kimliği), `problem`, `fix` (prompta eklenecek ya da çıkarılacak somut ifade). Sorun yoksa `issues` boş dizi.
+Her sorun için `node`, `shot` (plan kimliği), `problem`, `fix`. `fix` prompta **eklenecek olumlu, somut tarif** olsun ve gerekiyorsa prompttan çıkarılacak ifadeyi söylesin. "negatif:", "no …", "without …" önerme: görsel modeli CFG 1 ile çalışır, olumsuz istemi okumaz ve "no zoom lens" gibi ifadelerde o nesneyi çizer. İstenmeyeni, yerine geçecek tarifle engelle ("plain navy wool sleeve", "small vintage rangefinder with a short fixed lens"). Sorun yoksa `issues` boş dizi.
