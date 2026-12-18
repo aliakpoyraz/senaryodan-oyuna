@@ -426,8 +426,10 @@ describe("produce: video", () => {
     expect(estimateProduction(game, { image: "comfyui", video: "comfyui", videoScope: "key" }, {}).clips).toBe(2);
     expect(estimateProduction(game, { image: "threejs", video: "none" }, {})).toEqual({ images: 0, clips: 0, seconds: 0 });
     const short = estimateProduction(game, { image: "threejs", video: "comfyui" }, { COMFYUI_VIDEO_FRAMES: "49", URETIM_KLIP_SN: "400" });
-    expect(short.seconds).toBeLessThan(3 * 400 * 0.6);
-    expect(short.seconds).toBeGreaterThan(3 * 400 * 0.5);
+    // Measured on 8 GB: a 3 s clip takes ~0.64 of a 5 s one.
+    expect(short.seconds).toBeLessThan(3 * 400 * 0.7);
+    expect(short.seconds).toBeGreaterThan(3 * 400 * 0.6);
+    expect(estimateProduction(game, { image: "comfyui" }, { COMFYUI_GORSEL: "klein" }).seconds).toBe(6 * 12);
     expect(formatDuration(150)).toBe("3 dk");
     expect(formatDuration(3 * 3600 + 20 * 60)).toBe("3 sa 20 dk");
     expect(formatDuration(7200)).toBe("2 sa");

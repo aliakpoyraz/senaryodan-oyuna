@@ -5,3 +5,10 @@ dist/
 *.log
 runs/
 docs/prototip/altyazi/barsiz-altyazi.html
+# Windows betiklerinin günlükleri ve taşınabilir Node
+.node/
+windows/kurulum-log.txt
+windows/oyun-log.jsonl
+windows/oyun-durum.txt
+windows/oyun-hata.txt
+studio/fikir.txt

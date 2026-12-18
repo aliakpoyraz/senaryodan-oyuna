@@ -479,8 +479,11 @@ export function pruneAssets(game: Game, gameDir: string, { dryRun = false } = {}
 
 export type { StyleConfig };
 
-/** Measured on an RTX 4060 Laptop (8 GB): ~27 s per image, ~6.5-7 min per 5 s clip. */
-export const DEFAULT_RATES = { imageSeconds: 30, clipSeconds: 420 };
+/**
+ * Measured on an RTX 4060 Laptop (8 GB): Z-Image/SDXL ~27 s per image, FLUX.2 klein ~10 s
+ * (`COMFYUI_GORSEL=klein`), Wan 2.2 14B ~7 min per 5 s clip and ~4.5 min per 3 s clip.
+ */
+export const DEFAULT_RATES = { imageSeconds: 30, kleinImageSeconds: 12, clipSeconds: 420 };
 
 export interface ProductionEstimate {
   images: number;
@@ -499,7 +502,7 @@ export function estimateProduction(
   env: NodeJS.ProcessEnv = process.env,
 ): ProductionEstimate {
   const rate = (v: string | undefined, f: number) => (v && Number(v) > 0 ? Number(v) : f);
-  const imageSeconds = rate(env.URETIM_GORSEL_SN, DEFAULT_RATES.imageSeconds);
+  const imageSeconds = rate(env.URETIM_GORSEL_SN, env.COMFYUI_GORSEL?.trim().toLowerCase() === "klein" ? DEFAULT_RATES.kleinImageSeconds : DEFAULT_RATES.imageSeconds);
   const clipSeconds = rate(env.URETIM_KLIP_SN, DEFAULT_RATES.clipSeconds);
   const only = opts.only ? new Set(opts.only) : undefined;
   const nodes = game.nodes.filter((n) => !only || only.has(n.id));
@@ -510,9 +513,9 @@ export function estimateProduction(
   const images = opts.image === "threejs" ? 0 : portraits + shots.length + cover;
   const wanted = clipShots({ nodes }, opts.videoScope ?? "all");
   const clips = (opts.video ?? "none") === "none" ? 0 : [...wanted].length;
-  // The measured rate is for 81-frame clips; time grows a bit faster than the frame count.
+  // The rate is for 81-frame clips; 49 frames measured at ~0.64 of it.
   const frames = Number(env.COMFYUI_VIDEO_FRAMES) || 81;
-  const perClip = clipSeconds * Math.max(0.25, (frames / 81) ** 1.1);
+  const perClip = clipSeconds * Math.max(0.25, (frames / 81) ** 0.9);
   return { images, clips, seconds: Math.round(images * imageSeconds + clips * perClip) };
 }
 
