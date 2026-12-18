@@ -5,8 +5,6 @@ import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
 import { checkUi, checkUiJudge } from "./arayuz";
-import { INTERPRET_SCHEMA, runLiveAgent, SUMMARY_SCHEMA } from "./canli";
-import type { SummaryOutput } from "./canli";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
 import {
@@ -17,6 +15,8 @@ import {
   checkDirection,
   checkEdits,
   checkExtras,
+  checkOzet,
+  checkYorum,
   checkJudge,
   checkRelease,
   checkScenes,
@@ -38,7 +38,7 @@ const USAGE = `Kullanım:
   kitap kontrol <koşu> <adım> [tur]
       hikâye: fikir | dunya | tretman | kk1 | onay1
       yapı:   yapi | yonetim | onay2
-      içerik: sahneler | kk4 | duzelti [tur] | ekler
+      içerik: sahneler | kk4 | duzelti [tur] | ekler | yorum [tur] | ozet [tur]
       plan:   gorsel | ses | arayuz | onayarayuz | onay3
       yayın:  kk5 | bot | onay4
   kitap sec <koşu> <dunya|tretman|yapi> [--zorla]   (--zorla: yapıda Onay 2'siz en iyi turu al)
@@ -48,7 +48,7 @@ const USAGE = `Kullanım:
   kitap derle <koşu>          oyun/game.json
   kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
-  kitap oyna <koşu> [--port N] [--yorumcusuz]
+  kitap oyna <koşu> [--port N]
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
 
@@ -114,6 +114,8 @@ switch (command) {
       kk4: () => checkContinuity(run, round),
       duzelti: () => checkEdits(run, round),
       ekler: () => checkExtras(run),
+      yorum: () => checkYorum(run, round),
+      ozet: () => checkOzet(run, round),
       gorsel: () => checkVisuals(run, round),
       ses: () => checkAudio(run, round),
       onayarayuz: () => checkUiJudge(run, round),
@@ -222,17 +224,8 @@ switch (command) {
       if (built.status !== 0) fail("Oynatıcı derlenemedi.");
     }
     const { startServer } = await import("@oyun/player/server");
-    const live = !rest.includes("--yorumcusuz");
-    await startServer({
-      gameDir: run.path("oyun"),
-      port: Number(flag("--port") ?? 4173),
-      api: live
-        ? {
-            interpret: (body: unknown) => runLiveAgent<{ intent: string | null }>(studio, "yorumcu", body, INTERPRET_SCHEMA, 15_000),
-            summarize: (body: unknown) => runLiveAgent<SummaryOutput>(studio, "ozet", body, SUMMARY_SCHEMA, 40_000),
-          }
-        : undefined,
-    });
+    // --yorumcusuz is still accepted: play needs no agent anymore, free text and the summary come from the build.
+    await startServer({ gameDir: run.path("oyun"), port: Number(flag("--port") ?? 4173) });
     console.log("Durdurmak için Ctrl+C.");
     break;
   }

@@ -8,21 +8,14 @@ import { fileURLToPath } from "node:url";
 import { renderUnicodeCompact } from "uqr";
 
 /**
- * Serves the built player (`dist/`), one game folder (game.json + assets) and
- * the two agent endpoints. Without `api` the endpoints answer 503 and the
- * player falls back to its local matching and summary.
+ * Serves the built player (`dist/`) and one game folder (game.json + assets). Static only: free
+ * text and the final summary are handled in the browser from what the build wrote, so the same
+ * folder also works on any static host.
  */
-
-export interface PlayerApi {
-  interpret(body: unknown): Promise<{ intent: string | null }>;
-  /** The ozet agent: summary text and a profile (`baslik`, three `cizgiler`) for the share card. */
-  summarize(body: unknown): Promise<{ text: string; profil?: { baslik: string; cizgiler: string[] } }>;
-}
 
 export interface ServerOptions {
   gameDir: string;
   port?: number;
-  api?: PlayerApi;
   /** Defaults to 0.0.0.0 so phones on the LAN can open it. */
   host?: string;
   /** Print URLs and the QR code (default true). */
@@ -117,23 +110,6 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(text);
 }
 
-async function readBody(req: IncomingMessage, limit = 256 * 1024): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const buf = chunk as Buffer;
-    size += buf.length;
-    if (size > limit) throw Object.assign(new Error("İstek çok büyük"), { status: 413 });
-    chunks.push(buf);
-  }
-  const text = Buffer.concat(chunks).toString("utf8");
-  try {
-    return text ? JSON.parse(text) : {};
-  } catch {
-    throw Object.assign(new Error("Geçersiz JSON"), { status: 400 });
-  }
-}
-
 function sendFile(req: IncomingMessage, res: ServerResponse, file: { path: string; size: number }, noCache: boolean): void {
   const type = MIME[extname(file.path).toLowerCase()] ?? "application/octet-stream";
   const headers: Record<string, string | number> = {
@@ -170,24 +146,11 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
   const gameDir = resolve(opts.gameDir);
   const distDir = resolve(opts.distDir ?? DIST_DIR);
   const host = opts.host ?? "0.0.0.0";
-  const api = opts.api;
 
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://x");
       const path = url.pathname;
-
-      if (path === "/api/yorumla" || path === "/api/ozet") {
-        if (req.method !== "POST") return sendJson(res, 405, { error: "Yalnızca POST" });
-        const body = await readBody(req);
-        if (!api) return sendJson(res, 503, { error: "Yorumlayıcı bağlı değil" });
-        try {
-          const out = path === "/api/yorumla" ? await api.interpret(body) : await api.summarize(body);
-          return sendJson(res, 200, out);
-        } catch (error) {
-          return sendJson(res, 502, { error: error instanceof Error ? error.message : String(error) });
-        }
-      }
 
       if (req.method !== "GET" && req.method !== "HEAD") return sendJson(res, 405, { error: "Desteklenmeyen yöntem" });
 

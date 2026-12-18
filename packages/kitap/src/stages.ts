@@ -2,7 +2,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, writeFile
 import * as z from "zod";
 import { buildIndex, legalChoices, Session } from "@oyun/engine";
 import type { Beat, Game, GameNode } from "@oyun/schema";
-import { gotoTargets, collectSites } from "@oyun/schema";
+import { gotoTargets, collectSites, scanPlaceholders } from "@oyun/schema";
+import { interpretLocal } from "@oyun/player/intent";
 import { checkEndingShares, ENDING_SHARE, formatShares, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
 import type { Finding, SimulationResult } from "@oyun/gates";
 import { Approval, cardEntries, Treatment, World } from "./book";
@@ -14,12 +15,14 @@ import {
   Continuity,
   Direction,
   Extras,
+  Ozet,
   ReleaseApproval,
   ScenePatch,
   Structure,
   VisualGlobal,
   VisualNode,
   VisualReview,
+  Yorum,
 } from "./parts";
 import { MAX_ROUNDS } from "./run";
 import type { CheckResult, Run } from "./run";
@@ -437,6 +440,161 @@ function scanCalques(game: Game): Map<string, { text: string; why: string }[]> {
     }
   }
   return out;
+}
+
+/** Share of a free-text node's own examples the browser matcher gets right with each one held out. */
+export const YORUM_HIT = 0.8;
+/** Share of the node's rejects that still go to the fallback with each one held out. */
+export const YORUM_REJECT = 0.6;
+
+export interface YorumScore {
+  node: string;
+  hit: number;
+  reject: number;
+  misses: string[];
+}
+
+/**
+ * Plays every example against the matcher the browser uses, holding that example out, so the
+ * score says how the node does on answers it has not seen.
+ */
+export function scoreYorum(intents: readonly { id: string; description: string; examples: readonly string[]; keywords?: readonly string[] }[], rejects: readonly string[]): Omit<YorumScore, "node"> {
+  let hits = 0;
+  let total = 0;
+  const misses: string[] = [];
+  for (const intent of intents) {
+    intent.examples.forEach((example, k) => {
+      const held = intents.map((i) => (i.id === intent.id ? { ...i, examples: i.examples.filter((_, j) => j !== k) } : i));
+      const got = interpretLocal(example, held, rejects).intent;
+      total++;
+      if (got === intent.id) hits++;
+      else misses.push(`"${example}" → ${got ?? "yedek"} (beklenen ${intent.id})`);
+    });
+  }
+  let kept = 0;
+  rejects.forEach((reject, k) => {
+    const got = interpretLocal(reject, intents, rejects.filter((_, j) => j !== k)).intent;
+    if (got === null) kept++;
+    else misses.push(`"${reject}" → ${got} (beklenen yedek)`);
+  });
+  return { hit: total ? hits / total : 0, reject: rejects.length ? kept / rejects.length : 0, misses };
+}
+
+/**
+ * Stage 3 step 6a: yorum/<node>.json for every free-text node. Code decides: the ids must be the
+ * node's intents, examples must not repeat or sit in two intents, and the browser matcher must
+ * get the held-out examples and rejects right often enough.
+ */
+export function checkYorum(run: Run, round: number): NodeCheck {
+  const { game: base } = assemble(run, { scenes: true, edits: true, extras: true });
+  const free = base.nodes.flatMap((n) => (n.type === "scene" && n.interaction.type === "freeText" ? [{ node: n, inter: n.interaction }] : []));
+  const notes: string[] = [];
+  const redo: string[] = [];
+  if (free.length === 0) {
+    const result = run.record("yorum", round, { passed: true, score: 1, notes: ["Serbest metin düğümü yok; yazılacak örnek yok."] });
+    return { ...result, redo };
+  }
+  let sum = 0;
+  for (const { node, inter } of free) {
+    const parsed = parseFile(run, `yorum/${node.id}.json`, Yorum);
+    if (!parsed.ok) {
+      notes.push(...parsed.notes.map((n) => `${node.id}: ${n}`));
+      redo.push(node.id);
+      continue;
+    }
+    const y = parsed.value;
+    const own: string[] = [];
+    if (y.node !== node.id) own.push(`"node" alanı ${node.id} olmalı, "${y.node}" yazılmış.`);
+    const ids = inter.intents.map((i) => i.id);
+    const written = y.intents.map((i) => i.id);
+    for (const id of ids) if (!written.includes(id)) own.push(`"${id}" niyetine örnek yazılmamış.`);
+    for (const id of written) if (!ids.includes(id)) own.push(`"${id}" bu düğümün niyeti değil (${ids.join(", ")}).`);
+    const owner = new Map<string, string>();
+    for (const i of y.intents) {
+      for (const e of i.examples) {
+        const key = e.trim().toLocaleLowerCase("tr");
+        const prev = owner.get(key);
+        if (prev && prev !== i.id) own.push(`"${e}" hem ${prev} hem ${i.id} niyetinde; bir cevap tek niyete ait olmalı.`);
+        owner.set(key, i.id);
+      }
+    }
+    for (const r of y.rejects) if (owner.has(r.trim().toLocaleLowerCase("tr"))) own.push(`"${r}" hem ret hem niyet örneği.`);
+    const keyOwner = new Map<string, string>();
+    for (const i of y.intents) {
+      for (const k of i.keywords) {
+        const key = k.toLocaleLowerCase("tr");
+        const prev = keyOwner.get(key);
+        if (prev && prev !== i.id) own.push(`"${k}" anahtar kelimesi hem ${prev} hem ${i.id} niyetinde; bir kelime tek niyeti göstermeli.`);
+        keyOwner.set(key, i.id);
+      }
+    }
+    if (own.length === 0) {
+      const intents = inter.intents.map((i) => ({
+        id: i.id,
+        description: i.description,
+        examples: [...(i.examples ?? []), ...(y.intents.find((w) => w.id === i.id)?.examples ?? [])],
+        keywords: y.intents.find((w) => w.id === i.id)?.keywords ?? [],
+      }));
+      const score = scoreYorum(intents, y.rejects);
+      sum += (score.hit + score.reject) / 2;
+      if (score.hit < YORUM_HIT || score.reject < YORUM_REJECT) {
+        own.push(
+          `Eşleştirici örneklerin %${Math.round(score.hit * 100)} kadarını doğru niyete (en az %${YORUM_HIT * 100}), retlerin %${Math.round(score.reject * 100)} kadarını yedeğe (en az %${YORUM_REJECT * 100}) gönderiyor. Karışanlar: ${score.misses.slice(0, 8).join("; ")}. Niyetleri ayıran kelimeleri örneklerde daha çok kullan, birbirine benzeyen örnekleri ayır.`,
+        );
+      }
+    }
+    if (own.length > 0) {
+      redo.push(node.id);
+      notes.push(...own.map((n) => `${node.id}: ${n}`));
+    }
+  }
+  if (redo.length > 0) return { ...run.record("yorum", round, { passed: false, score: sum / free.length, notes }, `turlar/yorum-${round}.geri.md`), redo };
+  const { game } = assemble(run, { scenes: true, edits: true, extras: true, play: true });
+  writeGame(run, game);
+  return { ...run.record("yorum", round, { passed: true, score: sum / free.length, notes: [`${free.length} serbest metin düğümü; eşleştirici kendi örneklerinde geçti.`] }), redo };
+}
+
+/**
+ * Stage 3 step 6b: ozet.json, the lines the browser builds the final summary and profile from.
+ * Every ending and every variable needs its lines; only personal slots may be filled in them.
+ */
+export function checkOzet(run: Run, round: number): CheckResult {
+  const parsed = parseFile(run, "ozet.json", Ozet);
+  if (!parsed.ok) return run.record("ozet", round, formatFail(parsed.notes));
+  const kit = parsed.value;
+  const { game } = assemble(run, { scenes: true, edits: true, extras: true, play: true });
+  const notes: string[] = [];
+  const endings = game.nodes.filter((n) => n.type === "ending").map((n) => n.id);
+  const written = kit.endings.map((e) => e.ending);
+  for (const id of endings) if (!written.includes(id)) notes.push(`${id} sonu için özet cümlesi yok.`);
+  for (const id of written) if (!endings.includes(id)) notes.push(`"${id}" oyunda bir son değil.`);
+  if (new Set(written).size !== written.length) notes.push("Aynı sona birden fazla özet yazılmış.");
+  const vars = game.state.variables.map((v) => v.id);
+  const wvars = kit.variables.map((v) => v.id);
+  for (const id of vars) if (!wvars.includes(id)) notes.push(`${id} değişkeni için satır yok.`);
+  for (const id of wvars) if (!vars.includes(id)) notes.push(`"${id}" oyunda bir değişken değil.`);
+  const slots = new Set((game.personal?.slots ?? []).map((s) => s.id));
+  const texts: [string, string, number][] = [
+    ...kit.endings.map((e): [string, string, number] => [`${e.ending} sonu`, e.text, 320]),
+    ...kit.variables.flatMap((v): [string, string, number][] => [
+      [`${v.id}.high`, v.high, 160],
+      [`${v.id}.low`, v.low, 160],
+      [`${v.id}.highTrait`, v.highTrait, 30],
+      [`${v.id}.lowTrait`, v.lowTrait, 30],
+    ]),
+  ];
+  for (const [where, text, max] of texts) {
+    if (text.length > max) notes.push(`${where} ${text.length} karakter; en çok ${max}.`);
+    for (const p of scanPlaceholders(text)) {
+      if (p.kind !== "slot") notes.push(`${where}: ${p.raw} kullanılamaz; özette yalnızca kişisel alanlar ({ad} gibi) doldurulur.`);
+      else if (!slots.has(p.id)) notes.push(`${where}: {${p.id}} oyunda kişisel alan değil.`);
+    }
+  }
+  for (const v of kit.variables) if (/[.!?]$/.test(v.highTrait.trim()) || /[.!?]$/.test(v.lowTrait.trim())) notes.push(`${v.id}: özellikler ("Cesur" gibi) cümle değil, kısa bir sıfat olmalı.`);
+  if (notes.length > 0) return run.record("ozet", round, { passed: false, score: 0, notes }, `turlar/ozet-${round}.geri.md`);
+  game.summary = kit;
+  writeGame(run, game);
+  return run.record("ozet", round, { passed: true, score: 1, notes: [`${kit.endings.length} son, ${kit.variables.length} değişken satırı`] });
 }
 
 function nodeErrors({ game, problems }: { game: Game; problems: Problem[] }): Map<string, number> {

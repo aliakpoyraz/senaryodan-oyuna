@@ -48,6 +48,7 @@ Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla b
 3. **Süreklilik:** `kitap yollar <koşu>` → `kk4-sureklilik` (tur N) → `kitap kontrol <koşu> kk4 N`. RET ise "yeniden yazılacak" düğümler için `sahne-yazari` (tur sayısı sahnelerinkinden devam eder) → `kontrol sahneler` → `kitap yollar` → `kk4-sureklilik` (N + 1). KK 4 en çok 2 tur; ikinci RET'te not düşüp devam et.
 4. **Türkçe editör:** `gruplar.json`'daki her grup için bir `turkce-editor` (paralel) → `kitap kontrol <koşu> duzelti`. Bu adım reddedilmez; bozan düzeltiler kendiliğinden geri alınır. Çıktıda "yeniden yazılacak" düğümler varsa (metinde çeviri kokan kalıp kaldı; ayrıntı `duzelti/<düğüm>.geri.md`'de) bu düğümleri en çok 4'erli gruplara ayırıp `turkce-editor`'ü bir kez daha çağır, sonra `kitap kontrol <koşu> duzelti 2`. İkinci geçişten sonra kalan kalıp yalnızca rapora girer.
 5. **Ekler:** `epilog-kodeks` → `kitap kontrol <koşu> ekler`. RET biçim hatası gibi işlenir.
+6. **Serbest metin ve özet:** oyun sırasında hiçbir ajan çalışmaz; bu adım oyuncunun serbest metnini ve final özetini derleme sırasında hazırlar. `yorumcu` (tur N; serbest metin sahnesi yoksa atla) ve `ozet` (tur N) — ikisi tek mesajda, paralel. Sonra `kitap kontrol <koşu> yorum N` ve `kitap kontrol <koşu> ozet N`. RET ise yalnızca reddedilen ajanı geri bildirimle (`turlar/yorum-N.geri.md`, `turlar/ozet-N.geri.md`) yeniden çağır, N + 1. En çok 3 tur; sonra not düşüp devam et: oyun, sahne yazarının örnekleri ve sade özet kalıbıyla çalışır.
 
 ## Aşama 4 · Görsel ve ses planı
 
@@ -73,7 +74,7 @@ Kullanıcıya en çok 6 satır yaz: oyunun adı ve tanıtım cümlesi, kaç dü�
 ./bin/kitap oyna <koşu>
 ```
 
-Bu komut oyunu yerel ağda yayınlar, terminale bağlantıyı ve telefon için QR kodu basar. Sunucuyu sen başlatma; kullanıcı başlatır.
+Bu komut oyunu yerel ağda yayınlar, terminale bağlantıyı ve telefon için QR kodu basar. Sunucuyu sen başlatma; kullanıcı başlatır. Oyun yalnızca durağan dosyadır (`oyun/` klasörü ve derlenmiş oynatıcı); Claude olmadan, herhangi bir statik barındırıcıda da oynanır.
 
 ## Kaldığı yerden devam
 
