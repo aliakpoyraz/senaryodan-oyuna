@@ -516,7 +516,9 @@ describe("PiperVoiceProvider", () => {
     expect(existsSync(join(dir, "v.piper.wav"))).toBe(false);
     expect(fake.calls.map((c) => c.cmd)).toEqual(["ffmpeg", "piper", "ffmpeg"]);
     expect(fake.calls[2]!.args).toContain("libmp3lame");
-    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3|p1");
+    // Every line is brought to the same loudness.
+    expect(fake.calls[2]!.args[fake.calls[2]!.args.indexOf("-af") + 1]).toContain("loudnorm=I=-16");
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3|p1|ln");
   });
 
   it("shifts the pitch with ffmpeg so the male Turkish voices can speak for women, keeping the length", async () => {
@@ -534,7 +536,7 @@ describe("PiperVoiceProvider", () => {
     expect(ff).toHaveLength(1);
     const filter = ff[0]!.args[ff[0]!.args.indexOf("-af") + 1]!;
     const rate = wavSampleRate(fakeWav(100));
-    expect(filter).toBe(`asetrate=${Math.round(rate * 1.25)},aresample=${rate},atempo=0.8`);
+    expect(filter).toBe(`asetrate=${Math.round(rate * 1.25)},aresample=${rate},atempo=0.8,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=${rate}`);
     expect(ff[0]!.args).not.toContain("libmp3lame");
     // The profile's pitch wins over the character's; extremes are clamped; ~1 is left alone.
     expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.1, rate: 1 } }, speaker: "melis" })).toBe(1.3);
