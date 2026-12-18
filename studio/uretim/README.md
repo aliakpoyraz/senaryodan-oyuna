@@ -5,7 +5,7 @@
 | Bayrak | Değer | Ne yapar |
 | --- | --- | --- |
 | görsel | `threejs` | Dosya üretmez (varsayılan) |
-| görsel | `comfyui` | Yerel ComfyUI (SDXL; IPAdapter varsa karakter tutarlılığı) |
+| görsel | `comfyui` | Yerel ComfyUI. `COMFYUI_GORSEL` ile model: `klein` (FLUX.2 [klein] 4B, iki karaktere kadar referanslı; önerilen), `zimage`, `sdxl` (varsayılan, IPAdapter ile) |
 | görsel | `api` | OpenAI images uyumlu HTTP API |
 | video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
 | video | `comfyui` | Her çekimin görselini ilk kare alıp 5 sn'lik klip üretir (Wan 2.2, aynı ComfyUI) |
@@ -22,6 +22,7 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 
 - `stil.json`: her isteme eklenen ortak stil (`suffix`), olumsuz istem, boyutlar, portre şablonu (`{name}`, `{appearance}`, `{role}`), çekim ölçeği karşılıkları ve `seed`. `seed`'i değiştirmek bütün görselleri yeniden çizdirir.
 - `sesler.json`: anlatıcı sesi ve profil → ses eşlemesi. `profiles` anahtarı karakter kimliği ya da `voice.profile` metninin aynısıdır. ElevenLabs için öncelik: karakterin `voice.providerVoice`'u, sonra bu eşleme, sonra `elevenlabs.defaultVoice`. Piper için: `narrator.piper` / `profiles.<kimlik>.piper` / `profiles.<profil>.piper`, sonra `piper.defaultModel`.
+- `comfyui/flux2-klein-txt2img.json`, `flux2-klein-ref.json`, `flux2-klein-ref2.json`: FLUX.2 [klein] 4B ile metinden görsel, bir ve iki karakter portresi referanslı görsel (`COMFYUI_GORSEL=klein`).
 - `comfyui/sdxl-txt2img.json`: metinden görsel (portreler, kapak, karaktersiz çekimler).
 - `comfyui/sdxl-ipadapter.json`: aynısı + karakter portresi referansı (karakterli çekimler).
 
@@ -31,8 +32,10 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | --- | --- | --- |
 | `KITAP_STUDIO` | `<repo>/studio` | Bu klasörün (`uretim/`) bulunduğu studio kökü; `produce({ configDir })` ile de verilebilir |
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | Başka makinedeki ComfyUI için `http://<ip>:8188` |
-| `COMFYUI_WORKFLOW` | `comfyui/sdxl-txt2img.json` | |
-| `COMFYUI_WORKFLOW_REF` | `comfyui/sdxl-ipadapter.json` | Boş ya da `yok` verilirse referans kapanır |
+| `COMFYUI_GORSEL` | `sdxl` | Hazır iş akışı takımı: `klein`, `zimage`, `sdxl`. Aşağıdaki üç değişken tek tek ezer |
+| `COMFYUI_WORKFLOW` | takımın metinden görsel dosyası | |
+| `COMFYUI_WORKFLOW_REF` | takımın tek referanslı dosyası | Boş ya da `yok` verilirse referans kapanır |
+| `COMFYUI_WORKFLOW_REF2` | takımın iki referanslı dosyası (`klein`) | `{{reference}}` ve `{{reference2}}` okur; `yok` iki karakterli çekimleri tek referansa indirir |
 | `COMFYUI_VIDEO_WORKFLOW` | `comfyui/wan22-ti2v-5b.json` | Son çıktı için `comfyui/wan22-i2v-14b.json` |
 | `COMFYUI_VIDEO_TIMEOUT_MS` | `1800000` | Bir klip için kuyruk dahil bekleme |
 | `COMFYUI_TIMEOUT_MS` | `600000` | Bir görsel için kuyruk dahil bekleme; aşılırsa iş kuyruktan silinir |
@@ -75,6 +78,24 @@ Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kod
 - 14B: `diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors`, aynı metin kodlayıcı, `vae/wan_2.1_vae.safetensors`
 
 ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri indirmeyi önerir; bu da aynı dosyaları kurar.
+
+## Karakter tutarlılığı (FLUX.2 [klein] 4B, 8 GB)
+
+Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin bel üstü portresini üretir (`stil.json` `portrait`), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
+
+```bat
+set COMFYUI_GORSEL=klein
+```
+
+Modeller: `studio\uretim\klein-kur.cmd` çift tıklanınca ComfyUI'nin model klasörünü bulup eksikleri indirir. Elle (Z-Image kuruluysa metin kodlayıcı zaten var):
+
+- `diffusion_models/flux-2-klein-4b-fp8.safetensors` (~4 GB): black-forest-labs/FLUX.2-klein-4b-fp8
+- `text_encoders/qwen_3_4b.safetensors`: Comfy-Org/flux2-klein-4B (Z-Image ile aynı dosya)
+- `vae/flux2-vae.safetensors`: Comfy-Org/flux2-dev, `split_files/vae/`
+
+ComfyUI'nin FLUX.2 düğümlerini (`EmptyFlux2LatentImage`, `Flux2Scheduler`, `ReferenceLatent`) taşıyan bir sürümü gerekir; ComfyUI Templates'te "Flux.2 Klein 4B" görünüyorsa sürüm yeterlidir. 4 adım, CFG 1; olumsuz istem kullanılmaz (marka ve yazı yasağı `suffix`'te durmalı). Lisans Apache 2.0. Her referans ~0,6 MP'ye küçültülür; 8 GB'ta iki referanslı çekim tek referanslıdan biraz yavaştır.
+
+Görsel yönetmeni çekimin `characters` listesine yalnızca yüzü görünen karakterleri, en önemlisini başa yazar; üçüncü ve sonraki karakterler referanssız kalır.
 
 ## 8 GB'ta gerçek deneme (RTX 4060 Laptop, 32 GB RAM, Windows)
 

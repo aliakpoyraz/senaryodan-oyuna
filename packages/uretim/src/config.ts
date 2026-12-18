@@ -23,6 +23,20 @@ export const StyleConfig = z.strictObject({
   }),
   shot: Size,
   cover: Size,
+  /**
+   * Put before a shot's prompt when character portraits go with it as references.
+   * `{1}`, `{2}`: the names of the characters in image 1 and image 2.
+   */
+  reference: z
+    .strictObject({
+      one: z.string().default("The person from image 1 ({1}) appears in this scene: keep exactly the same face, hairstyle and clothing as in image 1."),
+      two: z
+        .string()
+        .default(
+          "Two people from the reference images appear in this scene: {1} is the person from image 1, {2} is the person from image 2. Keep each one's face, hairstyle and clothing exactly as in their image.",
+        ),
+    })
+    .prefault({}),
   framing: z.record(z.string(), z.string()).default({}),
 });
 export type StyleConfig = z.infer<typeof StyleConfig>;
@@ -99,7 +113,7 @@ export const DEFAULT_STYLE: z.input<typeof StyleConfig> = {
   seed: 0,
   portrait: {
     template:
-      "character reference sheet, single person, full body, standing, front view, {appearance}, plain neutral grey background, even studio lighting",
+      "character reference portrait, single person, from the waist up, facing the camera, {appearance}, plain neutral grey background, even studio lighting",
     width: 832,
     height: 1216,
   },

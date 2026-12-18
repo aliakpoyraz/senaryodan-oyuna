@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   ComfyUIProvider,
   ComfyUIVideoProvider,
+  createImageProvider,
   createVideoProvider,
   createVoiceProvider,
   DEFAULT_VIDEO,
@@ -79,7 +80,44 @@ describe("fillWorkflow", () => {
     expect(txt).not.toHaveProperty("_comment");
     expect(JSON.stringify(fillWorkflow(txt, values))).not.toMatch(/\{\{(prompt|negative|seed|width|height)\}\}/);
     expect(JSON.stringify(fillWorkflow(ref, { ...values, reference: "r.png" }))).toContain('"image":"r.png"');
-    expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).supportsReference).toBe(true);
+    expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).maxReferences).toBe(1);
+  });
+});
+
+describe("FLUX.2 klein workflows", () => {
+  const values = { prompt: "p", negative: "", seed: 1, width: 1344, height: 768 };
+  const load = (f: string) => loadWorkflow(join(studioWorkflows, f));
+  /** Every link points at a node that exists, and every node has a class. */
+  const linksOk = (w: Workflow) => {
+    for (const [id, node] of Object.entries(w) as [string, { class_type?: string; inputs: Record<string, unknown> }][]) {
+      expect(node.class_type, id).toBeTruthy();
+      for (const v of Object.values(node.inputs)) if (Array.isArray(v)) expect(w, `${id} → ${v[0]}`).toHaveProperty(String(v[0]));
+    }
+  };
+
+  it("are wired, fill completely and chain one reference per portrait", () => {
+    const txt = load("flux2-klein-txt2img.json");
+    const one = load("flux2-klein-ref.json");
+    const two = load("flux2-klein-ref2.json");
+    for (const w of [txt, one, two]) linksOk(w);
+    const filled = fillWorkflow(two, { ...values, reference: "a.png", reference2: "b.png" });
+    expect(JSON.stringify(filled)).not.toMatch(/\{\{\w+\}\}/);
+    const kinds = (w: Workflow) => Object.values(w).map((n) => (n as { class_type: string }).class_type);
+    expect(kinds(txt).filter((k) => k === "ReferenceLatent")).toHaveLength(0);
+    expect(kinds(one).filter((k) => k === "ReferenceLatent")).toHaveLength(2);
+    expect(kinds(two).filter((k) => k === "ReferenceLatent")).toHaveLength(4);
+    // The guider reads the last link of both chains.
+    const guider = (two["34"] as { inputs: { positive: unknown[]; negative: unknown[] } }).inputs;
+    expect(guider.positive[0]).toBe("23");
+    expect(guider.negative[0]).toBe("24");
+  });
+
+  it("are chosen with COMFYUI_GORSEL=klein", () => {
+    const provider = createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "klein" }, configDir: join(studioWorkflows, "..") }) as ComfyUIProvider;
+    expect(provider.maxReferences).toBe(2);
+    const off = createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "klein", COMFYUI_WORKFLOW_REF2: "yok" }, configDir: join(studioWorkflows, "..") }) as ComfyUIProvider;
+    expect(off.maxReferences).toBe(1);
+    expect(() => createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "flux9" }, configDir: join(studioWorkflows, "..") })).toThrow(/klein, zimage, sdxl/);
   });
 });
 
@@ -219,12 +257,30 @@ describe("ComfyUIProvider", () => {
     const ref = join(dir, "portrait.png");
     writeFileSync(ref, PNG);
     const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, pollMs: 5 });
-    await provider.generate({ id: "img/y", prompt: "p", width: 64, height: 64, reference: ref, outBase: join(dir, "y") });
+    await provider.generate({ id: "img/y", prompt: "p", width: 64, height: 64, references: [ref], outBase: join(dir, "y") });
     const upload = server.requests.find((r) => r.url === "/upload/image")!;
     expect(upload.headers["content-type"]).toMatch(/^multipart\/form-data/);
     expect(upload.body.toString("latin1")).toContain('name="image"');
     const image = (queued[0] as Record<string, { inputs: Record<string, unknown> }>)["11"]!.inputs.image as string;
     expect(image).toMatch(/^oyun-ref-[0-9a-f]{16}\.png$/);
+  });
+
+  it("picks the two-reference workflow for two portraits and uploads both", async () => {
+    const { server, queued } = await fakeComfy();
+    const dir = tmp();
+    const a = join(dir, "a.png");
+    const b = join(dir, "b.png");
+    writeFileSync(a, PNG);
+    writeFileSync(b, Buffer.concat([PNG, Buffer.from([0])]));
+    const REF2: Workflow = { ...REF, "12": { class_type: "LoadImage", inputs: { image: "{{reference2}}" } } };
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, referenceWorkflow2: REF2, pollMs: 5 });
+    expect(provider.maxReferences).toBe(2);
+    await provider.generate({ id: "img/w", prompt: "p", width: 64, height: 64, references: [a, b, a], outBase: join(dir, "w") });
+    await provider.generate({ id: "img/v", prompt: "p", width: 64, height: 64, references: [a], outBase: join(dir, "v") });
+    const nodes = queued as Record<string, { inputs: Record<string, unknown> }>[];
+    expect(nodes[0]!["11"]!.inputs.image).not.toBe(nodes[0]!["12"]!.inputs.image);
+    expect(nodes[1]).not.toHaveProperty("12");
+    expect(new ComfyUIProvider({ workflow: TXT2IMG, referenceWorkflow2: REF2 }).maxReferences).toBe(0);
   });
 
   it("gives up after the timeout and removes the job from the queue", async () => {
