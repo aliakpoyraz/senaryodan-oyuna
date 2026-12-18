@@ -85,7 +85,7 @@ ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri in
 
 ## Karakter tutarlılığı (FLUX.2 [klein] 4B, 8 GB)
 
-Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin bel üstü portresini üretir (`stil.json` `portrait`), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
+Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin tam boy portresini üretir (`stil.json` `portrait`; yüz, saç ve kıyafet birlikte görünür), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
 
 ```bat
 set COMFYUI_GORSEL=klein
@@ -159,7 +159,7 @@ Resmi listede (11.12.2026) yalnız `dfki` var; `fahrettin` ve `fettah` aynı dos
 
 ### Windows kurulumu
 
-**Tek tıkla:** `studio\uretim\piper-kur.cmd` dosyasına çift tıklayın. Yönetici izni gerekmez. Python yoksa kurar, `%LOCALAPPDATA%\piper` altına piper-tts'i ve iki Türkçe modeli indirir, `PIPER_BIN` ve `PIPER_MODEL_DIR`'i ayarlar, ffmpeg yoksa kurmayı sorar ve bir deneme cümlesi seslendirir. Sonra yeni bir terminalde `kitap uret <koşu> --ses piper`.
+**Tek tıkla:** `studio\uretim\piper-kur.cmd` dosyasına çift tıklayın. Yönetici izni gerekmez. Python yoksa kurar, `%LOCALAPPDATA%\piper` altına piper-tts'i ve iki Türkçe modeli indirir, `PIPER_BIN` ve `PIPER_MODEL_DIR`'i ayarlar, ffmpeg yoksa kurar ve bir deneme cümlesi seslendirir. Sonra yeni bir terminalde `kitap uret <koşu> --ses piper`.
 
 Elle kurmak isterseniz:
 

@@ -115,7 +115,7 @@ export const DEFAULT_STYLE: z.input<typeof StyleConfig> = {
   seed: 0,
   portrait: {
     template:
-      "character reference portrait, single person, from the waist up, facing the camera, {appearance}, plain neutral grey background, even studio lighting",
+      "character reference sheet, single person, full body, standing, front view, {appearance}, plain neutral grey background, even studio lighting",
     width: 832,
     height: 1216,
   },

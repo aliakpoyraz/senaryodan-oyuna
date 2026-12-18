@@ -1,5 +1,5 @@
 ﻿# FLUX.2 [klein] 4B modellerini ComfyUI'nin model klasörüne indirir (karakter tutarlılığı).
-# klein-kur.cmd çift tıklanınca çalışır. Model klasörü sorulur; Comfy Desktop'ta genelde:
+# klein-kur.cmd çift tıklanınca çalışır. Model klasörü bulunursa sormadan kullanılır (ilk parametreyle de verilebilir); Comfy Desktop'ta genelde:
 #   %LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models  ya da  <ComfyUI>\models
 $ErrorActionPreference = "Stop"
 $guesses = @(
@@ -8,8 +8,8 @@ $guesses = @(
   (Join-Path $env:USERPROFILE "Documents\ComfyUI\models")
 )
 $found = $guesses | Where-Object { Test-Path (Join-Path $_ "text_encoders") } | Select-Object -First 1
-$answer = Read-Host "ComfyUI model klasörü [$found]"
-$models = if ($answer) { $answer.Trim('"') } else { $found }
+$models = if ($args.Count -gt 0) { $args[0].Trim('"') } elseif ($found) { $found } else { (Read-Host "ComfyUI model klasörü").Trim('"') }
+Write-Host "Model klasörü: $models"
 if (-not $models -or -not (Test-Path $models)) { throw "Model klasörü bulunamadı: $models" }
 
 $files = @(

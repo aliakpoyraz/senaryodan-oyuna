@@ -346,6 +346,8 @@ describe("brandMentions", () => {
     const { brandMentions } = await import("../src/checks");
     expect(brandMentions("a monster hides behind plain unlabeled metal cans")).toEqual([]);
     expect(brandMentions("steamy window, a pumpkin, the iphoneless kid")).toEqual([]);
+    // Found in a real run: a ferry's steam is not the game store.
+    expect(brandMentions("old Bosphorus steam ferry, steam rising from the funnel, a puma statue in Ephesus (Efes)")).toEqual([]);
   });
 });
 

@@ -58,11 +58,10 @@ Adim "ffmpeg (kadın ve çocuk sesleri için perde değiştirme, mp3)"
 if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
   Write-Host "ffmpeg var."
 } else {
-  $c = Read-Host "ffmpeg yok. Olmadan bütün karakterler aynı erkek sesleriyle konuşur. Kurulsun mu? (E/h)"
-  if ($c -eq "" -or $c -match "^[eEyY]") {
-    winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements
-    Write-Host "ffmpeg kuruldu; yeni açılan pencerelerde PATH'te olur."
-  }
+  # Olmadan bütün karakterler aynı erkek sesleriyle konuşur; bu yüzden sormadan kurulur.
+  Write-Host "ffmpeg yok; winget ile kuruluyor."
+  winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements
+  Write-Host "ffmpeg kuruldu; yeni açılan pencerelerde PATH'te olur."
 }
 
 Adim "Deneme"
