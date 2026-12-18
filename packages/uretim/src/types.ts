@@ -12,8 +12,11 @@ export interface ImageRequest {
   width: number;
   height: number;
   seed?: number;
-  /** Absolute path of a reference image (a character portrait). */
-  reference?: string;
+  /**
+   * Absolute paths of reference images: the portraits of the characters in the shot, most
+   * important first. A provider uses at most `maxReferences` of them.
+   */
+  references?: string[];
   /** Absolute path without extension; the provider appends one. Defaults to a temp file. */
   outBase?: string;
 }
@@ -25,8 +28,8 @@ export interface ImageResult {
 
 export interface ImageProvider {
   readonly name: string;
-  /** Whether `reference` changes the output (IPAdapter workflow present, etc.). */
-  readonly supportsReference: boolean;
+  /** How many `references` change the output (0: none; IPAdapter: 1; FLUX.2 klein: 2). */
+  readonly maxReferences: number;
   /**
    * Everything besides the request that changes the output (model, workflow,
    * size snapping). Part of the content hash, so changing it invalidates the cache.
@@ -37,6 +40,24 @@ export interface ImageProvider {
 
 /** Image-to-video: "none" makes no clips; the player animates the still itself. */
 export type VideoMode = "none" | "comfyui";
+
+/**
+ * Which shots get a clip. "all": every shot. "key": the first shot of every node (the moment a
+ * scene opens) and every `motion: "full"` shot; the rest stay stills that the player moves
+ * slowly itself. A clip takes minutes on 8 GB, so "key" cuts production to about a quarter.
+ */
+export type VideoScope = "all" | "key";
+
+/** `node/shot` keys of the shots that get a clip under `scope`. */
+export function clipShots(game: { nodes: readonly { id: string; visual?: { shots: readonly { id: string; motion?: string }[] } }[] }, scope: VideoScope): Set<string> {
+  const out = new Set<string>();
+  for (const node of game.nodes) {
+    (node.visual?.shots ?? []).forEach((shot, i) => {
+      if (scope === "all" || i === 0 || shot.motion === "full") out.add(`${node.id}/${shot.id}`);
+    });
+  }
+  return out;
+}
 
 /** Clip settings a video workflow is tuned for; read from its `_defaults` key. */
 export interface VideoSettings {

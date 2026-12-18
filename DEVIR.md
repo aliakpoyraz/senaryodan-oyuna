@@ -24,7 +24,6 @@ Ayrıntılı anlatım [README.md](README.md)'de. Eski plan ve tasarım gerekçel
 | `packages/kitap` | `kitap` komutu: koşu açar, denetler, derler, üretir, oynatır. |
 | `packages/player` | Three.js oynatıcı. |
 | `packages/uretim` | Görsel, video ve ses sağlayıcıları. |
-| `packages/pipeline` | **Eski**, kullanılmıyor. Reddedilen ilk TS orkestratörü; silinebilir. |
 | `docs/prototip/altyazi/` | Altyazı ve seçim kutusu prototipi (`python3 build.py` ile kareler gömülür). |
 
 ## Kurulum
@@ -75,11 +74,11 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 Önem sırasıyla:
 
 1. **Güncel yapıyla hiç tam koşu yapılmadı.** 15.12'deki arayüz ve video değişikliklerinden sonra fikirden oyuna uçtan uca bir koşu çalıştırılmalı. Arayüz aşaması yalnızca bir koşunun kopyasında denendi.
-2. **Gerçek ComfyUI denemesi.** Görsel ve video yalnızca sahte bir ComfyUI sunucusuyla denendi. GPU'lu makinede `COMFYUI_URL` verilip önce tek düğümle (`--sadece d1`) denenmeli. Son çıktı 24 GB VRAM'li makinede alınacak; 8 GB'lık kartta yapılanlar yalnız deneme.
+2. **Gerçek ComfyUI denemesi: 8 GB'ta yapıldı.** Örnek koşu `20261211-1747-oyun-oynamayi-cok-seven`'in tamamı RTX 4060 Laptop (8 GB) ile gerçek ComfyUI'de üretildi: 108 görsel, 103 klip, ~12,5 saat (Z-Image Turbo + Wan 2.2 I2V 14B GGUF; ayrıntı `studio/uretim/README.md` "8 GB'ta gerçek deneme"). 24 GB'lık makine şart değil. Açık kalan: görsel promptlarına marka/logo yasağı (bazı karelerde gerçek içecek markası çıktı). Üretim süresi için `hizli-uretim` dalı `kitap uret … --hizli` ekliyor (yalnızca önemli anlara 3 sn'lik klip; Pusula için ~13 saat yerine ~2,5 saat) ve her üretimden önce tahmini süreyi yazıyor. Karakter tutarlılığı için `karakter-tutarliligi` dalı FLUX.2 [klein] 4B'yi ekliyor (`COMFYUI_GORSEL=klein`): çekimdeki ilk iki karakterin portresi referans olarak gidiyor; kod ve testler hazır, gerçek ComfyUI'de henüz denenmedi.
 3. ~~**Oynatma anında Claude çağrısı kalmamalı.**~~ Yapıldı (`oynatma-claudesuz` dalı). `yorumcu` ve `ozet` artık derleme sırasında çalışır (3. aşama 6. adım): yorumcu her serbest metin sahnesi için 12-30 örnek cevap, tek kelimelik anahtar kelimeler ve ret örnekleri yazar (`yorum/<düğüm>.json`); ozet her son ve değişken için özet satırları yazar (`ozet.json`). `kitap kontrol yorum` tarayıcının eşleştiricisiyle bir-dışarıda sınaması yapar (örneklerin en az %80'i doğru niyete, retlerin en az %60'ı yedeğe). Oynatıcı serbest metni ve özeti tamamen tarayıcıda kurar; sunucudaki `/api/yorumla` ve `/api/ozet` uçları ve `canli.ts` kaldırıldı. Oyun artık durağan dosyadır, Netlify gibi yerlerde de birebir çalışır. `--yorumcusuz` bayrağı geriye uyumluluk için kabul edilir, etkisi yoktur.
-4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir.
+4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir. Ücretsiz seçenek Piper (`--ses piper`) hazır: `studio/uretim/piper-kur.cmd` tek tıkla kurar; Türkçe Piper sesleri erkek olduğu için `piper-ses` dalı ffmpeg ile karakterin `tts.pitch`'ine göre perde değiştiriyor (kadın sesleri için).
 5. **Windows'ta gerçek deneme.** `kitap.cmd`, `claude.exe` ve Piper yolu yalnızca kodda hazır.
-6. **Temizlik.** `packages/pipeline` ve ona bağlı `npm run derle` betiği kaldırılabilir. PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
+6. **Temizlik.** `packages/pipeline` ve `npm run derle` kaldırıldı (`temizlik` dalı). PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
 
 ## Bilinmesi gerekenler
 
@@ -87,3 +86,6 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 - Bir tam derleme 100'den fazla ajan çağrısı demek, abonelik kotasından düşer. Paralel sahne yazarı sayısı 3-4'ü geçmemeli.
 - `studio/schemas/` elle düzenlenmez: Zod tanımı `packages/kitap/src` altında değişir, sonra `npm run semalar`.
 - Jüri önünde canlı derleme kotaya ve ağa bağlı; önceden derlenmiş bir yedek oyun hazır tutulmalı.
+- `kitap uret` eskiden üretim bitince `oyna`'ya düşüp sunucu açıyordu (`case "uret"` sonunda `break` yoktu); düzeltildi.
+- Oynatıcı Vite 8 ile derleniyor: Node 20.19+ ya da 22.12+ gerekir. Daha eski Node'da (ör. 22.8) `kitap oyna` derlemede düşer.
+- `kitap.cmd` başka bir `.cmd`'den çağrılacaksa `call` ile çağrılmalı; yoksa çağıran betik onunla birlikte biter.

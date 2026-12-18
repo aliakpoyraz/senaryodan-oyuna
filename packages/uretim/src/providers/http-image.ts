@@ -25,7 +25,7 @@ const OPENAI_SIZES = [
 export class HttpImageProvider implements ImageProvider {
   readonly name = "api";
   /** The generations endpoint takes no reference image. */
-  readonly supportsReference = false;
+  readonly maxReferences = 0;
   private readonly endpoint: string;
   private readonly sizeMode: "exact" | "openai";
 

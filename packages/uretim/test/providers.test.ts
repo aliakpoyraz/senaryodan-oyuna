@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   ComfyUIProvider,
   ComfyUIVideoProvider,
+  createImageProvider,
   createVideoProvider,
   createVoiceProvider,
+  videoFrames,
   DEFAULT_VIDEO,
   loadVideoDefaults,
   defaultConfigDir,
@@ -20,6 +22,7 @@ import {
   SayVoiceProvider,
   VoiceConfig,
   wavDurationMs,
+  wavSampleRate,
   type Workflow,
 } from "../src";
 import { fakeMp3, fakePiper, fakePiperModel, fakeSay, fakeServer, fakeWav, json, PNG, tempDir, type FakeServer } from "./helpers";
@@ -79,7 +82,53 @@ describe("fillWorkflow", () => {
     expect(txt).not.toHaveProperty("_comment");
     expect(JSON.stringify(fillWorkflow(txt, values))).not.toMatch(/\{\{(prompt|negative|seed|width|height)\}\}/);
     expect(JSON.stringify(fillWorkflow(ref, { ...values, reference: "r.png" }))).toContain('"image":"r.png"');
-    expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).supportsReference).toBe(true);
+    expect(new ComfyUIProvider({ workflow: txt, referenceWorkflow: ref }).maxReferences).toBe(1);
+  });
+});
+
+describe("clip length", () => {
+  it("takes COMFYUI_VIDEO_FRAMES as 4n+1 and rejects other values", () => {
+    expect(videoFrames({})).toBeUndefined();
+    expect(videoFrames({ COMFYUI_VIDEO_FRAMES: "49" })).toBe(49);
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "50" })).toThrow(/4n\+1/);
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "9" })).toThrow(/4n\+1/);
+  });
+});
+
+describe("FLUX.2 klein workflows", () => {
+  const values = { prompt: "p", negative: "", seed: 1, width: 1344, height: 768 };
+  const load = (f: string) => loadWorkflow(join(studioWorkflows, f));
+  /** Every link points at a node that exists, and every node has a class. */
+  const linksOk = (w: Workflow) => {
+    for (const [id, node] of Object.entries(w) as [string, { class_type?: string; inputs: Record<string, unknown> }][]) {
+      expect(node.class_type, id).toBeTruthy();
+      for (const v of Object.values(node.inputs)) if (Array.isArray(v)) expect(w, `${id} → ${v[0]}`).toHaveProperty(String(v[0]));
+    }
+  };
+
+  it("are wired, fill completely and chain one reference per portrait", () => {
+    const txt = load("flux2-klein-txt2img.json");
+    const one = load("flux2-klein-ref.json");
+    const two = load("flux2-klein-ref2.json");
+    for (const w of [txt, one, two]) linksOk(w);
+    const filled = fillWorkflow(two, { ...values, reference: "a.png", reference2: "b.png" });
+    expect(JSON.stringify(filled)).not.toMatch(/\{\{\w+\}\}/);
+    const kinds = (w: Workflow) => Object.values(w).map((n) => (n as { class_type: string }).class_type);
+    expect(kinds(txt).filter((k) => k === "ReferenceLatent")).toHaveLength(0);
+    expect(kinds(one).filter((k) => k === "ReferenceLatent")).toHaveLength(2);
+    expect(kinds(two).filter((k) => k === "ReferenceLatent")).toHaveLength(4);
+    // The guider reads the last link of both chains.
+    const guider = (two["34"] as { inputs: { positive: unknown[]; negative: unknown[] } }).inputs;
+    expect(guider.positive[0]).toBe("23");
+    expect(guider.negative[0]).toBe("24");
+  });
+
+  it("are chosen with COMFYUI_GORSEL=klein", () => {
+    const provider = createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "klein" }, configDir: join(studioWorkflows, "..") }) as ComfyUIProvider;
+    expect(provider.maxReferences).toBe(2);
+    const off = createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "klein", COMFYUI_WORKFLOW_REF2: "yok" }, configDir: join(studioWorkflows, "..") }) as ComfyUIProvider;
+    expect(off.maxReferences).toBe(1);
+    expect(() => createImageProvider("comfyui", { env: { COMFYUI_GORSEL: "flux9" }, configDir: join(studioWorkflows, "..") })).toThrow(/klein, zimage, sdxl/);
   });
 });
 
@@ -219,12 +268,30 @@ describe("ComfyUIProvider", () => {
     const ref = join(dir, "portrait.png");
     writeFileSync(ref, PNG);
     const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, pollMs: 5 });
-    await provider.generate({ id: "img/y", prompt: "p", width: 64, height: 64, reference: ref, outBase: join(dir, "y") });
+    await provider.generate({ id: "img/y", prompt: "p", width: 64, height: 64, references: [ref], outBase: join(dir, "y") });
     const upload = server.requests.find((r) => r.url === "/upload/image")!;
     expect(upload.headers["content-type"]).toMatch(/^multipart\/form-data/);
     expect(upload.body.toString("latin1")).toContain('name="image"');
     const image = (queued[0] as Record<string, { inputs: Record<string, unknown> }>)["11"]!.inputs.image as string;
     expect(image).toMatch(/^oyun-ref-[0-9a-f]{16}\.png$/);
+  });
+
+  it("picks the two-reference workflow for two portraits and uploads both", async () => {
+    const { server, queued } = await fakeComfy();
+    const dir = tmp();
+    const a = join(dir, "a.png");
+    const b = join(dir, "b.png");
+    writeFileSync(a, PNG);
+    writeFileSync(b, Buffer.concat([PNG, Buffer.from([0])]));
+    const REF2: Workflow = { ...REF, "12": { class_type: "LoadImage", inputs: { image: "{{reference2}}" } } };
+    const provider = new ComfyUIProvider({ url: server.url, workflow: TXT2IMG, referenceWorkflow: REF, referenceWorkflow2: REF2, pollMs: 5 });
+    expect(provider.maxReferences).toBe(2);
+    await provider.generate({ id: "img/w", prompt: "p", width: 64, height: 64, references: [a, b, a], outBase: join(dir, "w") });
+    await provider.generate({ id: "img/v", prompt: "p", width: 64, height: 64, references: [a], outBase: join(dir, "v") });
+    const nodes = queued as Record<string, { inputs: Record<string, unknown> }>[];
+    expect(nodes[0]!["11"]!.inputs.image).not.toBe(nodes[0]!["12"]!.inputs.image);
+    expect(nodes[1]).not.toHaveProperty("12");
+    expect(new ComfyUIProvider({ workflow: TXT2IMG, referenceWorkflow2: REF2 }).maxReferences).toBe(0);
   });
 
   it("gives up after the timeout and removes the job from the queue", async () => {
@@ -400,11 +467,12 @@ describe("PiperVoiceProvider", () => {
     expect(out).toEqual({ file: join(dir, "b0.wav"), durationMs: 1400 });
     expect(wavDurationMs(readFileSync(out.file))).toBe(1400);
     const run = fake.calls.find((c) => c.cmd === "piper")!;
-    expect(run.args).toEqual(["-m", model, "-i", join(dir, "b0.piper.txt"), "-f", join(dir, "b0.wav"), "-s", "2", "--length_scale", "0.8"]);
+    expect(run.args).toEqual(["-m", model, "-i", join(dir, "b0.piper.txt"), "-f", join(dir, "b0.piper.wav"), "-s", "2", "--length_scale", "0.8"]);
+    expect(existsSync(join(dir, "b0.piper.wav"))).toBe(false);
     expect(fake.texts).toEqual(["-Merhaba dünya\n"]);
     expect(existsSync(join(dir, "b0.piper.txt"))).toBe(false);
     // no ffmpeg on the fake PATH → wav, and the format is part of the cache key
-    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("piper|tr_TR-coklu-medium.onnx|2|1|wav");
+    expect(await p.cacheKey({ id: "x", text: "t", voice: { profile: "x" } })).toBe("piper|tr_TR-coklu-medium.onnx|2|1|wav|p1");
   });
 
   it("resolves models: narrator, id map, profile map, default; PIPER_MODEL_DIR wins; absolute paths stay", () => {
@@ -448,7 +516,35 @@ describe("PiperVoiceProvider", () => {
     expect(existsSync(join(dir, "v.piper.wav"))).toBe(false);
     expect(fake.calls.map((c) => c.cmd)).toEqual(["ffmpeg", "piper", "ffmpeg"]);
     expect(fake.calls[2]!.args).toContain("libmp3lame");
-    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3");
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x" } })).toBe("piper|tr.onnx|0|1|mp3|p1");
+  });
+
+  it("shifts the pitch with ffmpeg so the male Turkish voices can speak for women, keeping the length", async () => {
+    const dir = tmp();
+    fakePiperModel(dir, "tr");
+    const fake = fakePiper({ ffmpeg: true });
+    const p = new PiperVoiceProvider({
+      voices: voices({ narrator: {}, profiles: { melis: { pitch: 1.3 } }, piper: { defaultModel: "tr", output: "wav" } }),
+      configDir: dir,
+      runner: fake.runner,
+    });
+    const out = await p.speak({ id: "v", text: "Selam", voice: { profile: "genç kadın", tts: { pitch: 1.25, rate: 1 } }, outBase: join(dir, "v") });
+    expect(out).toEqual({ file: join(dir, "v.wav"), durationMs: 500 });
+    const ff = fake.calls.filter((c) => c.cmd === "ffmpeg" && c.args[0] !== "-version");
+    expect(ff).toHaveLength(1);
+    const filter = ff[0]!.args[ff[0]!.args.indexOf("-af") + 1]!;
+    const rate = wavSampleRate(fakeWav(100));
+    expect(filter).toBe(`asetrate=${Math.round(rate * 1.25)},aresample=${rate},atempo=0.8`);
+    expect(ff[0]!.args).not.toContain("libmp3lame");
+    // The profile's pitch wins over the character's; extremes are clamped; ~1 is left alone.
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.1, rate: 1 } }, speaker: "melis" })).toBe(1.3);
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 2, rate: 1 } } })).toBe(1.35);
+    expect(p.pitch({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.01, rate: 1 } } })).toBe(1);
+    expect(await p.cacheKey({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 0.85, rate: 1 } } })).toBe("piper|tr.onnx|0|1|wav|p0.85");
+
+    // Without ffmpeg the pitch cannot be shifted and is left out of the cache key.
+    const plain = new PiperVoiceProvider({ voices: voices({ narrator: {}, piper: { defaultModel: "tr" } }), configDir: dir, runner: fakePiper().runner });
+    expect(await plain.cacheKey({ id: "v", text: "t", voice: { profile: "x", tts: { pitch: 1.25, rate: 1 } } })).toBe("piper|tr.onnx|0|1|wav|p1");
   });
 
   it("fails clearly: missing model, missing config, mp3 without ffmpeg, broken output", async () => {

@@ -28,6 +28,20 @@ export interface ProviderEnv {
 
 const num = (v: string | undefined) => (v && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
+/**
+ * Workflow sets in `$KITAP_STUDIO/uretim/comfyui/`, chosen with COMFYUI_GORSEL. Each file can
+ * still be overridden one by one (COMFYUI_WORKFLOW, COMFYUI_WORKFLOW_REF, COMFYUI_WORKFLOW_REF2).
+ * - klein: FLUX.2 [klein] 4B for everything; shots get up to two character portraits as
+ *   references, so faces and clothes stay the same from shot to shot (fits 8 GB).
+ * - zimage: Z-Image Turbo; no references.
+ * - sdxl: SDXL with an IPAdapter reference for one character.
+ */
+export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2?: string }> = {
+  klein: { txt2img: "flux2-klein-txt2img.json", ref: "flux2-klein-ref.json", ref2: "flux2-klein-ref2.json" },
+  zimage: { txt2img: "zimage-txt2img.json" },
+  sdxl: { txt2img: "sdxl-txt2img.json", ref: "sdxl-ipadapter.json" },
+};
+
 /** Builds the image provider for a mode from env vars; `undefined` for "threejs". */
 export function createImageProvider(mode: ImageMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): ImageProvider | undefined {
   switch (mode) {
@@ -35,15 +49,20 @@ export function createImageProvider(mode: ImageMode, { env = process.env, config
       return undefined;
     case "comfyui": {
       const dir = join(configDir, "comfyui");
-      const defaultRef = join(dir, "sdxl-ipadapter.json");
-      // "" or "yok" turns references off ("yok" because cmd.exe cannot set an empty variable).
-      const refEnv = env.COMFYUI_WORKFLOW_REF?.trim().toLowerCase() === "yok" ? "" : env.COMFYUI_WORKFLOW_REF;
-      const refFile = refEnv ?? (existsSync(defaultRef) ? defaultRef : "");
+      const preset = IMAGE_PRESETS[(env.COMFYUI_GORSEL ?? "sdxl").trim().toLowerCase()];
+      if (!preset) throw new Error(`COMFYUI_GORSEL şunlardan biri olmalı: ${Object.keys(IMAGE_PRESETS).join(", ")}`);
+      const pick = (value: string | undefined, fallback: string | undefined): string => {
+        // "" or "yok" turns a reference workflow off ("yok" because cmd.exe cannot set an empty variable).
+        if (value !== undefined) return value.trim().toLowerCase() === "yok" ? "" : value;
+        return fallback && existsSync(join(dir, fallback)) ? join(dir, fallback) : "";
+      };
+      const refFile = pick(env.COMFYUI_WORKFLOW_REF, preset.ref);
+      const ref2File = refFile ? pick(env.COMFYUI_WORKFLOW_REF2, preset.ref2) : "";
       return new ComfyUIProvider({
         url: env.COMFYUI_URL || "http://127.0.0.1:8188",
-        workflow: loadWorkflow(resolve(env.COMFYUI_WORKFLOW ?? join(dir, "sdxl-txt2img.json"))),
-        // COMFYUI_WORKFLOW_REF="" turns references off.
+        workflow: loadWorkflow(resolve(env.COMFYUI_WORKFLOW ?? join(dir, preset.txt2img))),
         referenceWorkflow: refFile ? loadWorkflow(resolve(refFile)) : undefined,
+        referenceWorkflow2: ref2File ? loadWorkflow(resolve(ref2File)) : undefined,
         timeoutMs: num(env.COMFYUI_TIMEOUT_MS),
       });
     }
@@ -69,14 +88,30 @@ export const DEFAULT_VIDEO: VideoSettings = {
   negative: "static, frozen, blurry, low quality, worst quality, jpeg artifacts, deformed, distorted, disfigured, extra limbs, flicker, jitter, text, subtitles, watermark, logo",
 };
 
+/**
+ * COMFYUI_VIDEO_FRAMES: clip length in frames, overriding the workflow's `_defaults`. Wan takes
+ * 4n+1 frames; 49 at 16 fps is a 3 s clip and takes about 60 % of the time of 81 (5 s).
+ */
+export function videoFrames(env: NodeJS.ProcessEnv = process.env): number | undefined {
+  const raw = env.COMFYUI_VIDEO_FRAMES?.trim();
+  if (!raw) return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 17 || n > 161 || (n - 1) % 4 !== 0) {
+    throw new Error(`COMFYUI_VIDEO_FRAMES 17 ile 161 arasında 4n+1 olmalı (33, 49, 81 gibi); verilen: ${raw}`);
+  }
+  return n;
+}
+
 /** Builds the image-to-video provider; `undefined` for "none". */
 export function createVideoProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
   const file = resolve(env.COMFYUI_VIDEO_WORKFLOW || join(configDir, "comfyui", "wan22-ti2v-5b.json"));
+  const settings = loadVideoDefaults(file, DEFAULT_VIDEO);
+  const frames = videoFrames(env);
   return new ComfyUIVideoProvider({
     url: env.COMFYUI_URL || "http://127.0.0.1:8188",
     workflow: loadWorkflow(file),
-    settings: loadVideoDefaults(file, DEFAULT_VIDEO),
+    settings: frames ? { ...settings, frames } : settings,
     timeoutMs: num(env.COMFYUI_VIDEO_TIMEOUT_MS),
   });
 }
