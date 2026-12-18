@@ -240,12 +240,17 @@ export function kk1Passed(rubric: KK1Rubric): { passed: boolean; mean: number } 
  * Brand and product names that image models draw as real logos. Only names that are not
  * ordinary words are listed, so a "monster" in a horror story or an "apple" on a table passes.
  */
+/**
+ * Only names that are not also everyday words: "steam" (a steamer's steam), "puma" (the animal),
+ * "sprite", "converse", "supreme" and "Efes" (Ephesus) are left out, since a prompt uses them
+ * innocently far more often than as brands.
+ */
 export const BRAND_NAMES = [
-  "coca-cola", "coca cola", "pepsi", "red bull", "monster energy", "sprite", "fanta", "nescafe", "nescafé", "starbucks",
-  "mcdonald's", "mcdonalds", "burger king", "kfc", "heineken", "efes", "ülker", "marlboro",
-  "nike", "adidas", "puma", "converse", "supreme",
+  "coca-cola", "coca cola", "pepsi", "red bull", "monster energy", "fanta", "nescafe", "nescafé", "starbucks",
+  "mcdonald's", "mcdonalds", "burger king", "kfc", "heineken", "ülker", "marlboro",
+  "nike", "adidas",
   "iphone", "ipad", "macbook", "airpods", "samsung", "playstation", "ps5", "xbox", "nintendo", "razer", "logitech", "alienware", "steelseries", "hyperx",
-  "discord", "twitch", "youtube", "instagram", "tiktok", "whatsapp", "facebook", "steam", "spotify", "netflix",
+  "discord", "twitch", "youtube", "instagram", "tiktok", "whatsapp", "facebook", "spotify", "netflix",
   "valorant", "league of legends", "minecraft", "fortnite", "counter-strike", "turkcell", "vodafone", "migros",
 ];
 
