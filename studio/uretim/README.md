@@ -67,6 +67,7 @@ Hareketin tarifi çekimin `motionPrompt`'u (görsel yönetmen yazar). Yoksa `mot
 | --- | --- | --- | --- |
 | `wan22-ti2v-5b.json` (varsayılan) | Wan 2.2 TI2V 5B | 8 GB (ComfyUI kendi boşaltmasıyla) | 1280x704, 121 kare, 24 fps |
 | `wan22-i2v-14b.json` | Wan 2.2 I2V 14B (yüksek + düşük gürültü) | 24 GB | 1280x720, 81 kare, 16 fps |
+| `wan22-i2v-14b-gguf.json` | Wan 2.2 I2V 14B GGUF Q4_K_M + lightx2v 4 adım LoRA | 8 GB (denendi) | 832x480, 81 kare, 16 fps |
 
 Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kodlayıcı `Comfy-Org/Wan_2.1_ComfyUI_repackaged`, `split_files/` altında):
 
@@ -74,6 +75,36 @@ Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kod
 - 14B: `diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors`, aynı metin kodlayıcı, `vae/wan_2.1_vae.safetensors`
 
 ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri indirmeyi önerir; bu da aynı dosyaları kurar.
+
+## 8 GB'ta gerçek deneme (RTX 4060 Laptop, 32 GB RAM, Windows)
+
+Aralık ortasında bir oyunun tamamı (103 çekim) gerçek ComfyUI'de bu kurulumla üretildi: 108 görsel ve 103 klip, toplam yaklaşık 12,5 saat.
+
+| İş | İş akışı | Süre |
+| --- | --- | --- |
+| Görsel (portre, kapak, çekim) | `comfyui/zimage-txt2img.json` (Z-Image Turbo, 8 adım) | ~27 sn |
+| Klip (5 sn) | `comfyui/wan22-i2v-14b-gguf.json` | ~6,5-7 dk |
+
+```bat
+set COMFYUI_WORKFLOW=C:\yol\senaryodan-oyuna\studio\uretim\comfyui\zimage-txt2img.json
+set COMFYUI_WORKFLOW_REF=yok
+set COMFYUI_VIDEO_WORKFLOW=C:\yol\senaryodan-oyuna\studio\uretim\comfyui\wan22-i2v-14b-gguf.json
+```
+
+Yollar tam yazılmalı: değişkendeki göreli yol `studio/uretim`'e değil, komutun çalıştığı klasöre göre çözülür. Z-Image iş akışının referans girişi yok; `COMFYUI_WORKFLOW_REF=yok` verilmezse karakterli çekimler SDXL + IPAdapter iş akışına gider.
+
+Gerekenler:
+
+- Eklentiler: **ComfyUI-GGUF** (city96) ve **ComfyUI-VideoHelperSuite** (klip `VHS_VideoCombine` ile mp4 yazılır). Comfy Desktop'ta GGUF eklentisi `gguf` Python paketi olmadan yüklenmiyor: `<ComfyUI>\.venv\Scripts\python.exe -m pip install "gguf>=0.13.0"`.
+- Görsel: `diffusion_models/z_image_turbo_bf16.safetensors`, `text_encoders/qwen_3_4b.safetensors`, `vae/ae.safetensors` (ComfyUI Templates > "Z-Image-Turbo" eksikleri indirir).
+- Klip: `unet/Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf` ve `LowNoise` (QuantStack/Wan2.2-I2V-A14B-GGUF), `loras/wan2.2_i2v_A14b_{high,low}_noise_lora_rank64_lightx2v_4step_1022.safetensors` (lightx2v/Wan2.2-Distill-Loras), `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan_2.1_vae.safetensors`.
+- Comfy Desktop şablondan indirilen modelleri `ComfyUI-Shared/models`'a koyabiliyor; ComfyUI onları görmüyorsa ComfyUI klasörüne o yolu gösteren bir `extra_model_paths.yaml` gerekir.
+
+Notlar:
+
+- Görsellerden kliplere geçerken görsel modeli ekran kartında kalırsa klip çok yavaşlıyor. Görseller ve klipler iki ayrı komutla üretilip araya bellek boşaltma konabilir: `kitap uret <koşu> --gorsel comfyui`, sonra `curl -X POST %COMFYUI_URL%/free -H "Content-Type: application/json" -d "{\"unload_models\":true,\"free_memory\":true}"`, sonra `kitap uret <koşu> --gorsel threejs --video comfyui`.
+- Klipte modelin yalnız ~400 MB'ı kartta duruyor, gerisi RAM'den akıyor; güç modu ve fan hızı süreyi değiştirmiyor (ölçüldü, %1-3).
+- Windows'ta "Animasyon efektleri" kapalıysa tarayıcı `prefers-reduced-motion` bildirir ve oynatıcı klipleri hiç oynatmaz, görsel kalır.
 
 ## ElevenLabs kurulumu
 

@@ -1,0 +1,19 @@
+{
+  "_comment": "Z-Image Turbo metinden görsel (bu bilgisayardaki kurulum). Modeller: diffusion_models/z_image_turbo_bf16.safetensors, text_encoders/qwen_3_4b.safetensors, vae/ae.safetensors. 8 adım, CFG 1. Yer tutucular: {{prompt}} {{negative}} {{seed}} {{width}} {{height}}.",
+  "1": { "class_type": "UNETLoader", "_meta": { "title": "Model" }, "inputs": { "unet_name": "z_image_turbo_bf16.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "_meta": { "title": "Metin kodlayici" }, "inputs": { "clip_name": "qwen_3_4b.safetensors", "type": "lumina2", "device": "default" } },
+  "3": { "class_type": "VAELoader", "_meta": { "title": "VAE" }, "inputs": { "vae_name": "ae.safetensors" } },
+  "4": { "class_type": "ModelSamplingAuraFlow", "inputs": { "model": ["1", 0], "shift": 3 } },
+  "5": { "class_type": "CLIPTextEncode", "_meta": { "title": "Olumlu istem" }, "inputs": { "text": "{{prompt}}", "clip": ["2", 0] } },
+  "6": { "class_type": "CLIPTextEncode", "_meta": { "title": "Olumsuz istem" }, "inputs": { "text": "{{negative}}", "clip": ["2", 0] } },
+  "7": { "class_type": "EmptySD3LatentImage", "_meta": { "title": "Boyut" }, "inputs": { "width": "{{width}}", "height": "{{height}}", "batch_size": 1 } },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0],
+      "seed": "{{seed}}", "steps": 8, "cfg": 1, "sampler_name": "res_multistep", "scheduler": "simple", "denoise": 1
+    }
+  },
+  "9": { "class_type": "VAEDecode", "inputs": { "samples": ["8", 0], "vae": ["3", 0] } },
+  "10": { "class_type": "SaveImage", "_meta": { "title": "Kaydet" }, "inputs": { "filename_prefix": "senaryodan-oyuna/img", "images": ["9", 0] } }
+}

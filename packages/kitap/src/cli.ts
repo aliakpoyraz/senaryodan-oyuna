@@ -193,6 +193,7 @@ switch (command) {
     const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none" });
     const notes = kk6.findings.map((f: { node?: string; message: string }) => (f.node ? `[${f.node}] ${f.message}` : f.message));
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
+    break;
   }
   case "oyna": {
     const run = open(positional[0]);
