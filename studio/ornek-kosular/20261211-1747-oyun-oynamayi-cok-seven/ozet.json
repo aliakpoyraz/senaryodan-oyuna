@@ -1,0 +1,23 @@
+{
+  "endings": [
+    { "ending": "son_tur", "text": "Odadan çıkmadın; o gece herkesin yerini bildin ama kendi yerini bir kez daha ekranın önünde seçtin." },
+    { "ending": "yuzuk_tepsisi", "text": "Kulaklığı masada bırakıp o sofraya oturdun; uzun zamandır ilk kez birinin seni beklediği yere gittin." },
+    { "ending": "aralik_kapi", "text": "İki yeri birden tutmaya çalıştın ve kapıyı bir karış aralık bıraktın; bazen yol göstermek, kapıyı kapatmamaktır." }
+  ],
+  "variables": [
+    {
+      "id": "aile_bagi",
+      "high": "Melis'in sesine sonunda kulak verdin; ablanla aranızdaki mesafe o gece kısaldı.",
+      "low": "Telefon çoğu zaman ters kaldı; Melis'in sesi sana hep bir ekran uzaktaydı.",
+      "highTrait": "evine dönen",
+      "lowTrait": "kendine kapanık"
+    },
+    {
+      "id": "takim_bagi",
+      "high": "Onur ve takım sesine sonuna kadar güvendi; komutların hiç havada kalmadı.",
+      "low": "Takım seni çoğu zaman yerinde bulamadı; Onur boşlukları kendi sesiyle doldurdu.",
+      "highTrait": "güvenilen kaptan",
+      "lowTrait": "uzak kaptan"
+    }
+  ]
+}
