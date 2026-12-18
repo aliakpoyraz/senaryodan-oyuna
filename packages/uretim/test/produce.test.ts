@@ -320,7 +320,7 @@ describe("produce", () => {
     await produce(game, { gameDir, image: "comfyui", voice: "browser", configDir, providers: { image } });
     const portrait = (id: string) => calls.find((c) => c.id === `img/portrait/${id}`)!;
     expect(portrait("ada").refs).toEqual([]);
-    expect(portrait("ada").prompt).toContain("from the waist up");
+    expect(portrait("ada").prompt).toContain("full body");
     const two = calls.find((c) => c.id === "img/shot/n1/s3")!;
     expect(two.refs).toHaveLength(2);
     expect(two.refs[0]).toContain("portrait/kaptan");
