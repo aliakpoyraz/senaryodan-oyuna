@@ -70,8 +70,6 @@ const ui = {
 };
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// When a clip ends it stays on its last frame; CSS then drifts it slowly like a still.
-ui.stillVideo.addEventListener("ended", () => ui.still.classList.add("is-ended"));
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------------------
@@ -334,8 +332,7 @@ function showStill(url: string, video?: string): void {
   const clip = video && !reducedMotion ? video : undefined;
   stillSrc = clip ?? url;
   ui.still.classList.toggle("is-video", !!clip);
-  // A clip plays once and then holds its last frame with a slow drift, instead of looping.
-  ui.still.classList.remove("is-ended");
+  // A clip plays once and then holds its last frame (no loop, no drift: moving a video layer shimmers).
   if (clip) {
     ui.stillVideo.poster = url;
     if (ui.stillVideo.getAttribute("src") !== clip) ui.stillVideo.src = clip;

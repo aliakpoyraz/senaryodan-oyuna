@@ -173,15 +173,6 @@ button {
   display: block;
 }
 
-/* The clip played once: hold its last frame and drift slowly instead of looping. */
-#still video {
-  transform-origin: var(--kb-x, 50%) var(--kb-y, 50%);
-}
-
-#still.is-video.is-ended video {
-  animation: kenburns 22s linear forwards;
-}
-
 #still.is-video img {
   display: none;
 }
