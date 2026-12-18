@@ -1,7 +1,7 @@
 {
-  "$comment": "Tüm görsellerin ortak stili. suffix her isteme eklenir; seed değişirse bütün oyun yeniden çizilir. Boyutlar SDXL'in sevdiği ~1 MP oranlarıdır.",
-  "suffix": "cinematic illustration, painterly digital art, muted colors, soft volumetric light, film grain, high detail",
-  "negative": "text, letters, caption, watermark, logo, signature, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
+  "$comment": "Tüm görsellerin ortak stili. suffix her isteme eklenir; seed değişirse bütün oyun yeniden çizilir. Boyutlar SDXL'in sevdiği ~1 MP oranlarıdır. CFG 1 ile çalışan modeller (Z-Image Turbo, lightx2v'li Wan) negative'i hiç okumaz; bu yüzden marka yasağı suffix'te de var.",
+  "suffix": "cinematic illustration, painterly digital art, muted colors, soft volumetric light, film grain, high detail, unbranded generic objects, plain unlabeled packaging, no logos, no brand names, no readable text",
+  "negative": "text, letters, caption, watermark, logo, brand name, trademark, product label, signature, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
   "seed": 0,
   "portrait": {
     "template": "character reference sheet of {name}, single person, full body, standing, front view, neutral expression, {appearance}, plain neutral grey background, even soft studio lighting",

@@ -334,3 +334,18 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(run.next()).toBe("kitap kontrol yapi 1");
   });
 });
+
+describe("brandMentions", () => {
+  it("finds brand names that image models would draw as logos", async () => {
+    const { brandMentions } = await import("../src/checks");
+    expect(brandMentions("cables and Monster Energy cans around an old iPhone")).toEqual(["monster energy", "iphone"]);
+    expect(brandMentions("RED BULL on the desk, a PlayStation controller")).toEqual(["red bull", "playstation"]);
+    expect(brandMentions("Ülker bisküvi paketi")).toEqual(["ülker"]);
+  });
+  it("leaves ordinary words and look-alikes alone", async () => {
+    const { brandMentions } = await import("../src/checks");
+    expect(brandMentions("a monster hides behind plain unlabeled metal cans")).toEqual([]);
+    expect(brandMentions("steamy window, a pumpkin, the iphoneless kid")).toEqual([]);
+  });
+});
+
