@@ -2,6 +2,9 @@ import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:
 import { basename, isAbsolute, resolve } from "node:path";
 import type { PiperVoice, VoiceConfig } from "../config";
 import type { VoiceProvider, VoiceRequest, VoiceResult } from "../types";
+
+/** Loudness target for every Piper line (EBU R128-style, true peak below clipping). */
+const LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11";
 import { type CommandRunner, runCommand, tempOutBase, wavDurationMs, wavSampleRate } from "../util";
 
 export interface PiperOptions {
@@ -117,7 +120,9 @@ export class PiperVoiceProvider implements VoiceProvider {
 
   async cacheKey(req: VoiceRequest): Promise<string> {
     const { model, speaker } = this.voice(req);
-    return `piper|${basename(model)}|${speaker ?? 0}|${this.lengthScale(req) ?? 1}|${await this.format()}|p${await this.appliedPitch(req)}`;
+    const format = await this.format();
+    // "ln": made with loudness normalisation (older cached files without it are made again).
+    return `piper|${basename(model)}|${speaker ?? 0}|${this.lengthScale(req) ?? 1}|${format}|p${await this.appliedPitch(req)}${format === "mp3" ? "|ln" : ""}`;
   }
 
   async speak(req: VoiceRequest): Promise<VoiceResult> {
@@ -146,11 +151,15 @@ export class PiperVoiceProvider implements VoiceProvider {
         writeFileSync(file, bytes);
       } else {
         const ff = ["-y", "-loglevel", "error", "-i", raw];
+        const rate = wavSampleRate(bytes) || 22050;
+        const filters: string[] = [];
         if (pitch !== 1) {
           // Raise the sample rate (pitch and speed up), resample back, slow down again: same length.
-          const rate = wavSampleRate(bytes) || 22050;
-          ff.push("-af", `asetrate=${Math.round(rate * pitch)},aresample=${rate},atempo=${Math.round((1 / pitch) * 10000) / 10000}`);
+          filters.push(`asetrate=${Math.round(rate * pitch)}`, `aresample=${rate}`, `atempo=${Math.round((1 / pitch) * 10000) / 10000}`);
         }
+        // Every voice at the same loudness: the narrator came out ~4 dB louder than the characters and peaked at 0 dB.
+        filters.push(LOUDNORM, `aresample=${rate}`);
+        ff.push("-af", filters.join(","));
         ff.push(...(format === "mp3" ? ["-codec:a", "libmp3lame", "-b:a", "64k"] : []), file);
         await this.run(this.opts.ffmpeg || "ffmpeg", ff, { timeoutMs: this.timeoutMs });
         if (!statSync(file, { throwIfNoEntry: false })?.size) throw new Error(`ffmpeg ${format} üretmedi: ${req.id}`);
