@@ -85,7 +85,7 @@ ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri in
 
 ## Karakter tutarlılığı (FLUX.2 [klein] 4B, 8 GB)
 
-Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin bel üstü portresini üretir (`stil.json` `portrait`), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
+Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin tam boy portresini üretir (`stil.json` `portrait`; yüz, saç ve kıyafet birlikte görünür), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
 
 ```bat
 set COMFYUI_GORSEL=klein
