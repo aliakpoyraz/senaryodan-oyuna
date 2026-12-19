@@ -63,7 +63,8 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 ## Bitenler
 
 - Oyun biçimi, motor, KK 2-7 kapıları, terminal ve Three.js oynatıcı.
-- Beş aşamanın tamamı: 21 ajan, orkestratör akışı, her aşamanın kod denetimi.
+- Beş aşamanın tamamı: 22 ajan, orkestratör akışı, her aşamanın kod denetimi.
+- Hikâye okuması: yazılmış sahneleri iki okur birlikte okur. `kk4-sureklilik` (opus) hikâyeyi bilir; çelişkiyi, karşılıksız izleği, temayı karşılamayan sonu arar. `ilk-okur` (opus) yalnızca `yollar.md`'yi görür; oyuncunun hikâyeyi nerede kaybettiğini bulur ve anladığı hikâyeyi yazar, Onay 4 bunu kullanıcının fikriyle karşılaştırır. `kitap yollar` her düğümü en az bir oynanışta gösterir. Döngü en çok 3 tur ve her düzeltmeden sonra yeniden okunur. Yazar bir düğümü editörden sonra yeniden yazarsa eski düzelti kendiliğinden kenara alınır.
 - Kişiselleştirme (K1-K5): oyuncu kartı, `{ad}` yer tutucuları, serbest metindeki sözün oyunda geri dönmesi, "Hatırlananlar" sekmesi, kişisel son kartı. Gerekçe: PLAN.md "Kişiselleştirme".
 - Video (24 GB): her çekimin görselinden LTX 2.5 ile 1920×1088, 24 fps, ortam sesli klip; süre çekimin ekranda kaldığı süreden (3-10 sn). Konuşanın yakın ya da orta planına düşen seslendirilmiş repliklere dudak senkronu klibi (`ltx25-a2v-distilled.json`). KK 5 her klibin üç karesine bakar. 8 GB için Wan 2.2 iş akışları duruyor. Kurulum `studio/uretim/ltx-kur.cmd`, ayrıntı `studio/uretim/README.md`.
 - Görsel: FLUX.2 [klein] 9B (`COMFYUI_GORSEL=klein9b`), `stil.json` fotoğraf gerçekçi film karesi dili (objektif, ışık kaynağı, malzeme). 9B'nin lisansı ticari değil; satılacak oyunda 4B'ye geçilir.

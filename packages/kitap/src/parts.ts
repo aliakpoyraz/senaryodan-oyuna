@@ -114,12 +114,14 @@ export const ScenePatch = z.strictObject({
 });
 export type ScenePatch = z.infer<typeof ScenePatch>;
 
-/** KK 4 · Süreklilik: what reading whole playthroughs revealed. */
+/** KK 4 · Süreklilik ve bütünlük: what reading whole playthroughs against the treatment revealed. */
 export const Continuity = z.strictObject({
   score: z.int().min(1).max(5),
   issues: z.array(
     z.strictObject({
       node: Id,
+      /** sureklilik: the story contradicts itself; butunluk: a thread, a setup or the theme is left unpaid. */
+      kind: z.enum(["sureklilik", "butunluk"]).optional(),
       severity: z.enum(["ciddi", "hafif"]),
       problem: Text,
       fix: Text,
@@ -127,6 +129,27 @@ export const Continuity = z.strictObject({
   ),
 });
 export type Continuity = z.infer<typeof Continuity>;
+
+/**
+ * İlk okur: a reader who knows only what the player sees (the playthroughs), never the
+ * world or the treatment, says where a first-time player loses the story.
+ */
+export const Reading = z.strictObject({
+  score: z.int().min(1).max(5),
+  /** The story as this reader understood it, in their own words: the judge compares it with the idea. */
+  story: Text,
+  issues: z.array(
+    z.strictObject({
+      node: Id,
+      /** kim: who is this; ne: what happened; neden: why they act so; secim: what the choice is about; karsilik: a setup never paid off; son: the ending does not land. */
+      kind: z.enum(["kim", "ne", "neden", "secim", "karsilik", "son"]),
+      severity: z.enum(["ciddi", "hafif"]),
+      problem: Text,
+      fix: Text,
+    }),
+  ),
+});
+export type Reading = z.infer<typeof Reading>;
 
 /** Epilog ve kodeks yazarı. */
 export const Extras = z.strictObject({

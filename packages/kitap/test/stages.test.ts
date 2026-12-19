@@ -14,6 +14,7 @@ import {
   checkEdits,
   checkExtras,
   checkOzet,
+  checkReading,
   checkScenes,
   checkStructure,
   checkUi,
@@ -193,6 +194,110 @@ describe("stage 2-5 checks on the sample game", () => {
     expect(kk4.redo).toEqual([sample.start]);
   });
 
+  it("shows every node to the story readers, in playthroughs or on its own", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    checkScenes(run, 1);
+    writePaths(run);
+    const paths = readFileSync(run.path("yollar.md"), "utf8");
+    expect(paths.match(/^## Yol \d+/gm)!.length).toBeGreaterThanOrEqual(3);
+    for (const node of sample.nodes) expect(paths).toContain(`(${node.id})`);
+    expect(paths).toContain(sample.meta.tagline);
+  });
+
+  it("tells the writers which nodes are reached from several scenes", () => {
+    const run = sampleRun();
+    checkStructure(run, 1);
+    checkDirection(run, 1);
+    const outline = readFileSync(run.path("turlar/iskelet-1.md"), "utf8");
+    const shared = new Map<string, Set<string>>();
+    for (const node of sample.nodes) {
+      if (node.type !== "scene") continue;
+      for (const to of JSON.stringify(node.interaction).match(/"(?:next|to)":"([a-z0-9_]+)"/g) ?? []) {
+        const id = to.split(":")[1]!.slice(1, -1);
+        shared.set(id, (shared.get(id) ?? new Set()).add(node.id));
+      }
+    }
+    const many = [...shared].filter(([, from]) => from.size > 1).map(([id]) => id);
+    expect(many.length).toBeGreaterThan(0);
+    expect(outline.match(/^Ortak düğüm:/gm)?.length ?? 0).toBeGreaterThanOrEqual(many.length);
+  });
+
+  it("lets KK 4 and the first reader send the same node back side by side, then drops their old notes", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    checkScenes(run, 1);
+    run.check("fikir");
+    run.write("gruplar.json", []);
+    expect(run.next()).toBe("kitap yollar → kk4-sureklilik (tur 1) → kitap kontrol kk4 1 ve ilk-okur (tur 1) → kitap kontrol okur 1 (paralel)");
+    writePaths(run);
+    const node = sample.start;
+    run.write("turlar/kk4-1.json", { score: 3, issues: [{ node, kind: "butunluk", severity: "ciddi", problem: "Kayıp zarf bir daha anılmıyor.", fix: "Sonda zarfa dön." }] });
+    run.write("turlar/okur-1.json", {
+      score: 2,
+      story: "Bir muhabir gece vapurunda bir zarf alıyor ve kime güveneceğine karar veriyor.",
+      issues: [
+        { node, kind: "kim", severity: "ciddi", problem: "Kenan tanıtılmadan konuşuyor.", fix: "İlk repliğinden önce kim olduğunu söyle." },
+        { node, kind: "ne", severity: "hafif", problem: "Sis mi duman mı belli değil.", fix: "Sis de." },
+      ],
+    });
+    const kk4 = checkContinuity(run, 1);
+    const okur = checkReading(run, 1);
+    expect(kk4.redo).toEqual([node]);
+    expect(okur.passed).toBe(false);
+    expect(okur.redo).toEqual([node]);
+    expect(okur.notes[0]).toContain("anladığı hikâye: Bir muhabir");
+    const feedback = readFileSync(run.path(`sahneler/${node}.geri.md`), "utf8");
+    expect(feedback).toContain("## Süreklilik ve bütünlük (KK 4) · tur 1");
+    expect(feedback).toContain("ciddi (bütünlük): Kayıp zarf");
+    expect(feedback).toContain("## İlk okur · tur 1");
+    expect(feedback).toContain("ciddi (kim bu): Kenan tanıtılmadan");
+    expect(feedback).toContain("hafif (ne oldu): Sis");
+    expect(run.next()).toContain("kk4-sureklilik ve ilk-okur (tur 2, paralel)");
+
+    run.write("turlar/okur-2.json", { score: 3, story: "Aynı hikâye.", issues: [{ node, kind: "son", severity: "ciddi", problem: "Son havada.", fix: "Seçimi an." }] });
+    checkReading(run, 2);
+    const second = readFileSync(run.path(`sahneler/${node}.geri.md`), "utf8");
+    expect(second).toContain("## İlk okur · tur 2");
+    expect(second).not.toContain("tur 1");
+    expect(run.next()).toBe("kk4-sureklilik (tur 2) → kitap kontrol kk4 2");
+
+    run.write("turlar/kk4-2.json", { score: 4, issues: [{ node: "yok_boyle", severity: "ciddi", problem: "p", fix: "f" }] });
+    const unknown = checkContinuity(run, 2);
+    expect(unknown.formatError).toBe(true);
+    expect(unknown.notes[0]).toContain('"yok_boyle" oyunda bir düğüm değil');
+
+    run.write("turlar/kk4-2.json", { score: 4, issues: [] });
+    checkContinuity(run, 2);
+    for (const step of ["kk4", "okur"]) run.record(step, 3, { passed: false, score: 2, notes: [] });
+    expect(run.next()).not.toContain("okur");
+    writeReport(run);
+    expect(readFileSync(run.path("rapor.md"), "utf8")).toContain("## İlk okurun anladığı hikâye (tur 2)\n\nAynı hikâye.");
+  });
+
+  it("sets aside an editor change once the writer rewrites its node, so the fix reaches the game", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    checkScenes(run, 1);
+    mkdirSync(run.path("duzelti"));
+    const node = sample.nodes[0]!;
+    const edited = patchOf(node);
+    edited.title = "Editörün başlığı";
+    run.write(`duzelti/${node.id}.json`, edited);
+    checkEdits(run);
+    expect(assemble(run, { scenes: true, edits: true }).game.nodes[0]!.title).toBe("Editörün başlığı");
+    expect(checkScenes(run, 2).reedit).toBeUndefined();
+
+    const rewritten = patchOf(node);
+    rewritten.title = "Yazarın düzeltmesi";
+    run.write(`sahneler/${node.id}.json`, rewritten);
+    const check = checkScenes(run, 3);
+    expect(check.reedit).toEqual([node.id]);
+    expect(check.notes.some((n) => n.includes("Türkçe editör bu düğümden yeniden geçmeli"))).toBe(true);
+    expect(existsSync(run.path(`duzelti/eski/${node.id}-1.json`))).toBe(true);
+    expect(assemble(run, { scenes: true, edits: true }).game.nodes[0]!.title).toBe("Yazarın düzeltmesi");
+  });
+
   it("sets aside an editor change that breaks its node", () => {
     const run = sampleRun();
     approveStructure(run);
@@ -226,6 +331,8 @@ describe("stage 2-5 checks on the sample game", () => {
     run.write("gruplar.json", []);
     run.record("sahneler", 1, { passed: true, score: 0, notes: [] });
     run.record("kk4", 1, { passed: true, score: 5, notes: [] });
+    expect(run.next()).toBe("ilk-okur (tur 1) → kitap kontrol okur 1");
+    run.record("okur", 1, { passed: true, score: 5, notes: [] });
     expect(run.next()).toContain("kitap kontrol duzelti 2");
     const second = checkEdits(run, 2);
     expect(second.passed).toBe(true);

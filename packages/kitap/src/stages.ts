@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import * as z from "zod";
 import { buildIndex, legalChoices, Session } from "@oyun/engine";
 import type { Beat, Game, GameNode } from "@oyun/schema";
@@ -17,6 +18,7 @@ import {
   Direction,
   Extras,
   Ozet,
+  Reading,
   ReleaseApproval,
   ScenePatch,
   Structure,
@@ -30,7 +32,11 @@ import type { CheckResult, Run } from "./run";
 import { findCalques } from "./turkce";
 
 /** A check that also names the nodes whose agent must run again. */
-export type NodeCheck = CheckResult & { redo: string[] };
+export type NodeCheck = CheckResult & {
+  redo: string[];
+  /** Nodes the writer rewrote after the Türkçe editör: they go through the editor again. */
+  reedit?: string[];
+};
 
 const GROUP_SIZE = 4;
 
@@ -87,6 +93,26 @@ function byNode(items: { node?: string; text: string }[]): Map<string, string[]>
 function writeGame(run: Run, game: Game): void {
   mkdirSync(run.path("oyun"), { recursive: true });
   run.write("oyun/game.json", game);
+}
+
+/** Where each node can lead, ignoring conditions; a mid ending leads back to its checkpoint. */
+function edgesOf(game: Game): Map<string, string[]> {
+  const edges = new Map<string, string[]>();
+  const add = (from: string, to: string) => {
+    const list = edges.get(from) ?? [];
+    if (!list.includes(to)) list.push(to);
+    edges.set(from, list);
+  };
+  for (const { goto, from } of collectSites(game).gotos) for (const to of gotoTargets(goto)) add(from, to);
+  for (const node of game.nodes) if (node.type === "ending" && node.ending === "mid" && node.returnTo) add(node.id, node.returnTo);
+  return edges;
+}
+
+/** The nodes each node can be entered from. */
+function incomingOf(edges: Map<string, string[]>): Map<string, string[]> {
+  const incoming = new Map<string, string[]>();
+  for (const [from, tos] of edges) for (const to of tos) incoming.set(to, [...(incoming.get(to) ?? []), from]);
+  return incoming;
 }
 
 // ---------------------------------------------------------------------------
@@ -211,14 +237,22 @@ function outline(run: Run, game: Game, direction: Direction, sim?: SimulationRes
   }
   const quoteLines = (node: GameNode) =>
     (node.quotes ?? []).map((target) => `Oyuncunun sözü: ${target} sahnesinde yazdığı cevap bu düğümün metninde geçmeli → {soz.${target}|yedek metin}`);
+  // A node entered from several scenes is read after different pasts: the writers must know it.
+  const incoming = incomingOf(edgesOf(game));
+  const sharedLines = (node: GameNode) => {
+    const from = incoming.get(node.id) ?? [];
+    return from.length < 2
+      ? []
+      : [`Ortak düğüm: buraya ${from.map(name).join(" / ")} sahnelerinden gelinir. Yalnızca bir yolda olan bir şeyi sabit cümleyle yazma; \`when\` koşuluna bağla.`];
+  };
   for (const node of game.nodes) {
     if (node.type === "ending") {
-      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", ...quoteLines(node), "");
+      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", ...sharedLines(node), ...quoteLines(node), "");
       continue;
     }
     lines.push(`## ${node.id} · ${node.title}`, `Perde ${node.act} · ${node.location} · ${node.time ?? ""} · gerilim ${node.tension}`, node.summary ?? "");
     if (notes.get(node.id)) lines.push(`Yönetmen notu: ${notes.get(node.id)}`);
-    lines.push(...quoteLines(node));
+    lines.push(...sharedLines(node), ...quoteLines(node));
     lines.push(...exitLines(node, name), "");
   }
   return `${lines.join("\n")}\n`;
@@ -264,8 +298,7 @@ function exitLines(node: Extract<GameNode, { type: "scene" }>, name: (id: string
 /** Nodes in reading order (breadth-first from the start), in groups for parallel writers. */
 export function makeGroups(run: Run): string[][] {
   const { game } = assemble(run);
-  const edges = new Map<string, string[]>();
-  for (const { goto, from } of collectSites(game).gotos) edges.set(from, [...(edges.get(from) ?? []), ...gotoTargets(goto)]);
+  const edges = edgesOf(game);
   const order: string[] = [];
   const queue = [game.start];
   while (queue.length) {
@@ -286,6 +319,7 @@ export function makeGroups(run: Run): string[][] {
  * problem back to the writer of that node.
  */
 export function checkScenes(run: Run, round: number): NodeCheck {
+  const reedit = retireStaleEdits(run);
   const { game, problems } = assemble(run, { scenes: true, edits: true, extras: true });
   writeGame(run, game);
   // Size targets belong to the structure stage; no writer can fix them.
@@ -310,61 +344,166 @@ export function checkScenes(run: Run, round: number): NodeCheck {
     notes.push(...texts.map((t) => `[${node}] ${t}`));
   }
   const passed = grouped.size === 0;
-  const result = run.record("sahneler", round, { passed, score: -notes.length, notes: [...notes, ...warnings.map((w) => `uyarı ${describe(w)}`)] });
-  return { ...result, redo };
+  const stale = reedit.map((node) => `[${node}] yazar düğümü editörden sonra yeniden yazdı; eski düzelti duzelti/eski/ altına alındı, Türkçe editör bu düğümden yeniden geçmeli.`);
+  const result = run.record("sahneler", round, { passed, score: -notes.length, notes: [...notes, ...stale, ...warnings.map((w) => `uyarı ${describe(w)}`)] });
+  return { ...result, redo, ...(reedit.length ? { reedit } : {}) };
 }
 
-/** Three playthroughs as plain text, for the continuity reader. Prefers different endings. */
+/** Which writer text each accepted editor change was made from (a hyphen: no node id clashes). */
+const EDIT_SOURCES = "duzelti/kaynak-izi.json";
+
+const digest = (run: Run, file: string) => createHash("sha1").update(readFileSync(run.path(file))).digest("hex");
+
+function editSources(run: Run): Record<string, string> {
+  return run.has(EDIT_SOURCES) ? (run.read(EDIT_SOURCES) as Record<string, string>) : {};
+}
+
+/**
+ * An editor change replaces the writer's whole node, so once the writer rewrites a node (a
+ * story reader or Onay 4 sent it back) the old change would hide the fix in every later build.
+ * Such a change is set aside under duzelti/eski/ and the node goes through the editor again.
+ * Changes with no recorded source (runs from before the record) are left alone.
+ */
+function retireStaleEdits(run: Run): string[] {
+  const sources = editSources(run);
+  const stale: string[] = [];
+  for (const [node, hash] of Object.entries(sources)) {
+    if (!run.has(`duzelti/${node}.json`) || !run.has(`sahneler/${node}.json`)) continue;
+    if (digest(run, `sahneler/${node}.json`) === hash) continue;
+    mkdirSync(run.path("duzelti/eski"), { recursive: true });
+    let n = 1;
+    while (existsSync(run.path(`duzelti/eski/${node}-${n}.json`))) n++;
+    renameSync(run.path(`duzelti/${node}.json`), run.path(`duzelti/eski/${node}-${n}.json`));
+    delete sources[node];
+    stale.push(node);
+  }
+  if (stale.length) run.write(EDIT_SOURCES, sources);
+  return stale;
+}
+
+/** Most playthroughs `kitap yollar` writes: enough to show every scene of a full game once. */
+export const MAX_PATHS = 8;
+
+interface Walk {
+  ending: string;
+  nodes: string[];
+  lines: string[];
+}
+
+/**
+ * Sample playthroughs as plain text, for the story readers (KK 4 and the first reader). The
+ * first `count` prefer different endings; then more are added, each steered toward scenes no
+ * path has shown yet, until every node is read once (at most MAX_PATHS). A node no playthrough
+ * reached is appended on its own, out of context, so no text goes unread.
+ */
 export function writePaths(run: Run, count = 3): string {
   const { game } = assemble(run, { scenes: true, edits: true, extras: true });
   const index = buildIndex(game);
   const name = new Map(game.world.characters.map((c) => [c.id, c.name]));
-  const text = (b: Beat) => (b.type === "line" ? `${name.get(b.speaker) ?? b.speaker}: ${b.text}` : b.text);
-  const paths: { ending: string; lines: string[] }[] = [];
+  const text = (b: Beat) => `${b.when ? "_(koşullu)_ " : ""}${b.type === "line" ? `${name.get(b.speaker) ?? b.speaker}: ${b.text}` : b.text}`;
+  const edges = edgesOf(game);
+  const reverse = incomingOf(edges);
+  const covered = new Set<string>();
+  const paths: Walk[] = [];
 
-  for (let seed = 1; seed <= 40 && paths.length < count; seed++) {
-    const rand = mulberry32(seed);
-    const session = new Session(index);
-    const lines: string[] = [];
-    let steps = 0;
-    let shown: string | undefined;
-    while (steps++ < 80) {
-      const v = session.view();
-      // An exploration scene stays on the same node while spots are opened: show its
-      // beats once, or the reader sees one line repeated as if every path said it.
-      if (v.node.id !== shown) lines.push(`### ${v.node.title} (${v.node.id})`, ...v.beats.map(text));
-      shown = v.node.id;
-      if (v.mode === "ending") {
-        if (v.ending?.kind === "mid" && session.returnToCheckpoint()) {
-          lines.push("_(ara son; kontrol noktasına dönülüyor)_", "");
-          continue;
-        }
-        break;
-      }
-      const legal = legalChoices(v);
-      if (legal.length === 0) break;
-      const pick = legal[Math.floor(rand() * legal.length)]!;
-      const choice = v.choices.find((c) => c.id === pick)!;
-      if (v.mode === "freeText" && v.node.type === "scene" && v.node.interaction.type === "freeText") {
-        // The player types here; an intent's description is for the interpreter, never shown.
-        // Typing its first example keeps `{soz.…}` echoes real for the continuity reader.
-        const intent = v.node.interaction.intents.find((i) => i.id === pick)!;
-        const said = intent.examples?.[0] ?? intent.description;
-        const result = session.choose(pick, said);
-        lines.push(`> **Oyuncu yazdı:** “${said}” _(niyet: ${pick}; niyet açıklaması oyuncuya gösterilmez)_`, ...result.outcome.map(text), "");
-        continue;
-      }
-      const result = session.choose(pick);
-      lines.push(`> **Seçim:** ${choice.hidden ? "(süre doldu)" : choice.text}`, ...result.outcome.map(text), "");
-    }
-    const ending = session.state.node;
-    if (paths.some((p) => p.ending === ending) && seed < 30) continue;
-    paths.push({ ending, lines });
+  for (let seed = 1; seed <= 80 && paths.length < MAX_PATHS; seed++) {
+    if (paths.length >= count && game.nodes.every((n) => covered.has(n.id))) break;
+    const walk = playthrough(new Session(index), text, reverse, covered, mulberry32(seed));
+    const fresh = walk.nodes.some((id) => !covered.has(id));
+    const newEnding = !paths.some((p) => p.ending === walk.ending);
+    if (paths.length < count ? !newEnding && seed < 30 : !fresh) continue;
+    paths.push(walk);
+    for (const id of walk.nodes) covered.add(id);
   }
-  const md = [`# Örnek oynanışlar · ${game.meta.title}`, ""];
+
+  const md = [`# Örnek oynanışlar · ${game.meta.title}`, "", game.meta.tagline, ""];
   paths.forEach((p, i) => md.push(`## Yol ${i + 1} · son: ${p.ending}`, "", ...p.lines, ""));
+  const unread = game.nodes.filter((n) => !covered.has(n.id));
+  if (unread.length) {
+    const title = (id: string) => game.nodes.find((n) => n.id === id)?.title ?? id;
+    md.push("## Hiçbir oynanışın ulaşmadığı düğümler", "", "_Bu düğümlere örnek oynanışlarda ulaşılamadı; metinleri bağlamsız, bütün seçenekleriyle burada._", "");
+    for (const node of unread) md.push(...staticNode(node, text, (reverse.get(node.id) ?? []).map(title)));
+  }
   writeFileSync(run.path("yollar.md"), `${md.join("\n")}\n`);
   return "yollar.md";
+}
+
+/** One playthrough. Choices lean toward the nearest scene neither this path nor an earlier one has shown. */
+function playthrough(session: Session, text: (b: Beat) => string, reverse: Map<string, string[]>, covered: Set<string>, rand: () => number): Walk {
+  const lines: string[] = [];
+  const seen = new Set<string>();
+  let shown: string | undefined;
+  for (let steps = 0; steps < 80; steps++) {
+    const v = session.view();
+    // An exploration scene stays on the same node while spots are opened: show its
+    // beats once, or the reader sees one line repeated as if every path said it.
+    if (v.node.id !== shown) lines.push(`### ${v.node.title} (${v.node.id})`, ...v.beats.map(text));
+    shown = v.node.id;
+    seen.add(v.node.id);
+    if (v.mode === "ending") {
+      if (v.ending?.kind === "mid" && session.returnToCheckpoint()) {
+        lines.push("_(ara son; kontrol noktasına dönülüyor)_", "");
+        continue;
+      }
+      const epilogues = session.epilogues();
+      if (v.ending?.kind === "main" && epilogues.length) lines.push("", "**Epilog**", ...epilogues.map((e) => `${e.title}: ${e.text}`));
+      break;
+    }
+    const legal = legalChoices(v);
+    if (legal.length === 0) break;
+    const intent = (pick: string) => (v.node.type === "scene" && v.node.interaction.type === "freeText" ? v.node.interaction.intents.find((i) => i.id === pick) : undefined);
+    // The player types here; an intent's description is for the interpreter, never shown.
+    // Typing its first example keeps `{soz.…}` echoes real for the readers.
+    const said = (pick: string) => (v.mode === "freeText" ? (intent(pick)?.examples?.[0] ?? intent(pick)?.description ?? pick) : undefined);
+    // Spots keep the node, so steering would always skip them: exploring stays random.
+    const pick = v.mode === "explore" ? legal[Math.floor(rand() * legal.length)]! : steer(session, legal, said, distances(reverse, (id) => !covered.has(id) && !seen.has(id)), rand);
+    const choice = v.choices.find((c) => c.id === pick)!;
+    const result = session.choose(pick, said(pick));
+    if (v.mode === "freeText") lines.push(`> **Oyuncu yazdı:** “${said(pick)}” _(niyet: ${pick}; niyet açıklaması oyuncuya gösterilmez)_`, ...result.outcome.map(text), "");
+    else lines.push(`> **Seçim:** ${choice.hidden ? "(süre doldu)" : choice.text}`, ...result.outcome.map(text), "");
+  }
+  return { ending: session.state.node, nodes: [...seen], lines };
+}
+
+/** Steps from each node to the nearest target, over the condition-free graph. */
+function distances(reverse: Map<string, string[]>, target: (id: string) => boolean): Map<string, number> {
+  const dist = new Map<string, number>();
+  const queue = [...new Set([...reverse.keys(), ...[...reverse.values()].flat()])].filter(target);
+  for (const id of queue) dist.set(id, 0);
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const from of reverse.get(id) ?? []) {
+      if (dist.has(from)) continue;
+      dist.set(from, dist.get(id)! + 1);
+      queue.push(from);
+    }
+  }
+  return dist;
+}
+
+/** Tries every legal pick, keeps those that land nearest an unseen scene, and draws one of them. */
+function steer(session: Session, legal: string[], said: (pick: string) => string | undefined, dist: Map<string, number>, rand: () => number): string {
+  const scored = legal.map((id) => {
+    session.choose(id, said(id));
+    const node = session.state.node;
+    session.rewind(1);
+    return { id, d: dist.get(node) ?? Infinity };
+  });
+  const best = Math.min(...scored.map((s) => s.d));
+  const ties = scored.filter((s) => s.d === best);
+  return ties[Math.floor(rand() * ties.length)]!.id;
+}
+
+/** A node read on its own: its beats, then every way out with its reaction. */
+function staticNode(node: GameNode, text: (b: Beat) => string, from: string[]): string[] {
+  const lines = [`### ${node.title} (${node.id})`, `_(buraya gelinen sahneler: ${from.join(", ") || "-"})_`, ...node.beats.map(text)];
+  if (node.type === "scene") {
+    const i = node.interaction;
+    if (i.type === "choice") for (const o of i.options) lines.push(`> **Seçenek:** ${o.hidden ? "(süre dolarsa)" : o.text}`, ...(o.outcome ?? []).map(text));
+    else if (i.type === "freeText") for (const o of i.intents) lines.push(`> **Oyuncu yazarsa:** “${o.examples?.[0] ?? o.description}”`, ...(o.outcome ?? []).map(text));
+    else if (i.type === "explore") for (const s of i.spots) lines.push(`> **İncele:** ${s.label}`, ...s.beats.map(text));
+  }
+  return [...lines, ""];
 }
 
 function mulberry32(seed: number): () => number {
@@ -378,19 +517,85 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** KK 4: serious issues send the node back to its writer; minor ones are only noted. */
-export function checkContinuity(run: Run, round: number): NodeCheck {
-  const file = `turlar/kk4-${round}.json`;
-  const parsed = parseFile(run, file, Continuity);
-  if (!parsed.ok) return { ...run.record("kk4", round, formatFail(parsed.notes)), redo: [] };
-  const issues = parsed.value.issues;
+/** The two story readers of stage 3. They read the same round, side by side. */
+export type StoryStep = "kk4" | "okur";
+
+const STORY_TITLE: Record<StoryStep, string> = { kk4: "Süreklilik ve bütünlük (KK 4)", okur: "İlk okur" };
+
+const KIND_LABEL: Record<string, string> = {
+  butunluk: "bütünlük",
+  kim: "kim bu",
+  ne: "ne oldu",
+  neden: "neden",
+  secim: "seçim",
+  karsilik: "karşılıksız",
+  son: "son",
+};
+
+interface StoryIssue {
+  node: string;
+  kind?: string;
+  severity: "ciddi" | "hafif";
+  problem: string;
+  fix: string;
+}
+
+/**
+ * KK 4 and the first reader may both send a node back in the same round: each keeps its own
+ * section of `sahneler/<node>.geri.md`. Anything older (an earlier round, a code check the
+ * writer already answered) is dropped, or the writer would fix it a second time.
+ */
+function storyFeedback(run: Run, step: StoryStep, round: number, node: string, notes: string[]): void {
+  const file = `sahneler/${node}.geri.md`;
+  const other: StoryStep = step === "kk4" ? "okur" : "kk4";
+  const header = (s: StoryStep) => `## ${STORY_TITLE[s]} · tur ${round}`;
+  const sections: string[] = [];
+  if (run.has(file)) {
+    const text = run.text(file);
+    const at = text.indexOf(header(other));
+    if (at >= 0) {
+      const rest = text.slice(at);
+      const end = rest.indexOf("\n## ");
+      sections.push((end >= 0 ? rest.slice(0, end) : rest).trimEnd());
+    }
+  }
+  const own = [header(step), ...notes.map((n) => `- ${n}`)].join("\n");
+  if (step === "kk4") sections.unshift(own);
+  else sections.push(own);
+  mkdirSync(run.path("sahneler"), { recursive: true });
+  writeFileSync(run.path(file), `${sections.join("\n\n")}\n`);
+}
+
+/** Serious issues send their node back to its writer; minor ones ride along or are only noted. */
+function storyCheck(run: Run, step: StoryStep, round: number, score: number, issues: StoryIssue[], lead: string[] = []): NodeCheck {
+  const nodes = new Set(assemble(run).game.nodes.map((n) => n.id));
   const serious = issues.filter((i) => i.severity === "ciddi");
+  const unknown = [...new Set(serious.map((i) => i.node).filter((id) => !nodes.has(id)))];
+  if (unknown.length) {
+    const notes = unknown.map((id) => `"${id}" oyunda bir düğüm değil; düğüm kimliğini yollar.md'deki başlıkta parantez içinde yazdığı gibi yaz.`);
+    return { ...run.record(step, round, formatFail(notes)), redo: [] };
+  }
+  const label = (i: StoryIssue) => (i.kind && KIND_LABEL[i.kind] ? ` (${KIND_LABEL[i.kind]})` : "");
   const redo = [...new Set(serious.map((i) => i.node))];
   for (const node of redo) {
-    run.feedback(`sahneler/${node}.geri.md`, issues.filter((i) => i.node === node).map((i) => `${i.problem} Düzeltme: ${i.fix}`));
+    storyFeedback(run, step, round, node, issues.filter((i) => i.node === node).map((i) => `${i.severity}${label(i)}: ${i.problem} Düzeltme: ${i.fix}`));
   }
-  const notes = issues.map((i) => `[${i.node}] ${i.severity}: ${i.problem}`);
-  return { ...run.record("kk4", round, { passed: serious.length === 0, score: parsed.value.score, notes }), redo };
+  const notes = [...lead, ...issues.map((i) => `[${i.node}] ${i.severity}${label(i)}: ${i.problem}`)];
+  return { ...run.record(step, round, { passed: serious.length === 0, score, notes }), redo };
+}
+
+/** KK 4 · Süreklilik ve bütünlük: the playthroughs read against the world and the treatment. */
+export function checkContinuity(run: Run, round: number): NodeCheck {
+  const parsed = parseFile(run, `turlar/kk4-${round}.json`, Continuity);
+  if (!parsed.ok) return { ...run.record("kk4", round, formatFail(parsed.notes)), redo: [] };
+  return storyCheck(run, "kk4", round, parsed.value.score, parsed.value.issues);
+}
+
+/** İlk okur: the playthroughs read as a first-time player, who knows nothing else. */
+export function checkReading(run: Run, round: number): NodeCheck {
+  const parsed = parseFile(run, `turlar/okur-${round}.json`, Reading);
+  if (!parsed.ok) return { ...run.record("okur", round, formatFail(parsed.notes)), redo: [] };
+  return storyCheck(run, "okur", round, parsed.value.score, parsed.value.issues, [`anladığı hikâye: ${parsed.value.story}`]);
 }
 
 /**
@@ -400,7 +605,7 @@ export function checkContinuity(run: Run, round: number): NodeCheck {
  */
 export function checkEdits(run: Run, round = 1): NodeCheck {
   const dir = run.path("duzelti");
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".red.json")) : [];
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".red.json") && `duzelti/${f}` !== EDIT_SOURCES) : [];
   const before = nodeErrors(assemble(run, { scenes: true, extras: true }));
   const notes: string[] = [];
   for (const f of files) {
@@ -413,6 +618,13 @@ export function checkEdits(run: Run, round = 1): NodeCheck {
       notes.push(`[${node}] düzelti reddedildi (biçim ya da mantık bozuldu); yazarın metni kaldı.`);
     }
   }
+  // Remember which writer text each kept change was made from: a later rewrite makes it stale.
+  const sources = editSources(run);
+  for (const f of files) {
+    const node = f.replace(/\.json$/, "");
+    if (run.has(`duzelti/${f}`) && run.has(`sahneler/${node}.json`) && !sources[node]) sources[node] = digest(run, `sahneler/${node}.json`);
+  }
+  if (files.length) run.write(EDIT_SOURCES, sources);
   const { game } = assemble(run, { scenes: true, edits: true, extras: true });
   writeGame(run, game);
   const rejected = notes.length;
@@ -781,6 +993,13 @@ export function writeReport(run: Run): string {
     const scenes = game.nodes.filter((n) => n.type === "scene").length;
     lines.push(`**${game.meta.title}** · ${game.meta.tagline}`, "", `${game.nodes.length} düğüm (${scenes} sahne, ${game.nodes.length - scenes} son), ${game.world.characters.length} karakter, ${game.world.locations.length} mekân, tahmini ${game.meta.estimatedMinutes ?? "?"} dk`, "");
   }
+  // What a first-time player took the story to be: Onay 4 holds it against the user's idea.
+  const readingOf = (round: number) => {
+    const parsed = parseFile(run, `turlar/okur-${round}.json`, Reading);
+    return parsed.ok ? { round, story: parsed.value.story } : undefined;
+  };
+  const reading = run.roundsOf("okur").map(readingOf).findLast(Boolean);
+  if (reading) lines.push(`## İlk okurun anladığı hikâye (tur ${reading.round})`, "", reading.story, "");
   lines.push("## Kapılar (her adımın son sonucu)", "");
   const seen = new Map<string, ReturnType<Run["gates"]>[number]>();
   const history = new Map<string, string[]>();
