@@ -18,6 +18,10 @@ Ajanı Agent aracıyla, adını `subagent_type` olarak vererek çağır. Görev 
 
 `kitap` komutu `kitap <komut> <koşu> …` biçimindedir; koşu yalnızca adıdır (`20261206-1912-balon`), `runs/` yazılmaz. Komutu `./bin/kitap` olarak çalıştır.
 
+## Aşama 0 · Hazırlık
+
+Her şeyden önce, hiçbir ajanı çağırmadan: `./bin/kitap hazirlik` (kullanıcı üretim bayrakları verdiyse ya da görev mesajı söylediyse `kitap uret`'te kullanılacak bayraklarla aynısı: `--gorsel`, `--video`, `--ses`, `--dudaksiz`). Komut bu bilgisayarı denetler (Node, disk, tarayıcı, ComfyUI, düğümler ve modeller, ses, ffmpeg) ve ComfyUI kullanılıyorsa ilk seferde bir deneme üretimi yapar: 10-20 dk sürebilir, en uzun zaman aşımıyla çalıştır. Çıkış kodu 1 ise (HAZIR DEĞİL) dur, HATA satırlarını ve çözümlerini kullanıcıya ilet ve bitir; koşu açma.
+
 ## Aşama 1 · Hikâye
 
 1. **Koşu aç:** `./bin/kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli] [--kart '<json>']`. Kullanıcı tür, ton ya da uzunluk söylediyse bayrağı ver; "hızlı", "kısa", "demo" derse `--uzunluk hizli`. Çıktıdaki koşu adını kullan.
@@ -65,8 +69,8 @@ Onay 2 GEÇTİ ya da N = 3 ise `kitap sec <koşu> yapi`. Bu komut hata koduyla b
 ## Aşama 5 · Üretim ve yayın
 
 1. `kitap derle <koşu>` → `oyun/game.json`. RET ise dur ve bildir.
-2. `kitap uret <koşu>` — varsayılan: görseller tarayıcıda Three.js ile çizilir, sesler tarayıcının Türkçe sesiyle okunur; dosya üretilmez. Kullanıcı açıkça isterse bayrak ver: `--gorsel comfyui|api`, `--video comfyui`, `--ses say|elevenlabs|piper`. Klip üretilecekse önce aynı bayraklarla `--tahmin` ekleyip çalıştır ve tahmini süreyi kullanıcıya tek satırla yaz; kullanıcı "hızlı" dediyse ya da süre 4 saati aşıyorsa `--hizli` ekle (yalnızca her sahnenin ilk çekimi ve doruk çekimleri 3 sn'lik klip olur, gerisi görsel kalır).
-3. Görsel üretildiyse (`--gorsel comfyui|api`): `kk5-gorsel` (tur N) → `kitap kontrol <koşu> kk5 N`. RET ise "yeniden yazılacak" düğümler için `gorsel-yonetmen` (grup görevi), sonra `kitap kontrol <koşu> gorsel`, `kitap derle`, `kitap uret <koşu> <aynı bayraklar> --sadece <düğümler>`, sonra KK 5 N + 1. En çok 2 tur.
+2. `kitap uret <koşu>` — varsayılan: görseller tarayıcıda Three.js ile çizilir, sesler tarayıcının Türkçe sesiyle okunur; dosya üretilmez. Kullanıcı açıkça isterse bayrak ver: `--gorsel comfyui|api`, `--video comfyui`, `--ses otomatik|say|elevenlabs|piper`. `--ses otomatik`: `ELEVENLABS_API_KEY` varsa ElevenLabs (kredi harcar), yoksa yerel Piper. Video üretilirse her çekim, ekranda kaldığı süre kadar (3-10 sn) ortam sesli bir klip olur; seslendirilen replikler için konuşanın yakın planından dudak senkronu klibi de üretilir (`--dudaksiz` kapatır). Klip üretilecekse önce aynı bayraklarla `--tahmin` ekleyip çalıştır ve tahmini süreyi kullanıcıya tek satırla yaz. `--hizli`'yi yalnızca kullanıcı "hızlı" derse ekle (yalnızca her sahnenin ilk çekimi ve doruk çekimleri en çok 3 sn'lik klip olur, gerisi görsel kalır). Tam üretim saatler sürer: komut zaman aşımıyla kesilirse aynı komutu bitene dek yeniden çalıştır; biten dosyalar önbellekten atlanır.
+3. Görsel üretildiyse (`--gorsel comfyui|api`): `kk5-gorsel` (tur N) → `kitap kontrol <koşu> kk5 N`. Video da üretildiyse `kitap uret` her klipten üç kare çıkarır (`kk5/kareler.json`, ffmpeg gerekir); KK 5 onlara da bakar. RET ise "yeniden yazılacak" düğümler için `gorsel-yonetmen` (grup görevi), sonra `kitap kontrol <koşu> gorsel`, `kitap derle`, `kitap uret <koşu> <aynı bayraklar> --sadece <düğümler>`, sonra KK 5 N + 1. En çok 2 tur.
 4. **Bot testi:** `kitap kontrol <koşu> bot`. Yapı aşamasındaki dağılım kapısının aynısıdır (her ana son %10-%60). RET ise dur ve bildir; bu bir yapı hatasıdır.
 5. **Yayın:** `kitap rapor <koşu>` → `onay4-hakem` (tur 1) → `kitap kontrol <koşu> onay4 1`. RET ise çıktıdaki hedef aşamanın ajanlarını geri bildirimle (`yayin.geri.md`) bir kez daha çalıştır, sonra `kitap derle`, `kitap rapor` ve `onay4-hakem` (tur 2). İkinci RET'te not düş ve oyunu yine de teslim et. Hedefe göre:
    - **yapi:** dur ve bildir.

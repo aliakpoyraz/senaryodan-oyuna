@@ -1,0 +1,509 @@
+{
+ "_comment": "LTX 2.5 distilled gorselden video + ortam sesi (ComfyUI'nin kendi dugumleri). Modeller (ltx-kur.cmd indirir): diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors (21,5 GB), text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors (15,4 GB), vae/ltx-2.5-video-vae-bf16.safetensors, vae/ltx-2.5-audio-vae-bf16.safetensors, latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors. Lightricks'in resmi LTX-2.5_*_Two_Stage_Distilled sablonunun API bicimi: 1. asama yarim boyutta 8 adim, 2x gizli buyutme, 2. asama tam boyutta 3 adim; CFG 1 (olumsuz istem etkisiz). Istem iyilestirici (Gemma 4 E2B) kullanilmaz: istemi gorsel yonetmen LTX diliyle yazar. _defaults: son boyut (64'un kati; 1. asama yarisi), varsayilan kare (8n+1), fps, en cok kare, 24 GB'ta bir klibin tahmini suresi (sn, varsayilan kare icin; dogrulanmadi). Yer tutucular: {{prompt}} {{negative}} {{seed}} {{image}} {{frames}} {{fps}} {{base_width}} {{base_height}}.",
+ "_defaults": {
+  "width": 1920,
+  "height": 1088,
+  "frames": 121,
+  "fps": 24,
+  "frameStep": 8,
+  "maxFrames": 241,
+  "clipSeconds": 360,
+  "audio": true
+ },
+ "1": {
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Model (distilled int8)"
+  },
+  "inputs": {
+   "unet_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Metin kodlayici (Gemma int8)"
+  },
+  "inputs": {
+   "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+   "type": "ltxv",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Video VAE"
+  },
+  "inputs": {
+   "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Ses VAE"
+  },
+  "inputs": {
+   "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "LatentUpscaleModelLoader",
+  "_meta": {
+   "title": "2x uzamsal buyutucu"
+  },
+  "inputs": {
+   "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "Ilk kare (cekimin gorseli)"
+  },
+  "inputs": {
+   "image": "{{image}}"
+  }
+ },
+ "11": {
+  "class_type": "ResizeImageMaskNode",
+  "_meta": {
+   "title": "Gorseli olcekle"
+  },
+  "inputs": {
+   "input": [
+    "10",
+    0
+   ],
+   "resize_type": "scale longer dimension",
+   "resize_type.longer_size": 1536,
+   "scale_method": "lanczos"
+  }
+ },
+ "12": {
+  "class_type": "LTXVPreprocess",
+  "_meta": {
+   "title": "Gorsel on isleme"
+  },
+  "inputs": {
+   "image": [
+    "11",
+    0
+   ],
+   "img_compression": 18
+  }
+ },
+ "20": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Istem"
+  },
+  "inputs": {
+   "text": "{{prompt}}",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "21": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Olumsuz istem"
+  },
+  "inputs": {
+   "text": "{{negative}}",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "LTXVConditioning",
+  "_meta": {
+   "title": "Kare hizi"
+  },
+  "inputs": {
+   "positive": [
+    "20",
+    0
+   ],
+   "negative": [
+    "21",
+    0
+   ],
+   "frame_rate": "{{fps}}"
+  }
+ },
+ "30": {
+  "class_type": "EmptyLTXVLatentVideo",
+  "_meta": {
+   "title": "1. asama boyutu (yarim)"
+  },
+  "inputs": {
+   "width": "{{base_width}}",
+   "height": "{{base_height}}",
+   "length": "{{frames}}",
+   "batch_size": 1
+  }
+ },
+ "31": {
+  "class_type": "LTXVImgToVideoInplace",
+  "_meta": {
+   "title": "1. asama ilk kare"
+  },
+  "inputs": {
+   "vae": [
+    "3",
+    0
+   ],
+   "image": [
+    "12",
+    0
+   ],
+   "latent": [
+    "30",
+    0
+   ],
+   "strength": 0.7,
+   "bypass": false
+  }
+ },
+ "32": {
+  "class_type": "LTXVEmptyLatentAudio",
+  "_meta": {
+   "title": "Bos ses (ortam sesi uretilir)"
+  },
+  "inputs": {
+   "frames_number": "{{frames}}",
+   "frame_rate": "{{fps}}",
+   "batch_size": 1,
+   "audio_vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "37": {
+  "class_type": "LTXVConcatAVLatent",
+  "_meta": {
+   "title": "Goruntu+ses"
+  },
+  "inputs": {
+   "video_latent": [
+    "31",
+    0
+   ],
+   "audio_latent": [
+    "32",
+    0
+   ]
+  }
+ },
+ "40": {
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Tohum"
+  },
+  "inputs": {
+   "noise_seed": "{{seed}}"
+  }
+ },
+ "41": {
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Ornekleyici"
+  },
+  "inputs": {
+   "sampler_name": "euler_ancestral"
+  }
+ },
+ "42": {
+  "class_type": "ManualSigmas",
+  "_meta": {
+   "title": "1. asama (8 adim)"
+  },
+  "inputs": {
+   "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+  }
+ },
+ "43": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "CFG 1"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "22",
+    0
+   ],
+   "negative": [
+    "22",
+    1
+   ],
+   "cfg": 1
+  }
+ },
+ "44": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "1. asama"
+  },
+  "inputs": {
+   "noise": [
+    "40",
+    0
+   ],
+   "guider": [
+    "43",
+    0
+   ],
+   "sampler": [
+    "41",
+    0
+   ],
+   "sigmas": [
+    "42",
+    0
+   ],
+   "latent_image": [
+    "37",
+    0
+   ]
+  }
+ },
+ "45": {
+  "class_type": "LTXVSeparateAVLatent",
+  "_meta": {
+   "title": "Ayir"
+  },
+  "inputs": {
+   "av_latent": [
+    "44",
+    0
+   ]
+  }
+ },
+ "50": {
+  "class_type": "LTXVLatentUpsampler",
+  "_meta": {
+   "title": "2x buyut"
+  },
+  "inputs": {
+   "samples": [
+    "45",
+    0
+   ],
+   "upscale_model": [
+    "5",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "51": {
+  "class_type": "LTXVImgToVideoInplace",
+  "_meta": {
+   "title": "2. asama ilk kare"
+  },
+  "inputs": {
+   "vae": [
+    "3",
+    0
+   ],
+   "image": [
+    "11",
+    0
+   ],
+   "latent": [
+    "50",
+    0
+   ],
+   "strength": 1,
+   "bypass": false
+  }
+ },
+ "53": {
+  "class_type": "LTXVConcatAVLatent",
+  "_meta": {
+   "title": "Goruntu+ses (2)"
+  },
+  "inputs": {
+   "video_latent": [
+    "51",
+    0
+   ],
+   "audio_latent": [
+    "45",
+    1
+   ]
+  }
+ },
+ "54": {
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Tohum (2)"
+  },
+  "inputs": {
+   "noise_seed": "{{seed}}"
+  }
+ },
+ "55": {
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Ornekleyici (2)"
+  },
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "56": {
+  "class_type": "ManualSigmas",
+  "_meta": {
+   "title": "2. asama (3 adim)"
+  },
+  "inputs": {
+   "sigmas": "0.909375, 0.725, 0.421875, 0.0"
+  }
+ },
+ "57": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "CFG 1 (2)"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "22",
+    0
+   ],
+   "negative": [
+    "22",
+    1
+   ],
+   "cfg": 1
+  }
+ },
+ "58": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "2. asama"
+  },
+  "inputs": {
+   "noise": [
+    "54",
+    0
+   ],
+   "guider": [
+    "57",
+    0
+   ],
+   "sampler": [
+    "55",
+    0
+   ],
+   "sigmas": [
+    "56",
+    0
+   ],
+   "latent_image": [
+    "53",
+    0
+   ]
+  }
+ },
+ "59": {
+  "class_type": "LTXVSeparateAVLatent",
+  "_meta": {
+   "title": "Ayir (2)"
+  },
+  "inputs": {
+   "av_latent": [
+    "58",
+    0
+   ]
+  }
+ },
+ "60": {
+  "class_type": "VAEDecodeTiled",
+  "_meta": {
+   "title": "Goruntuyu coz"
+  },
+  "inputs": {
+   "samples": [
+    "59",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 64,
+   "temporal_size": 128,
+   "temporal_overlap": 32
+  }
+ },
+ "61": {
+  "class_type": "LTXVAudioVAEDecode",
+  "_meta": {
+   "title": "Sesi coz"
+  },
+  "inputs": {
+   "samples": [
+    "59",
+    1
+   ],
+   "audio_vae": [
+    "4",
+    0
+   ]
+  }
+ },
+ "62": {
+  "class_type": "CreateVideo",
+  "_meta": {
+   "title": "Video"
+  },
+  "inputs": {
+   "images": [
+    "60",
+    0
+   ],
+   "fps": "{{fps}}",
+   "audio": [
+    "61",
+    0
+   ],
+   "bit_depth": 8
+  }
+ },
+ "63": {
+  "class_type": "SaveVideo",
+  "_meta": {
+   "title": "Kaydet"
+  },
+  "inputs": {
+   "video": [
+    "62",
+    0
+   ],
+   "filename_prefix": "senaryodan-oyuna/video",
+   "format": "auto",
+   "format.codec": "auto"
+  }
+ }
+}

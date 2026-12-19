@@ -863,6 +863,13 @@ function checkPlan(
       ...(missingChars.length ? [`Şu karakterler eksik: ${missingChars.join(", ")}`] : []),
       ...(missingLocs.length ? [`Şu mekânlar eksik: ${missingLocs.join(", ")}`] : []),
     ];
+    if (step === "ses") {
+      // Every voice gets an English design prompt: a voice model can make the game's own voices from it.
+      const audio = g.value as AudioGlobal;
+      const undesigned = audio.characters.filter((c) => !c.design).map((c) => c.id);
+      if (undesigned.length) texts.push(`Şu karakterlerin İngilizce ses tarifi (design) yok: ${undesigned.join(", ")}`);
+      if (!audio.narrator) texts.push("Anlatıcının İngilizce ses tarifi (narrator.design) yok.");
+    }
     if (texts.length) say("genel", texts);
   }
 
@@ -956,14 +963,16 @@ export function botTest(run: Run, runs: number = ENDING_SHARE.runs): CheckResult
 }
 
 /** KK 5 · Görsel: issues send the shot's node back to the visual director. */
+const KK5_KIND = { gorsel: "", klip: " (klip)", dudak: " (dudak senkronu)" } as const;
+
 export function checkVisualReview(run: Run, round: number): NodeCheck {
   const parsed = parseFile(run, `turlar/kk5-${round}.json`, VisualReview);
   if (!parsed.ok) return { ...run.record("kk5", round, formatFail(parsed.notes)), redo: [] };
   const redo = [...new Set(parsed.value.issues.map((i) => i.node))];
   for (const node of redo) {
-    run.feedback(`gorsel/${node}.geri.md`, parsed.value.issues.filter((i) => i.node === node).map((i) => `${i.shot}: ${i.problem} Düzeltme: ${i.fix}`));
+    run.feedback(`gorsel/${node}.geri.md`, parsed.value.issues.filter((i) => i.node === node).map((i) => `${i.shot}${KK5_KIND[i.kind ?? "gorsel"]}: ${i.problem} Düzeltme: ${i.fix}`));
   }
-  const notes = parsed.value.issues.map((i) => `[${i.node}] ${i.shot}: ${i.problem}`);
+  const notes = parsed.value.issues.map((i) => `[${i.node}] ${i.shot}${KK5_KIND[i.kind ?? "gorsel"]}: ${i.problem}`);
   return { ...run.record("kk5", round, { passed: redo.length === 0, score: -redo.length, notes }), redo };
 }
 

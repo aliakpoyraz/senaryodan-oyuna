@@ -14,6 +14,7 @@ import {
   StageSet,
   SummaryKit,
   Transition,
+  VoiceTag,
 } from "@oyun/schema";
 import { Approval } from "./book";
 
@@ -207,18 +208,27 @@ export const VisualNode = z.strictObject({
 });
 export type VisualNode = z.infer<typeof VisualNode>;
 
+/** English voice-design prompt: age, gender, timbre, accent, pace, character, recording quality. */
+const VoiceDesign = z.string().min(60).max(800);
+
 export const AudioGlobal = z.strictObject({
   characters: z
     .array(
       z.strictObject({
         id: Id,
         tts: z.strictObject({ pitch: z.number().min(0).max(2), rate: z.number().min(0.5).max(2) }),
+        /** Optional only so older runs still build; `kitap kontrol ses` asks for it. */
+        design: VoiceDesign.optional(),
       }),
     )
     .min(1),
+  narrator: z.strictObject({ design: VoiceDesign }).optional(),
   locations: z.array(z.strictObject({ id: Id, soundscape: z.array(Soundscape).min(1).max(3) })).min(1),
 });
 export type AudioGlobal = z.infer<typeof AudioGlobal>;
+
+/** A beat by position: "b3" (the node's beats), "<option>/o0" (an outcome), "<spot>/s1" (a spot). */
+export const BeatKey = z.string().regex(/^(b\d+|[a-z][a-z0-9_]{0,47}\/[os]\d+)$/, 'parça anahtarı "b3", "<seçenek>/o0" ya da "<nokta>/s1" olmalı');
 
 export const AudioNode = z.strictObject({
   node: Id,
@@ -226,12 +236,17 @@ export const AudioNode = z.strictObject({
   sfx: z
     .array(z.strictObject({ id: Id, description: Text, kind: SfxKind, atBeat: z.int().min(0) }))
     .max(4),
+  /** Audio tags for the voice model: only where the text alone would be read wrong. */
+  tags: z.array(z.strictObject({ beat: BeatKey, tag: VoiceTag })).max(8).optional(),
 });
 export type AudioNode = z.infer<typeof AudioNode>;
 
-/** KK 5 · Görsel: consistency of generated images (only when an image provider ran). */
+/**
+ * KK 5 · Görsel: consistency of generated images (only when an image provider ran), and of the
+ * clips through three frames each: "gorsel" the still, "klip" the shot's clip, "dudak" a lip-synced line.
+ */
 export const VisualReview = z.strictObject({
-  issues: z.array(z.strictObject({ node: Id, shot: Id, problem: Text, fix: Text })),
+  issues: z.array(z.strictObject({ node: Id, shot: Id, kind: z.enum(["gorsel", "klip", "dudak"]).optional(), problem: Text, fix: Text })),
 });
 export type VisualReview = z.infer<typeof VisualReview>;
 

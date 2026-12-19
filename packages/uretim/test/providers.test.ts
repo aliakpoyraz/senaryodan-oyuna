@@ -7,12 +7,21 @@ import {
   createImageProvider,
   createVideoProvider,
   createVoiceProvider,
+  createLipsyncProvider,
+  resolveVoiceMode,
   videoFrames,
+  videoSettings,
+  clipFrames,
+  lipsyncFrames,
+  shotSeconds,
+  speechSeconds,
+  DESIGNED_VOICES,
   DEFAULT_VIDEO,
   loadVideoDefaults,
   defaultConfigDir,
   ElevenLabsVoiceProvider,
   fillWorkflow,
+  checkWorkflow,
   HttpImageProvider,
   loadVoices,
   loadWorkflow,
@@ -243,6 +252,64 @@ describe("ComfyUIVideoProvider", () => {
     expect(createVideoProvider("comfyui", { env, configDir: defaultConfigDir() })!.settings.frames).toBe(81);
     expect(createVideoProvider("none")).toBeUndefined();
   });
+
+  it.skipIf(!existsSync(join(studioWorkflows, "ltx25-i2v-distilled.json")))("shipped LTX 2.5 workflows: default, two-stage size, 8n+1 frames, lip-sync reads the voice", async () => {
+    const env = {};
+    const settings = videoSettings({ env, configDir: defaultConfigDir() });
+    expect(settings).toMatchObject({ width: 1920, height: 1088, frames: 121, fps: 24, frameStep: 8, maxFrames: 241, audio: true });
+    const video = createVideoProvider("comfyui", { env, configDir: defaultConfigDir() }) as ComfyUIVideoProvider;
+    expect(video.takesAudio).toBe(false);
+    const lips = createLipsyncProvider("comfyui", { env, configDir: defaultConfigDir() })!;
+    expect(lips.takesAudio).toBe(true);
+    expect(createLipsyncProvider("comfyui", { env: { COMFYUI_LIPSYNC_WORKFLOW: "yok" }, configDir: defaultConfigDir() })).toBeUndefined();
+    expect(createLipsyncProvider("none")).toBeUndefined();
+    for (const name of ["ltx25-i2v-distilled.json", "ltx25-a2v-distilled.json"]) {
+      const filled = fillWorkflow(loadWorkflow(join(studioWorkflows, name)), {
+        prompt: "p", negative: "n", seed: 1, width: 1920, height: 1088, base_width: 960, base_height: 544, image: "a.png", audio: "a.mp3", duration: 3.2, frames: 73, fps: 24,
+      }) as Record<string, { class_type: string; inputs: Record<string, unknown> }>;
+      expect(JSON.stringify(filled)).not.toContain("{{");
+      const of = (type: string) => Object.values(filled).filter((n) => n.class_type === type);
+      // Stage one at half size, then the 2x latent upscaler: 1920x1088 out.
+      expect(of("EmptyLTXVLatentVideo")[0]!.inputs).toMatchObject({ width: 960, height: 544, length: 73 });
+      expect(of("LTXVLatentUpsampler")).toHaveLength(1);
+      expect(of("SamplerCustomAdvanced")).toHaveLength(2);
+      expect(of("CFGGuider").every((n) => n.inputs.cfg === 1)).toBe(true);
+      expect(of("SaveVideo")).toHaveLength(1);
+    }
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "49" }, settings)).not.toThrow();
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "45" }, settings)).toThrow(/8n\+1/);
+    expect(() => videoFrames({ COMFYUI_VIDEO_FRAMES: "249" }, settings)).toThrow(/8n\+1/);
+
+    // The lip-sync provider uploads the voice next to the still and fills {{audio}} and {{duration}}.
+    const queued: unknown[] = [];
+    const uploads: string[] = [];
+    const server = await serve((req, res) => {
+      const path = req.url.split("?")[0]!;
+      if (path === "/upload/image") {
+        const name = /filename="([^"]+)"/.exec(req.body.toString("latin1"))![1]!;
+        uploads.push(name);
+        return json(res, { name, subfolder: "", type: "input" });
+      }
+      if (path === "/prompt") {
+        queued.push((JSON.parse(req.body.toString()) as { prompt: unknown }).prompt);
+        return json(res, { prompt_id: "p1", node_errors: {} });
+      }
+      if (path.startsWith("/history/")) return json(res, { p1: { outputs: { "63": { images: [{ filename: "v.mp4", subfolder: "", type: "output" }] } }, status: { completed: true } } });
+      res.writeHead(200, { "content-type": "video/mp4" });
+      res.end(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypisom")]));
+    });
+    const dir = tmp();
+    writeFileSync(join(dir, "s.png"), PNG);
+    writeFileSync(join(dir, "v.mp3"), fakeMp3(5));
+    const live = new ComfyUIVideoProvider({ url: server.url, workflow: loadWorkflow(join(studioWorkflows, "ltx25-a2v-distilled.json")), settings, pollMs: 5 });
+    await expect(live.generate({ id: "x", image: join(dir, "s.png"), prompt: "p", width: 1920, height: 1088, frames: 73, fps: 24 })).rejects.toThrow(/ses dosyası/);
+    await live.generate({ id: "x", image: join(dir, "s.png"), audio: join(dir, "v.mp3"), duration: 3.1, prompt: "p", width: 1920, height: 1088, frames: 73, fps: 24, outBase: join(dir, "x") });
+    expect(uploads.some((u) => u.endsWith(".mp3"))).toBe(true);
+    const w = queued[0] as Record<string, { class_type: string; inputs: Record<string, unknown> }>;
+    const node = (type: string) => Object.values(w).find((n) => n.class_type === type)!;
+    expect(node("LoadAudio").inputs.audio).toMatch(/\.mp3$/);
+    expect(node("TrimAudioDuration").inputs.duration).toBe(3.1);
+  });
 });
 
 describe("ComfyUIProvider", () => {
@@ -360,7 +427,7 @@ describe("HttpImageProvider", () => {
 });
 
 describe("ElevenLabsVoiceProvider", () => {
-  it("posts to text-to-speech with the multilingual model and measures the mp3", async () => {
+  it("posts to text-to-speech with Eleven v4 and measures the mp3", async () => {
     const server = await serve((_req, res) => {
       res.writeHead(200, { "content-type": "audio/mpeg" });
       res.end(fakeMp3(10));
@@ -378,7 +445,60 @@ describe("ElevenLabsVoiceProvider", () => {
     const req = server.requests[0]!;
     expect(req.url).toBe("/v1/text-to-speech/vid123?output_format=mp3_44100_128");
     expect(req.headers["xi-api-key"]).toBe("el-test");
-    expect(JSON.parse(req.body.toString())).toEqual({ text: "Merhaba", model_id: "eleven_multilingual_v2", voice_settings: { speed: 1.2 } });
+    expect(JSON.parse(req.body.toString())).toEqual({ text: "Merhaba", model_id: "eleven_v4", voice_settings: { speed: 1.2 } });
+  });
+
+  it("speaks audio tags before the text with v4, never with older models", async () => {
+    const server = await serve((_req, res) => {
+      res.writeHead(200, { "content-type": "audio/mpeg" });
+      res.end(fakeMp3(10));
+    });
+    const req = { id: "v", text: "Kimse duymasın.", tag: "[whispers]", voice: { profile: "x", providerVoice: "v1" } };
+    const v4 = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices(), baseUrl: server.url });
+    await v4.speak({ ...req, outBase: join(tmp(), "a") });
+    expect(JSON.parse(server.requests[0]!.body.toString()).text).toBe("[whispers] Kimse duymasın.");
+    // The tag is part of what is said, so of the cache key; no tag keeps the old key.
+    expect(v4.cacheKey(req)).not.toBe(v4.cacheKey({ ...req, tag: undefined }));
+    expect(v4.cacheKey({ ...req, tag: undefined })).toBe("elevenlabs|v1|eleven_v4|mp3_44100_128|1");
+    const v2 = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices({ narrator: {}, elevenlabs: { model: "eleven_multilingual_v2" } }), baseUrl: server.url });
+    await v2.speak({ ...req, outBase: join(tmp(), "b") });
+    expect(JSON.parse(server.requests[1]!.body.toString()).text).toBe("Kimse duymasın.");
+  });
+
+  it("designs a voice once per game from the speaker's design prompt and their own lines", async () => {
+    const server = await serve((req, res) => {
+      const path = req.url.split("?")[0]!;
+      if (path === "/v1/text-to-voice/design") return json(res, { previews: [{ generated_voice_id: "gen1", audio_base_64: "" }], text: "x" });
+      if (path === "/v1/text-to-voice") return json(res, { voice_id: "designed_ada" });
+      res.writeHead(200, { "content-type": "audio/mpeg" });
+      res.end(fakeMp3(10));
+    });
+    const gameDir = join(tmp(), "kosu", "oyun");
+    mkdirSync(gameDir, { recursive: true });
+    const design = "A Turkish woman in her late twenties, bright and quick, clean Istanbul accent, close-miked studio recording.";
+    const line = "Bu gece o vapura binmezsem hiçbir şeyin aslını öğrenemeyeceğim, biliyorum.";
+    const cast = [
+      { speaker: "ada", voice: { profile: "genç kadın", design }, samples: [line, line.toUpperCase()] },
+      // Has a voice id by hand: nothing to design.
+      { speaker: "narrator", voice: { profile: "anlatıcı", design: "A calm narrator voice for a test, warm and low." }, samples: ["Vapur iskeleden ayrılıyor."] },
+    ];
+    const p = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices(), baseUrl: server.url });
+    await p.prepare(cast, gameDir);
+    const calls = server.requests.map((r) => r.url.split("?")[0]);
+    expect(calls).toEqual(["/v1/text-to-voice/design", "/v1/text-to-voice"]);
+    const body = JSON.parse(server.requests[0]!.body.toString()) as Record<string, unknown>;
+    expect(body).toMatchObject({ voice_description: design, model_id: "eleven_ttv_v4", text: `${line} ${line.toUpperCase()}` });
+    expect(JSON.parse(server.requests[1]!.body.toString())).toMatchObject({ voice_name: "kosu-ada", generated_voice_id: "gen1" });
+    expect(p.voiceId({ id: "v", text: "t", voice: { profile: "genç kadın", design }, speaker: "ada" })).toBe("designed_ada");
+    expect(JSON.parse(readFileSync(join(gameDir, DESIGNED_VOICES), "utf8")).voices.ada.voiceId).toBe("designed_ada");
+
+    // Next run: the stored voice, no new design. A new prompt designs a new one.
+    const again = new ElevenLabsVoiceProvider({ apiKey: "k", voices: voices(), baseUrl: server.url });
+    await again.prepare(cast, gameDir);
+    expect(server.requests).toHaveLength(2);
+    expect(again.voiceId({ id: "v", text: "t", voice: { profile: "genç kadın", design }, speaker: "ada" })).toBe("designed_ada");
+    await again.prepare([{ ...cast[0]!, voice: { profile: "genç kadın", design: `${design} Slightly husky.` } }], gameDir);
+    expect(server.requests).toHaveLength(4);
   });
 
   it("resolves voices: providerVoice, narrator, id map, profile map, default", () => {
@@ -606,5 +726,107 @@ describe("mp3DurationMs", () => {
     const id3 = Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 20, ...new Array(20).fill(0)]);
     expect(mp3DurationMs(Buffer.concat([id3, fakeMp3(100)]))).toBe(2612);
     expect(mp3DurationMs(Buffer.from("not audio"))).toBe(0);
+  });
+});
+
+describe("voice mode", () => {
+  it("otomatik: ElevenLabs with a key, the local Piper model without one", () => {
+    expect(resolveVoiceMode("auto", { ELEVENLABS_API_KEY: "k" })).toBe("elevenlabs");
+    expect(resolveVoiceMode("auto", { ELEVENLABS_API_KEY: "  " })).toBe("piper");
+    expect(resolveVoiceMode("auto", {})).toBe("piper");
+    expect(resolveVoiceMode("say", { ELEVENLABS_API_KEY: "k" })).toBe("say");
+    const dir = tmp();
+    expect(createVoiceProvider("auto", { env: { ELEVENLABS_API_KEY: "k" }, configDir: dir })!.name).toBe("elevenlabs");
+    expect(createVoiceProvider("auto", { env: {}, configDir: dir, runner: fakePiper().runner })!.name).toBe("piper");
+  });
+});
+
+describe("clip timing", () => {
+  it("estimates speech from text and sizes clips to the model's frame steps", () => {
+    expect(speechSeconds("x".repeat(26))).toBeCloseTo(2.6);
+    const ltx = { fps: 24, frameStep: 8, maxFrames: 241 };
+    // At least 3 s, whole seconds, at most 10 s.
+    expect(clipFrames(0, ltx)).toBe(73);
+    expect(clipFrames(3.2, ltx)).toBe(97);
+    expect(clipFrames(42, ltx)).toBe(241);
+    expect(clipFrames(42, ltx, 3)).toBe(73);
+    const wan = { fps: 16, frameStep: 4, maxFrames: 81 };
+    expect(clipFrames(4, wan)).toBe(65);
+    expect(clipFrames(9, wan)).toBe(81);
+    // Lip-sync never outlasts the voice.
+    expect(lipsyncFrames(3.2, ltx)).toBe(73);
+    expect(lipsyncFrames(0.2, ltx)).toBe(9);
+  });
+
+  it("adds each beat to the shot on screen, and the longest branch to where it plays", () => {
+    const node = {
+      type: "scene",
+      id: "n",
+      title: "t",
+      act: 1,
+      tension: 2,
+      beats: [
+        { type: "narration", text: "x".repeat(13) },
+        { type: "narration", text: "x".repeat(26), shot: "b" },
+      ],
+      visual: { shots: [{ id: "a", description: "a" }, { id: "b", description: "b" }, { id: "c", description: "c" }] },
+      interaction: {
+        type: "choice",
+        options: [
+          { id: "o1", text: "1", effects: [], next: "n", outcome: [{ type: "narration", text: "x".repeat(39) }] },
+          { id: "o2", text: "2", effects: [], next: "n", outcome: [{ type: "narration", text: "x".repeat(13), shot: "c" }] },
+        ],
+      },
+    } as never;
+    const s = shotSeconds(node);
+    expect(s.get("a")).toBeCloseTo(1.6);
+    expect(s.get("b")).toBeCloseTo(2.6 + 3.6);
+    expect(s.get("c")).toBeCloseTo(1.6);
+  });
+});
+
+describe("checkWorkflow", () => {
+  const workflow: Workflow = {
+    "1": { class_type: "UNETLoader", inputs: { unet_name: "flux-2-klein-9b-fp8.safetensors", weight_dtype: "default" } },
+    "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen_3_8b_fp8mixed.safetensors", type: "flux2" } },
+    "3": { class_type: "VAELoader", inputs: { vae_name: "flux2-vae.safetensors" } },
+    "4": { class_type: "LoadImage", inputs: { image: "{{reference}}" } },
+    "5": { class_type: "SaveVideo", inputs: { images: ["4", 0], format: "auto", "format.codec": "auto" } },
+    "6": { class_type: "LTXVLatentUpsampler", inputs: { samples: ["1", 0] } },
+  };
+  const info = {
+    UNETLoader: { input: { required: { unet_name: [["flux-2-klein-9b-fp8.safetensors"]], weight_dtype: [["default", "fp8_e4m3fn"]] } } },
+    // The newer object_info shape: ["COMBO", { options }].
+    CLIPLoader: { input: { required: { clip_name: ["COMBO", { options: ["qwen_3_4b.safetensors"] }], type: ["COMBO", { options: ["stable_diffusion", "ltxv"] }] } } },
+    VAELoader: { input: { required: { vae_name: [["flux2\\flux2-vae.safetensors"]] } } },
+    LoadImage: { input: { required: { image: [["a.png"]] } } },
+    SaveVideo: { input: { required: { images: ["IMAGE"], format: [["auto", "mp4"]] } } },
+  };
+
+  it("names unknown nodes, missing models, models in a subfolder and unknown choices", () => {
+    const issues = checkWorkflow(workflow, info);
+    expect(issues).toEqual([
+      { kind: "model", node: "2", classType: "CLIPLoader", input: "clip_name", value: "qwen_3_8b_fp8mixed.safetensors" },
+      { kind: "deger", node: "2", classType: "CLIPLoader", input: "type", value: "flux2" },
+      { kind: "model", node: "3", classType: "VAELoader", input: "vae_name", value: "flux2-vae.safetensors", seenAs: "flux2\\flux2-vae.safetensors" },
+      { kind: "dugum", node: "6", classType: "LTXVLatentUpsampler" },
+    ]);
+  });
+
+  it("passes the shipped LTX and klein 9B workflows against a ComfyUI that has their nodes and files", () => {
+    const files = ["flux2-klein9b-txt2img.json", "flux2-klein9b-ref2.json", "ltx25-i2v-distilled.json", "ltx25-a2v-distilled.json"].map((f) => join(studioWorkflows, f));
+    if (!files.every(existsSync)) return;
+    const all: Record<string, { input: { required: Record<string, unknown[]> } }> = {};
+    for (const file of files) {
+      for (const node of Object.values(loadWorkflow(file)) as { class_type: string; inputs: Record<string, unknown> }[]) {
+        const entry = (all[node.class_type] ??= { input: { required: {} } });
+        for (const [k, v] of Object.entries(node.inputs)) {
+          if (typeof v === "string" && !v.includes("{{")) entry.input.required[k] = [[...(((entry.input.required[k]?.[0] as string[]) ?? [])), v]];
+        }
+      }
+    }
+    for (const file of files) expect(checkWorkflow(loadWorkflow(file), all), file).toEqual([]);
+    delete all.LTXVAudioVAEDecode;
+    expect(checkWorkflow(loadWorkflow(files[2]!), all).map((i) => i.classType)).toEqual(["LTXVAudioVAEDecode"]);
   });
 });

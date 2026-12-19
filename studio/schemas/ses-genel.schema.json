@@ -9,11 +9,23 @@
         "$ref": "#/$defs/__schema0"
       }
     },
+    "narrator": {
+      "type": "object",
+      "properties": {
+        "design": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "design"
+      ],
+      "additionalProperties": false
+    },
     "locations": {
       "minItems": 1,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema2"
+        "$ref": "#/$defs/__schema3"
       }
     }
   },
@@ -48,6 +60,9 @@
             "rate"
           ],
           "additionalProperties": false
+        },
+        "design": {
+          "$ref": "#/$defs/__schema2"
         }
       },
       "required": [
@@ -61,6 +76,11 @@
       "pattern": "^[a-z][a-z0-9_]{0,47}$"
     },
     "__schema2": {
+      "type": "string",
+      "minLength": 60,
+      "maxLength": 800
+    },
+    "__schema3": {
       "type": "object",
       "properties": {
         "id": {
@@ -71,7 +91,7 @@
           "maxItems": 3,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema3"
+            "$ref": "#/$defs/__schema4"
           }
         }
       },
@@ -81,7 +101,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema3": {
+    "__schema4": {
       "type": "string",
       "enum": [
         "wind",

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
+import { extractFrames } from "./kareler";
 import { checkUi, checkUiJudge } from "./arayuz";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
@@ -47,8 +48,12 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 ve ilk okur için örnek oynanışlar (yollar.md; her düğüm en az bir kez)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
+      --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
+  kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
+      hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
+      ilk seferde bir deneme üretimi yapar (bellek ve süre). Hata varsa çıkış kodu 1.
   kitap oyna <koşu> [--port N]
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
@@ -73,6 +78,22 @@ const open = (id: string | undefined): Run => {
   if (!existsSync(dir)) fail(`Böyle bir koşu yok: runs/${id}`);
   return new Run(dir);
 };
+
+/** The production flags `uret` and `hazirlik` share. */
+function productionFlags() {
+  const image = flag("--gorsel") ?? "threejs";
+  const voice = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
+  const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
+  if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video) fail(USAGE);
+  return { image: image as "threejs" | "comfyui" | "api", video: video as "none" | "comfyui", voice: voice as "browser" | "auto", lipsync: !rest.includes("--dudaksiz") };
+}
+
+const LEVEL_LABEL = { tamam: "TAMAM", bilgi: "     ", uyari: "UYARI", hata: "HATA " } as const;
+
+function printFinding(f: { level: keyof typeof LEVEL_LABEL; text: string; fix?: string }): void {
+  console.log(`  ${LEVEL_LABEL[f.level]}  ${f.text}`);
+  if (f.fix) console.log(`         → ${f.fix}`);
+}
 
 function print(step: string, round: number, result: CheckResult & { redo?: string[]; reedit?: string[]; target?: string }): never {
   const label = result.passed ? "GEÇTİ" : result.stop ? "DURDU" : result.formatError ? "BİÇİM HATASI" : "RET";
@@ -168,22 +189,63 @@ switch (command) {
     console.log(`→ ${writePaths(run)}\n→ ${writeReport(run)}`);
     break;
   }
+  case "hazirlik": {
+    const settings = productionFlags();
+    const { checkReadiness } = await import("./hazirlik");
+    console.log("Hazırlık kontrolü");
+    const report = await checkReadiness({
+      studio,
+      ...settings,
+      smoke: rest.includes("--denemesiz") ? "never" : rest.includes("--yeniden") ? "always" : "auto",
+      report: printFinding,
+    });
+    const errors = report.findings.filter((f) => f.level === "hata").length;
+    const warnings = report.findings.filter((f) => f.level === "uyari").length;
+    console.log(report.ready ? `HAZIR${warnings ? ` (${warnings} uyarı)` : ""}` : `HAZIR DEĞİL: ${errors} hata. Yukarıdaki HATA satırlarını giderip yeniden çalıştırın.`);
+    process.exit(report.ready ? 0 : 1);
+  }
   case "uret": {
     const run = open(positional[0]);
     const image = flag("--gorsel") ?? "threejs";
-    const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
+    const requested = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
-    // --hizli: clips only for the key shots (first shot of every scene, motion "full").
-    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (rest.includes("--hizli") ? "onemli" : "tumu")];
-    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video || !videoScope) fail(USAGE);
-    // --hizli also shortens clips to 3 s (49 frames) unless a length is set.
-    if (rest.includes("--hizli") && !process.env.COMFYUI_VIDEO_FRAMES) process.env.COMFYUI_VIDEO_FRAMES = "49";
-    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration } = await import("@oyun/uretim");
+    // --hizli: clips only for the key shots (first shot of every scene, motion "full"), at most 3 s.
+    const fast = rest.includes("--hizli");
+    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (fast ? "onemli" : "tumu")];
+    if (!["threejs", "comfyui", "api"].includes(image) || !requested || !video || !videoScope) fail(USAGE);
+    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration, resolveVoiceMode } = await import("@oyun/uretim");
+    // Checked against what actually runs: "otomatik" becomes ElevenLabs or Piper here.
+    const voice = resolveVoiceMode(requested as "auto");
+    if (requested === "auto") console.log(`  ses: ${voice === "elevenlabs" ? "ElevenLabs (ELEVENLABS_API_KEY var; kredi harcar)" : "Piper (yerel model; ELEVENLABS_API_KEY yok)"}`);
+    const maxClipSeconds = fast ? 3 : undefined;
+    const lipsync = !rest.includes("--dudaksiz");
     const gameDir = run.path("oyun");
+    const configDir = join(studio, "uretim");
+    const { checkReadiness, measuredRates } = await import("./hazirlik");
+    // Timings measured by `kitap hazirlik` on this computer beat the guessed rates.
+    const measured = measuredRates(studio);
+    Object.assign(process.env, measured);
+    if (Object.keys(measured).length) console.log("  tahmin: bu bilgisayarda ölçülen sürelerle (kitap hazirlik)");
+    if (!rest.includes("--tahmin") && (image !== "threejs" || video !== "none" || voice !== "browser")) {
+      // The quick half of `kitap hazirlik`: a missing model fails here, not hours in.
+      const pre = await checkReadiness({ studio, image: image as "threejs", video: video as "none", voice, lipsync, smoke: "never", general: false, report: (f) => (f.level === "uyari" || f.level === "hata") && printFinding(f) });
+      if (!pre.ready) fail("Üretim başlatılmadı: hazırlık kontrolünde hata var (ayrıntı: ./bin/kitap hazirlik <aynı bayraklar>).");
+    }
     const only = flag("--sadece")?.split(",").filter(Boolean);
-    const estimate = estimateProduction(run.read("oyun/game.json") as never, { image: image as "threejs", video: video as "none", videoScope: videoScope as "all", only });
+    const estimate = estimateProduction(run.read("oyun/game.json") as never, {
+      image: image as "threejs",
+      video: video as "none",
+      videoScope: videoScope as "all",
+      only,
+      voice: voice as "browser",
+      maxClipSeconds,
+      lipsync,
+      configDir,
+    });
     if (estimate.images + estimate.clips > 0) {
-      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip; önbellektekiler atlanır)`);
+      const lips = estimate.lipsync ? `, ${estimate.lipsync} dudak senkronu` : "";
+      const total = estimate.videoSeconds ? `, toplam ${formatDuration(estimate.videoSeconds)} video` : "";
+      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip${lips}${total}; önbellektekiler atlanır)`);
     }
     if (rest.includes("--tahmin")) break;
     let game: Awaited<ReturnType<typeof produce>>;
@@ -194,8 +256,10 @@ switch (command) {
         voice: voice as "browser",
         video: video as "none",
         videoScope: videoScope as "all",
+        maxClipSeconds,
+        lipsync,
         only,
-        configDir: join(studio, "uretim"),
+        configDir,
         log: (line: string) => console.log(`  ${line}`),
       });
     } catch (error) {
@@ -207,6 +271,11 @@ switch (command) {
     run.write("oyun/game.json", game);
     const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none", videoScope: videoScope as "all" });
     const notes = kk6.findings.map((f: { node?: string; message: string }) => (f.node ? `[${f.node}] ${f.message}` : f.message));
+    if (video !== "none") {
+      // KK 5 looks at clips through stills: three frames of each.
+      const frames = extractFrames(run, game as never);
+      console.log(`  KK 5 için kareler: ${frames.clips} klip${frames.note ? ` (${frames.note})` : ""}`);
+    }
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
     break;
   }

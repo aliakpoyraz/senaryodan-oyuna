@@ -34,6 +34,12 @@ export interface PlaceholderValues {
   image?: string;
   frames?: number;
   fps?: number;
+  /** Two-stage video workflows: the first stage's size, half the final size. */
+  base_width?: number;
+  base_height?: number;
+  /** Lip-sync workflows: the uploaded voice file and its length in seconds. */
+  audio?: string;
+  duration?: number;
 }
 
 const PLACEHOLDER = /\{\{(\w+)\}\}/g;
@@ -86,14 +92,23 @@ export function loadVideoDefaults(file: string, fallback: VideoSettings): VideoS
   const parsed = JSON.parse(readFileSync(file, "utf8")) as { _defaults?: Partial<VideoSettings> };
   const d = parsed._defaults ?? {};
   const int = (v: unknown, f: number) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : f);
+  const frames = int(d.frames, fallback.frames);
+  const clipSeconds = typeof d.clipSeconds === "number" && d.clipSeconds > 0 ? d.clipSeconds : fallback.clipSeconds;
   return {
     width: int(d.width, fallback.width),
     height: int(d.height, fallback.height),
-    frames: int(d.frames, fallback.frames),
+    frames,
     fps: int(d.fps, fallback.fps),
     negative: typeof d.negative === "string" ? d.negative : fallback.negative,
+    frameStep: int(d.frameStep, fallback.frameStep),
+    // Without a declared maximum the default length is the longest the workflow is tuned for.
+    maxFrames: Math.max(frames, int(d.maxFrames, frames)),
+    ...(clipSeconds !== undefined ? { clipSeconds } : {}),
+    audio: typeof d.audio === "boolean" ? d.audio : fallback.audio,
   };
 }
+
+const AUDIO_MIME: Record<string, string> = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".flac": "audio/flac", ".m4a": "audio/mp4" };
 
 interface HistoryImage {
   filename: string;
@@ -109,6 +124,17 @@ interface HistoryEntry {
 
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
 const VIDEO_EXT = /\.(mp4|webm|mov|mkv|gif)$/i;
+
+/** The failing node and ComfyUI's own message ("Allocation on device…"), else the raw status messages. */
+function executionError(messages: unknown[] | undefined): string {
+  for (const m of messages ?? []) {
+    if (!Array.isArray(m) || m[0] !== "execution_error") continue;
+    const e = (m[1] ?? {}) as { node_id?: string; node_type?: string; exception_type?: string; exception_message?: string };
+    const where = e.node_type ? `${e.node_type}${e.node_id ? ` (düğüm ${e.node_id})` : ""}: ` : "";
+    return `${where}${(e.exception_message ?? e.exception_type ?? "").trim().slice(0, 600)}`;
+  }
+  return JSON.stringify(messages ?? []).slice(0, 400);
+}
 
 function outputFiles(entry: HistoryEntry): HistoryImage[] {
   return Object.values(entry.outputs ?? {}).flatMap((o) =>
@@ -139,14 +165,19 @@ class ComfyUIClient {
     return this.client.requestTimeoutMs ?? 30_000;
   }
 
-  /** POST /upload/image (multipart, field `image`); returns the name LoadImage expects. */
+  /**
+   * POST /upload/image (multipart, field `image`); returns the name LoadImage expects. ComfyUI
+   * takes voice files through the same endpoint, and LoadAudio reads them from the same folder.
+   */
   async upload(file: string): Promise<string> {
     const bytes = readFileSync(file);
     const kind = sniffImage(bytes);
+    const ext = kind?.ext ?? extname(file).toLowerCase();
+    const mime = kind?.mime ?? AUDIO_MIME[ext] ?? "application/octet-stream";
     // Content-addressed name: the same portrait is uploaded once and never clashes.
-    const name = `oyun-ref-${sha256(bytes).slice(0, 16)}${kind?.ext ?? extname(file)}`;
+    const name = `oyun-ref-${sha256(bytes).slice(0, 16)}${ext}`;
     const form = new FormData();
-    form.append("image", new Blob([bytes], { type: kind?.mime ?? "application/octet-stream" }), name);
+    form.append("image", new Blob([bytes], { type: mime }), name);
     form.append("overwrite", "true");
     form.append("type", "input");
     const res = await fetchWithTimeout(`${this.url}/upload/image`, { method: "POST", body: form }, this.requestTimeout);
@@ -190,9 +221,7 @@ class ComfyUIClient {
       await expectOk(res, "ComfyUI geçmişi");
       const entry = ((await res.json()) as Record<string, HistoryEntry>)[promptId];
       if (entry) {
-        if (entry.status?.status_str === "error") {
-          throw new Error(`ComfyUI üretimi hata verdi (${id}): ${JSON.stringify(entry.status.messages ?? []).slice(0, 400)}`);
-        }
+        if (entry.status?.status_str === "error") throw new Error(`ComfyUI üretimi hata verdi (${id}): ${executionError(entry.status.messages)}`);
         const files = outputFiles(entry).filter((f) => (want === "video" ? VIDEO_EXT : IMAGE_EXT).test(f.filename));
         const file = files.find((i) => (i.type ?? "output") === "output") ?? files[0];
         if (file) return file;
@@ -267,7 +296,7 @@ export class ComfyUIProvider extends ComfyUIClient implements ImageProvider {
 }
 
 export interface ComfyUIVideoOptions extends ClientOptions {
-  /** Image-to-video workflow; must read `{{image}}` (a LoadImage input). */
+  /** Image-to-video workflow; must read `{{image}}` (a LoadImage input). Lip-sync workflows also read `{{audio}}`. */
   workflow: Workflow;
   settings: VideoSettings;
 }
@@ -276,6 +305,8 @@ export interface ComfyUIVideoOptions extends ClientOptions {
 export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider {
   readonly name = "comfyui";
   readonly settings: VideoSettings;
+  /** Lip-sync workflow: reads the line's voice (`{{audio}}`). */
+  readonly takesAudio: boolean;
 
   constructor(private readonly opts: ComfyUIVideoOptions) {
     // A clip takes minutes, not seconds: default wait 30 min.
@@ -284,6 +315,7 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
       throw new Error("Video iş akışı {{image}} yer tutucusunu kullanmıyor (LoadImage düğümünün image girişine yazılmalı).");
     }
     this.settings = opts.settings;
+    this.takesAudio = workflowUses(opts.workflow, "audio");
   }
 
   cacheKey(): string {
@@ -291,16 +323,21 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
   }
 
   async generate(req: VideoRequest): Promise<VideoResult> {
-    const image = await this.upload(req.image);
+    if (this.takesAudio && (!req.audio || !req.duration)) throw new Error(`Dudak senkronu iş akışı ses dosyası ister (${req.id})`);
+    const [image, audio] = await Promise.all([this.upload(req.image), req.audio ? this.upload(req.audio) : undefined]);
     const prompt = fillWorkflow(this.opts.workflow, {
       prompt: req.prompt,
       negative: req.negative ?? "",
       seed: req.seed ?? Math.floor(Math.random() * 2 ** 32),
       width: req.width,
       height: req.height,
+      base_width: Math.round(req.width / 2),
+      base_height: Math.round(req.height / 2),
       image,
       frames: req.frames,
       fps: req.fps,
+      audio,
+      duration: req.duration,
     });
     const promptId = await this.queue(prompt);
     const out = await this.waitFor(promptId, req.id, "video");

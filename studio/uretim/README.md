@@ -5,24 +5,40 @@
 | Bayrak | Değer | Ne yapar |
 | --- | --- | --- |
 | görsel | `threejs` | Dosya üretmez (varsayılan) |
-| görsel | `comfyui` | Yerel ComfyUI. `COMFYUI_GORSEL` ile model: `klein` (FLUX.2 [klein] 4B, iki karaktere kadar referanslı; önerilen), `zimage`, `sdxl` (varsayılan, IPAdapter ile) |
+| görsel | `comfyui` | Yerel ComfyUI. `COMFYUI_GORSEL` ile model: `klein9b` (FLUX.2 [klein] 9B, fotoğraf gerçekçi, iki karaktere kadar referanslı; 24 GB için önerilen), `klein` (aynısının 4B'si, 8 GB), `zimage`, `sdxl` (varsayılan, IPAdapter ile) |
 | görsel | `api` | OpenAI images uyumlu HTTP API |
 | video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
-| video | `comfyui` | Her çekimin görselini ilk kare alıp 5 sn'lik klip üretir (Wan 2.2, aynı ComfyUI) |
+| video | `comfyui` | Her çekimin görselini ilk kare alıp çekimin ekranda kaldığı kadar (3-10 sn) ortam sesli klip üretir; seslendirilen repliklere dudak senkronu klibi (LTX 2.5, aynı ComfyUI) |
 | ses | `browser` | Dosya üretmez (varsayılan) |
+| ses | `otomatik` | `ELEVENLABS_API_KEY` varsa `elevenlabs` (kredi harcar), yoksa `piper` |
 | ses | `say` | macOS `say`, Türkçe ses (Yelda), m4a; ücretsiz |
-| ses | `elevenlabs` | ElevenLabs, `eleven_multilingual_v2`, mp3 |
+| ses | `elevenlabs` | ElevenLabs `eleven_v4`, her karaktere ve anlatıcıya tasarlanmış ses, ses etiketleri, mp3 |
 | ses | `piper` | Yerel Piper TTS (Windows/macOS/Linux), wav; ffmpeg PATH'teyse mp3; ücretsiz |
 
 Dosyalar `<oyun>/assets/img/…` ve `<oyun>/assets/voice/…` altına, `game.assets`'e göreli yol, `hash` ve sesler için `durationMs` ile yazılır. `assets/uretim.json` önbellektir: aynı istek (metin, ses, model, iş akışı, tohum, referans) ikinci kez gönderilmez.
 
 Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağlayıcıda seslendirilmez: oyuncunun adını önceden kaydedilmiş dosya söyleyemez, bu satırları oynatıcı okur. KK 6 bu replikler için "seslendirilmemiş" demez; daha önce üretilmiş eski ses varsa replikten ayrılır (`kitap uret` sonrası budama dosyayı siler).
 
+## Hazırlık kontrolü
+
+`./bin/kitap hazirlik` (`kitap uret`'in bayraklarıyla: `--gorsel comfyui --video comfyui --ses otomatik`) üretime başlamadan bu bilgisayarı denetler ve hata varsa 1 ile çıkar. Orkestratör hattı bununla açar, `windows\YENI-OYUN.cmd` ve `DEVAM.cmd` Claude'u çağırmadan önce çalıştırır; geçmezse hat başlamaz.
+
+- Node, boş disk, Chrome/Edge (arayüz hakemi için), Claude Code
+- ComfyUI'ye erişim, sürüm, ekran kartı, VRAM ve RAM, kuyrukta bekleyen iş
+- Kullanılacak her iş akışının düğümleri ve model dosyaları, ComfyUI'nin kendi listesine göre (`/object_info`): eksik model adıyla ve hangi betiğin indirdiğiyle, alt klasöre konmuş model, tanınmayan düğüm (eski ComfyUI)
+- ffmpeg; Piper ve ses modelleri; ElevenLabs anahtarı, kalan kredi ve boş ses yeri
+- **Deneme üretimi** (ComfyUI kullanılıyorsa): bir portre, referanslı çekimler, tam boyutta **en uzun** klip (10 sn, belleğin en zorlandığı durum) ve bir dudak senkronu klibi. Ölçülen süreler `--tahmin`'e işlenir. ComfyUI, ekran kartı ya da iş akışları değişmedikçe tekrarlanmaz (`studio/runs/.hazirlik.json`); `--yeniden` zorlar, `--denemesiz` atlar.
+
+`kitap uret` de başlarken aynı denetimin hızlı yarısını (deneme üretimi olmadan) yapar.
+
 ## Bu klasör
 
 - `stil.json`: her isteme eklenen ortak stil (`suffix`), olumsuz istem, boyutlar, portre şablonu (`{name}`, `{appearance}`, `{role}`), çekim ölçeği karşılıkları ve `seed`. `seed`'i değiştirmek bütün görselleri yeniden çizdirir.
 - `sesler.json`: anlatıcı sesi ve profil → ses eşlemesi. `profiles` anahtarı karakter kimliği ya da `voice.profile` metninin aynısıdır. ElevenLabs için öncelik: karakterin `voice.providerVoice`'u, sonra bu eşleme, sonra `elevenlabs.defaultVoice`. Piper için: `narrator.piper` / `profiles.<kimlik>.piper` / `profiles.<profil>.piper`, sonra `piper.defaultModel`.
-- `comfyui/flux2-klein-txt2img.json`, `flux2-klein-ref.json`, `flux2-klein-ref2.json`: FLUX.2 [klein] 4B ile metinden görsel, bir ve iki karakter portresi referanslı görsel (`COMFYUI_GORSEL=klein`).
+- `comfyui/flux2-klein9b-txt2img.json`, `flux2-klein9b-ref.json`, `flux2-klein9b-ref2.json`: FLUX.2 [klein] 9B ile metinden görsel, bir ve iki karakter portresi referanslı görsel (`COMFYUI_GORSEL=klein9b`).
+- `comfyui/flux2-klein-txt2img.json`, `flux2-klein-ref.json`, `flux2-klein-ref2.json`: aynıları 4B ile (`COMFYUI_GORSEL=klein`).
+- `comfyui/ltx25-i2v-distilled.json`: LTX 2.5 ile görselden sesli klip (video varsayılanı). `comfyui/ltx25-a2v-distilled.json`: replik sesinden dudak senkronlu klip.
+- `ltx-kur.cmd`: LTX 2.5 ve klein 9B modellerini indirir (Windows). `klein-kur.cmd`: klein 4B.
 - `comfyui/sdxl-txt2img.json`: metinden görsel (portreler, kapak, karaktersiz çekimler).
 - `comfyui/sdxl-ipadapter.json`: aynısı + karakter portresi referansı (karakterli çekimler).
 
@@ -32,14 +48,16 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | --- | --- | --- |
 | `KITAP_STUDIO` | `<repo>/studio` | Bu klasörün (`uretim/`) bulunduğu studio kökü; `produce({ configDir })` ile de verilebilir |
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | Başka makinedeki ComfyUI için `http://<ip>:8188` |
-| `COMFYUI_GORSEL` | `sdxl` | Hazır iş akışı takımı: `klein`, `zimage`, `sdxl`. Aşağıdaki üç değişken tek tek ezer |
+| `COMFYUI_GORSEL` | `sdxl` | Hazır iş akışı takımı: `klein9b`, `klein`, `zimage`, `sdxl`. Aşağıdaki üç değişken tek tek ezer. `windows\YENI-OYUN.cmd` `klein9b` verir |
 | `COMFYUI_WORKFLOW` | takımın metinden görsel dosyası | |
 | `COMFYUI_WORKFLOW_REF` | takımın tek referanslı dosyası | Boş ya da `yok` verilirse referans kapanır |
-| `COMFYUI_WORKFLOW_REF2` | takımın iki referanslı dosyası (`klein`) | `{{reference}}` ve `{{reference2}}` okur; `yok` iki karakterli çekimleri tek referansa indirir |
-| `COMFYUI_VIDEO_WORKFLOW` | `comfyui/wan22-ti2v-5b.json` | Son çıktı için `comfyui/wan22-i2v-14b.json` |
+| `COMFYUI_WORKFLOW_REF2` | takımın iki referanslı dosyası (`klein9b`, `klein`) | `{{reference}}` ve `{{reference2}}` okur; `yok` iki karakterli çekimleri tek referansa indirir |
+| `COMFYUI_VIDEO_WORKFLOW` | `comfyui/ltx25-i2v-distilled.json` | 8 GB'ta `comfyui/wan22-i2v-14b-gguf.json` |
+| `COMFYUI_LIPSYNC_WORKFLOW` | `comfyui/ltx25-a2v-distilled.json` | `yok` dudak senkronunu kapatır (`--dudaksiz` ile aynı) |
 | `COMFYUI_VIDEO_TIMEOUT_MS` | `1800000` | Bir klip için kuyruk dahil bekleme |
-| `COMFYUI_VIDEO_FRAMES` | iş akışının `_defaults.frames`'i | Klip uzunluğu (kare); Wan için 4n+1 (49 = 3 sn, 81 = 5 sn, 16 fps) |
-| `URETIM_GORSEL_SN`, `URETIM_KLIP_SN` | `30`, `420` | `--tahmin` için görsel ve 5 sn'lik klip başına saniye |
+| `COMFYUI_VIDEO_FRAMES` | çekimin süresinden | Verilirse bütün klipler bu uzunlukta (kare); LTX için 8n+1 (73 = 3 sn, 121 = 5 sn, 24 fps), Wan için 4n+1 |
+| `URETIM_GORSEL_SN`, `URETIM_KLIP_SN` | görsel `30` (`klein` 12, `klein9b` 20); klip iş akışının `_defaults.clipSeconds`'ı (LTX 360), yoksa `420` | `--tahmin` için görsel başına ve iş akışının varsayılan uzunluğundaki (LTX'te 5 sn) klip başına saniye |
+| `FFMPEG_BIN` | `ffmpeg` | KK 5 için kliplerden kare çıkarır; Piper wav'ını mp3'e çevirir |
 | `COMFYUI_TIMEOUT_MS` | `600000` | Bir görsel için kuyruk dahil bekleme; aşılırsa iş kuyruktan silinir |
 | `IMAGE_API_URL` | | `https://api.openai.com/v1` gibi taban ya da tam `/images/generations` |
 | `IMAGE_API_KEY` | | `Authorization: Bearer` |
@@ -62,28 +80,68 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 
 ## Video (görselden klip)
 
-**Hızlı üretim:** `--hizli` (ya da `--video-kapsam onemli`) yalnızca her düğümün ilk çekimine ve `motion: "full"` çekimlere klip üretir; diğer çekimler görsel kalır ve oynatıcı onları kendisi yavaşça hareketlendirir. `--hizli` ayrıca klipleri 3 saniyeye indirir (`COMFYUI_VIDEO_FRAMES=49`; ortamda bir değer varsa ona dokunmaz). Pusula örneğinde 103 klip yerine 26 klip: tahmini süre 12 sa 55 dk'dan 2 sa 39 dk'ya iner. `--tahmin` yalnızca tahmini yazar, üretmez. Tahmin 8 GB'taki ölçümlere dayanır (görsel ~30 sn, 5 sn'lik klip ~7 dk); `URETIM_GORSEL_SN` ve `URETIM_KLIP_SN` ile değiştirilebilir.
+`kitap uret <koşu> --gorsel comfyui --video comfyui`: önce görseller, sonra her çekimin görseli ilk kare olarak ComfyUI'ye yüklenir ve klip üretilir. Klip `assets/vid/shot/<düğüm>/<çekim>.<hash>.mp4` olur, çekimin `video` alanına yazılır; oynatıcı görselin yerine onu oynatır (hareket azaltma açıksa görsel kalır). Görseller daha önce üretildiyse `--gorsel threejs --video comfyui` yalnız klipleri üretir.
 
-`kitap uret <koşu> --gorsel comfyui --video comfyui`: önce görseller, sonra her çekimin görseli ilk kare olarak ComfyUI'ye yüklenir ve 5 saniyelik klip üretilir. Klip `assets/vid/shot/<düğüm>/<çekim>.<hash>.mp4` olur, çekimin `video` alanına yazılır; oynatıcı görselin yerine onu döngüde oynatır (hareket azaltma açıksa görsel kalır). Görseller daha önce üretildiyse `--gorsel threejs --video comfyui` yalnız klipleri üretir.
+**Klip süresi metinden gelir.** Bir çekim, kendisine bağlı parçaların okunma süresi kadar ekranda kalır (Türkçe ~13 harf/sn, parça arası 0,6 sn; seçenek sonuçları ve keşif noktaları kendi çekimlerinin süresine eklenir, en uzun dal sayılır). Klip bu süreye yuvarlanır, en az 3, en çok 10 sn. Ses dosyası değil metin ölçüldüğü için ses sağlayıcısını değiştirmek klipleri yeniden ürettirmez. Daha uzun çekimde oynatıcı klibin son karesinde durur.
 
-Hareketin tarifi çekimin `motionPrompt`'u (görsel yönetmen yazar). Yoksa `motion` alanından (`static`/`subtle`/`full`) ve görsel promptundan türetilir.
+**Ortam sesi.** LTX 2.5 görüntüyle birlikte ses de üretir. İstem konuşma ve müziği yasaklar, `motionPrompt`'un son cümlesindeki ortam sesini (yağmur, uzak vapur düdüğü) ister. Oynatıcı bu sesi anlatımın altında kısık çalar (%35); ses kapalıysa ya da tarayıcı sesli oynatmayı reddederse klip sessiz oynar.
 
-İş akışının `_defaults` anahtarı klip boyutunu, kare sayısını (Wan için 4n+1) ve fps'i verir; iş akışı dosyası değişince bunlar da değişir. Yer tutucular: `{{image}}` (LoadImage), `{{prompt}}`, `{{negative}}`, `{{seed}}`, `{{width}}`, `{{height}}`, `{{frames}}`, `{{fps}}`. Çıktıyı `SaveVideo` (ya da mp4/webm yazan başka bir düğüm) vermeli.
+**Dudak senkronu.** Ses dosyası üretildiyse (`--ses` tarayıcı dışında) ve bir replik, konuşanın listede olduğu `close` ya da `medium` çekimine düşüyorsa, o çekimin görseli ve repliğin sesiyle ayrı bir klip üretilir (`ltx25-a2v-distilled.json`): ses modele "donmuş" verilir, model yalnızca dudakları ve yüzü ona göre oynatır; klip süresi sesin süresidir (KK 6 400 ms'ten fazla sapmayı hata sayar). Klip `vid/lip/<düğüm>/<parça>` olur, replik ekrandayken çekim klibinin yerine sessiz oynar (konuşmayı replik dosyası verir). Yalnız sesi duyulan karakterler, `{ad}` gibi yer tutuculu replikler ve 1 sn'den kısa ya da 10 sn'den uzun sesler atlanır. `--dudaksiz` kapatır.
+
+**KK 5 kareleri.** Klip üretildiyse `kitap uret` her klibin başından, ortasından ve sonundan birer kare çıkarır (`kk5/kareler.json`, ffmpeg gerekir); KK 5 yüz kayması, eriyen el ve nesneleri bunlarda arar.
+
+**Hızlı üretim:** `--hizli` (ya da `--video-kapsam onemli`) yalnızca her düğümün ilk çekimine ve `motion: "full"` çekimlere klip üretir; diğer çekimler görsel kalır ve oynatıcı onları kendisi yavaşça hareketlendirir. `--hizli` ayrıca klipleri en çok 3 sn'ye indirir. `--tahmin` yalnızca tahmini yazar, üretmez. Örnek koşularla tahmin (`klein9b` + LTX 2.5, Piper seslerle dudak senkronu dahil; **24 GB'ta ölçülmedi**, oranlar tahmin):
+
+| Örnek | Tam | `--hizli` |
+| --- | --- | --- |
+| 10 düğüm (`terk-edilmis-bir-deniz`) | 52 görsel, 47 klip + 10 dudak, 8,5 dk video: ~9 sa 50 dk | 12 klip + 10 dudak: ~2 sa |
+| 25 düğüm (`oyun-oynamayi-cok-seven`) | 108 görsel, 103 klip + 12 dudak, 17 dk video: ~19 sa 45 dk | 26 klip + 12 dudak: ~3 sa 5 dk |
+
+İlk koşuda bir kaç klibin gerçek süresine bakıp `URETIM_KLIP_SN`'yi düzeltin (5 sn'lik 1920×1088 klip başına saniye).
+
+Hareketin tarifi çekimin `motionPrompt`'u (görsel yönetmen yazar: kamera, sırayla olanlar, ortam sesi). Yoksa `motion` alanından (`static`/`subtle`/`full`) ve görsel promptundan türetilir.
+
+İş akışının `_defaults` anahtarı klip boyutunu, varsayılan kare sayısını, kare adımını (`frameStep`; LTX 8, Wan 4), en çok kareyi (`maxFrames`), fps'i, ses üretip üretmediğini (`audio`) ve tahmin oranını (`clipSeconds`) verir. Yer tutucular: `{{image}}` (LoadImage), `{{prompt}}`, `{{negative}}`, `{{seed}}`, `{{width}}`, `{{height}}`, `{{base_width}}`, `{{base_height}}` (iki aşamalı akışta ilk aşamanın yarı boyutu), `{{frames}}`, `{{fps}}`; dudak senkronu akışında ayrıca `{{audio}}` (LoadAudio) ve `{{duration}}` (sn). Çıktıyı `SaveVideo` (ya da mp4/webm yazan başka bir düğüm) vermeli.
+
+### LTX 2.5 (24 GB, varsayılan)
+
+Resmi iki aşamalı damıtılmış şablonun (Lightricks/ComfyUI-LTXVideo `example_workflows/2.5`) API biçimi: 960×544'te 8 adım, gizli uzayda 2× büyütme, 1920×1088'de 3 adım; CFG 1, olumsuz istem kullanılmaz. 24 fps, klip en çok 241 kare (10 sn). ComfyUI'nin LTX 2.5 düğümlerini (`LTXVLatentUpsampler`, `LTXVAudioVAEDecode`, `LTXVImgToVideoInplace`) taşıyan güncel bir sürümü gerekir; eklenti gerekmez.
+
+Kurulum: Hugging Face'te iki lisansı onaylayın (LTX-2.5 ve FLUX.2-klein-9b-fp8 sayfalarında "Agree"), bir "Read" token alın, `studio\uretim\ltx-kur.cmd`'yi çift tıklayın. Betik model klasörünü bulur, token'ı sorar (ya da `HF_TOKEN`), eksik ve yarım dosyaları indirir, ComfyUI'nin LTX 2.5 düğümlerini tanıyıp tanımadığını söyler.
+
+| Dosya (model klasöründe) | Kaynak | Boyut |
+| --- | --- | --- |
+| `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` | Lightricks/LTX-2.5 | 21,5 GB |
+| `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors` | Lightricks/LTX-2.5 | 15,4 GB |
+| `vae/ltx-2.5-video-vae-bf16.safetensors` | Lightricks/LTX-2.5 | 1,5 GB |
+| `vae/ltx-2.5-audio-vae-bf16.safetensors` | Lightricks/LTX-2.5 | 0,4 GB |
+| `latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors` | Lightricks/LTX-2.5 | 1,0 GB |
+| `diffusion_models/flux-2-klein-9b-fp8.safetensors` | black-forest-labs/FLUX.2-klein-9b-fp8 | 9,4 GB |
+| `text_encoders/qwen_3_8b_fp8mixed.safetensors` | Comfy-Org/Flux-2-Klein-9B | 8,7 GB |
+| `vae/flux2-vae.safetensors` | Comfy-Org/Flux-2-Klein-9B | 0,3 GB |
+
+Toplam ~58 GB disk. Bellek: dönüştürücü (21,5 GB) ve metin kodlayıcı (15,4 GB) kartta aynı anda durmaz; ComfyUI metni kodlayıp kodlayıcıyı RAM'e alır, sonra dönüştürücüyü yükler. Bu yüzden sistem belleği en az 48 GB, tercihen 64 GB olmalı (tahmin). Bellek yetmezse (out of memory) ComfyUI'yi `--reserve-vram 2` ile başlatın; o da yetmezse `COMFYUI_VIDEO_FRAMES=121` ile klipleri 5 sn'ye sabitleyin.
+
+Lisanslar: LTX-2.x Community License (yıllık geliri 10 milyon doları bulan kuruluşlar ticari kullanım için ayrıca lisans almalı; altındakiler için serbest, ayrıntı `github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x`). FLUX.2 [klein] 9B **FLUX Non-Commercial License**: bu modelle üretilen görselleri içeren oyun ticari olarak satılacaksa 4B'ye (`COMFYUI_GORSEL=klein`, Apache 2.0) geçin ya da BFL'den lisans alın.
+
+### Wan 2.2 (8 GB, eski)
 
 | Dosya | Model | VRAM | Klip |
 | --- | --- | --- | --- |
-| `wan22-ti2v-5b.json` (varsayılan) | Wan 2.2 TI2V 5B | 8 GB (ComfyUI kendi boşaltmasıyla) | 1280x704, 121 kare, 24 fps |
+| `wan22-ti2v-5b.json` | Wan 2.2 TI2V 5B | 8 GB (ComfyUI kendi boşaltmasıyla) | 1280x704, 121 kare, 24 fps |
 | `wan22-i2v-14b.json` | Wan 2.2 I2V 14B (yüksek + düşük gürültü) | 24 GB | 1280x720, 81 kare, 16 fps |
 | `wan22-i2v-14b-gguf.json` | Wan 2.2 I2V 14B GGUF Q4_K_M + lightx2v 4 adım LoRA | 8 GB (denendi) | 832x480, 81 kare, 16 fps |
 
-Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kodlayıcı `Comfy-Org/Wan_2.1_ComfyUI_repackaged`, `split_files/` altında):
+Wan ses üretmez ve dudak senkronu iş akışı yoktur: `COMFYUI_LIPSYNC_WORKFLOW=yok` verin. Model dosyaları (Hugging Face `Comfy-Org/Wan_2.2_ComfyUI_Repackaged`, metin kodlayıcı `Comfy-Org/Wan_2.1_ComfyUI_repackaged`, `split_files/` altında):
 
 - 5B: `diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan2.2_vae.safetensors`
 - 14B: `diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors`, aynı metin kodlayıcı, `vae/wan_2.1_vae.safetensors`
 
 ComfyUI'de Templates > Video > "Wan 2.2 5B" şablonunu açmak eksik modelleri indirmeyi önerir; bu da aynı dosyaları kurar.
 
-## Karakter tutarlılığı (FLUX.2 [klein] 4B, 8 GB)
+## Karakter tutarlılığı (FLUX.2 [klein])
+
+24 GB'ta 9B (`COMFYUI_GORSEL=klein9b`, `ltx-kur.cmd` indirir; ten, kumaş ve ışıkta 4B'den belirgin gerçekçi), 8 GB'ta 4B (`COMFYUI_GORSEL=klein`). İş akışları aynı; yalnız model ve metin kodlayıcı dosyaları değişir (9B: `qwen_3_8b_fp8mixed`, 4B: `qwen_3_4b`). Aşağıdaki kurulum notları 4B içindir.
 
 Aynı karakterin her çekimde aynı yüzle görünmesi için önerilen kurulum. Hat önce her karakterin tam boy portresini üretir (`stil.json` `portrait`; yüz, saç ve kıyafet birlikte görünür), sonra her çekime, çekimde listelenen **ilk iki** karakterin portresini referans olarak verir. İstemin başına "The person from image 1 (Berk)…" gibi bir satır eklenir (`stil.json` `reference.one` / `reference.two`; `{1}`, `{2}` karakter adları). Karaktersiz çekimler ve kapak aynı modelle referanssız çizilir, böylece bütün görseller aynı elden çıkmış gibi durur. Klipler bu görselleri ilk kare aldığı için tutarlılık videoya da geçer.
 
@@ -133,9 +191,14 @@ Notlar:
 
 ## ElevenLabs kurulumu
 
+`--ses otomatik` (Windows betiklerinin varsayılanı) `ELEVENLABS_API_KEY` tanımlıysa ElevenLabs'ı, değilse yerel Piper'ı kullanır: anahtarı eklemek kredi harcamaya başlatır, silmek ücretsiz yerel sese döndürür. Üretilen sesler önbellekte kalır; sağlayıcı değişince replikler yeniden seslendirilir, klipler değişmez (dudak senkronu klipleri yeni sese göre yeniden üretilir).
+
 1. `ELEVENLABS_API_KEY`'i ortama verin (dosyaya yazmayın).
-2. Türkçe okuyabilen sesleri seçip kimliklerini `sesler.json`'a yazın: anlatıcı için `narrator.elevenlabs`, karakterler için `profiles.<karakter_id>.elevenlabs` (ya da agent'ların yazdığı `voice.providerVoice`). Hiçbiri yoksa `elevenlabs.defaultVoice` kullanılır; o da yoksa üretim o replikte hata verir.
-3. Model `eleven_multilingual_v2` (Türkçe destekli). Karakterin `voice.tts.rate`'i 1 değilse `voice_settings.speed` olarak gönderilir (0.7-1.2 arasına sıkıştırılır).
+2. **Ses tasarımı (varsayılan):** ses yönetmeni her karakter ve anlatıcı için İngilizce bir ses tarifi yazar (`voice.design`, `meta.narratorVoice.design`). Üretimin başında, elle ses kimliği verilmemiş her konuşan için tarif `eleven_ttv_v4` ile sese çevrilir (örnek metin karakterin kendi replikleri; tohum karakterden gelir, aynı tarif aynı sesi verir) ve hesabınıza `<koşu>-<karakter>` adıyla kaydedilir. Kimlikler `assets/elevenlabs-sesler.json`'da durur; tarif değişmedikçe yeniden tasarlanmaz. Anlatıcının tarifi yoksa `sesler.json` `elevenlabs.narratorDesign` kullanılır. Tasarımı kapatmak için `elevenlabs.design: false`.
+3. Elle ses seçmek isterseniz kimliği `sesler.json`'a yazın: anlatıcı için `narrator.elevenlabs`, karakterler için `profiles.<karakter_id>.elevenlabs` (ya da `voice.providerVoice`). Elle verilen kimlik tasarımdan önce gelir. Hiçbiri yoksa `elevenlabs.defaultVoice`, o da yoksa üretim o replikte hata verir.
+4. Model `eleven_v4` (Türkçe destekli). Ses yönetmeni seyrek de olsa repliklere söyleyiş etiketi koyabilir (`[whispers]`, `[sighs]`); etiket metnin önüne eklenip okunur, ekranda görünmez. Karakterin `voice.tts.rate`'i 1 değilse `voice_settings.speed` olarak gönderilir (0.7-1.2 arasına sıkıştırılır).
+
+Kredi okunan harf sayısıyla harcanır; etiketler de metne dahildir. Ses tasarımı karakter başına bir kez önizleme üretir ve o da kredi harcar. Harf başı fiyat modele göre değişir; ElevenLabs'ın fiyat sayfasına bakın.
 
 ## macOS `say`
 
