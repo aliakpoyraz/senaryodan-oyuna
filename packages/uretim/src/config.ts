@@ -78,10 +78,19 @@ export const VoiceConfig = z.strictObject({
     .prefault({}),
   elevenlabs: z
     .strictObject({
-      model: z.string().default("eleven_multilingual_v2"),
+      /** Eleven v4: the most expressive model; reads audio tags ("[whispers]"), Turkish included. */
+      model: z.string().default("eleven_v4"),
       outputFormat: z.string().default("mp3_44100_128"),
-      /** Used when neither the character nor the profile map names a voice. */
+      /** Used when neither the character nor the profile map names a voice, and none could be designed. */
       defaultVoice: z.string().optional(),
+      /**
+       * Voice Design: a speaker with no voice id but a `voice.design` prompt gets a voice made from
+       * it once per game (kept in `<game>/assets/elevenlabs-sesler.json`). Costs credits once.
+       */
+      design: z.boolean().default(true),
+      designModel: z.string().default("eleven_ttv_v4"),
+      /** The narrator's design prompt when the game's sound plan gives none. */
+      narratorDesign: z.string().optional(),
     })
     .prefault({}),
   piper: z
@@ -109,24 +118,27 @@ function readJson<T>(schema: z.ZodType<T>, file: string, fallback: unknown): T {
   return parsed.data;
 }
 
+/** Same look as the shipped `stil.json`: a photographic film still. */
 export const DEFAULT_STYLE: z.input<typeof StyleConfig> = {
-  suffix: "cinematic illustration, painterly digital art, muted colors, soft volumetric light, high detail",
-  negative: "text, letters, watermark, logo, signature, blurry, lowres, deformed, extra fingers, bad anatomy",
+  suffix:
+    "photorealistic 35mm film still, shot on a full-frame cinema camera, natural motivated light, real skin texture with pores and fine lines, real fabric weave and wear, subtle film grain, true-to-life color, unbranded generic objects, plain unlabeled packaging, blank signs and surfaces",
+  negative:
+    "text, letters, caption, watermark, logo, brand name, trademark, product label, signature, illustration, painting, drawing, cartoon, anime, cgi, 3d render, plastic skin, airbrushed, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
   seed: 0,
   portrait: {
     template:
-      "character reference sheet, single person, full body, standing, front view, {appearance}, plain neutral grey background, even studio lighting",
+      "full-length photograph of a single person: {appearance}; standing, facing the camera, neutral expression, arms relaxed, plain mid-grey studio backdrop, soft even studio light, 85mm lens, sharp focus from head to shoes",
     width: 832,
     height: 1216,
   },
-  shot: { width: 1344, height: 768 },
+  shot: { width: 1536, height: 864 },
   cover: { width: 832, height: 1216 },
   framing: {
-    wide: "wide establishing shot",
-    medium: "medium shot",
-    close: "close-up shot, face in focus",
-    detail: "extreme close-up detail shot",
-    pov: "first-person point of view shot",
+    wide: "wide establishing shot, 24mm lens, deep focus",
+    medium: "medium shot from the waist up, 50mm lens",
+    close: "close-up of the face, 85mm lens, shallow depth of field, eyes in sharp focus",
+    detail: "extreme close-up detail shot, 100mm macro lens",
+    pov: "first-person point of view shot, 28mm lens",
   },
 };
 

@@ -34,10 +34,17 @@ function references(game: Game): Ref[] {
   }
   for (const { beat, site } of collectSites(game).beats) {
     if (beat.voice) out.push({ id: beat.voice, kind: "audio", path: `${site.path}.voice`, node: site.node });
+    if (beat.type === "line" && beat.lipsync) out.push({ id: beat.lipsync.video, kind: "video", path: `${site.path}.lipsync.video`, node: site.node });
   }
   (game.meta.ui?.faces ?? []).forEach((face, i) => out.push({ id: face.asset, kind: "font", path: `meta.ui.faces[${i}].asset` }));
   return out;
 }
+
+/**
+ * A lip-sync clip has a whole number of frame steps (8 frames at 24 fps: 1/3 s), counted so that
+ * it never outlasts the voice; anything further apart means the voice changed after the clip.
+ */
+const LIPSYNC_TOLERANCE_MS = 400;
 
 /**
  * KK 6 and the file half of KK 5: every referenced asset is registered and its
@@ -131,6 +138,28 @@ export function checkProduction(
     }
     if (game.meta.coverPrompt && !game.meta.cover) {
       add("error", "COVER_MISSING", "Kapak istemi var ama kapak görseli üretilmemiş.", { path: "meta.cover" });
+    }
+  }
+
+  // A lip-synced clip must be as long as the line it mouths, in the shot it was made from.
+  for (const { beat, site } of collectSites(game).beats) {
+    if (beat.type !== "line" || !beat.lipsync) continue;
+    const where = { node: site.node, path: `${site.path}.lipsync` };
+    const node = game.nodes.find((n) => n.id === site.node);
+    if (!node?.visual?.shots.some((s) => s.id === beat.lipsync!.shot)) {
+      add("error", "LIPSYNC_SHOT", `Dudak senkronu klibinin çekimi düğümde yok: ${beat.lipsync.shot}`, where);
+    }
+    const clip = assets[beat.lipsync.video];
+    const voiceAsset = beat.voice ? assets[beat.voice] : undefined;
+    if (!voiceAsset?.durationMs) {
+      add("error", "LIPSYNC_NO_VOICE", `Dudak senkronu klibi var ama repliğin ses dosyası yok: "${beat.text.slice(0, 60)}"`, where);
+    } else if (clip?.durationMs && Math.abs(clip.durationMs - voiceAsset.durationMs) > LIPSYNC_TOLERANCE_MS) {
+      add(
+        "error",
+        "LIPSYNC_DURATION",
+        `Dudak senkronu klibi ${(clip.durationMs / 1000).toFixed(2)} sn, replik ${(voiceAsset.durationMs / 1000).toFixed(2)} sn; ses değişmiş olabilir, klip yeniden üretilmeli.`,
+        where,
+      );
     }
   }
 

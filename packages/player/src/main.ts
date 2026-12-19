@@ -329,7 +329,17 @@ function showLocation(id: string): void {
 /** What `#still` shows now; a shot's clip replaces its still when there is one. */
 let stillSrc: string | undefined;
 
-function showStill(url: string, video?: string): void {
+/** A shot's clip may carry its own ambient sound (steps, wind): quietly, under voice and music. */
+const CLIP_VOLUME = 0.35;
+/** Lip-synced clips stay silent: the line's voice file is what speaks. */
+let stillSilent = false;
+
+function clipSound(): void {
+  ui.stillVideo.muted = stillSilent || !settings.sound;
+  ui.stillVideo.volume = CLIP_VOLUME;
+}
+
+function showStill(url: string, video?: string, { silent = false } = {}): void {
   // Reduced motion: keep the still, skip the clip.
   const clip = video && !reducedMotion ? video : undefined;
   stillSrc = clip ?? url;
@@ -337,11 +347,18 @@ function showStill(url: string, video?: string): void {
   // A clip plays once and then holds its last frame with a slow drift, instead of looping.
   ui.still.classList.remove("is-ended");
   if (clip) {
+    stillSilent = silent;
+    clipSound();
     ui.stillVideo.poster = url;
     if (ui.stillVideo.getAttribute("src") !== clip) ui.stillVideo.src = clip;
     ui.stillVideo.currentTime = 0;
     void ui.stillVideo.play().catch(() => {
-      /* autoplay refused: the poster still shows */
+      // Sound refused before any tap: play muted rather than not at all.
+      if (ui.stillVideo.muted) return;
+      ui.stillVideo.muted = true;
+      void ui.stillVideo.play().catch(() => {
+        /* autoplay refused: the poster still shows */
+      });
     });
   } else {
     ui.stillVideo.pause();
@@ -372,6 +389,8 @@ class Director {
   private speakers: string[];
   private lastFraming: Framing = "wide";
   private motion: Motion;
+  /** A lip-synced clip is (or was last) on screen in the current shot. */
+  private lipShown = false;
 
   constructor(private node: GameNode) {
     this.shots = node.visual?.shots ?? [];
@@ -392,17 +411,35 @@ class Director {
   }
 
   apply(beat: Beat | null, beatIndex: number, instant: boolean): void {
+    let cut = false;
     if (beat?.shot) {
       const next = this.shots.find((s) => s.id === beat.shot);
-      if (next && next !== this.shot) this.shot = next;
+      if (next && next !== this.shot) {
+        this.shot = next;
+        cut = true;
+      }
     }
     const cast = this.cast();
     stage.setCast(cast.map((id) => ({ id, look: resolveLook(characters.get(id)!) })));
     const imageUrl = this.shot?.asset && game.assets?.[this.shot.asset]?.kind === "image" ? assetUrl(this.shot.asset) : undefined;
     const videoUrl = this.shot?.video && game.assets?.[this.shot.video]?.kind === "video" ? assetUrl(this.shot.video) : undefined;
-    if (imageUrl) {
+    // A line spoken in its own lip-synced clip: shown only in the shot it was made from, with the voice on.
+    const lip = beat?.type === "line" ? beat.lipsync : undefined;
+    const lipUrl =
+      lip && lip.shot === this.shot?.id && beat?.voice && settings.sound && settings.voice !== "off" && game.assets?.[lip.video]?.kind === "video"
+        ? assetUrl(lip.video)
+        : undefined;
+    if (imageUrl && lipUrl && !reducedMotion) {
+      showStill(imageUrl, lipUrl, { silent: true });
+      this.lipShown = true;
+    } else if (imageUrl) {
       const wanted = videoUrl && !reducedMotion ? videoUrl : imageUrl;
-      if (stillSrc !== wanted || !ui.still.classList.contains("is-on")) showStill(imageUrl, videoUrl);
+      // After a lip-synced line the shot holds that clip's last frame until the next cut.
+      const holdLip = this.lipShown && !cut && ui.still.classList.contains("is-on");
+      if (!holdLip && (stillSrc !== wanted || !ui.still.classList.contains("is-on"))) {
+        showStill(imageUrl, videoUrl);
+        this.lipShown = false;
+      }
     } else hideStill();
 
     const speaker = beat?.type === "line" ? beat.speaker : undefined;
@@ -1238,6 +1275,7 @@ function applySetting(name: string, value: string): void {
   else if (name === "auto") setAuto(value === "on");
   audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
   audio.applySettings();
+  clipSound();
   saveSettings();
 }
 

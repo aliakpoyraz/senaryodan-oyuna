@@ -13,6 +13,14 @@
           "shot": {
             "$ref": "#/$defs/__schema0"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "gorsel",
+              "klip",
+              "dudak"
+            ]
+          },
           "problem": {
             "$ref": "#/$defs/__schema1"
           },

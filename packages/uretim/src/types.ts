@@ -2,7 +2,8 @@ import type { Character } from "@oyun/schema";
 
 /** Which provider fills each half. "threejs" and "browser" produce no files. */
 export type ImageMode = "threejs" | "comfyui" | "api";
-export type VoiceMode = "browser" | "say" | "elevenlabs" | "piper";
+/** "auto": ElevenLabs when ELEVENLABS_API_KEY is set (spends credits), else the local Piper model. */
+export type VoiceMode = "browser" | "say" | "elevenlabs" | "piper" | "auto";
 
 export interface ImageRequest {
   /** Asset id, used for logs and temp file names. */
@@ -61,18 +62,30 @@ export function clipShots(game: { nodes: readonly { id: string; visual?: { shots
 
 /** Clip settings a video workflow is tuned for; read from its `_defaults` key. */
 export interface VideoSettings {
+  /** Final size. Two-stage workflows (LTX) sample at half of it first (`{{base_width}}`). */
   width: number;
   height: number;
-  /** Frame count the model accepts (Wan: 4n+1). */
+  /** Default frame count; clips are sized per shot, this is the fallback and the rate's unit. */
   frames: number;
   fps: number;
   negative: string;
+  /** Frame counts the model accepts are `step·n + 1` (Wan: 4, LTX: 8). */
+  frameStep: number;
+  /** Longest clip the workflow is tuned for, in frames. */
+  maxFrames: number;
+  /** Seconds one clip of `frames` frames takes on the target GPU, for estimates. */
+  clipSeconds?: number;
+  /** The workflow puts generated sound (ambience) into the clip. */
+  audio: boolean;
 }
 
 export interface VideoRequest {
   id: string;
   /** Absolute path of the first frame (the shot's still). */
   image: string;
+  /** Lip-sync workflows: absolute path of the line's voice file, and its length in seconds. */
+  audio?: string;
+  duration?: number;
   prompt: string;
   negative?: string;
   width: number;
@@ -106,7 +119,18 @@ export interface VoiceRequest {
   /** Character id, or "narrator"; lets the profile map key on ids too. */
   speaker?: string;
   emotion?: string;
+  /** Audio tags ("[whispers]") for providers that read them; others ignore it. */
+  tag?: string;
   outBase?: string;
+}
+
+/** A voice the game needs, with sample text in its own words (for providers that design voices). */
+export interface VoiceCast {
+  /** Character id, or "narrator". */
+  speaker: string;
+  voice: VoiceSpec;
+  /** Lines this voice speaks in the game, longest first. */
+  samples: string[];
 }
 
 export interface VoiceResult {
@@ -116,6 +140,11 @@ export interface VoiceResult {
 
 export interface VoiceProvider {
   readonly name: string;
+  /**
+   * Runs once before any `speak`: e.g. designs a voice for every speaker that has none yet and
+   * keeps it in `<gameDir>/assets/`, so the whole game keeps the same voices across runs.
+   */
+  prepare?(cast: VoiceCast[], gameDir: string): Promise<void>;
   /** Concrete settings this request would be spoken with (voice id, rate, model). */
   cacheKey(req: VoiceRequest): Promise<string> | string;
   speak(req: VoiceRequest): Promise<VoiceResult>;

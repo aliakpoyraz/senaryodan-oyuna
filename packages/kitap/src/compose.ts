@@ -309,9 +309,12 @@ function applyAudio(run: Run, game: Game, nodes: Map<string, GameNode>, problems
     const a = global.data;
     for (const c of a.characters) {
       const character = game.world.characters.find((x) => x.id === c.id);
-      if (character?.voice) character.voice.tts = c.tts;
-      else problems.push({ message: `Ses planında olmayan karakter: ${c.id}` });
+      if (character?.voice) {
+        character.voice.tts = c.tts;
+        if (c.design) character.voice.design = c.design;
+      } else problems.push({ message: `Ses planında olmayan karakter: ${c.id}` });
     }
+    if (a.narrator) game.meta.narratorVoice = { design: a.narrator.design };
     for (const l of a.locations) {
       const location = game.world.locations.find((x) => x.id === l.id);
       if (location) location.soundscape = l.soundscape;
@@ -334,7 +337,27 @@ function applyAudio(run: Run, game: Game, nodes: Map<string, GameNode>, problems
       if (s.atBeat >= Math.max(1, node.beats.length)) problems.push({ node: node.id, message: `"${s.id}" efekti ${s.atBeat}. parçaya bağlı ama düğümde ${node.beats.length} parça var.` });
     }
     node.audio = { music: a.music, sfx: a.sfx };
+    for (const t of a.tags ?? []) {
+      const beat = beatByKey(node, t.beat);
+      if (!beat) problems.push({ node: node.id, message: `"${t.beat}" ses etiketi olmayan bir parçaya bağlı.` });
+      else beat.voiceTag = t.tag;
+    }
   }
+}
+
+/** "b3" → the node's 4th beat; "<option>/o0" → that option's (or intent's) first outcome beat; "<spot>/s1" → the spot's 2nd beat. */
+function beatByKey(node: GameNode, key: string): Beat | undefined {
+  const own = /^b(\d+)$/.exec(key);
+  if (own) return node.beats[Number(own[1])];
+  const m = /^([a-z][a-z0-9_]*)\/([os])(\d+)$/.exec(key);
+  if (!m || node.type !== "scene") return undefined;
+  const [, id, kind, index] = m;
+  const i = node.interaction;
+  if (kind === "o") {
+    const exits = i.type === "choice" ? i.options : i.type === "freeText" ? i.intents : [];
+    return exits.find((e) => e.id === id)?.outcome?.[Number(index)];
+  }
+  return i.type === "explore" ? i.spots.find((s) => s.id === id)?.beats[Number(index)] : undefined;
 }
 
 /**

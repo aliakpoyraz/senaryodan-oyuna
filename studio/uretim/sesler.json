@@ -1,5 +1,5 @@
 {
-  "$comment": "Ses eşlemesi. profiles anahtarı karakter kimliği ya da voice.profile metninin aynısıdır. Karakterde voice.providerVoice varsa ElevenLabs için o kullanılır. say: macOS Türkçe ses adı (say -v '?' | grep tr_TR). piper: model adı (PIPER_MODEL_DIR/<ad>.onnx), .onnx yolu ya da çok konuşmacılı model için {\"model\": \"...\", \"speaker\": 3}.",
+  "$comment": "Ses eşlemesi. profiles anahtarı karakter kimliği ya da voice.profile metninin aynısıdır. Karakterde voice.providerVoice varsa ElevenLabs için o kullanılır. say: macOS Türkçe ses adı (say -v '?' | grep tr_TR). piper: model adı (PIPER_MODEL_DIR/<ad>.onnx), .onnx yolu ya da çok konuşmacılı model için {\"model\": \"...\", \"speaker\": 3}. ElevenLabs: önce karakterin voice.providerVoice'u, sonra buradaki eşleme; ikisi de yoksa ses yönetmeninin İngilizce tarifinden (voice.design) Voice Design ile oyuna özel bir ses bir kez tasarlanır ve <oyun>/assets/elevenlabs-sesler.json'da saklanır (kredi bir kez harcanır). narratorDesign: oyunun ses planı anlatıcı tarifi vermezse anlatıcı bundan tasarlanır.",
   "narrator": {
     "profile": "anlatıcı",
     "say": "Yelda",
@@ -10,12 +10,17 @@
   "profiles": {},
   "say": {
     "baseRate": 175,
-    "preferred": ["Yelda"]
+    "preferred": [
+      "Yelda"
+    ]
   },
   "elevenlabs": {
-    "model": "eleven_multilingual_v2",
+    "model": "eleven_v4",
     "outputFormat": "mp3_44100_128",
-    "defaultVoice": ""
+    "defaultVoice": "",
+    "design": true,
+    "designModel": "eleven_ttv_v4",
+    "narratorDesign": "A Turkish male narrator in his late forties with a warm, low, slightly husky voice and a clean Istanbul Turkish accent. Calm, measured audiobook pacing with natural pauses; intimate and serious, never theatrical. Close-miked studio recording, dry room, broadcast quality."
   },
   "piper": {
     "defaultModel": "tr_TR-fettah-medium",

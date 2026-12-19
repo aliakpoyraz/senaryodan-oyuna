@@ -138,8 +138,8 @@ describe("produce", () => {
     expect(comfy.requests.filter((r) => r.url === "/upload/image")).toHaveLength(2);
     // framing and style suffix are in the prompt
     const prompts = queued.map((w) => (w["6"] as { inputs: { text: string } }).inputs.text);
-    expect(prompts.some((t) => t.startsWith("wide establishing shot, ferry deck at night, cinematic"))).toBe(true);
-    expect(prompts.some((t) => t.includes("grey beard, navy coat") && t.includes("neutral grey background"))).toBe(true);
+    expect(prompts.some((t) => t.startsWith("wide establishing shot, 24mm lens, deep focus, ferry deck at night, photorealistic 35mm film still"))).toBe(true);
+    expect(prompts.some((t) => t.includes("grey beard, navy coat") && t.includes("plain mid-grey studio backdrop"))).toBe(true);
 
     expect(checkProduction(out, gameDir, { image: "comfyui", voice: "say" })).toEqual({ passed: true, findings: [] });
   });
@@ -320,7 +320,7 @@ describe("produce", () => {
     await produce(game, { gameDir, image: "comfyui", voice: "browser", configDir, providers: { image } });
     const portrait = (id: string) => calls.find((c) => c.id === `img/portrait/${id}`)!;
     expect(portrait("ada").refs).toEqual([]);
-    expect(portrait("ada").prompt).toContain("full body");
+    expect(portrait("ada").prompt).toContain("full-length photograph of a single person: short dark hair");
     const two = calls.find((c) => c.id === "img/shot/n1/s3")!;
     expect(two.refs).toHaveLength(2);
     expect(two.refs[0]).toMatch(/portrait[\\/]kaptan/);
@@ -355,7 +355,7 @@ function fakeVideo(): VideoProvider & { calls: VideoRequest[] } {
   const calls: VideoRequest[] = [];
   return {
     name: "fake-video",
-    settings: { width: 1280, height: 704, frames: 121, fps: 24, negative: "static" },
+    settings: { width: 1280, height: 704, frames: 121, fps: 24, negative: "static", frameStep: 4, maxFrames: 121, audio: false },
     calls,
     cacheKey: () => "fake-video|1",
     async generate(req) {
@@ -375,17 +375,23 @@ describe("produce: video", () => {
     const shots = out.nodes.flatMap((n) => n.visual?.shots.map((s) => ({ node: n.id, s })) ?? []);
     expect(shots.map(({ s }) => s.video)).toEqual(["vid/shot/n1/s1", "vid/shot/n1/s2", "vid/shot/n2/s1"]);
     expect(video.calls).toHaveLength(3);
+    // Each clip lasts about as long as its shot stays on: n1/s1 carries the narration, the line
+    // and the longest outcome (5 s); n1/s2 is never switched to (the 3 s minimum); n2/s1 the
+    // narration and the longest spot (4 s).
+    const frames: Record<string, number> = { "vid/shot/n1/s1": 121, "vid/shot/n1/s2": 73, "vid/shot/n2/s1": 97 };
     for (const { node, s } of shots) {
       const call = video.calls.find((c) => c.id === s.video)!;
       // The still of this very shot is the first frame.
       expect(call.image).toBe(join(gameDir, out.assets![s.asset!]!.src));
-      expect(call).toMatchObject({ width: 1280, height: 704, frames: 121, fps: 24, negative: "static" });
-      expect(out.assets![s.video!]).toMatchObject({ kind: "video", durationMs: 5042 });
+      expect(call).toMatchObject({ width: 1280, height: 704, frames: frames[s.video!], fps: 24, negative: "static" });
+      expect(out.assets![s.video!]).toMatchObject({ kind: "video", durationMs: Math.round((1000 * frames[s.video!]!) / 24) });
       expect(out.assets![s.video!]!.src).toMatch(new RegExp(`^assets/vid/shot/${node}/${s.id}\\.[0-9a-f]{16}\\.mp4$`));
     }
-    // No motionPrompt: derived from motion (default subtle) and the image prompt.
-    expect(video.calls[0]!.prompt).toMatch(/^subtle natural movement.*ferry deck at night, no text$/);
-    expect(lines.some((l) => l.startsWith("video: 3 klip"))).toBe(true);
+    // No motionPrompt: derived from motion (default subtle) and the image prompt, LTX-style sentences.
+    expect(video.calls[0]!.prompt).toBe(
+      "The camera pushes in slowly and smoothly. People in the frame move a little and naturally, shifting their weight, turning their heads and breathing, while the light stays steady. The scene: ferry deck at night. No text or captions appear.",
+    );
+    expect(lines.some((l) => l.startsWith("video: 3 klip, toplam 12 sn"))).toBe(true);
     expect(parseGame(out).ok).toBe(true);
     expect(checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui" })).toEqual({ passed: true, findings: [] });
 
@@ -398,10 +404,15 @@ describe("produce: video", () => {
   it("uses motionPrompt when the director wrote one, and reuses stills from an earlier run", async () => {
     const p = providers();
     const { out: withStills } = await full(miniGame(), p, { voice: "browser" });
-    withStills.nodes[0]!.visual!.shots[0]!.motionPrompt = "waves roll, slow pan left";
+    withStills.nodes[0]!.visual!.shots[0]!.motionPrompt = "The camera pans slowly left as waves roll against the hull";
     const video = fakeVideo();
     const out = await produce(withStills, { gameDir, image: "threejs", voice: "browser", video: "comfyui", configDir, providers: { video } });
-    expect(video.calls.find((c) => c.id === "vid/shot/n1/s1")!.prompt).toBe("waves roll, slow pan left, no text");
+    expect(video.calls.find((c) => c.id === "vid/shot/n1/s1")!.prompt).toBe("The camera pans slowly left as waves roll against the hull. No text or captions appear.");
+    // A workflow that makes sound is told to keep it to the place's own ambience.
+    const loud = fakeVideo();
+    Object.assign(loud.settings, { audio: true });
+    await produce(withStills, { gameDir, image: "threejs", voice: "browser", video: "comfyui", configDir, providers: { video: loud } });
+    expect(loud.calls[0]!.prompt).toContain("no speech, no voices and no music");
     expect(out.nodes[0]!.visual!.shots[0]!.video).toBe("vid/shot/n1/s1");
   });
 
@@ -421,15 +432,29 @@ describe("produce: video", () => {
 
   it("estimates the production time before running it", () => {
     const game = miniGame();
+    // The shipped LTX 2.5 workflow: 8n+1 frames at 24 fps, ~360 s for its default 121 frames.
+    // Clips of 5, 3 and 4 s (see above): 121, 73 and 97 frames.
+    const cost = (frames: number, rate = 360) => rate * (frames / 121) ** 0.9;
     // 2 portraits + 3 shots + cover; 3 clips, or 2 in fast mode.
-    expect(estimateProduction(game, { image: "comfyui", video: "comfyui" }, {})).toEqual({ images: 6, clips: 3, seconds: 6 * 30 + 3 * 420 });
+    expect(estimateProduction(game, { image: "comfyui", video: "comfyui" }, {})).toEqual({
+      images: 6,
+      clips: 3,
+      lipsync: 0,
+      videoSeconds: 12,
+      seconds: Math.round(6 * 30 + cost(121) + cost(73) + cost(97)),
+    });
     expect(estimateProduction(game, { image: "comfyui", video: "comfyui", videoScope: "key" }, {}).clips).toBe(2);
-    expect(estimateProduction(game, { image: "threejs", video: "none" }, {})).toEqual({ images: 0, clips: 0, seconds: 0 });
+    expect(estimateProduction(game, { image: "threejs", video: "none" }, {})).toEqual({ images: 0, clips: 0, lipsync: 0, videoSeconds: 0, seconds: 0 });
+    // A fixed length for every clip, and a measured rate.
     const short = estimateProduction(game, { image: "threejs", video: "comfyui" }, { COMFYUI_VIDEO_FRAMES: "49", URETIM_KLIP_SN: "400" });
-    // Measured on 8 GB: a 3 s clip takes ~0.64 of a 5 s one.
-    expect(short.seconds).toBeLessThan(3 * 400 * 0.7);
-    expect(short.seconds).toBeGreaterThan(3 * 400 * 0.6);
+    expect(short.seconds).toBe(Math.round(3 * cost(49, 400)));
     expect(estimateProduction(game, { image: "comfyui" }, { COMFYUI_GORSEL: "klein" }).seconds).toBe(6 * 12);
+    expect(estimateProduction(game, { image: "comfyui" }, { COMFYUI_GORSEL: "klein9b" }).seconds).toBe(6 * 20);
+    // Lip-sync clips count once lines will have voice files: the captain's line in his close-up.
+    game.nodes[0]!.beats[1]!.shot = "s2";
+    expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "say" }, {}).lipsync).toBe(1);
+    expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "browser" }, {}).lipsync).toBe(0);
+    expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "say", lipsync: false }, {}).lipsync).toBe(0);
     expect(formatDuration(150)).toBe("3 dk");
     expect(formatDuration(3 * 3600 + 20 * 60)).toBe("3 sa 20 dk");
     expect(formatDuration(7200)).toBe("2 sa");
@@ -447,6 +472,82 @@ describe("produce: video", () => {
     expect(codes).toEqual(["SHOT_VIDEO_MISSING", "SHOT_VIDEO_MISSING", "SHOT_VIDEO_MISSING"]);
   });
 });
+
+/** A lip-sync provider: like `fakeVideo`, but it reads the line's voice file. */
+function fakeLipsync(): VideoProvider & { calls: VideoRequest[]; takesAudio: true } {
+  const base = fakeVideo();
+  return { ...base, name: "fake-lipsync", settings: { ...base.settings, frameStep: 8, maxFrames: 241 }, takesAudio: true, cacheKey: () => "fake-lipsync|1" };
+}
+
+/** Every line 3.2 s long, as an mp3. */
+function fakeVoice(ms = 3200): VoiceProvider {
+  return {
+    name: "fake-voice",
+    cacheKey: () => `fake-voice|${ms}`,
+    async speak(req) {
+      writeFileSync(`${req.outBase}.mp3`, fakeMp3(4));
+      return { file: `${req.outBase}.mp3`, durationMs: ms };
+    },
+  };
+}
+
+describe("produce: lip-sync", () => {
+  /** The captain says a longer line in his own close-up (s2). */
+  const talking = () => {
+    const g = miniGame();
+    g.world.characters[1]!.appearancePrompt = "an old sea captain with a grey beard, navy coat";
+    g.nodes[0]!.beats[1] = { type: "line", speaker: "kaptan", text: "Biletinizi görebilir miyim, hanımefendi?", shot: "s2" };
+    return g;
+  };
+
+  it("makes a clip of the line from the shot's still and its voice, and KK 6 checks its length", async () => {
+    const p = providers();
+    const video = fakeVideo();
+    const lips = fakeLipsync();
+    const { out, lines } = await full(talking(), p, { video: "comfyui", providers: { image: p.image, voice: fakeVoice(), video, lipsync: lips } });
+    // Only the captain's line qualifies: narration has no face, Ada's lines are in wide or unframed shots.
+    expect(lips.calls.map((c) => c.id)).toEqual(["vid/lip/n1/b1"]);
+    const beat = out.nodes[0]!.beats[1]!;
+    expect(beat.type === "line" && beat.lipsync).toEqual({ video: "vid/lip/n1/b1", shot: "s2" });
+    const call = lips.calls[0]!;
+    const voice = out.assets![beat.voice!]!;
+    expect(call.audio).toBe(join(gameDir, voice.src));
+    expect(call.image).toBe(join(gameDir, out.assets![out.nodes[0]!.visual!.shots[1]!.asset!]!.src));
+    expect(call.duration).toBe(voice.durationMs! / 1000);
+    // 1 + ⌊s·24/8⌋·8 frames: never longer than the voice.
+    expect(call.duration).toBe(3.2);
+    expect(call.frames).toBe(73);
+    expect(out.assets!["vid/lip/n1/b1"]).toMatchObject({ kind: "video", durationMs: 3042 });
+    expect(call.prompt).toMatch(/^A close-up; the camera stays still\. The old sea captain with a grey beard speaks/);
+    expect(lines.some((l) => l.startsWith("dudak senkronu: 1 replik klibi"))).toBe(true);
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "elevenlabs", video: "comfyui" })).toEqual({ passed: true, findings: [] });
+
+    // The voice changed after the clip: KK 6 catches the mismatch.
+    const changed = structuredClone(out);
+    changed.assets![beat.voice!]!.durationMs = voice.durationMs! + 1500;
+    expect(checkProduction(changed, gameDir, { image: "comfyui", voice: "elevenlabs", video: "comfyui" }).findings.map((f) => f.code)).toEqual(["LIPSYNC_DURATION"]);
+
+    // Same request again: from cache.
+    const again = fakeLipsync();
+    await full(out, providers(), { video: "comfyui", providers: { image: providers().image, voice: fakeVoice(), video: fakeVideo(), lipsync: again } });
+    expect(again.calls).toHaveLength(0);
+  });
+
+  it("makes none without voice files, and drops a clip whose line moved to a wide shot", async () => {
+    const p = providers();
+    const silent = fakeLipsync();
+    await full(talking(), p, { voice: "browser", video: "comfyui", providers: { image: p.image, video: fakeVideo(), lipsync: silent } });
+    expect(silent.calls).toHaveLength(0);
+
+    const voiced = await full(talking(), p, { video: "comfyui", providers: { image: p.image, voice: fakeVoice(), video: fakeVideo(), lipsync: fakeLipsync() } });
+    const moved = structuredClone(voiced.out);
+    moved.nodes[0]!.beats[1]!.shot = "s1";
+    const again = await full(moved, p, { video: "comfyui", providers: { image: p.image, voice: fakeVoice(), video: fakeVideo(), lipsync: fakeLipsync() } });
+    const beat = again.out.nodes[0]!.beats[1]!;
+    expect(beat.type === "line" && beat.lipsync).toBe(undefined);
+  });
+});
+
 
 describe("voiceAssetId", () => {
   it("maps every beat site to a short valid id", () => {

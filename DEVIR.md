@@ -53,7 +53,7 @@ cd studio
 claude                                   # fikri yazın; orkestratör ajanları sırayla çağırır
 ./bin/kitap durum <koşu>                 # nerede kaldı
 ./bin/kitap oyna <koşu>                  # yerel ağda oynat, telefon için QR
-./bin/kitap uret <koşu> --gorsel comfyui --video comfyui --ses piper
+./bin/kitap uret <koşu> --gorsel comfyui --video comfyui --ses otomatik
 ```
 
 Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her aşamada `kapilar.jsonl` (kapı kararları), `gunluk.md` (orkestratörün notları) ve en sonda `rapor.md` bırakır.
@@ -65,9 +65,10 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 - Oyun biçimi, motor, KK 2-7 kapıları, terminal ve Three.js oynatıcı.
 - Beş aşamanın tamamı: 21 ajan, orkestratör akışı, her aşamanın kod denetimi.
 - Kişiselleştirme (K1-K5): oyuncu kartı, `{ad}` yer tutucuları, serbest metindeki sözün oyunda geri dönmesi, "Hatırlananlar" sekmesi, kişisel son kartı. Gerekçe: PLAN.md "Kişiselleştirme".
-- Video: her çekimin görselinden ComfyUI Wan 2.2 ile 5 sn'lik klip. Varsayılan iş akışı `wan22-ti2v-5b.json` (8 GB kart için), son çıktı için `COMFYUI_VIDEO_WORKFLOW=comfyui/wan22-i2v-14b.json` (24 GB).
+- Video (24 GB): her çekimin görselinden LTX 2.5 ile 1920×1088, 24 fps, ortam sesli klip; süre çekimin ekranda kaldığı süreden (3-10 sn). Konuşanın yakın ya da orta planına düşen seslendirilmiş repliklere dudak senkronu klibi (`ltx25-a2v-distilled.json`). KK 5 her klibin üç karesine bakar. 8 GB için Wan 2.2 iş akışları duruyor. Kurulum `studio/uretim/ltx-kur.cmd`, ayrıntı `studio/uretim/README.md`.
+- Görsel: FLUX.2 [klein] 9B (`COMFYUI_GORSEL=klein9b`), `stil.json` fotoğraf gerçekçi film karesi dili (objektif, ışık kaynağı, malzeme). 9B'nin lisansı ticari değil; satılacak oyunda 4B'ye geçilir.
 - Oyuna özgü arayüz: siyah bar yok, altyazı görüntünün üstünde; yazılar kendiliğinden ilerler; seçim kutusunu `arayuz-tasarimci` ajanı hikâyeden bir nesneye göre tarif eder, `kitap kontrol arayuz` kontrast, SVG ve yazı tipini denetleyip ekran görüntüsü alır, `onay-arayuz` hakemi görüntüye bakarak karar verir.
-- Ses sağlayıcıları: tarayıcı TTS, macOS `say`, Piper (yerel, ücretsiz), ElevenLabs.
+- Ses sağlayıcıları: tarayıcı TTS, macOS `say`, Piper (yerel, ücretsiz), ElevenLabs (`eleven_v4`; ses yönetmeninin İngilizce tarifinden her karaktere ve anlatıcıya `eleven_ttv_v4` ile tasarlanmış ses, seyrek söyleyiş etiketleri). `--ses otomatik`: `ELEVENLABS_API_KEY` varsa ElevenLabs, yoksa Piper.
 
 ## Açık işler
 
@@ -81,7 +82,7 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
    - Ayrıntı ve tek tıkla Windows betikleri: `windows/README.md`.
 2. **Gerçek ComfyUI denemesi: 8 GB'ta yapıldı.** Örnek koşu `20261211-1747-oyun-oynamayi-cok-seven`'in tamamı RTX 4060 Laptop (8 GB) ile gerçek ComfyUI'de üretildi: 108 görsel, 103 klip, ~12,5 saat (Z-Image Turbo + Wan 2.2 I2V 14B GGUF; ayrıntı `studio/uretim/README.md` "8 GB'ta gerçek deneme"). 24 GB'lık makine şart değil. Bazı karelerde gerçek içecek markası çıkmıştı; artık `stil.json` suffix'i CFG 1'li modellere marka yasağını veriyor, görsel yönetmen ürünleri markasız tarif ediyor ve `kitap kontrol gorsel` bilinen marka adını yakalayıp düğümü geri gönderiyor. Üretim süresi için `kitap uret … --hizli` var (yalnızca önemli anlara 3 sn'lik klip; Pusula için ~13 saat yerine ~2,5 saat) ve her üretimden önce tahmini süre yazılıyor. Karakter tutarlılığı için FLUX.2 [klein] 4B eklendi (`COMFYUI_GORSEL=klein`): çekimdeki ilk iki karakterin portresi referans olarak gidiyor. Gerçek denemede yüzler ve ana kıyafetler tutarlı çıktı, görsel başına ~10 sn sürdü. Küçük nesne ve ayrıntı tutarsızlıkları kaldı; görsel yönetmen ve KK 5 artık istenmeyeni olumsuz cümleyle değil, yerine geçecek somut tarifle yazıyor (CFG 1 modeller "no X"i okumaz).
 3. ~~**Oynatma anında Claude çağrısı kalmamalı.**~~ Yapıldı. `yorumcu` ve `ozet` artık derleme sırasında çalışır (3. aşama 6. adım): yorumcu her serbest metin sahnesi için 12-30 örnek cevap, tek kelimelik anahtar kelimeler ve ret örnekleri yazar (`yorum/<düğüm>.json`); ozet her son ve değişken için özet satırları yazar (`ozet.json`). `kitap kontrol yorum` tarayıcının eşleştiricisiyle bir-dışarıda sınaması yapar (örneklerin en az %80'i doğru niyete, retlerin en az %60'ı yedeğe). Oynatıcı serbest metni ve özeti tamamen tarayıcıda kurar; sunucudaki `/api/yorumla` ve `/api/ozet` uçları ve `canli.ts` kaldırıldı. Oyun artık durağan dosyadır, Netlify gibi yerlerde de birebir çalışır. `--yorumcusuz` bayrağı geriye uyumluluk için kabul edilir, etkisi yoktur.
-4. **Ses.** Büyük ihtimalle ElevenLabs bağlanacak (`--ses elevenlabs`, anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir. Ücretsiz seçenek Piper (`--ses piper`) hazır: `studio/uretim/piper-kur.cmd` tek tıkla kurar; Türkçe Piper sesleri erkek olduğu için ffmpeg ile karakterin `tts.pitch`'ine göre perde değiştiriliyor (kadın sesleri için).
+4. **Ses.** ElevenLabs kodu hazır, gerçek anahtarla denenmedi (`--ses otomatik` ya da `--ses elevenlabs`; anahtar depoda yok, `ELEVENLABS_API_KEY` ortam değişkeniyle verilir). LTX 2.5 ve klein 9B de 24 GB'ta henüz çalıştırılmadı: iş akışları gerçek ComfyUI'nin doğrulamasından geçti, ama süre ve bellek ölçülmedi; ilk koşuda `--tahmin` oranları (`URETIM_KLIP_SN`) düzeltilmeli. Ad ya da alıntı içeren replikler bugün seslendirilmiyor; ses derlemede üretileceği için bu kural böyle kalabilir. Ücretsiz seçenek Piper (`--ses piper`) hazır: `studio/uretim/piper-kur.cmd` tek tıkla kurar; Türkçe Piper sesleri erkek olduğu için ffmpeg ile karakterin `tts.pitch`'ine göre perde değiştiriliyor (kadın sesleri için).
 5. ~~**Windows'ta gerçek deneme.**~~ Yapıldı. Kurulum, testler (172/172), Piper ve ffmpeg, Claude Code ile tam koşu Windows 11'de çalıştı. `windows/` klasöründeki betikler terminal açmadan kurar ve çalıştırır.
 6. **Temizlik.** `packages/pipeline` ve `npm run derle` kaldırıldı. PLAN.md'deki LangGraph, "React ya da düz JS" gibi maddeler aşıldı.
 
