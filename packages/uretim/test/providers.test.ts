@@ -21,6 +21,7 @@ import {
   defaultConfigDir,
   ElevenLabsVoiceProvider,
   fillWorkflow,
+  checkWorkflow,
   HttpImageProvider,
   loadVoices,
   loadWorkflow,
@@ -781,5 +782,51 @@ describe("clip timing", () => {
     expect(s.get("a")).toBeCloseTo(1.6);
     expect(s.get("b")).toBeCloseTo(2.6 + 3.6);
     expect(s.get("c")).toBeCloseTo(1.6);
+  });
+});
+
+describe("checkWorkflow", () => {
+  const workflow: Workflow = {
+    "1": { class_type: "UNETLoader", inputs: { unet_name: "flux-2-klein-9b-fp8.safetensors", weight_dtype: "default" } },
+    "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen_3_8b_fp8mixed.safetensors", type: "flux2" } },
+    "3": { class_type: "VAELoader", inputs: { vae_name: "flux2-vae.safetensors" } },
+    "4": { class_type: "LoadImage", inputs: { image: "{{reference}}" } },
+    "5": { class_type: "SaveVideo", inputs: { images: ["4", 0], format: "auto", "format.codec": "auto" } },
+    "6": { class_type: "LTXVLatentUpsampler", inputs: { samples: ["1", 0] } },
+  };
+  const info = {
+    UNETLoader: { input: { required: { unet_name: [["flux-2-klein-9b-fp8.safetensors"]], weight_dtype: [["default", "fp8_e4m3fn"]] } } },
+    // The newer object_info shape: ["COMBO", { options }].
+    CLIPLoader: { input: { required: { clip_name: ["COMBO", { options: ["qwen_3_4b.safetensors"] }], type: ["COMBO", { options: ["stable_diffusion", "ltxv"] }] } } },
+    VAELoader: { input: { required: { vae_name: [["flux2\\flux2-vae.safetensors"]] } } },
+    LoadImage: { input: { required: { image: [["a.png"]] } } },
+    SaveVideo: { input: { required: { images: ["IMAGE"], format: [["auto", "mp4"]] } } },
+  };
+
+  it("names unknown nodes, missing models, models in a subfolder and unknown choices", () => {
+    const issues = checkWorkflow(workflow, info);
+    expect(issues).toEqual([
+      { kind: "model", node: "2", classType: "CLIPLoader", input: "clip_name", value: "qwen_3_8b_fp8mixed.safetensors" },
+      { kind: "deger", node: "2", classType: "CLIPLoader", input: "type", value: "flux2" },
+      { kind: "model", node: "3", classType: "VAELoader", input: "vae_name", value: "flux2-vae.safetensors", seenAs: "flux2\\flux2-vae.safetensors" },
+      { kind: "dugum", node: "6", classType: "LTXVLatentUpsampler" },
+    ]);
+  });
+
+  it("passes the shipped LTX and klein 9B workflows against a ComfyUI that has their nodes and files", () => {
+    const files = ["flux2-klein9b-txt2img.json", "flux2-klein9b-ref2.json", "ltx25-i2v-distilled.json", "ltx25-a2v-distilled.json"].map((f) => join(studioWorkflows, f));
+    if (!files.every(existsSync)) return;
+    const all: Record<string, { input: { required: Record<string, unknown[]> } }> = {};
+    for (const file of files) {
+      for (const node of Object.values(loadWorkflow(file)) as { class_type: string; inputs: Record<string, unknown> }[]) {
+        const entry = (all[node.class_type] ??= { input: { required: {} } });
+        for (const [k, v] of Object.entries(node.inputs)) {
+          if (typeof v === "string" && !v.includes("{{")) entry.input.required[k] = [[...(((entry.input.required[k]?.[0] as string[]) ?? [])), v]];
+        }
+      }
+    }
+    for (const file of files) expect(checkWorkflow(loadWorkflow(file), all), file).toEqual([]);
+    delete all.LTXVAudioVAEDecode;
+    expect(checkWorkflow(loadWorkflow(files[2]!), all).map((i) => i.classType)).toEqual(["LTXVAudioVAEDecode"]);
   });
 });

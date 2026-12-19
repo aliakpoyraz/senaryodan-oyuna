@@ -125,6 +125,17 @@ interface HistoryEntry {
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
 const VIDEO_EXT = /\.(mp4|webm|mov|mkv|gif)$/i;
 
+/** The failing node and ComfyUI's own message ("Allocation on device…"), else the raw status messages. */
+function executionError(messages: unknown[] | undefined): string {
+  for (const m of messages ?? []) {
+    if (!Array.isArray(m) || m[0] !== "execution_error") continue;
+    const e = (m[1] ?? {}) as { node_id?: string; node_type?: string; exception_type?: string; exception_message?: string };
+    const where = e.node_type ? `${e.node_type}${e.node_id ? ` (düğüm ${e.node_id})` : ""}: ` : "";
+    return `${where}${(e.exception_message ?? e.exception_type ?? "").trim().slice(0, 600)}`;
+  }
+  return JSON.stringify(messages ?? []).slice(0, 400);
+}
+
 function outputFiles(entry: HistoryEntry): HistoryImage[] {
   return Object.values(entry.outputs ?? {}).flatMap((o) =>
     Object.values(o ?? {})
@@ -210,9 +221,7 @@ class ComfyUIClient {
       await expectOk(res, "ComfyUI geçmişi");
       const entry = ((await res.json()) as Record<string, HistoryEntry>)[promptId];
       if (entry) {
-        if (entry.status?.status_str === "error") {
-          throw new Error(`ComfyUI üretimi hata verdi (${id}): ${JSON.stringify(entry.status.messages ?? []).slice(0, 400)}`);
-        }
+        if (entry.status?.status_str === "error") throw new Error(`ComfyUI üretimi hata verdi (${id}): ${executionError(entry.status.messages)}`);
         const files = outputFiles(entry).filter((f) => (want === "video" ? VIDEO_EXT : IMAGE_EXT).test(f.filename));
         const file = files.find((i) => (i.type ?? "output") === "output") ?? files[0];
         if (file) return file;

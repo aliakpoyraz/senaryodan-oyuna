@@ -19,6 +19,18 @@ Dosyalar `<oyun>/assets/img/…` ve `<oyun>/assets/voice/…` altına, `game.ass
 
 Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağlayıcıda seslendirilmez: oyuncunun adını önceden kaydedilmiş dosya söyleyemez, bu satırları oynatıcı okur. KK 6 bu replikler için "seslendirilmemiş" demez; daha önce üretilmiş eski ses varsa replikten ayrılır (`kitap uret` sonrası budama dosyayı siler).
 
+## Hazırlık kontrolü
+
+`./bin/kitap hazirlik` (`kitap uret`'in bayraklarıyla: `--gorsel comfyui --video comfyui --ses otomatik`) üretime başlamadan bu bilgisayarı denetler ve hata varsa 1 ile çıkar. Orkestratör hattı bununla açar, `windows\YENI-OYUN.cmd` ve `DEVAM.cmd` Claude'u çağırmadan önce çalıştırır; geçmezse hat başlamaz.
+
+- Node, boş disk, Chrome/Edge (arayüz hakemi için), Claude Code
+- ComfyUI'ye erişim, sürüm, ekran kartı, VRAM ve RAM, kuyrukta bekleyen iş
+- Kullanılacak her iş akışının düğümleri ve model dosyaları, ComfyUI'nin kendi listesine göre (`/object_info`): eksik model adıyla ve hangi betiğin indirdiğiyle, alt klasöre konmuş model, tanınmayan düğüm (eski ComfyUI)
+- ffmpeg; Piper ve ses modelleri; ElevenLabs anahtarı, kalan kredi ve boş ses yeri
+- **Deneme üretimi** (ComfyUI kullanılıyorsa): bir portre, referanslı çekimler, tam boyutta **en uzun** klip (10 sn, belleğin en zorlandığı durum) ve bir dudak senkronu klibi. Ölçülen süreler `--tahmin`'e işlenir. ComfyUI, ekran kartı ya da iş akışları değişmedikçe tekrarlanmaz (`studio/runs/.hazirlik.json`); `--yeniden` zorlar, `--denemesiz` atlar.
+
+`kitap uret` de başlarken aynı denetimin hızlı yarısını (deneme üretimi olmadan) yapar.
+
 ## Bu klasör
 
 - `stil.json`: her isteme eklenen ortak stil (`suffix`), olumsuz istem, boyutlar, portre şablonu (`{name}`, `{appearance}`, `{role}`), çekim ölçeği karşılıkları ve `seed`. `seed`'i değiştirmek bütün görselleri yeniden çizdirir.

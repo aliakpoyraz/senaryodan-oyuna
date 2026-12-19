@@ -15,6 +15,15 @@ rem Claude Code Windows'ta Git Bash ister; Git for Windows yoksa GitHub Desktop'
 if not exist "C:\Program Files\Git\bin\bash.exe" if "%CLAUDE_CODE_GIT_BASH_PATH%"=="" for /d %%D in ("%LOCALAPPDATA%\GitHubDesktop\app-*") do if exist "%%D\resources\app\git\usr\bin\bash.exe" set "CLAUDE_CODE_GIT_BASH_PATH=%%D\resources\app\git\usr\bin\bash.exe"
 set "DURUM=%~dp0oyun-durum.txt"
 echo Devam %date% %time%>> "%DURUM%"
+echo Hazirlik kontrolu ...
+call "%KOK%\studio\bin\kitap.cmd" hazirlik --gorsel comfyui --video comfyui --ses otomatik
+if errorlevel 1 (
+  echo Hazirlik gecmedi %date% %time%>> "%DURUM%"
+  echo.
+  echo Hazirlik kontrolu gecmedi: yukaridaki HATA satirlarini giderip bu dosyayi yeniden calistirin.
+  pause
+  goto :eof
+)
 echo Oyun uretimi kaldigi yerden suruyor. Bu pencereyi kapatmayin.
 claude -p --continue --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-devam.txt"
 echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"

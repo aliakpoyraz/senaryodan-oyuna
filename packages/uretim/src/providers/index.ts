@@ -11,6 +11,8 @@ import { SayVoiceProvider } from "./say";
 
 export { ComfyUIProvider, ComfyUIVideoProvider, fillWorkflow, loadVideoDefaults, loadWorkflow, workflowUses } from "./comfyui";
 export type { ComfyUIOptions, ComfyUIVideoOptions, PlaceholderValues, Workflow } from "./comfyui";
+export { checkWorkflow } from "./object-info";
+export type { ObjectInfo, WorkflowIssue } from "./object-info";
 export { DESIGNED_VOICES, ElevenLabsVoiceProvider } from "./elevenlabs";
 export type { ElevenLabsOptions } from "./elevenlabs";
 export { HttpImageProvider } from "./http-image";
@@ -45,27 +47,41 @@ export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2
   sdxl: { txt2img: "sdxl-txt2img.json", ref: "sdxl-ipadapter.json" },
 };
 
+/** The ComfyUI address production uses (COMFYUI_URL), without a trailing slash. */
+export function comfyUrl(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.COMFYUI_URL || "http://127.0.0.1:8188").replace(/\/+$/, "");
+}
+
+/**
+ * The image workflow files `createImageProvider("comfyui")` would load: the preset's
+ * (COMFYUI_GORSEL), each overridable by COMFYUI_WORKFLOW, _REF and _REF2. Absolute paths.
+ */
+export function imageWorkflowFiles({ env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): { txt2img: string; ref?: string; ref2?: string } {
+  const dir = join(configDir, "comfyui");
+  const preset = IMAGE_PRESETS[(env.COMFYUI_GORSEL ?? "sdxl").trim().toLowerCase()];
+  if (!preset) throw new Error(`COMFYUI_GORSEL şunlardan biri olmalı: ${Object.keys(IMAGE_PRESETS).join(", ")}`);
+  const pick = (value: string | undefined, fallback: string | undefined): string => {
+    // "" or "yok" turns a reference workflow off ("yok" because cmd.exe cannot set an empty variable).
+    if (value !== undefined) return value.trim().toLowerCase() === "yok" ? "" : resolve(value);
+    return fallback && existsSync(join(dir, fallback)) ? join(dir, fallback) : "";
+  };
+  const ref = pick(env.COMFYUI_WORKFLOW_REF, preset.ref);
+  const ref2 = ref ? pick(env.COMFYUI_WORKFLOW_REF2, preset.ref2) : "";
+  return { txt2img: resolve(env.COMFYUI_WORKFLOW ?? join(dir, preset.txt2img)), ...(ref ? { ref } : {}), ...(ref2 ? { ref2 } : {}) };
+}
+
 /** Builds the image provider for a mode from env vars; `undefined` for "threejs". */
 export function createImageProvider(mode: ImageMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): ImageProvider | undefined {
   switch (mode) {
     case "threejs":
       return undefined;
     case "comfyui": {
-      const dir = join(configDir, "comfyui");
-      const preset = IMAGE_PRESETS[(env.COMFYUI_GORSEL ?? "sdxl").trim().toLowerCase()];
-      if (!preset) throw new Error(`COMFYUI_GORSEL şunlardan biri olmalı: ${Object.keys(IMAGE_PRESETS).join(", ")}`);
-      const pick = (value: string | undefined, fallback: string | undefined): string => {
-        // "" or "yok" turns a reference workflow off ("yok" because cmd.exe cannot set an empty variable).
-        if (value !== undefined) return value.trim().toLowerCase() === "yok" ? "" : value;
-        return fallback && existsSync(join(dir, fallback)) ? join(dir, fallback) : "";
-      };
-      const refFile = pick(env.COMFYUI_WORKFLOW_REF, preset.ref);
-      const ref2File = refFile ? pick(env.COMFYUI_WORKFLOW_REF2, preset.ref2) : "";
+      const files = imageWorkflowFiles({ env, configDir });
       return new ComfyUIProvider({
-        url: env.COMFYUI_URL || "http://127.0.0.1:8188",
-        workflow: loadWorkflow(resolve(env.COMFYUI_WORKFLOW ?? join(dir, preset.txt2img))),
-        referenceWorkflow: refFile ? loadWorkflow(resolve(refFile)) : undefined,
-        referenceWorkflow2: ref2File ? loadWorkflow(resolve(ref2File)) : undefined,
+        url: comfyUrl(env),
+        workflow: loadWorkflow(files.txt2img),
+        referenceWorkflow: files.ref ? loadWorkflow(files.ref) : undefined,
+        referenceWorkflow2: files.ref2 ? loadWorkflow(files.ref2) : undefined,
         timeoutMs: num(env.COMFYUI_TIMEOUT_MS),
       });
     }
@@ -115,16 +131,25 @@ export function videoFrames(env: NodeJS.ProcessEnv = process.env, settings: Pick
   return n;
 }
 
-function videoWorkflow(configDir: string, variable: string | undefined, fallback: string): string {
-  return resolve(variable || join(configDir, "comfyui", fallback));
+/** The image-to-video workflow file (COMFYUI_VIDEO_WORKFLOW, else the LTX 2.5 one). */
+export function videoWorkflowFile({ env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): string {
+  return resolve(env.COMFYUI_VIDEO_WORKFLOW || join(configDir, "comfyui", DEFAULT_VIDEO_WORKFLOW));
+}
+
+/** The lip-sync workflow file; `undefined` when lip-sync is off ("yok") or the default file is missing. */
+export function lipsyncWorkflowFile({ env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): string | undefined {
+  const variable = env.COMFYUI_LIPSYNC_WORKFLOW?.trim();
+  if (variable?.toLowerCase() === "yok") return undefined;
+  const file = resolve(variable || join(configDir, "comfyui", DEFAULT_LIPSYNC_WORKFLOW));
+  return variable || existsSync(file) ? file : undefined;
 }
 
 /** Builds the image-to-video provider; `undefined` for "none". */
 export function createVideoProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
-  const file = videoWorkflow(configDir, env.COMFYUI_VIDEO_WORKFLOW, DEFAULT_VIDEO_WORKFLOW);
+  const file = videoWorkflowFile({ env, configDir });
   return new ComfyUIVideoProvider({
-    url: env.COMFYUI_URL || "http://127.0.0.1:8188",
+    url: comfyUrl(env),
     workflow: loadWorkflow(file),
     settings: loadVideoDefaults(file, DEFAULT_VIDEO),
     timeoutMs: num(env.COMFYUI_VIDEO_TIMEOUT_MS),
@@ -133,7 +158,7 @@ export function createVideoProvider(mode: VideoMode, { env = process.env, config
 
 /** The settings of the video workflow `createVideoProvider` would use, without building it. */
 export function videoSettings({ env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoSettings {
-  const file = videoWorkflow(configDir, env.COMFYUI_VIDEO_WORKFLOW, DEFAULT_VIDEO_WORKFLOW);
+  const file = videoWorkflowFile({ env, configDir });
   return existsSync(file) ? loadVideoDefaults(file, DEFAULT_VIDEO) : DEFAULT_VIDEO;
 }
 
@@ -143,12 +168,10 @@ export function videoSettings({ env = process.env, configDir = defaultConfigDir(
  */
 export function createLipsyncProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): ComfyUIVideoProvider | undefined {
   if (mode === "none") return undefined;
-  const variable = env.COMFYUI_LIPSYNC_WORKFLOW?.trim();
-  if (variable?.toLowerCase() === "yok") return undefined;
-  const file = videoWorkflow(configDir, variable, DEFAULT_LIPSYNC_WORKFLOW);
-  if (!variable && !existsSync(file)) return undefined;
+  const file = lipsyncWorkflowFile({ env, configDir });
+  if (!file) return undefined;
   const provider = new ComfyUIVideoProvider({
-    url: env.COMFYUI_URL || "http://127.0.0.1:8188",
+    url: comfyUrl(env),
     workflow: loadWorkflow(file),
     settings: loadVideoDefaults(file, DEFAULT_VIDEO),
     timeoutMs: num(env.COMFYUI_VIDEO_TIMEOUT_MS),

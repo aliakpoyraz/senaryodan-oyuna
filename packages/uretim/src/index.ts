@@ -6,5 +6,5 @@ export { defaultConfigDir, DEFAULT_STYLE, loadStyle, loadVoices, StyleConfig, Vo
 export type { PiperVoice, VoiceEntry } from "./config";
 export * from "./providers";
 export { beatShots, clipFrames, lipsyncFrames, shotSeconds, speechSeconds, MAX_CLIP_SECONDS, MIN_CLIP_SECONDS } from "./timing";
-export { runCommand, mp3DurationMs, wavDurationMs, wavSampleRate, hasPlaceholder } from "./util";
+export { runCommand, mp3DurationMs, wavDurationMs, wavSampleRate, hasPlaceholder, fetchWithTimeout, sha256 } from "./util";
 export type { CommandRunner, CommandResult } from "./util";
