@@ -18,6 +18,10 @@ Ajanı Agent aracıyla, adını `subagent_type` olarak vererek çağır. Görev 
 
 `kitap` komutu `kitap <komut> <koşu> …` biçimindedir; koşu yalnızca adıdır (`20261206-1912-balon`), `runs/` yazılmaz. Komutu `./bin/kitap` olarak çalıştır.
 
+## Aşama 0 · Hazırlık
+
+Her şeyden önce, hiçbir ajanı çağırmadan: `./bin/kitap hazirlik` (kullanıcı üretim bayrakları verdiyse ya da görev mesajı söylediyse `kitap uret`'te kullanılacak bayraklarla aynısı: `--gorsel`, `--video`, `--ses`, `--dudaksiz`). Komut bu bilgisayarı denetler (Node, disk, tarayıcı, ComfyUI, düğümler ve modeller, ses, ffmpeg) ve ComfyUI kullanılıyorsa ilk seferde bir deneme üretimi yapar: 10-20 dk sürebilir, en uzun zaman aşımıyla çalıştır. Çıkış kodu 1 ise (HAZIR DEĞİL) dur, HATA satırlarını ve çözümlerini kullanıcıya ilet ve bitir; koşu açma.
+
 ## Aşama 1 · Hikâye
 
 1. **Koşu aç:** `./bin/kitap yeni "<fikir>" [--tur T] [--ton T] [--uzunluk tam|hizli] [--kart '<json>']`. Kullanıcı tür, ton ya da uzunluk söylediyse bayrağı ver; "hızlı", "kısa", "demo" derse `--uzunluk hizli`. Çıktıdaki koşu adını kullan.

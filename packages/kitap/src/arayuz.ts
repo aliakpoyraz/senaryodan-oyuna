@@ -270,7 +270,8 @@ export function ensurePlayerBuilt(): string | undefined {
   return res.status === 0 ? undefined : `oynatıcı derlenemedi: ${String(res.stderr ?? "").slice(0, 200)}`;
 }
 
-async function launchBrowser() {
+/** Chrome, Edge or KITAP_TARAYICI through playwright-core; `undefined` when none starts. */
+export async function launchBrowser() {
   const { chromium } = await import("playwright-core");
   const attempts = [
     ...(process.env.KITAP_TARAYICI ? [() => chromium.launch({ executablePath: process.env.KITAP_TARAYICI })] : []),

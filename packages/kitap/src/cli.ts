@@ -50,6 +50,9 @@ const USAGE = `Kullanım:
   kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
       --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
+  kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
+      hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
+      ilk seferde bir deneme üretimi yapar (bellek ve süre). Hata varsa çıkış kodu 1.
   kitap oyna <koşu> [--port N]
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
@@ -74,6 +77,22 @@ const open = (id: string | undefined): Run => {
   if (!existsSync(dir)) fail(`Böyle bir koşu yok: runs/${id}`);
   return new Run(dir);
 };
+
+/** The production flags `uret` and `hazirlik` share. */
+function productionFlags() {
+  const image = flag("--gorsel") ?? "threejs";
+  const voice = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
+  const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
+  if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video) fail(USAGE);
+  return { image: image as "threejs" | "comfyui" | "api", video: video as "none" | "comfyui", voice: voice as "browser" | "auto", lipsync: !rest.includes("--dudaksiz") };
+}
+
+const LEVEL_LABEL = { tamam: "TAMAM", bilgi: "     ", uyari: "UYARI", hata: "HATA " } as const;
+
+function printFinding(f: { level: keyof typeof LEVEL_LABEL; text: string; fix?: string }): void {
+  console.log(`  ${LEVEL_LABEL[f.level]}  ${f.text}`);
+  if (f.fix) console.log(`         → ${f.fix}`);
+}
 
 function print(step: string, round: number, result: CheckResult & { redo?: string[]; target?: string }): never {
   const label = result.passed ? "GEÇTİ" : result.stop ? "DURDU" : result.formatError ? "BİÇİM HATASI" : "RET";
@@ -167,6 +186,21 @@ switch (command) {
     console.log(`→ ${writePaths(run)}\n→ ${writeReport(run)}`);
     break;
   }
+  case "hazirlik": {
+    const settings = productionFlags();
+    const { checkReadiness } = await import("./hazirlik");
+    console.log("Hazırlık kontrolü");
+    const report = await checkReadiness({
+      studio,
+      ...settings,
+      smoke: rest.includes("--denemesiz") ? "never" : rest.includes("--yeniden") ? "always" : "auto",
+      report: printFinding,
+    });
+    const errors = report.findings.filter((f) => f.level === "hata").length;
+    const warnings = report.findings.filter((f) => f.level === "uyari").length;
+    console.log(report.ready ? `HAZIR${warnings ? ` (${warnings} uyarı)` : ""}` : `HAZIR DEĞİL: ${errors} hata. Yukarıdaki HATA satırlarını giderip yeniden çalıştırın.`);
+    process.exit(report.ready ? 0 : 1);
+  }
   case "uret": {
     const run = open(positional[0]);
     const image = flag("--gorsel") ?? "threejs";
@@ -184,6 +218,16 @@ switch (command) {
     const lipsync = !rest.includes("--dudaksiz");
     const gameDir = run.path("oyun");
     const configDir = join(studio, "uretim");
+    const { checkReadiness, measuredRates } = await import("./hazirlik");
+    // Timings measured by `kitap hazirlik` on this computer beat the guessed rates.
+    const measured = measuredRates(studio);
+    Object.assign(process.env, measured);
+    if (Object.keys(measured).length) console.log("  tahmin: bu bilgisayarda ölçülen sürelerle (kitap hazirlik)");
+    if (!rest.includes("--tahmin") && (image !== "threejs" || video !== "none" || voice !== "browser")) {
+      // The quick half of `kitap hazirlik`: a missing model fails here, not hours in.
+      const pre = await checkReadiness({ studio, image: image as "threejs", video: video as "none", voice, lipsync, smoke: "never", general: false, report: (f) => (f.level === "uyari" || f.level === "hata") && printFinding(f) });
+      if (!pre.ready) fail("Üretim başlatılmadı: hazırlık kontrolünde hata var (ayrıntı: ./bin/kitap hazirlik <aynı bayraklar>).");
+    }
     const only = flag("--sadece")?.split(",").filter(Boolean);
     const estimate = estimateProduction(run.read("oyun/game.json") as never, {
       image: image as "threejs",
