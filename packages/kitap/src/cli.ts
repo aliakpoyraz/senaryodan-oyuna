@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
+import { extractFrames } from "./kareler";
 import { checkUi, checkUiJudge } from "./arayuz";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
@@ -46,7 +47,8 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
+      --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap oyna <koşu> [--port N]
   kitap durum <koşu>
@@ -168,19 +170,35 @@ switch (command) {
   case "uret": {
     const run = open(positional[0]);
     const image = flag("--gorsel") ?? "threejs";
-    const voice = ({ tarayici: "browser", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
+    const requested = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
-    // --hizli: clips only for the key shots (first shot of every scene, motion "full").
-    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (rest.includes("--hizli") ? "onemli" : "tumu")];
-    if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video || !videoScope) fail(USAGE);
-    // --hizli also shortens clips to 3 s (49 frames) unless a length is set.
-    if (rest.includes("--hizli") && !process.env.COMFYUI_VIDEO_FRAMES) process.env.COMFYUI_VIDEO_FRAMES = "49";
-    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration } = await import("@oyun/uretim");
+    // --hizli: clips only for the key shots (first shot of every scene, motion "full"), at most 3 s.
+    const fast = rest.includes("--hizli");
+    const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (fast ? "onemli" : "tumu")];
+    if (!["threejs", "comfyui", "api"].includes(image) || !requested || !video || !videoScope) fail(USAGE);
+    const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration, resolveVoiceMode } = await import("@oyun/uretim");
+    // Checked against what actually runs: "otomatik" becomes ElevenLabs or Piper here.
+    const voice = resolveVoiceMode(requested as "auto");
+    if (requested === "auto") console.log(`  ses: ${voice === "elevenlabs" ? "ElevenLabs (ELEVENLABS_API_KEY var; kredi harcar)" : "Piper (yerel model; ELEVENLABS_API_KEY yok)"}`);
+    const maxClipSeconds = fast ? 3 : undefined;
+    const lipsync = !rest.includes("--dudaksiz");
     const gameDir = run.path("oyun");
+    const configDir = join(studio, "uretim");
     const only = flag("--sadece")?.split(",").filter(Boolean);
-    const estimate = estimateProduction(run.read("oyun/game.json") as never, { image: image as "threejs", video: video as "none", videoScope: videoScope as "all", only });
+    const estimate = estimateProduction(run.read("oyun/game.json") as never, {
+      image: image as "threejs",
+      video: video as "none",
+      videoScope: videoScope as "all",
+      only,
+      voice: voice as "browser",
+      maxClipSeconds,
+      lipsync,
+      configDir,
+    });
     if (estimate.images + estimate.clips > 0) {
-      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip; önbellektekiler atlanır)`);
+      const lips = estimate.lipsync ? `, ${estimate.lipsync} dudak senkronu` : "";
+      const total = estimate.videoSeconds ? `, toplam ${formatDuration(estimate.videoSeconds)} video` : "";
+      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip${lips}${total}; önbellektekiler atlanır)`);
     }
     if (rest.includes("--tahmin")) break;
     let game: Awaited<ReturnType<typeof produce>>;
@@ -191,8 +209,10 @@ switch (command) {
         voice: voice as "browser",
         video: video as "none",
         videoScope: videoScope as "all",
+        maxClipSeconds,
+        lipsync,
         only,
-        configDir: join(studio, "uretim"),
+        configDir,
         log: (line: string) => console.log(`  ${line}`),
       });
     } catch (error) {
@@ -204,6 +224,11 @@ switch (command) {
     run.write("oyun/game.json", game);
     const kk6 = await checkProduction(game, gameDir, { image: image as "threejs", voice: voice as "browser", video: video as "none", videoScope: videoScope as "all" });
     const notes = kk6.findings.map((f: { node?: string; message: string }) => (f.node ? `[${f.node}] ${f.message}` : f.message));
+    if (video !== "none") {
+      // KK 5 looks at clips through stills: three frames of each.
+      const frames = extractFrames(run, game as never);
+      console.log(`  KK 5 için kareler: ${frames.clips} klip${frames.note ? ` (${frames.note})` : ""}`);
+    }
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
     break;
   }

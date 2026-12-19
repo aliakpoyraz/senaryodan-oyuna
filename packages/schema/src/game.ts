@@ -94,6 +94,10 @@ export type Transition = z.infer<typeof Transition>;
 export const Fx = z.enum(["shake", "flash", "pulse", "glitch"]);
 export type Fx = z.infer<typeof Fx>;
 
+export const VoiceTag = z
+  .string()
+  .regex(/^\[[a-z][a-z' -]{1,30}\]( \[[a-z][a-z' -]{1,30}\])?$/, 'bir ya da iki İngilizce ses etiketi: "[whispers]", "[sighs] [hesitates]"');
+
 const beatCommon = {
   /** Shown only when the condition holds: how the text remembers earlier choices. */
   when: Condition.optional(),
@@ -101,6 +105,11 @@ const beatCommon = {
   /** Switch to this shot of the node's visual plan when the beat starts. */
   shot: Id.optional(),
   voice: AssetId.optional(),
+  /**
+   * Delivery for voice models that read audio tags (ElevenLabs v3/v4): one or two English tags
+   * such as "[whispers]" or "[sighs] [hesitates]", spoken before the text. Never shown.
+   */
+  voiceTag: VoiceTag.optional(),
 };
 
 export const Beat = z.discriminatedUnion("type", [
@@ -110,6 +119,11 @@ export const Beat = z.discriminatedUnion("type", [
     speaker: Id,
     text: Text,
     emotion: Text.optional(),
+    /**
+     * Lip-synced clip of the speaker saying this line, made from `shot`'s still and the line's
+     * voice file. The player plays it (muted, the voice file speaks) while that shot is on.
+     */
+    lipsync: z.strictObject({ video: AssetId, shot: Id }).optional(),
     ...beatCommon,
   }),
 ]);
@@ -278,13 +292,17 @@ export const Shot = z.strictObject({
   /** Image-generation prompt (English works best for most models). */
   prompt: Text.optional(),
   /**
-   * Image-to-video prompt: what moves in the shot and how the camera moves, in
-   * English. The still (`asset`) is the first frame; without this the pipeline
-   * derives a prompt from `prompt` and `motion`.
+   * Image-to-video prompt in English, one flowing paragraph: how the camera moves (or that it
+   * stays still), what changes in the frame in order, and what is heard (specific ambient
+   * sounds, no speech, no music). The still (`asset`) is the first frame; without this the
+   * pipeline derives a prompt from `prompt` and `motion`.
    */
   motionPrompt: Text.optional(),
   asset: AssetId.optional(),
-  /** A short clip made from `asset`; the player shows it instead of the still. */
+  /**
+   * A clip made from `asset`, about as long as the shot stays on (at most 10 s). It may carry
+   * its own ambient sound (footsteps, wind), which the player mixes quietly under the voice.
+   */
   video: AssetId.optional(),
   /**
    * Where the subtitles sit across the bottom while this shot is on: away from
@@ -394,6 +412,8 @@ export const Character = z.strictObject({
       tts: z.strictObject({ pitch: z.number().min(0).max(2), rate: z.number().min(0.5).max(2) }).optional(),
       /** Voice id at the TTS provider, once one is chosen. */
       providerVoice: Text.optional(),
+      /** English voice-design prompt (age, timbre, accent, pace); a provider that designs voices makes one from it. */
+      design: Text.optional(),
     })
     .optional(),
   look: Look.optional(),
@@ -565,6 +585,8 @@ export const Meta = z.strictObject({
   coverLocation: Id.optional(),
   /** This game's own subtitles and choice boxes. Absent: the player's plain look. */
   ui: UiTheme.optional(),
+  /** The narrator's designed voice, like a character's `voice.design`. */
+  narratorVoice: z.strictObject({ design: Text }).optional(),
 });
 export type Meta = z.infer<typeof Meta>;
 

@@ -301,7 +301,27 @@ describe("stage 2-5 checks on the sample game", () => {
       run.write(`ses/${node.id}.json`, { node: node.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [{ id: "dalga", description: "Dalga", kind: "splash", atBeat: 0 }] });
     }
     expect(checkVisuals(run, 1).notes).toEqual([]);
+    // Every voice needs an English design prompt, the narrator's too.
+    const undesigned = checkAudio(run, 1);
+    expect(undesigned.passed).toBe(false);
+    expect(undesigned.notes.join(" ")).toMatch(/İngilizce ses tarifi \(design\) yok/);
+    expect(undesigned.notes.join(" ")).toMatch(/narrator\.design/);
+    const design = "A Turkish voice for the test, mid-thirties, calm and low, clean Istanbul accent, studio recording.";
+    run.write("ses/genel.json", {
+      characters: sample.world.characters.map((c) => ({ id: c.id, tts: { pitch: 1, rate: 1 }, design })),
+      narrator: { design },
+      locations: sample.world.locations.map((l) => ({ id: l.id, soundscape: ["sea", "rain"] })),
+    });
+    const first = sample.nodes[0]!;
+    run.write(`ses/${first.id}.json`, { node: first.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [], tags: [{ beat: "b0", tag: "[whispers]" }, { beat: "b99", tag: "[sighs]" }] });
+    const badKey = checkAudio(run, 1);
+    expect(badKey.notes.join(" ")).toMatch(/"b99" ses etiketi olmayan bir parçaya bağlı/);
+    run.write(`ses/${first.id}.json`, { node: first.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [], tags: [{ beat: "b0", tag: "[whispers]" }] });
     expect(checkAudio(run, 1).passed).toBe(true);
+    const planned = run.read("oyun/game.json") as Game;
+    expect(planned.nodes[0]!.beats[0]!.voiceTag).toBe("[whispers]");
+    expect(planned.meta.narratorVoice).toEqual({ design });
+    expect(planned.world.characters.every((c) => !c.voice || c.voice.design === design)).toBe(true);
 
     // Interface: designer → code check (fonts from a stand-in, no screenshots) → judge.
     run.write("arayuz.json", JSON.parse(readFileSync(new URL("../../schema/examples/ui-harita.json", import.meta.url), "utf8")));

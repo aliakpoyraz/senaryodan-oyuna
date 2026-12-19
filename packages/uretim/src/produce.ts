@@ -1,9 +1,23 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { AssetId, collectSites, type Asset, type Beat, type Character, type Game } from "@oyun/schema";
+import { AssetId, collectSites, type Asset, type Beat, type Character, type Game, type GameNode } from "@oyun/schema";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
-import { createImageProvider, createVideoProvider, createVoiceProvider } from "./providers";
-import { clipShots, type ImageMode, type ImageProvider, type VideoMode, type VideoProvider, type VideoScope, type VoiceMode, type VoiceProvider, type VoiceRequest, type VoiceSpec } from "./types";
+import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, videoFrames, videoSettings } from "./providers";
+import { beatShots, clipFrames, lipsyncFrames, MAX_CLIP_SECONDS, shotSeconds, speechSeconds } from "./timing";
+import {
+  clipShots,
+  type ImageMode,
+  type ImageProvider,
+  type VideoMode,
+  type VideoProvider,
+  type VideoScope,
+  type VideoSettings,
+  type VoiceCast,
+  type VoiceMode,
+  type VoiceProvider,
+  type VoiceRequest,
+  type VoiceSpec,
+} from "./types";
 import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson } from "./util";
 
 export interface ProduceOptions {
@@ -18,6 +32,13 @@ export interface ProduceOptions {
   video?: VideoMode;
   /** Which shots get a clip; default "all". See `VideoScope`. */
   videoScope?: VideoScope;
+  /** Longest clip in seconds (default 10); each clip is sized to how long its shot stays on. */
+  maxClipSeconds?: number;
+  /**
+   * With a video provider: lip-synced clips for lines spoken in a close or medium shot of the
+   * speaker, once the line has a voice file. Default true; off when no lip-sync workflow exists.
+   */
+  lipsync?: boolean;
   /** Only these node ids (plus the portraits their shots need). Add "cover" for the cover. */
   only?: string[];
   /** Requests in flight per provider. Default 1 for ComfyUI, 3 otherwise. */
@@ -27,7 +48,7 @@ export interface ProduceOptions {
   configDir?: string;
   env?: NodeJS.ProcessEnv;
   /** Ready-made providers; override what `image` / `voice` would build (tests, custom setups). */
-  providers?: { image?: ImageProvider; voice?: VoiceProvider; video?: VideoProvider };
+  providers?: { image?: ImageProvider; voice?: VoiceProvider; video?: VideoProvider; lipsync?: VideoProvider };
 }
 
 export interface ProductionFailure {
@@ -143,6 +164,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   const voiceProvider = opts.voice === "browser" ? undefined : (opts.providers?.voice ?? createVoiceProvider(opts.voice, providerEnv));
   const videoMode = opts.video ?? "none";
   const videoProvider = videoMode === "none" ? undefined : (opts.providers?.video ?? createVideoProvider(videoMode, providerEnv));
+  const lipsyncProvider =
+    videoMode === "none" || opts.lipsync === false ? undefined : (opts.providers?.lipsync ?? createLipsyncProvider(videoMode, providerEnv));
   if (!imageProvider && !voiceProvider && !videoProvider) return game;
 
   const style = imageProvider || videoProvider ? loadStyle(configDir) : undefined;
@@ -315,7 +338,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   const speech = async () => {
     if (!voiceProvider || !voices) return;
     const characters = new Map(game.world.characters.map((c) => [c.id, c]));
-    const narrator = narratorSpec(voices);
+    const narrator = narratorSpec(voices, game);
+    if (voiceProvider.prepare) await voiceProvider.prepare(voiceCast(game, characters, narrator), gameDir);
     const jobs: Job[] = [];
     for (const { beat, site } of collectSites(game).beats) {
       if (!site.node || !selected(site.node)) continue;
@@ -334,6 +358,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         text: beat.text,
         ...speakerOf(beat, characters, narrator),
         ...(beat.type === "line" && beat.emotion ? { emotion: beat.emotion } : {}),
+        ...(beat.voiceTag ? { tag: beat.voiceTag } : {}),
       };
       const target: Beat = beat;
       jobs.push({
@@ -358,10 +383,12 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     if (!videoProvider || !style) return;
     const providerKey = videoProvider.cacheKey();
     const v = videoProvider.settings;
+    const fixed = videoFrames(opts.env ?? process.env, v);
     const jobs: Job[] = [];
     const wanted = clipShots(game, opts.videoScope ?? "all");
     for (const node of game.nodes) {
       if (!selected(node.id)) continue;
+      const onScreen = shotSeconds(node);
       for (const shot of node.visual?.shots ?? []) {
         if (!wanted.has(`${node.id}/${shot.id}`)) continue;
         const still = shot.asset ? game.assets?.[shot.asset] : undefined;
@@ -370,17 +397,18 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
           if (shot.prompt) failures.push({ id, node: node.id, message: "çekimin görseli yok; önce görseli üretin (--gorsel comfyui)" });
           continue;
         }
+        const frames = fixed ?? clipFrames(onScreen.get(shot.id) ?? 0, v, opts.maxClipSeconds ?? MAX_CLIP_SECONDS);
         const req = {
-          prompt: joinPrompt(shot.motionPrompt ?? joinPrompt(MOTION[shot.motion ?? "subtle"], shot.prompt), "no text"),
+          prompt: clipPrompt(shot, v),
           negative: v.negative,
           width: v.width,
           height: v.height,
-          frames: v.frames,
+          frames,
           fps: v.fps,
           seed: seedFrom(`video/${node.id}/${shot.id}`, style.seed),
         };
         const image = join(gameDir, still.src);
-        const durationMs = Math.round((1000 * v.frames) / v.fps);
+        const durationMs = Math.round((1000 * frames) / v.fps);
         const shotId = shot.id;
         jobs.push({
           id,
@@ -395,7 +423,81 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         });
       }
     }
-    log(`video: ${jobs.length} klip (${v.width}x${v.height}, ${v.frames} kare, ${v.fps} fps; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})`);
+    const seconds = jobs.reduce((sum, j) => sum + ((j.key as { frames: number }).frames - 1) / v.fps, 0);
+    log(`video: ${jobs.length} klip, toplam ${Math.round(seconds)} sn (${v.width}x${v.height}, ${v.fps} fps, her klip çekimin ekranda kaldığı kadar; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})`);
+    await runAll(jobs, opts.concurrency ?? 1);
+  };
+
+  // -------------------------------------------------------------------------
+  // Lip-sync: needs the shot's still and the line's voice file, so after both.
+  // -------------------------------------------------------------------------
+  const lipsync = async () => {
+    if (!lipsyncProvider || !style) return;
+    const providerKey = lipsyncProvider.cacheKey();
+    const v = lipsyncProvider.settings;
+    const characters = new Map(game.world.characters.map((c) => [c.id, c]));
+    const jobs: Job[] = [];
+    for (const node of game.nodes) {
+      if (!selected(node.id)) continue;
+      const shots = new Map((node.visual?.shots ?? []).map((s) => [s.id, s]));
+      const { main, branches } = beatShots(node);
+      for (const { beat, shot: shotId } of [...main, ...branches.flat()]) {
+        if (beat.type !== "line") continue;
+        const target = beat;
+        const shot = shotId ? shots.get(shotId) : undefined;
+        const speaker = characters.get(beat.speaker);
+        const voice = beat.voice ? game.assets?.[beat.voice] : undefined;
+        const still = shot?.asset ? game.assets?.[shot.asset] : undefined;
+        const fits =
+          shot &&
+          speaker &&
+          speaker.presence !== "voice" &&
+          (shot.framing === "close" || shot.framing === "medium") &&
+          (shot.characters ?? []).includes(speaker.id) &&
+          voice?.kind === "audio" &&
+          voice.hash &&
+          voice.durationMs &&
+          voice.durationMs >= 1000 &&
+          voice.durationMs <= (1000 * (v.maxFrames - 1)) / v.fps &&
+          nonEmptyFile(join(gameDir, voice.src)) &&
+          still?.kind === "image" &&
+          still.hash &&
+          nonEmptyFile(join(gameDir, still.src));
+        if (!fits) {
+          // The line lost its voice or its shot: an older clip would show the wrong thing.
+          delete target.lipsync;
+          continue;
+        }
+        const seconds = voice.durationMs! / 1000;
+        const frames = lipsyncFrames(seconds, v);
+        const id = checkedId(beat.voice!.replace(/^voice\//, "vid/lip/"));
+        const req = {
+          prompt: lipsyncPrompt(shot!, speaker!, characters),
+          negative: v.negative,
+          width: v.width,
+          height: v.height,
+          frames,
+          fps: v.fps,
+          duration: seconds,
+          seed: seedFrom(`lipsync/${id}`, style.seed),
+        };
+        const image = join(gameDir, still!.src);
+        const audio = join(gameDir, voice.src);
+        const durationMs = Math.round((1000 * frames) / v.fps);
+        const shotKey = shot!.id;
+        jobs.push({
+          id,
+          node: node.id,
+          kind: "video",
+          key: { p: providerKey, ...req, image: still!.hash, audio: voice.hash },
+          run: async (outBase) => ({ ...(await lipsyncProvider.generate({ id, image, audio, ...req, outBase })), durationMs }),
+          apply: (_g, assetId) => {
+            target.lipsync = { video: assetId, shot: shotKey };
+          },
+        });
+      }
+    }
+    if (jobs.length) log(`dudak senkronu: ${jobs.length} replik klibi (${v.width}x${v.height}, ${v.fps} fps)`);
     await runAll(jobs, opts.concurrency ?? 1);
   };
 
@@ -403,18 +505,68 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   for (const s of settled) {
     if (s.status === "rejected") failures.push({ id: "(hat)", message: (s.reason as Error)?.message ?? String(s.reason) });
   }
+  if (lipsyncProvider) {
+    const done = await Promise.allSettled([lipsync()]);
+    for (const s of done) {
+      if (s.status === "rejected") failures.push({ id: "(dudak senkronu)", message: (s.reason as Error)?.message ?? String(s.reason) });
+    }
+  }
   if (failures.length > 0) throw new UretimHatasi(game, failures);
   return game;
 }
 
 const KIND_LABEL: Record<Asset["kind"], string> = { image: "görsel", audio: "ses", video: "video", font: "yazı tipi" };
 
-/** Image-to-video prompt when the visual director wrote no `motionPrompt`. */
+/** Image-to-video prompt when the visual director wrote no `motionPrompt`: LTX's plain, chronological style. */
 const MOTION: Record<"static" | "subtle" | "full", string> = {
-  static: "almost still scene, only slight natural movement such as breathing, drifting dust and flickering light, locked-off camera",
-  subtle: "subtle natural movement, people move slightly and naturally, gentle slow camera push-in, smooth motion",
-  full: "dynamic natural movement, people move and react expressively, smooth tracking camera motion",
+  static:
+    "The camera stays locked off and still. Almost nothing moves: people breathe and blink, dust drifts slowly through the light and the light flickers faintly.",
+  subtle:
+    "The camera pushes in slowly and smoothly. People in the frame move a little and naturally, shifting their weight, turning their heads and breathing, while the light stays steady.",
+  full:
+    "The camera tracks smoothly with the action. People in the frame move and react with clear, natural motion, and the scene changes as they do.",
 };
+
+/** Clips with sound: what may be heard, so the model makes room tone rather than voices or a score. */
+const CLIP_SOUND = "Only the natural ambient sound of the place is heard, with no speech, no voices and no music.";
+
+/**
+ * The clip's prompt: the visual director's `motionPrompt` (one LTX-style paragraph) or a
+ * fallback from `motion` and the still's own prompt; text-free either way.
+ */
+function clipPrompt(shot: NonNullable<GameNode["visual"]>["shots"][number], v: VideoSettings): string {
+  const body = shot.motionPrompt?.trim() || joinSentences(MOTION[shot.motion ?? "subtle"], shot.prompt ? `The scene: ${shot.prompt}.` : undefined);
+  return joinSentences(body, v.audio && !/no music/i.test(body) ? CLIP_SOUND : undefined, "No text or captions appear.");
+}
+
+/** Lip-sync prompt: who speaks, how the face moves, and that the rest of the frame stays put. */
+function lipsyncPrompt(shot: NonNullable<GameNode["visual"]>["shots"][number], speaker: Character, characters: Map<string, Character>): string {
+  const who = shortLook(speaker);
+  const listeners = (shot.characters ?? []).filter((id) => id !== speaker.id && characters.has(id)).map((id) => shortLook(characters.get(id)!));
+  return joinSentences(
+    `${shot.framing === "close" ? "A close-up" : "A medium shot"}; the camera stays still.`,
+    `${capitalize(who)} speaks to someone near them in a natural, unhurried way: the lips, jaw and cheeks move in sync with the spoken words, with small natural head movements, blinks and breathing.`,
+    listeners.length ? `${capitalize(listeners.join(" and "))} ${listeners.length > 1 ? "listen" : "listens"} quietly with small natural reactions.` : undefined,
+    "The light, the clothes and the background stay exactly as in the first frame. No text or captions appear.",
+  );
+}
+
+/** "a woman in her sixties with short grey hair" from the English look, up to its first comma. */
+function shortLook(c: Character): string {
+  const first = (c.appearancePrompt ?? "").split(/[,.;]/)[0]?.trim();
+  const words = first ? first.split(/\s+/).slice(0, 14).join(" ") : "";
+  return words ? `the ${words.replace(/^(a|an|the)\s+/i, "")}` : "the person in the frame";
+}
+
+const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+function joinSentences(...parts: (string | undefined)[]): string {
+  return parts
+    .map((p) => p?.trim())
+    .filter((p): p is string => !!p)
+    .map((p) => (/[.!?]$/.test(p) ? p : `${p}.`))
+    .join(" ");
+}
 
 function joinPrompt(...parts: (string | undefined)[]): string {
   return parts
@@ -429,13 +581,31 @@ function fillTemplate(template: string, c: Character): string {
   );
 }
 
-function narratorSpec(voices: VoiceConfig): VoiceSpec {
+function narratorSpec(voices: VoiceConfig, game: Game): VoiceSpec {
   const n = voices.narrator;
+  const design = game.meta.narratorVoice?.design ?? voices.elevenlabs.narratorDesign;
   return {
     profile: n.profile,
     ...(n.rate !== undefined ? { tts: { pitch: 1, rate: n.rate } } : {}),
     ...(n.elevenlabs ? { providerVoice: n.elevenlabs } : {}),
+    ...(design ? { design } : {}),
   };
+}
+
+/** Every voice the selected text needs, with its longest lines as samples (for voice design). */
+function voiceCast(game: Game, characters: Map<string, Character>, narrator: VoiceSpec): VoiceCast[] {
+  const samples = new Map<string, string[]>();
+  for (const { beat } of collectSites(game).beats) {
+    if (hasPlaceholder(beat.text)) continue;
+    const key = beat.type === "line" ? beat.speaker : "narrator";
+    samples.set(key, [...(samples.get(key) ?? []), beat.text]);
+  }
+  const cast: VoiceCast[] = [];
+  for (const [speaker, texts] of samples) {
+    const voice = speaker === "narrator" ? narrator : (characters.get(speaker)?.voice ?? { profile: speaker });
+    cast.push({ speaker, voice, samples: [...new Set(texts)].sort((a, b) => b.length - a.length) });
+  }
+  return cast;
 }
 
 function speakerOf(beat: Beat, characters: Map<string, Character>, narrator: VoiceSpec): Pick<VoiceRequest, "voice" | "speaker"> {
@@ -480,30 +650,37 @@ export function pruneAssets(game: Game, gameDir: string, { dryRun = false } = {}
 export type { StyleConfig };
 
 /**
- * Measured on an RTX 4060 Laptop (8 GB): Z-Image/SDXL ~27 s per image, FLUX.2 klein ~10 s
- * (`COMFYUI_GORSEL=klein`), Wan 2.2 14B ~7 min per 5 s clip and ~4.5 min per 3 s clip.
+ * Measured on an RTX 4060 Laptop (8 GB): Z-Image/SDXL ~27 s per image, FLUX.2 klein 4B ~10 s
+ * (`COMFYUI_GORSEL=klein`), Wan 2.2 14B ~7 min per 5 s clip. klein 9B on 24 GB is a guess
+ * (not measured). A video workflow's own `_defaults.clipSeconds` beats `clipSeconds` here.
  */
-export const DEFAULT_RATES = { imageSeconds: 30, kleinImageSeconds: 12, clipSeconds: 420 };
+export const DEFAULT_RATES = { imageSeconds: 30, kleinImageSeconds: 12, klein9bImageSeconds: 20, clipSeconds: 420 };
 
 export interface ProductionEstimate {
   images: number;
   clips: number;
+  /** Lip-sync clips; counted only when voice files will exist. */
+  lipsync: number;
+  /** Seconds of video all clips add up to. */
+  videoSeconds: number;
   /** Upper bound: cached requests are skipped and take no time. */
   seconds: number;
 }
 
 /**
  * How long a production would take at most, before running it. Rates come from the arguments,
- * else URETIM_GORSEL_SN / URETIM_KLIP_SN, else `DEFAULT_RATES`.
+ * else URETIM_GORSEL_SN / URETIM_KLIP_SN, else the video workflow's `_defaults.clipSeconds`,
+ * else `DEFAULT_RATES`. Lip-sync clips are counted from the text, as if every line had a voice.
  */
 export function estimateProduction(
   game: Game,
-  opts: { image: ImageMode; video?: VideoMode; videoScope?: VideoScope; only?: string[] },
+  opts: { image: ImageMode; video?: VideoMode; videoScope?: VideoScope; only?: string[]; voice?: VoiceMode; maxClipSeconds?: number; lipsync?: boolean; configDir?: string },
   env: NodeJS.ProcessEnv = process.env,
 ): ProductionEstimate {
   const rate = (v: string | undefined, f: number) => (v && Number(v) > 0 ? Number(v) : f);
-  const imageSeconds = rate(env.URETIM_GORSEL_SN, env.COMFYUI_GORSEL?.trim().toLowerCase() === "klein" ? DEFAULT_RATES.kleinImageSeconds : DEFAULT_RATES.imageSeconds);
-  const clipSeconds = rate(env.URETIM_KLIP_SN, DEFAULT_RATES.clipSeconds);
+  const preset = env.COMFYUI_GORSEL?.trim().toLowerCase();
+  const imageDefault = preset === "klein9b" ? DEFAULT_RATES.klein9bImageSeconds : preset === "klein" ? DEFAULT_RATES.kleinImageSeconds : DEFAULT_RATES.imageSeconds;
+  const imageSeconds = rate(env.URETIM_GORSEL_SN, imageDefault);
   const only = opts.only ? new Set(opts.only) : undefined;
   const nodes = game.nodes.filter((n) => !only || only.has(n.id));
   const shots = nodes.flatMap((n) => (n.visual?.shots ?? []).filter((s) => s.prompt));
@@ -511,12 +688,46 @@ export function estimateProduction(
   const portraits = only ? game.world.characters.filter((c) => used.has(c.id)).length : game.world.characters.length;
   const cover = game.meta.coverPrompt && (!only || only.has("cover")) ? 1 : 0;
   const images = opts.image === "threejs" ? 0 : portraits + shots.length + cover;
+  if ((opts.video ?? "none") === "none") return { images, clips: 0, lipsync: 0, videoSeconds: 0, seconds: Math.round(images * imageSeconds) };
+
+  const v = videoSettings({ env, configDir: opts.configDir });
+  const clipSeconds = rate(env.URETIM_KLIP_SN, v.clipSeconds ?? DEFAULT_RATES.clipSeconds);
+  // The rate is for a clip of the workflow's default length; shorter clips take less, not linearly.
+  const cost = (frames: number) => clipSeconds * Math.max(0.25, (frames / v.frames) ** 0.9);
+  const fixed = videoFrames(env, v);
   const wanted = clipShots({ nodes }, opts.videoScope ?? "all");
-  const clips = (opts.video ?? "none") === "none" ? 0 : [...wanted].length;
-  // The rate is for 81-frame clips; 49 frames measured at ~0.64 of it.
-  const frames = Number(env.COMFYUI_VIDEO_FRAMES) || 81;
-  const perClip = clipSeconds * Math.max(0.25, (frames / 81) ** 0.9);
-  return { images, clips, seconds: Math.round(images * imageSeconds + clips * perClip) };
+  let clips = 0;
+  let lipsync = 0;
+  let videoSeconds = 0;
+  let seconds = images * imageSeconds;
+  const characters = new Map(game.world.characters.map((c) => [c.id, c]));
+  const voiced = opts.lipsync !== false && opts.voice !== undefined && opts.voice !== "browser";
+  for (const node of nodes) {
+    const onScreen = shotSeconds(node);
+    const byId = new Map((node.visual?.shots ?? []).map((s) => [s.id, s]));
+    for (const shot of node.visual?.shots ?? []) {
+      if (!wanted.has(`${node.id}/${shot.id}`) || (!shot.prompt && !shot.asset)) continue;
+      const frames = fixed ?? clipFrames(onScreen.get(shot.id) ?? 0, v, opts.maxClipSeconds ?? MAX_CLIP_SECONDS);
+      clips++;
+      videoSeconds += (frames - 1) / v.fps;
+      seconds += cost(frames);
+    }
+    if (!voiced) continue;
+    const { main, branches } = beatShots(node);
+    for (const { beat, shot: shotId } of [...main, ...branches.flat()]) {
+      const shot = shotId ? byId.get(shotId) : undefined;
+      const speaker = beat.type === "line" ? characters.get(beat.speaker) : undefined;
+      if (beat.type !== "line" || !shot || !speaker || speaker.presence === "voice" || hasPlaceholder(beat.text)) continue;
+      if ((shot.framing !== "close" && shot.framing !== "medium") || !(shot.characters ?? []).includes(speaker.id)) continue;
+      const s = speechSeconds(beat.text);
+      if (s > MAX_CLIP_SECONDS) continue;
+      const frames = lipsyncFrames(s, v);
+      lipsync++;
+      videoSeconds += (frames - 1) / v.fps;
+      seconds += cost(frames);
+    }
+  }
+  return { images, clips, lipsync, videoSeconds: Math.round(videoSeconds), seconds: Math.round(seconds) };
 }
 
 /** "3 sa 20 dk", "12 dk". */

@@ -1,20 +1,20 @@
 {
-  "$comment": "Tüm görsellerin ortak stili. suffix her isteme eklenir; seed değişirse bütün oyun yeniden çizilir. Boyutlar SDXL'in sevdiği ~1 MP oranlarıdır. CFG 1 ile çalışan modeller (Z-Image Turbo, lightx2v'li Wan) negative'i hiç okumaz; bu yüzden marka yasağı suffix'te de var.",
-  "suffix": "cinematic illustration, painterly digital art, muted colors, soft volumetric light, film grain, high detail, unbranded generic objects, plain unlabeled packaging, no logos, no brand names, no readable text",
-  "negative": "text, letters, caption, watermark, logo, brand name, trademark, product label, signature, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
+  "$comment": "Tüm görsellerin ortak stili: gerçekçi film karesi. suffix her isteme eklenir; seed değişirse bütün oyun yeniden çizilir. Çekimler 1536x864 (16:9): LTX klibin ilk karesi olur, iş akışı onu 1536'ya ölçekler. CFG 1 ile çalışan modeller (FLUX.2 klein, Z-Image Turbo, LTX distilled) negative'i hiç okumaz; bu yüzden marka yasağı ve gerçekçilik suffix'te olumlu dille var.",
+  "suffix": "photorealistic 35mm film still, shot on a full-frame cinema camera, natural motivated light, real skin texture with pores and fine lines, real fabric weave and wear, subtle film grain, true-to-life color, unbranded generic objects, plain unlabeled packaging, blank signs and surfaces",
+  "negative": "text, letters, caption, watermark, logo, brand name, trademark, product label, signature, illustration, painting, drawing, cartoon, anime, cgi, 3d render, plastic skin, airbrushed, blurry, lowres, jpeg artifacts, deformed, disfigured, extra fingers, extra limbs, bad anatomy, cropped head",
   "seed": 0,
   "portrait": {
-    "template": "character reference sheet of {name}, single person, full body, standing, front view, neutral expression, {appearance}, plain neutral grey background, even soft studio lighting",
+    "template": "full-length photograph of a single person: {appearance}; standing, facing the camera, neutral expression, arms relaxed, plain mid-grey studio backdrop, soft even studio light, 85mm lens, sharp focus from head to shoes",
     "width": 832,
     "height": 1216
   },
-  "shot": { "width": 1344, "height": 768 },
+  "shot": { "width": 1536, "height": 864 },
   "cover": { "width": 832, "height": 1216 },
   "framing": {
-    "wide": "wide establishing shot",
-    "medium": "medium shot",
-    "close": "close-up shot, face in focus",
-    "detail": "extreme close-up detail shot",
-    "pov": "first-person point of view shot"
+    "wide": "wide establishing shot, 24mm lens, deep focus",
+    "medium": "medium shot from the waist up, 50mm lens",
+    "close": "close-up of the face, 85mm lens, shallow depth of field, eyes in sharp focus",
+    "detail": "extreme close-up detail shot, 100mm macro lens",
+    "pov": "first-person point of view shot, 28mm lens"
   }
 }

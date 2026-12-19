@@ -1,0 +1,158 @@
+{
+ "_comment": "FLUX.2 [klein] 9B metinden görsel; portreler ve karaktersiz çekimler. Modeller: diffusion_models/flux-2-klein-9b-fp8.safetensors (~9,4 GB), text_encoders/qwen_3_8b_fp8mixed.safetensors (~8,7 GB), vae/flux2-vae.safetensors. 4 adım, CFG 1 (olumsuz istem kullanılmaz). Lisans: FLUX Non-Commercial (ticari kullanım ayrı lisans ister). 24 GB için; ltx-kur.cmd indirir. Yer tutucular: {{prompt}} {{seed}} {{width}} {{height}}.",
+ "1": {
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Model"
+  },
+  "inputs": {
+   "unet_name": "flux-2-klein-9b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Metin kodlayici"
+  },
+  "inputs": {
+   "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "VAE"
+  },
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Istem"
+  },
+  "inputs": {
+   "text": "{{prompt}}",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "5": {
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Bos olumsuz"
+  },
+  "inputs": {
+   "conditioning": [
+    "4",
+    0
+   ]
+  }
+ },
+ "30": {
+  "class_type": "EmptyFlux2LatentImage",
+  "_meta": {
+   "title": "Boyut"
+  },
+  "inputs": {
+   "width": "{{width}}",
+   "height": "{{height}}",
+   "batch_size": 1
+  }
+ },
+ "31": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": "{{width}}",
+   "height": "{{height}}"
+  }
+ },
+ "32": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": "{{seed}}"
+  }
+ },
+ "33": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "34": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "5",
+    0
+   ],
+   "cfg": 1
+  }
+ },
+ "35": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "32",
+    0
+   ],
+   "guider": [
+    "34",
+    0
+   ],
+   "sampler": [
+    "33",
+    0
+   ],
+   "sigmas": [
+    "31",
+    0
+   ],
+   "latent_image": [
+    "30",
+    0
+   ]
+  }
+ },
+ "36": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "35",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "37": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Kaydet"
+  },
+  "inputs": {
+   "filename_prefix": "senaryodan-oyuna/img",
+   "images": [
+    "36",
+    0
+   ]
+  }
+ }
+}
