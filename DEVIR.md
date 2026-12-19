@@ -63,7 +63,8 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 ## Bitenler
 
 - Oyun biçimi, motor, KK 2-7 kapıları, terminal ve Three.js oynatıcı.
-- Beş aşamanın tamamı: 21 ajan, orkestratör akışı, her aşamanın kod denetimi.
+- Beş aşamanın tamamı: 22 ajan, orkestratör akışı, her aşamanın kod denetimi.
+- Hikâye okuması: yazılmış sahneleri iki okur birlikte okur. `kk4-sureklilik` (opus) hikâyeyi bilir; çelişkiyi, karşılıksız izleği, temayı karşılamayan sonu arar. `ilk-okur` (opus) yalnızca `yollar.md`'yi görür; oyuncunun hikâyeyi nerede kaybettiğini bulur ve anladığı hikâyeyi yazar, Onay 4 bunu kullanıcının fikriyle karşılaştırır. `kitap yollar` her düğümü en az bir oynanışta gösterir. Döngü en çok 3 tur ve her düzeltmeden sonra yeniden okunur. Yazar bir düğümü editörden sonra yeniden yazarsa eski düzelti kendiliğinden kenara alınır.
 - Kişiselleştirme (K1-K5): oyuncu kartı, `{ad}` yer tutucuları, serbest metindeki sözün oyunda geri dönmesi, "Hatırlananlar" sekmesi, kişisel son kartı. Gerekçe: PLAN.md "Kişiselleştirme".
 - Video: her çekimin görselinden ComfyUI Wan 2.2 ile 5 sn'lik klip. Varsayılan iş akışı `wan22-ti2v-5b.json` (8 GB kart için), son çıktı için `COMFYUI_VIDEO_WORKFLOW=comfyui/wan22-i2v-14b.json` (24 GB).
 - Oyuna özgü arayüz: siyah bar yok, altyazı görüntünün üstünde; yazılar kendiliğinden ilerler; seçim kutusunu `arayuz-tasarimci` ajanı hikâyeden bir nesneye göre tarif eder, `kitap kontrol arayuz` kontrast, SVG ve yazı tipini denetleyip ekran görüntüsü alır, `onay-arayuz` hakemi görüntüye bakarak karar verir.

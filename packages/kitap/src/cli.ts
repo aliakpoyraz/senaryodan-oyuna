@@ -16,6 +16,7 @@ import {
   checkEdits,
   checkExtras,
   checkOzet,
+  checkReading,
   checkYorum,
   checkJudge,
   checkRelease,
@@ -38,12 +39,12 @@ const USAGE = `Kullanım:
   kitap kontrol <koşu> <adım> [tur]
       hikâye: fikir | dunya | tretman | kk1 | onay1
       yapı:   yapi | yonetim | onay2
-      içerik: sahneler | kk4 | duzelti [tur] | ekler | yorum [tur] | ozet [tur]
+      içerik: sahneler | kk4 | okur | duzelti [tur] | ekler | yorum [tur] | ozet [tur]
       plan:   gorsel | ses | arayuz | onayarayuz | onay3
       yayın:  kk5 | bot | onay4
   kitap sec <koşu> <dunya|tretman|yapi> [--zorla]   (--zorla: yapıda Onay 2'siz en iyi turu al)
   kitap gruplar <koşu>        sahne yazarlarına düğüm grupları
-  kitap yollar <koşu>         KK 4 için örnek oynanışlar (yollar.md)
+  kitap yollar <koşu>         KK 4 ve ilk okur için örnek oynanışlar (yollar.md; her düğüm en az bir kez)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
   kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|say|elevenlabs|piper] [--sadece d1,d2] [--tahmin]
@@ -73,7 +74,7 @@ const open = (id: string | undefined): Run => {
   return new Run(dir);
 };
 
-function print(step: string, round: number, result: CheckResult & { redo?: string[]; target?: string }): never {
+function print(step: string, round: number, result: CheckResult & { redo?: string[]; reedit?: string[]; target?: string }): never {
   const label = result.passed ? "GEÇTİ" : result.stop ? "DURDU" : result.formatError ? "BİÇİM HATASI" : "RET";
   console.log(`${step} tur ${round}: ${label} (puan ${Number.isInteger(result.score) ? result.score : result.score.toFixed(1)})`);
   for (const note of result.notes.slice(0, 40)) console.log(`- ${note}`);
@@ -81,6 +82,7 @@ function print(step: string, round: number, result: CheckResult & { redo?: strin
   if (result.formatError) console.log("→ aynı ajan aynı dosyayı yukarıdaki hatalara göre yeniden yazsın; bu bir tur sayılmaz.");
   if (result.feedbackFile) console.log(`→ geri bildirim: ${result.feedbackFile}`);
   if (result.redo?.length) console.log(`→ yeniden yazılacak: ${result.redo.join(", ")}`);
+  if (result.reedit?.length) console.log(`→ Türkçe editörden yeniden geçecek: ${result.reedit.join(", ")}`);
   if (result.target) console.log(`→ hedef: ${result.target}`);
   process.exit(result.passed ? 0 : 1);
 }
@@ -112,6 +114,7 @@ switch (command) {
       onay2: () => checkJudge(run, "onay2", round),
       sahneler: () => checkScenes(run, round),
       kk4: () => checkContinuity(run, round),
+      okur: () => checkReading(run, round),
       duzelti: () => checkEdits(run, round),
       ekler: () => checkExtras(run),
       yorum: () => checkYorum(run, round),

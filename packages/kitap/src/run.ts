@@ -308,6 +308,38 @@ export class Run {
     return last.round + 1;
   }
 
+  /**
+   * Stage 3's story round: KK 4 and the first reader read the same playthroughs. The round in
+   * progress is the latest either has recorded; a format error repeats it for that reader only.
+   */
+  private storyRound(): { round: number; kk4?: GateLine; okur?: GateLine } {
+    const last = this.gates().findLast((g) => g.step === "kk4" || g.step === "okur");
+    const round = last?.round ?? 1;
+    return { round, kk4: this.latest("kk4", round), okur: this.latest("okur", round) };
+  }
+
+  /** Both readers passed the same round, or the last round was read: the loop never ends on a fix. */
+  private storyDone(): boolean {
+    const { round, kk4, okur } = this.storyRound();
+    const read = (g?: GateLine) => Boolean(g && !g.formatError);
+    return read(kk4) && read(okur) && ((kk4!.passed && okur!.passed) || round >= MAX_ROUNDS);
+  }
+
+  private storyNext(): string {
+    const { round, kk4, okur } = this.storyRound();
+    const read = (g?: GateLine) => Boolean(g && !g.formatError);
+    if (read(kk4) && read(okur)) {
+      const n = round + 1;
+      return `sahne-yazari (kontrol kk4 ${round} ve kontrol okur ${round} çıktılarındaki yeniden yazılacak düğümler; geri bildirim sahneler/<düğüm>.geri.md) → kitap kontrol sahneler → kitap yollar → kk4-sureklilik ve ilk-okur (tur ${n}, paralel) → kitap kontrol kk4 ${n} → kitap kontrol okur ${n}`;
+    }
+    const todo = [
+      ...(read(kk4) ? [] : [`kk4-sureklilik (tur ${round}) → kitap kontrol kk4 ${round}`]),
+      ...(read(okur) ? [] : [`ilk-okur (tur ${round}) → kitap kontrol okur ${round}`]),
+    ];
+    const fresh = !kk4 && !okur;
+    return `${fresh ? "kitap yollar → " : ""}${todo.join(" ve ")}${todo.length > 1 ? " (paralel)" : ""}`;
+  }
+
   /** The editor is done after one pass with no calques left, or after its second pass. */
   private editsDone(): boolean {
     const last = this.gates().findLast((g) => g.step === "duzelti");
@@ -335,7 +367,7 @@ export class Run {
     const steps: [boolean, string][] = [
       [this.has("gruplar.json"), "kitap gruplar"],
       [this.passed("sahneler"), this.nextRound("sahneler") > MAX_ROUNDS ? "DURDU: sahneler 3 turda kapılardan geçmedi" : `sahne-yazari (tur ${this.nextRound("sahneler")}; 1. turda bütün gruplar, sonra yalnızca yeniden yazılacaklar) → kitap kontrol sahneler ${this.nextRound("sahneler")}`],
-      [this.passed("kk4") || this.nextRound("kk4") > 2, `kitap yollar → kk4-sureklilik (tur ${this.nextRound("kk4")}) → kitap kontrol kk4 ${this.nextRound("kk4")}`],
+      [this.storyDone(), this.storyNext()],
       [this.editsDone(), this.gates().some((g) => g.step === "duzelti") ? "turkce-editor (yalnızca kalıp bulunan düğümler) → kitap kontrol duzelti 2" : "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
       [this.passed("ekler"), "epilog-kodeks → kitap kontrol ekler"],
       [this.passed("yorum") || this.nextRound("yorum") > MAX_ROUNDS, `yorumcu (serbest metin düğümleri; tur ${this.nextRound("yorum")}) → kitap kontrol yorum ${this.nextRound("yorum")}`],

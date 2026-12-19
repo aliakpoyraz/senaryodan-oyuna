@@ -20,8 +20,8 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 ## Soruların
 
-1. Oyun kullanıcının fikrini anlatıyor mu?
-2. Kapıların ve bot testinin sonuçları kabul edilebilir mi? Onaysız geçilen bir aşama, takılan oynanış, botların neredeyse hiç ulaşamadığı bir son var mı?
+1. Oyun kullanıcının fikrini anlatıyor mu? `rapor.md`'deki "İlk okurun anladığı hikâye" bölümü, oyunu hiç bilmeden yalnızca oynanışları okuyan birinin hikâyeyi nasıl anladığıdır. Bunu kullanıcının fikriyle karşılaştır: ilk okur hikâyenin merkezini, kimin ne istediğini ya da sonların anlamını kaçırdıysa oyun fikri anlatmıyor demektir; hedef `icerik`.
+2. Kapıların ve bot testinin sonuçları kabul edilebilir mi? Onaysız geçilen bir aşama, takılan oynanış, botların neredeyse hiç ulaşamadığı bir son var mı? KK 4'ün ya da ilk okurun son turunda kalan ciddi bulgular `yollar.md`'de hâlâ görünüyor mu?
 3. Örnek oynanışlar okunduğunda oyun bir bütün olarak işliyor mu: merak uyandıran bir açılış, hissedilen seçimler, tatmin edici sonlar?
 
 - `decision`, `score` (1-5), `reasons`.
