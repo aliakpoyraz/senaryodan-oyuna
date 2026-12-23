@@ -1,7 +1,7 @@
 import type { Character } from "@oyun/schema";
 
 /** Which provider fills each half. "threejs" and "browser" produce no files. */
-export type ImageMode = "threejs" | "comfyui" | "api";
+export type ImageMode = "threejs" | "comfyui" | "api" | "minimax";
 /** "auto": ElevenLabs when ELEVENLABS_API_KEY is set (spends credits), else the local Piper model. */
 export type VoiceMode = "browser" | "say" | "elevenlabs" | "piper" | "auto";
 
@@ -39,8 +39,8 @@ export interface ImageProvider {
   generate(req: ImageRequest): Promise<ImageResult>;
 }
 
-/** Image-to-video: "none" makes no clips; the player animates the still itself. */
-export type VideoMode = "none" | "comfyui";
+/** Image-to-video: "none" makes no clips; the player animates the still itself. "minimax": MiniMax H3 API. */
+export type VideoMode = "none" | "comfyui" | "minimax";
 
 /**
  * Which shots get a clip. "all": every shot. "key": the first shot of every node (the moment a
@@ -86,6 +86,8 @@ export interface VideoRequest {
   /** Lip-sync workflows: absolute path of the line's voice file, and its length in seconds. */
   audio?: string;
   duration?: number;
+  /** Lip-sync: the words of the line, for providers that make the speech themselves (MiniMax H3). */
+  line?: string;
   prompt: string;
   negative?: string;
   width: number;
@@ -105,6 +107,8 @@ export interface VideoProvider {
   readonly name: string;
   /** The settings the workflow file is tuned for. */
   readonly settings: VideoSettings;
+  /** Lip-sync providers: `generate` needs the line's voice file (`audio`, `duration`). */
+  readonly takesAudio?: boolean;
   cacheKey(): string;
   generate(req: VideoRequest): Promise<VideoResult>;
 }

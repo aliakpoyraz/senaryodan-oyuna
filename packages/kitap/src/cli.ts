@@ -48,7 +48,7 @@ const USAGE = `Kullanım:
   kitap yollar <koşu>         KK 4 ve ilk okur için örnek oynanışlar (yollar.md; her düğüm en az bir kez)
   kitap pilot <koşu>          Onay 3 için pilot sahneler (pilot.md)
   kitap derle <koşu>          oyun/game.json
-  kitap uret <koşu> [--gorsel threejs|comfyui|api] [--video yok|comfyui] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
+  kitap uret <koşu> [--gorsel threejs|comfyui|api|minimax] [--video yok|comfyui|minimax] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
       --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
@@ -83,9 +83,9 @@ const open = (id: string | undefined): Run => {
 function productionFlags() {
   const image = flag("--gorsel") ?? "threejs";
   const voice = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
-  const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
-  if (!["threejs", "comfyui", "api"].includes(image) || !voice || !video) fail(USAGE);
-  return { image: image as "threejs" | "comfyui" | "api", video: video as "none" | "comfyui", voice: voice as "browser" | "auto", lipsync: !rest.includes("--dudaksiz") };
+  const video = ({ yok: "none", comfyui: "comfyui", minimax: "minimax" } as Record<string, string>)[flag("--video") ?? "yok"];
+  if (!["threejs", "comfyui", "api", "minimax"].includes(image) || !voice || !video) fail(USAGE);
+  return { image: image as "threejs" | "comfyui" | "api" | "minimax", video: video as "none" | "comfyui" | "minimax", voice: voice as "browser" | "auto", lipsync: !rest.includes("--dudaksiz") };
 }
 
 const LEVEL_LABEL = { tamam: "TAMAM", bilgi: "     ", uyari: "UYARI", hata: "HATA " } as const;
@@ -208,11 +208,11 @@ switch (command) {
     const run = open(positional[0]);
     const image = flag("--gorsel") ?? "threejs";
     const requested = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
-    const video = ({ yok: "none", comfyui: "comfyui" } as Record<string, string>)[flag("--video") ?? "yok"];
+    const video = ({ yok: "none", comfyui: "comfyui", minimax: "minimax" } as Record<string, string>)[flag("--video") ?? "yok"];
     // --hizli: clips only for the key shots (first shot of every scene, motion "full"), at most 3 s.
     const fast = rest.includes("--hizli");
     const videoScope = ({ tumu: "all", onemli: "key" } as Record<string, string>)[flag("--video-kapsam") ?? (fast ? "onemli" : "tumu")];
-    if (!["threejs", "comfyui", "api"].includes(image) || !requested || !video || !videoScope) fail(USAGE);
+    if (!["threejs", "comfyui", "api", "minimax"].includes(image) || !requested || !video || !videoScope) fail(USAGE);
     const { produce, checkProduction, UretimHatasi, estimateProduction, formatDuration, resolveVoiceMode } = await import("@oyun/uretim");
     // Checked against what actually runs: "otomatik" becomes ElevenLabs or Piper here.
     const voice = resolveVoiceMode(requested as "auto");
@@ -246,6 +246,7 @@ switch (command) {
       const lips = estimate.lipsync ? `, ${estimate.lipsync} dudak senkronu` : "";
       const total = estimate.videoSeconds ? `, toplam ${formatDuration(estimate.videoSeconds)} video` : "";
       console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip${lips}${total}; önbellektekiler atlanır)`);
+      if (estimate.videoCostUsd !== undefined) console.log(`  MiniMax klip maliyeti: en çok ~$${estimate.videoCostUsd.toFixed(2)} (liste fiyatı; görseller ayrıca ücretlendirilir)`);
     }
     if (rest.includes("--tahmin")) break;
     let game: Awaited<ReturnType<typeof produce>>;
