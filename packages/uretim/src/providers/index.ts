@@ -6,6 +6,7 @@ import type { CommandRunner } from "../util";
 import { ComfyUIProvider, ComfyUIVideoProvider, loadVideoDefaults, loadWorkflow } from "./comfyui";
 import { ElevenLabsVoiceProvider } from "./elevenlabs";
 import { HttpImageProvider } from "./http-image";
+import { MINIMAX_RESOLUTIONS, MINIMAX_VIDEO_SETTINGS, MiniMaxImageProvider, type MiniMaxResolution, MiniMaxVideoProvider } from "./minimax";
 import { PiperVoiceProvider } from "./piper";
 import { SayVoiceProvider } from "./say";
 
@@ -17,6 +18,17 @@ export { DESIGNED_VOICES, ElevenLabsVoiceProvider } from "./elevenlabs";
 export type { ElevenLabsOptions } from "./elevenlabs";
 export { HttpImageProvider } from "./http-image";
 export type { HttpImageOptions } from "./http-image";
+export {
+  MINIMAX_API_URL,
+  MINIMAX_IMAGE_MODEL,
+  MINIMAX_PRICE_PER_SECOND,
+  MINIMAX_RESOLUTIONS,
+  MINIMAX_VIDEO_MODEL,
+  MINIMAX_VIDEO_SETTINGS,
+  MiniMaxImageProvider,
+  MiniMaxVideoProvider,
+} from "./minimax";
+export type { MiniMaxImageOptions, MiniMaxResolution, MiniMaxVideoOptions } from "./minimax";
 export { PiperVoiceProvider } from "./piper";
 export type { PiperOptions } from "./piper";
 export { SayVoiceProvider } from "./say";
@@ -85,6 +97,14 @@ export function createImageProvider(mode: ImageMode, { env = process.env, config
         timeoutMs: num(env.COMFYUI_TIMEOUT_MS),
       });
     }
+    case "minimax":
+      return new MiniMaxImageProvider({
+        apiKey: env.MINIMAX_API_KEY ?? "",
+        baseUrl: env.MINIMAX_API_URL,
+        model: env.MINIMAX_GORSEL_MODEL,
+        maxReferences: num(env.MINIMAX_REFERANS),
+        timeoutMs: num(env.MINIMAX_TIMEOUT_MS),
+      });
     case "api":
       if (!env.IMAGE_API_URL) throw new Error("--gorsel api için IMAGE_API_URL gerekli.");
       if (!env.IMAGE_API_MODEL) throw new Error("--gorsel api için IMAGE_API_MODEL gerekli.");
@@ -144,9 +164,29 @@ export function lipsyncWorkflowFile({ env = process.env, configDir = defaultConf
   return variable || existsSync(file) ? file : undefined;
 }
 
+/** MINIMAX_COZUNURLUK (480P, 768P, 1080P, 2K); default 768P. */
+export function minimaxResolution(env: NodeJS.ProcessEnv = process.env): MiniMaxResolution {
+  const value = (env.MINIMAX_COZUNURLUK?.trim().toUpperCase() || "768P") as MiniMaxResolution;
+  if (!MINIMAX_RESOLUTIONS.includes(value)) throw new Error(`MINIMAX_COZUNURLUK şunlardan biri olmalı: ${MINIMAX_RESOLUTIONS.join(", ")}`);
+  return value;
+}
+
+function minimaxVideo(env: NodeJS.ProcessEnv, lipsync: boolean): MiniMaxVideoProvider {
+  return new MiniMaxVideoProvider({
+    apiKey: env.MINIMAX_API_KEY ?? "",
+    baseUrl: env.MINIMAX_API_URL,
+    model: env.MINIMAX_VIDEO_MODEL,
+    resolution: minimaxResolution(env),
+    lipsync,
+    timeoutMs: num(env.MINIMAX_VIDEO_TIMEOUT_MS),
+    ffmpeg: env.FFMPEG_BIN,
+  });
+}
+
 /** Builds the image-to-video provider; `undefined` for "none". */
 export function createVideoProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
+  if (mode === "minimax") return minimaxVideo(env, false);
   const file = videoWorkflowFile({ env, configDir });
   return new ComfyUIVideoProvider({
     url: comfyUrl(env),
@@ -157,7 +197,8 @@ export function createVideoProvider(mode: VideoMode, { env = process.env, config
 }
 
 /** The settings of the video workflow `createVideoProvider` would use, without building it. */
-export function videoSettings({ env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoSettings {
+export function videoSettings({ env = process.env, configDir = defaultConfigDir(env), mode = "comfyui" }: ProviderEnv & { mode?: VideoMode } = {}): VideoSettings {
+  if (mode === "minimax") return MINIMAX_VIDEO_SETTINGS;
   const file = videoWorkflowFile({ env, configDir });
   return existsSync(file) ? loadVideoDefaults(file, DEFAULT_VIDEO) : DEFAULT_VIDEO;
 }
@@ -166,8 +207,10 @@ export function videoSettings({ env = process.env, configDir = defaultConfigDir(
  * Lip-sync (audio-to-video) provider for "comfyui": COMFYUI_LIPSYNC_WORKFLOW, else the LTX 2.5
  * workflow when its file is there. "yok" turns lip-sync off. `undefined` for "none".
  */
-export function createLipsyncProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): ComfyUIVideoProvider | undefined {
+export function createLipsyncProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
+  // H3 has no audio-driven mode: lip-sync is an experiment until it is tried on a real game.
+  if (mode === "minimax") return env.MINIMAX_DUDAK?.trim().toLowerCase() === "ac" ? minimaxVideo(env, true) : undefined;
   const file = lipsyncWorkflowFile({ env, configDir });
   if (!file) return undefined;
   const provider = new ComfyUIVideoProvider({

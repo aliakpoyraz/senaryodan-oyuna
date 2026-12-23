@@ -7,7 +7,9 @@
 | görsel | `threejs` | Dosya üretmez (varsayılan) |
 | görsel | `comfyui` | Yerel ComfyUI. `COMFYUI_GORSEL` ile model: `klein9b` (FLUX.2 [klein] 9B, fotoğraf gerçekçi, iki karaktere kadar referanslı; 24 GB için önerilen), `klein` (aynısının 4B'si, 8 GB), `zimage`, `sdxl` (varsayılan, IPAdapter ile) |
 | görsel | `api` | OpenAI images uyumlu HTTP API |
+| görsel | `minimax` | MiniMax-H3-Image (MiniMax API, sunucuda). Karakterli çekimlerde portreler referans gider (`/v1/images/edits`), diğerleri `/v1/images/generations` |
 | video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
+| video | `minimax` | MiniMax-H3 (MiniMax API, sunucuda): çekimin görseli ilk kare, 4-15 sn ortam sesli klip; 4 sn'den kısa istenenler ffmpeg ile kısaltılır. Dudak senkronu deneysel, `MINIMAX_DUDAK=ac` ile |
 | video | `comfyui` | Her çekimin görselini ilk kare alıp çekimin ekranda kaldığı kadar (3-10 sn) ortam sesli klip üretir; seslendirilen repliklere dudak senkronu klibi (LTX 2.5, aynı ComfyUI) |
 | ses | `browser` | Dosya üretmez (varsayılan) |
 | ses | `otomatik` | `ELEVENLABS_API_KEY` varsa `elevenlabs` (kredi harcar), yoksa `piper` |
@@ -67,6 +69,23 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | `ELEVENLABS_API_URL` | `https://api.elevenlabs.io` | |
 | `PIPER_BIN` | `piper` | piper çalıştırılabilir dosyası; Windows'ta `piper.exe` PATH'teyse ad yeter, değilse tam yol (`C:\piper\venv\Scripts\piper.exe`) |
 | `PIPER_MODEL_DIR` | `sesler.json` `piper.modelDir`, o da yoksa bu klasör | `.onnx` + `.onnx.json` modellerinin klasörü |
+
+## MiniMax H3
+
+Görsel ve video MiniMax'in sunucusunda üretilir: ComfyUI, model dosyası ve güçlü ekran kartı gerekmez, her başarılı görsel ve her klip saniyesi hesaptan düşer. Kurulum: platform.minimax.io'da hesap, bakiye, **API Keys**'ten anahtar; Windows'ta `windows\minimax-anahtar.txt` (YENI-OYUN.cmd ve DEVAM.cmd okur), başka yerde `MINIMAX_API_KEY`.
+
+| Değişken | Varsayılan | Ne |
+|---|---|---|
+| `MINIMAX_API_KEY` | (zorunlu) | API anahtarı |
+| `MINIMAX_API_URL` | `https://api.minimax.io` | Çin hesapları: `https://api.minimaxi.com` |
+| `MINIMAX_GORSEL_MODEL` | `MiniMax-H3-Image` | `MiniMax-H3-Image-Highspeed` daha hızlı |
+| `MINIMAX_REFERANS` | `3` | Bir çekime referans giden en çok portre (API 16'ya kadar alır) |
+| `MINIMAX_VIDEO_MODEL` | `MiniMax-H3` | `MiniMax-H3-Max-Turbo` (yarı fiyat, 2K yok, en az 5 sn), `MiniMax-H3-Lite` |
+| `MINIMAX_COZUNURLUK` | `768P` | `480P`, `768P`, `1080P` (yalnız Max modelleri), `2K` (yalnız MiniMax-H3) |
+| `MINIMAX_DUDAK` | kapalı | `ac`: konuşan yakın planlara dudak senkronu (deneysel; H3 sesi referans alıp konuşmayı kendisi üretir, oyun gerçek sesi çalar, klip sessiz oynar) |
+| `MINIMAX_TIMEOUT_MS`, `MINIMAX_VIDEO_TIMEOUT_MS` | 10 dk, 30 dk | Görsel ve klip bekleme süresi |
+
+Fiyat (liste, Aralık 2026): MiniMax-H3 768P saniyesi $0,08, 2K $0,13; en az 4 sn faturalanır, 3 sn istenen klip 4 sn üretilip kısaltılır. `kitap uret ... --tahmin` kliplerin en çok tutarını yazar (önbellektekiler ücretsiz). Klipler aynı anda 2 tane üretilir. Olumsuz istem gönderilmez: model "no X"i X diye okur, görsel yönetmen istenmeyeni yerine geçecek somut tarifle yazar.
 
 ## ComfyUI kurulumu (RTX 5070 8 GB)
 

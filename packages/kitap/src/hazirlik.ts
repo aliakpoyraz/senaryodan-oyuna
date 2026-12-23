@@ -17,6 +17,10 @@ import {
   loadStyle,
   loadVoices,
   loadWorkflow,
+  MINIMAX_IMAGE_MODEL,
+  MINIMAX_PRICE_PER_SECOND,
+  MINIMAX_VIDEO_MODEL,
+  minimaxResolution,
   PiperVoiceProvider,
   resolveVoiceMode,
   sha256,
@@ -351,18 +355,35 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
     else add("tamam", `görsel API: ${env.IMAGE_API_MODEL}`);
   }
 
+  // --- MiniMax H3: runs on MiniMax's servers; only the key and the settings are checked here ---
+  if (image === "minimax" || video === "minimax") {
+    const parts = [image === "minimax" ? `görsel ${env.MINIMAX_GORSEL_MODEL?.trim() || MINIMAX_IMAGE_MODEL}` : "", video === "minimax" ? `video ${env.MINIMAX_VIDEO_MODEL?.trim() || MINIMAX_VIDEO_MODEL}` : ""].filter(Boolean);
+    if (!env.MINIMAX_API_KEY?.trim()) {
+      add("hata", "MiniMax için MINIMAX_API_KEY gerekli", "platform.minimax.io > API Keys'ten anahtar alıp windows\\minimax-anahtar.txt dosyasına yapıştırın; hesaba bakiye yükleyin");
+    } else {
+      try {
+        const resolution = video === "minimax" ? minimaxResolution(env) : undefined;
+        add("tamam", `MiniMax H3 (${parts.join(", ")}${resolution ? `, ${resolution}` : ""}): anahtar var; üretim sunucuda yapılır, ekran kartı gerekmez`);
+        if (resolution) add("bilgi", `MiniMax klipleri saniyesi ~$${MINIMAX_PRICE_PER_SECOND[resolution]} ile ücretlendirilir (en az 4 sn); tahmini tutarı kitap uret --tahmin yazar`);
+        if (video === "minimax" && lipsync) add("bilgi", env.MINIMAX_DUDAK?.trim().toLowerCase() === "ac" ? "MiniMax dudak senkronu açık (deneysel)" : "MiniMax ile dudak senkronu kapalı (açmak için MINIMAX_DUDAK=ac; deneysel)");
+      } catch (error) {
+        add("hata", message(error));
+      }
+    }
+  }
+
   const comfyBroken = comfyFailed();
 
   // --- ffmpeg: clip frames for KK 5, pitch and mp3 for Piper ---
   const voice = resolveVoiceMode(opts.voice ?? "browser", env);
   const ffmpeg = env.FFMPEG_BIN || "ffmpeg";
   let ffmpegOk = false;
-  if (video === "comfyui" || voice === "piper") {
+  if (video !== "none" || voice === "piper") {
     const run = spawnSync(ffmpeg, ["-version"], { encoding: "utf8", timeout: 15_000 });
     ffmpegOk = run.status === 0;
     if (ffmpegOk) add("tamam", String(run.stdout).split("\n")[0]!.replace(/ Copyright.*$/, "").trim());
     else {
-      const loses = [video === "comfyui" ? "KK 5 kliplerin karelerine bakamaz" : "", voice === "piper" ? "kadın ve çocuk sesleri inceltilmez" : ""].filter(Boolean).join(", ");
+      const loses = [video !== "none" ? "KK 5 kliplerin karelerine bakamaz" : "", video === "minimax" ? "4 sn'den kısa istenen klipler kısaltılamaz" : "", voice === "piper" ? "kadın ve çocuk sesleri inceltilmez" : ""].filter(Boolean).join(", ");
       add("uyari", `ffmpeg bulunamadı: ${loses}`, "studio\\uretim\\piper-kur.cmd ffmpeg'i de kurar; başka yerdeyse FFMPEG_BIN");
     }
   }

@@ -2,7 +2,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { AssetId, collectSites, type Asset, type Beat, type Character, type Game, type GameNode } from "@oyun/schema";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
-import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, videoFrames, videoSettings } from "./providers";
+import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, minimaxResolution, videoFrames, videoSettings } from "./providers";
+import { MINIMAX_PRICE_PER_SECOND, MiniMaxVideoProvider } from "./providers/minimax";
 import { beatShots, clipFrames, lipsyncFrames, MAX_CLIP_SECONDS, shotSeconds, speechSeconds } from "./timing";
 import {
   clipShots,
@@ -394,7 +395,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         const still = shot.asset ? game.assets?.[shot.asset] : undefined;
         const id = checkedId(`vid/shot/${node.id}/${shot.id}`);
         if (!still || still.kind !== "image" || !still.hash || !nonEmptyFile(join(gameDir, still.src))) {
-          if (shot.prompt) failures.push({ id, node: node.id, message: "çekimin görseli yok; önce görseli üretin (--gorsel comfyui)" });
+          if (shot.prompt) failures.push({ id, node: node.id, message: "çekimin görseli yok; önce görseli üretin (--gorsel comfyui|minimax)" });
           continue;
         }
         const frames = fixed ?? clipFrames(onScreen.get(shot.id) ?? 0, v, opts.maxClipSeconds ?? MAX_CLIP_SECONDS);
@@ -425,7 +426,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     }
     const seconds = jobs.reduce((sum, j) => sum + ((j.key as { frames: number }).frames - 1) / v.fps, 0);
     log(`video: ${jobs.length} klip, toplam ${Math.round(seconds)} sn (${v.width}x${v.height}, ${v.fps} fps, her klip çekimin ekranda kaldığı kadar; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})`);
-    await runAll(jobs, opts.concurrency ?? 1);
+    // ComfyUI runs one clip at a time on this computer; MiniMax renders on its servers.
+    await runAll(jobs, opts.concurrency ?? (videoProvider.name === "minimax" ? 2 : 1));
   };
 
   // -------------------------------------------------------------------------
@@ -490,7 +492,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
           node: node.id,
           kind: "video",
           key: { p: providerKey, ...req, image: still!.hash, audio: voice.hash },
-          run: async (outBase) => ({ ...(await lipsyncProvider.generate({ id, image, audio, ...req, outBase })), durationMs }),
+          // The words are not part of the cache key: the voice file's hash already changes with them.
+          run: async (outBase) => ({ ...(await lipsyncProvider.generate({ id, image, audio, line: target.text, ...req, outBase })), durationMs }),
           apply: (_g, assetId) => {
             target.lipsync = { video: assetId, shot: shotKey };
           },
@@ -665,6 +668,8 @@ export interface ProductionEstimate {
   videoSeconds: number;
   /** Upper bound: cached requests are skipped and take no time. */
   seconds: number;
+  /** MiniMax clips: what the video seconds cost at list price (USD); cached clips cost nothing. */
+  videoCostUsd?: number;
 }
 
 /**
@@ -690,7 +695,7 @@ export function estimateProduction(
   const images = opts.image === "threejs" ? 0 : portraits + shots.length + cover;
   if ((opts.video ?? "none") === "none") return { images, clips: 0, lipsync: 0, videoSeconds: 0, seconds: Math.round(images * imageSeconds) };
 
-  const v = videoSettings({ env, configDir: opts.configDir });
+  const v = videoSettings({ env, configDir: opts.configDir, mode: opts.video });
   const clipSeconds = rate(env.URETIM_KLIP_SN, v.clipSeconds ?? DEFAULT_RATES.clipSeconds);
   // The rate is for a clip of the workflow's default length; shorter clips take less, not linearly.
   const cost = (frames: number) => clipSeconds * Math.max(0.25, (frames / v.frames) ** 0.9);
@@ -701,7 +706,12 @@ export function estimateProduction(
   let videoSeconds = 0;
   let seconds = images * imageSeconds;
   const characters = new Map(game.world.characters.map((c) => [c.id, c]));
-  const voiced = opts.lipsync !== false && opts.voice !== undefined && opts.voice !== "browser";
+  const minimax = opts.video === "minimax";
+  // H3 bills whole seconds and at least 4 s, also for a clip cut shorter afterwards.
+  let billed = 0;
+  const bill = (frames: number) => (billed += minimax ? MiniMaxVideoProvider.seconds(frames, v.fps) : 0);
+  const voiced =
+    opts.lipsync !== false && opts.voice !== undefined && opts.voice !== "browser" && (!minimax || env.MINIMAX_DUDAK?.trim().toLowerCase() === "ac");
   for (const node of nodes) {
     const onScreen = shotSeconds(node);
     const byId = new Map((node.visual?.shots ?? []).map((s) => [s.id, s]));
@@ -711,6 +721,7 @@ export function estimateProduction(
       clips++;
       videoSeconds += (frames - 1) / v.fps;
       seconds += cost(frames);
+      bill(frames);
     }
     if (!voiced) continue;
     const { main, branches } = beatShots(node);
@@ -725,9 +736,11 @@ export function estimateProduction(
       lipsync++;
       videoSeconds += (frames - 1) / v.fps;
       seconds += cost(frames);
+      bill(frames);
     }
   }
-  return { images, clips, lipsync, videoSeconds: Math.round(videoSeconds), seconds: Math.round(seconds) };
+  const videoCostUsd = minimax ? Math.round(billed * MINIMAX_PRICE_PER_SECOND[minimaxResolution(env)] * 100) / 100 : undefined;
+  return { images, clips, lipsync, videoSeconds: Math.round(videoSeconds), seconds: Math.round(seconds), ...(videoCostUsd !== undefined ? { videoCostUsd } : {}) };
 }
 
 /** "3 sa 20 dk", "12 dk". */
