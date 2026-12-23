@@ -118,7 +118,7 @@ describe("MiniMaxVideoProvider", () => {
     const out = await provider.generate({ id: "vid/a", image: still(), prompt: "the ferry rocks gently", width: 1344, height: 768, frames: 73, fps: 24, outBase: join(dir, "a") });
     expect(out).toEqual({ file: join(dir, "a.mp4"), mime: "video/mp4" });
     const sent = body(server, 0);
-    expect(sent).toMatchObject({ model: "MiniMax-H3", resolution: "768P", duration: 4, ratio: "adaptive", generate_audio: true });
+    expect(sent).toMatchObject({ model: "MiniMax-H3", resolution: "2K", duration: 4, ratio: "adaptive", generate_audio: true });
     expect(sent.content).toEqual([
       { type: "text", text: "the ferry rocks gently" },
       { type: "image_url", image_url: { url: `data:image/png;base64,${PNG.toString("base64")}` }, role: "first_frame" },
@@ -185,9 +185,11 @@ describe("MiniMax from the environment", () => {
   it("needs MINIMAX_API_KEY, reads the model, resolution and lip-sync switch", () => {
     expect(() => createVideoProvider("minimax", { env: {} })).toThrow(/MINIMAX_API_KEY/);
     expect(() => createImageProvider("minimax", { env: {} })).toThrow(/MINIMAX_API_KEY/);
-    const env = { MINIMAX_API_KEY: "k", MINIMAX_COZUNURLUK: "2k", MINIMAX_VIDEO_MODEL: "MiniMax-H3-Max-Turbo" };
+    expect(createVideoProvider("minimax", { env: { MINIMAX_API_KEY: "k" } })!.cacheKey()).toBe("minimax-video|MiniMax-H3|2K");
+    expect(() => createVideoProvider("minimax", { env: { MINIMAX_API_KEY: "k", MINIMAX_VIDEO_MODEL: "MiniMax-H3-Max-Turbo" } })).toThrow(/2K üretmiyor/);
+    const env = { MINIMAX_API_KEY: "k", MINIMAX_COZUNURLUK: "768p", MINIMAX_VIDEO_MODEL: "MiniMax-H3-Max-Turbo" };
     const video = createVideoProvider("minimax", { env })!;
-    expect(video.cacheKey()).toBe("minimax-video|MiniMax-H3-Max-Turbo|2K");
+    expect(video.cacheKey()).toBe("minimax-video|MiniMax-H3-Max-Turbo|768P");
     expect(video.settings).toBe(MINIMAX_VIDEO_SETTINGS);
     expect(() => createVideoProvider("minimax", { env: { MINIMAX_API_KEY: "k", MINIMAX_COZUNURLUK: "4K" } })).toThrow(/MINIMAX_COZUNURLUK/);
     expect(createLipsyncProvider("minimax", { env })).toBeUndefined();
@@ -198,10 +200,10 @@ describe("MiniMax from the environment", () => {
 
   it("estimates the clip cost at whole billed seconds", () => {
     const game = miniGame();
-    const est = estimateProduction(game, { image: "minimax", video: "minimax", voice: "browser" }, { MINIMAX_API_KEY: "k" });
+    const est = estimateProduction(game, { image: "minimax", video: "minimax", voice: "browser" }, { MINIMAX_COZUNURLUK: "768P" });
     expect(est.clips).toBeGreaterThan(0);
     expect(est.videoCostUsd).toBeGreaterThanOrEqual(est.clips * 4 * 0.08 - 1e-9);
-    const twoK = estimateProduction(game, { image: "minimax", video: "minimax", voice: "browser" }, { MINIMAX_COZUNURLUK: "2K" });
+    const twoK = estimateProduction(game, { image: "minimax", video: "minimax", voice: "browser" }, { MINIMAX_API_KEY: "k" });
     expect(twoK.videoCostUsd!).toBeGreaterThan(est.videoCostUsd!);
     expect(estimateProduction(game, { image: "comfyui", video: "none", voice: "browser" }, {}).videoCostUsd).toBeUndefined();
   });

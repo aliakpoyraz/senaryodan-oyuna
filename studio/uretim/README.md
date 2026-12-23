@@ -80,12 +80,12 @@ Görsel ve video MiniMax'in sunucusunda üretilir: ComfyUI, model dosyası ve g�
 | `MINIMAX_API_URL` | `https://api.minimax.io` | Çin hesapları: `https://api.minimaxi.com` |
 | `MINIMAX_GORSEL_MODEL` | `MiniMax-H3-Image` | `MiniMax-H3-Image-Highspeed` daha hızlı |
 | `MINIMAX_REFERANS` | `3` | Bir çekime referans giden en çok portre (API 16'ya kadar alır) |
-| `MINIMAX_VIDEO_MODEL` | `MiniMax-H3` | `MiniMax-H3-Max-Turbo` (yarı fiyat, 2K yok, en az 5 sn), `MiniMax-H3-Lite` |
-| `MINIMAX_COZUNURLUK` | `768P` | `480P`, `768P`, `1080P` (yalnız Max modelleri), `2K` (yalnız MiniMax-H3) |
+| `MINIMAX_VIDEO_MODEL` | `MiniMax-H3` | 2K'yı yalnız `MiniMax-H3` (ve `MiniMax-H3-MG`) üretir; `MiniMax-H3-Max-Turbo` (ucuz, en çok 1080P, en az 5 sn) ya da `MiniMax-H3-Lite` için `MINIMAX_COZUNURLUK`'u da düşürün |
+| `MINIMAX_COZUNURLUK` | `2K` | `480P`, `768P`, `1080P` (yalnız Max modelleri), `2K` (yalnız MiniMax-H3 ve H3-MG); model desteklemiyorsa üretim başlamadan hata verir |
 | `MINIMAX_DUDAK` | kapalı | `ac`: konuşan yakın planlara dudak senkronu (deneysel; H3 sesi referans alıp konuşmayı kendisi üretir, oyun gerçek sesi çalar, klip sessiz oynar) |
 | `MINIMAX_TIMEOUT_MS`, `MINIMAX_VIDEO_TIMEOUT_MS` | 10 dk, 30 dk | Görsel ve klip bekleme süresi |
 
-Fiyat (liste, Aralık 2026): MiniMax-H3 768P saniyesi $0,08, 2K $0,13; en az 4 sn faturalanır, 3 sn istenen klip 4 sn üretilip kısaltılır. `kitap uret ... --tahmin` kliplerin en çok tutarını yazar (önbellektekiler ücretsiz). Klipler aynı anda 2 tane üretilir. Olumsuz istem gönderilmez: model "no X"i X diye okur, görsel yönetmen istenmeyeni yerine geçecek somut tarifle yazar.
+Fiyat (liste, Aralık 2026): MiniMax-H3 2K saniyesi $0,13 (varsayılan), 768P $0,08; en az 4 sn faturalanır, 3 sn istenen klip 4 sn üretilip kısaltılır. `kitap uret ... --tahmin` kliplerin en çok tutarını yazar (önbellektekiler ücretsiz). Klipler aynı anda 2 tane üretilir. Olumsuz istem gönderilmez: model "no X"i X diye okur, görsel yönetmen istenmeyeni yerine geçecek somut tarifle yazar.
 
 ## ComfyUI kurulumu (RTX 5070 8 GB)
 

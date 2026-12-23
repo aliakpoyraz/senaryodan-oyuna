@@ -16,6 +16,17 @@ export const MINIMAX_VIDEO_MODEL = "MiniMax-H3";
 export const MINIMAX_RESOLUTIONS = ["480P", "768P", "1080P", "2K"] as const;
 export type MiniMaxResolution = (typeof MINIMAX_RESOLUTIONS)[number];
 
+/** Which resolutions each H3 variant makes (platform.minimax.io, December 2026); unknown models are not checked. */
+export const MINIMAX_MODEL_RESOLUTIONS: Record<string, readonly MiniMaxResolution[]> = {
+  "MiniMax-H3": ["480P", "768P", "2K"],
+  "MiniMax-H3-MG": ["768P", "2K"],
+  "MiniMax-H3-Highspeed": ["480P", "768P"],
+  "MiniMax-H3-Lite": ["480P", "768P"],
+  "MiniMax-H3-NC": ["480P", "768P"],
+  "MiniMax-H3-Max": ["480P", "768P", "1080P"],
+  "MiniMax-H3-Max-Turbo": ["480P", "768P", "1080P"],
+};
+
 /** H3 makes clips of 4-15 whole seconds. */
 export const MINIMAX_MIN_SECONDS = 4;
 export const MINIMAX_MAX_SECONDS = 15;
@@ -175,7 +186,7 @@ export class MiniMaxImageProvider extends MiniMaxClient implements ImageProvider
 export interface MiniMaxVideoOptions extends ClientOptions {
   /** Default MiniMax-H3 (MINIMAX_VIDEO_MODEL). MiniMax-H3-Max-Turbo is cheaper; it has no 4 s clips. */
   model?: string;
-  /** Default 768P (MINIMAX_COZUNURLUK). */
+  /** Default 2K (MINIMAX_COZUNURLUK). */
   resolution?: MiniMaxResolution;
   settings?: VideoSettings;
   /**
@@ -212,8 +223,12 @@ export class MiniMaxVideoProvider extends MiniMaxClient implements VideoProvider
   constructor(private readonly opts: MiniMaxVideoOptions) {
     super(opts);
     this.model = opts.model?.trim() || MINIMAX_VIDEO_MODEL;
-    this.resolution = opts.resolution ?? "768P";
+    this.resolution = opts.resolution ?? "2K";
     if (!MINIMAX_RESOLUTIONS.includes(this.resolution)) throw new Error(`MINIMAX_COZUNURLUK şunlardan biri olmalı: ${MINIMAX_RESOLUTIONS.join(", ")}`);
+    const allowed = MINIMAX_MODEL_RESOLUTIONS[this.model];
+    if (allowed && !allowed.includes(this.resolution)) {
+      throw new Error(`${this.model} ${this.resolution} üretmiyor (${allowed.join(", ")}); MINIMAX_COZUNURLUK ya da MINIMAX_VIDEO_MODEL'i değiştirin (2K: MiniMax-H3)`);
+    }
     this.settings = opts.settings ?? MINIMAX_VIDEO_SETTINGS;
     this.takesAudio = !!opts.lipsync;
   }

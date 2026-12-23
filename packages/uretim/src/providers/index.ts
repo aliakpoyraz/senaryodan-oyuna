@@ -164,9 +164,9 @@ export function lipsyncWorkflowFile({ env = process.env, configDir = defaultConf
   return variable || existsSync(file) ? file : undefined;
 }
 
-/** MINIMAX_COZUNURLUK (480P, 768P, 1080P, 2K); default 768P. */
+/** MINIMAX_COZUNURLUK (480P, 768P, 1080P, 2K); default 2K. */
 export function minimaxResolution(env: NodeJS.ProcessEnv = process.env): MiniMaxResolution {
-  const value = (env.MINIMAX_COZUNURLUK?.trim().toUpperCase() || "768P") as MiniMaxResolution;
+  const value = (env.MINIMAX_COZUNURLUK?.trim().toUpperCase() || "2K") as MiniMaxResolution;
   if (!MINIMAX_RESOLUTIONS.includes(value)) throw new Error(`MINIMAX_COZUNURLUK şunlardan biri olmalı: ${MINIMAX_RESOLUTIONS.join(", ")}`);
   return value;
 }

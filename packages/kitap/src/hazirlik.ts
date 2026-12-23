@@ -362,6 +362,8 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
       add("hata", "MiniMax için MINIMAX_API_KEY gerekli", "platform.minimax.io > API Keys'ten anahtar alıp windows\\minimax-anahtar.txt dosyasına yapıştırın; hesaba bakiye yükleyin");
     } else {
       try {
+        // Builds the provider only to check the model and resolution go together; nothing is sent.
+        if (video === "minimax") createVideoProvider("minimax", { env, configDir });
         const resolution = video === "minimax" ? minimaxResolution(env) : undefined;
         add("tamam", `MiniMax H3 (${parts.join(", ")}${resolution ? `, ${resolution}` : ""}): anahtar var; üretim sunucuda yapılır, ekran kartı gerekmez`);
         if (resolution) add("bilgi", `MiniMax klipleri saniyesi ~$${MINIMAX_PRICE_PER_SECOND[resolution]} ile ücretlendirilir (en az 4 sn); tahmini tutarı kitap uret --tahmin yazar`);
