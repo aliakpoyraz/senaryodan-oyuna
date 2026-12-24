@@ -200,6 +200,10 @@ describe("photorealistic SDXL LoRAs (COMFYUI_GORSEL=sdxl-lora)", () => {
     expect(two!["2"]!.inputs).toMatchObject({ text: "sada1, skap1. in the lab", clip: ["lora2", 1] });
     expect(String(two!["3"]!.inputs.text)).toMatch(/^text, cartoon/);
     expect(two!["4"]!.inputs).toMatchObject({ width: 1280, height: 720 });
+    // Detail pass at 1.5x with the same LoRA model, then back to the asked size.
+    expect(two!["9"]!.inputs).toMatchObject({ model: ["lora2", 0], denoise: 0.4, latent_image: ["8", 0] });
+    expect(two!["10"]!.inputs).toMatchObject({ width: 1280, height: 720, image: ["6", 0] });
+    expect(two!["7"]!.inputs.images).toEqual(["10", 0]);
     expect(none!.lora1).toBeUndefined();
     expect(none!["2"]!.inputs.clip).toEqual(["1", 1]);
   });

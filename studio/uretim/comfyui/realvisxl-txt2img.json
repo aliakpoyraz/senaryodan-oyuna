@@ -1,5 +1,5 @@
 {
-  "_comment": "Fotogercekci SDXL, LoRA'siz. RealVisXL V5.0 (SDXL'in fotogercekci surumu; models\\checkpoints\\RealVisXL_V5.0_fp16.safetensors). 30 adim, CFG 4.5, dpmpp_2m_sde karras. Yer tutucular: {{prompt}} {{negative}} {{seed}} {{width}} {{height}}.",
+  "_comment": "Fotogercekci SDXL, LoRA'siz. RealVisXL V5.0 (SDXL'in fotogercekci surumu; models\\checkpoints\\RealVisXL_V5.0_fp16.safetensors). 30 adim, CFG 4.5, dpmpp_2m_sde karras; sonra ayrinti gecisi (hires fix: gizli goruntu 1.5 kat, 20 adim, denoise 0.4) ve istenen boyuta lanczos ile kucultme. Yer tutucular: {{prompt}} {{negative}} {{seed}} {{width}} {{height}}.",
   "1": {
     "class_type": "CheckpointLoaderSimple",
     "_meta": {
@@ -83,7 +83,7 @@
     },
     "inputs": {
       "samples": [
-        "5",
+        "9",
         0
       ],
       "vae": [
@@ -100,6 +100,66 @@
     "inputs": {
       "filename_prefix": "senaryodan-oyuna/img",
       "images": [
+        "10",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "LatentUpscaleBy",
+    "_meta": {
+      "title": "Ayrinti: 1.5 kat"
+    },
+    "inputs": {
+      "upscale_method": "bislerp",
+      "scale_by": 1.5,
+      "samples": [
+        "5",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Ayrinti gecisi"
+    },
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 20,
+      "cfg": 4.5,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "denoise": 0.4,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Istenen boyut"
+    },
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": "{{width}}",
+      "height": "{{height}}",
+      "crop": "disabled",
+      "image": [
         "6",
         0
       ]
