@@ -1,4 +1,6 @@
 @echo off
+rem Ayarlar bu pencerede kalmasin (ayni pencerede YENI-OYUN sonra DEVAM calisinca eski COMFYUI_GORSEL kullaniliyordu).
+setlocal
 rem Son oyun kosusunu kaldigi yerden surdurur: kullanim siniri doldugunda, bilgisayar kapandiginda
 rem ya da pencere kapandiginda. Uretim yolu YENI-OYUN.cmd ile ayni secilir (URETIM).
 chcp 65001 >nul
