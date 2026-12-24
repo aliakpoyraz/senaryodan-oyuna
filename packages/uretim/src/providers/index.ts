@@ -3,15 +3,15 @@ import { join, resolve } from "node:path";
 import { defaultConfigDir, loadVoices } from "../config";
 import type { ImageMode, ImageProvider, VideoMode, VideoProvider, VideoSettings, VoiceMode, VoiceProvider } from "../types";
 import type { CommandRunner } from "../util";
-import { ComfyUIProvider, ComfyUIVideoProvider, loadVideoDefaults, loadWorkflow } from "./comfyui";
+import { ComfyUILoraProvider, ComfyUIProvider, ComfyUIVideoProvider, loadLoraRegistry, loadVideoDefaults, loadWorkflow } from "./comfyui";
 import { ElevenLabsVoiceProvider } from "./elevenlabs";
 import { HttpImageProvider } from "./http-image";
 import { MINIMAX_RESOLUTIONS, MINIMAX_VIDEO_SETTINGS, MiniMaxImageProvider, type MiniMaxResolution, MiniMaxVideoProvider } from "./minimax";
 import { PiperVoiceProvider } from "./piper";
 import { SayVoiceProvider } from "./say";
 
-export { ComfyUIProvider, ComfyUIVideoProvider, fillWorkflow, loadVideoDefaults, loadWorkflow, workflowUses } from "./comfyui";
-export type { ComfyUIOptions, ComfyUIVideoOptions, PlaceholderValues, Workflow } from "./comfyui";
+export { ComfyUILoraProvider, ComfyUIProvider, ComfyUIVideoProvider, fillWorkflow, loadLoraRegistry, loadVideoDefaults, loadWorkflow, workflowUses } from "./comfyui";
+export type { CharacterLora, ComfyUILoraOptions, ComfyUIOptions, ComfyUIVideoOptions, LoraRegistry, PlaceholderValues, Workflow } from "./comfyui";
 export { checkWorkflow } from "./object-info";
 export type { ObjectInfo, WorkflowIssue } from "./object-info";
 export { DESIGNED_VOICES, ElevenLabsVoiceProvider } from "./elevenlabs";
@@ -50,12 +50,16 @@ const num = (v: string | undefined) => (v && Number.isFinite(Number(v)) ? Number
  * - klein: FLUX.2 [klein] 4B for everything; shots get up to two character portraits as
  *   references, so faces and clothes stay the same from shot to shot (fits 8 GB).
  * - zimage: Z-Image Turbo; no references.
+ * - zimage-lora: Z-Image Turbo with the run's character LoRAs (LORA_KAYIT, written by `kitap lora`):
+ *   the LoRAs of up to two characters in the image, their trigger words first; no pictures.
  * - sdxl: SDXL with an IPAdapter reference for one character.
  */
 export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2?: string }> = {
   klein9b: { txt2img: "flux2-klein9b-txt2img.json", ref: "flux2-klein9b-ref.json", ref2: "flux2-klein9b-ref2.json" },
   klein: { txt2img: "flux2-klein-txt2img.json", ref: "flux2-klein-ref.json", ref2: "flux2-klein-ref2.json" },
   zimage: { txt2img: "zimage-txt2img.json" },
+  // "ref"/"ref2" here are the one- and two-LoRA graphs (checked like the reference ones).
+  "zimage-lora": { txt2img: "zimage-txt2img.json", ref: "zimage-lora1.json", ref2: "zimage-lora2.json" },
   sdxl: { txt2img: "sdxl-txt2img.json", ref: "sdxl-ipadapter.json" },
 };
 
@@ -89,6 +93,19 @@ export function createImageProvider(mode: ImageMode, { env = process.env, config
       return undefined;
     case "comfyui": {
       const files = imageWorkflowFiles({ env, configDir });
+      if ((env.COMFYUI_GORSEL ?? "").trim().toLowerCase() === "zimage-lora") {
+        if (!files.ref) throw new Error("zimage-lora için zimage-lora1.json iş akışı bulunamadı");
+        return new ComfyUILoraProvider({
+          url: comfyUrl(env),
+          workflow: loadWorkflow(files.txt2img),
+          loraWorkflow: loadWorkflow(files.ref),
+          loraWorkflow2: files.ref2 ? loadWorkflow(files.ref2) : undefined,
+          registry: loadLoraRegistry(env.LORA_KAYIT),
+          strength: num(env.LORA_GUC),
+          strength2: num(env.LORA_GUC2),
+          timeoutMs: num(env.COMFYUI_TIMEOUT_MS),
+        });
+      }
       return new ComfyUIProvider({
         url: comfyUrl(env),
         workflow: loadWorkflow(files.txt2img),

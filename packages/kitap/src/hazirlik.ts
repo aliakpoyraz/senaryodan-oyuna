@@ -320,6 +320,17 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
         workflows.push({ what: "görsel", file: files.txt2img });
         if (files.ref) workflows.push({ what: "görsel (1 referans)", file: files.ref });
         if (files.ref2) workflows.push({ what: "görsel (2 referans)", file: files.ref2 });
+        if ((env.COMFYUI_GORSEL ?? "").trim().toLowerCase() === "zimage-lora") {
+          // kitap lora draws the training sets with FLUX.2 klein and trains with AI Toolkit.
+          const klein = imageWorkflowFiles({ env: { ...env, COMFYUI_GORSEL: "klein", COMFYUI_WORKFLOW: undefined, COMFYUI_WORKFLOW_REF: undefined, COMFYUI_WORKFLOW_REF2: undefined }, configDir });
+          workflows.push({ what: "LoRA eğitim verisi (klein)", file: klein.txt2img });
+          if (klein.ref) workflows.push({ what: "LoRA eğitim verisi (klein, 1 referans)", file: klein.ref });
+          const toolkit = env.AI_TOOLKIT_DIR || "D:\\ai-toolkit";
+          const python = join(toolkit, "venv", process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python");
+          if (!existsSync(python)) add("hata", `karakter LoRA'sı için AI Toolkit yok: ${python}`, "AI_TOOLKIT_DIR'i ai-toolkit klasörüne ayarlayın (film-orkestrasyon\\scripts\\lora_egit.py --kur kurar)");
+          else add("tamam", `AI Toolkit: ${toolkit} (karakter LoRA'ları, ~50 dk/karakter)`);
+          if (!env.COMFY_LORA_DIR || !existsSync(env.COMFY_LORA_DIR)) add("hata", `COMFY_LORA_DIR yok ya da bulunamadı: ${env.COMFY_LORA_DIR ?? "(tanımsız)"}`, "ComfyUI'nin models\\loras klasörünü COMFY_LORA_DIR olarak ayarlayın");
+        }
       }
       if (video === "comfyui") {
         workflows.push({ what: "klip", file: videoWorkflowFile({ env, configDir }) });

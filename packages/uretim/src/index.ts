@@ -5,6 +5,8 @@ export type { ProduceOptions, ProductionFailure, ProductionEstimate } from "./pr
 export { defaultConfigDir, DEFAULT_STYLE, loadStyle, loadVoices, StyleConfig, VoiceConfig } from "./config";
 export type { PiperVoice, VoiceEntry } from "./config";
 export * from "./providers";
+export { LORA_BACKGROUNDS, LORA_POSES, loraJob, loraPaths, planLoras, prepareLoras, readRegistry } from "./lora";
+export type { LoraCharacterPlan, LoraOptions, LoraSummary } from "./lora";
 export { beatShots, clipFrames, lipsyncFrames, shotSeconds, speechSeconds, MAX_CLIP_SECONDS, MIN_CLIP_SECONDS } from "./timing";
 export { runCommand, mp3DurationMs, wavDurationMs, wavSampleRate, hasPlaceholder, fetchWithTimeout, sha256 } from "./util";
 export type { CommandRunner, CommandResult } from "./util";

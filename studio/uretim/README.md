@@ -71,6 +71,15 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 | `PIPER_BIN` | `piper` | piper çalıştırılabilir dosyası; Windows'ta `piper.exe` PATH'teyse ad yeter, değilse tam yol (`C:\piper\venv\Scripts\piper.exe`) |
 | `PIPER_MODEL_DIR` | `sesler.json` `piper.modelDir`, o da yoksa bu klasör | `.onnx` + `.onnx.json` modellerinin klasörü |
 
+## Karakter LoRA'ları (Z-Image Turbo + AI Toolkit)
+
+`COMFYUI_GORSEL=zimage-lora` ile görseller Z-Image Turbo'da, sahnedeki (en çok iki) karakterin LoRA'sı zincirlenerek ve tetik kelimeleri istemin başına yazılarak üretilir; portre resmi referans olarak gitmez. LoRA'ları `kitap lora <koşu> --tek` hazırlar (orkestratör 5. aşama 1b'de, "LORA HAZIR" diyene dek tekrarlar):
+
+1. En çok çekimde görünen ana karakterler (`LORA_EN_COK`, varsayılan 6).
+2. Her biri için `LORA_VERI_DIR/<karakter>/` (Windows: `C:\oyunork\egitim`): `ana.png` (yoksa FLUX.2 klein karakterin görünüşünden çizer; ChatGPT görseli kullanmak için buraya koyup veri görsellerini silin), sonra ondan 30 hareketli görsel (`LORA_GORSEL`; el sallama, yürüme, oturma, telefon, koşma... 6 farklı ortamda) ve her birine `<tetik>, <hareket>, <ortam>` etiketi (`.txt`).
+3. AI Toolkit (`AI_TOOLKIT_DIR`, hocanın `D:\ai-toolkit`'i) ile Z-Image Turbo LoRA'sı: film-orkestrasyon'daki iş dosyasının aynısı (2000 adım `LORA_ADIM`, 512 px `LORA_COZUNURLUK`, rank 16, eğitim adaptörü v2, qfloat8). RTX 3090'da ~49 dk/karakter. Eğitimden önce ComfyUI'nin modelleri bellekten atılır (`/free`), ComfyUI açık kalır.
+4. Çıktı `COMFY_LORA_DIR`'e kopyalanır ve `lora/loralar.json`'a yazılır; `kitap uret` bunu kendisi okur (`LORA_KAYIT`). LoRA gücü 0,8 (`LORA_GUC`, iki karakterde `LORA_GUC2`).
+
 ## MiniMax H3
 
 Görsel ve video MiniMax'in sunucusunda üretilir: ComfyUI, model dosyası ve güçlü ekran kartı gerekmez, her başarılı görsel ve her klip saniyesi hesaptan düşer. Kurulum: platform.minimax.io'da hesap, bakiye, **API Keys**'ten anahtar; Windows'ta `windows\minimax-anahtar.txt` (YENI-OYUN.cmd ve DEVAM.cmd okur), başka yerde `MINIMAX_API_KEY`.

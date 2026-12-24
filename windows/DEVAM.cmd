@@ -12,8 +12,17 @@ rem Uretim yolu (URETIM): windows\minimax-anahtar.txt varsa "minimax" (MiniMax H
 rem yoksa "yerel" (bu bilgisayardaki ComfyUI: MiniMax H3 video + FLUX.2 klein 4B gorsel; 24 GB kart, ucretsiz).
 if "%URETIM%"=="" if exist "%~dp0minimax-anahtar.txt" set "URETIM=minimax"
 if "%URETIM%"=="" set "URETIM=yerel"
+rem Ses: windows\elevenlabs-anahtar.txt varsa ElevenLabs (--ses otomatik), yoksa Piper.
+if "%ELEVENLABS_API_KEY%"=="" if exist "%~dp0elevenlabs-anahtar.txt" set /p ELEVENLABS_API_KEY=<"%~dp0elevenlabs-anahtar.txt"
 if /i "%URETIM%"=="minimax" goto :minimax
+rem Karakter LoRA'lari: AI Toolkit varsa (hocanin film-orkestrasyon kurulumu) gorseller Z-Image Turbo + karakter LoRA'lariyla.
+if "%AI_TOOLKIT_DIR%"=="" if exist "D:\ai-toolkit\venv\Scripts\python.exe" set "AI_TOOLKIT_DIR=D:\ai-toolkit"
+if "%COMFYUI_GORSEL%"=="" if not "%AI_TOOLKIT_DIR%"=="" set "COMFYUI_GORSEL=zimage-lora"
 if "%COMFYUI_GORSEL%"=="" set "COMFYUI_GORSEL=klein"
+if "%COMFY_LORA_DIR%"=="" if exist "%USERPROFILE%\ComfyUI-Shared\models\loras" set "COMFY_LORA_DIR=%USERPROFILE%\ComfyUI-Shared\models\loras"
+if "%LORA_VERI_DIR%"=="" if exist "C:\oyunork" set "LORA_VERI_DIR=C:\oyunork\egitim"
+if "%LORA_CIKTI_DIR%"=="" if exist "D:\lora_cikti" set "LORA_CIKTI_DIR=D:\lora_cikti"
+if "%COMFYUI_VIDEO_TIMEOUT_MS%"=="" set "COMFYUI_VIDEO_TIMEOUT_MS=3600000"
 if "%COMFYUI_VIDEO_WORKFLOW%"=="" set "COMFYUI_VIDEO_WORKFLOW=%KOK%\studio\uretim\comfyui\minimax-h3-i2v.json"
 if "%COMFYUI_LIPSYNC_WORKFLOW%"=="" set "COMFYUI_LIPSYNC_WORKFLOW=yok"
 if "%COMFYUI_URL%"=="" curl -s -o nul -m 3 http://127.0.0.1:8188/system_stats && set "COMFYUI_URL=http://127.0.0.1:8188"
