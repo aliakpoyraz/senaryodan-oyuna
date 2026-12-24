@@ -82,7 +82,7 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 
 ### Fotoğerçekçi SDXL (RealVisXL V5.0)
 
-`COMFYUI_GORSEL=sdxl-lora` (Windows betikleri, AI Toolkit ve `models\checkpoints\RealVisXL_V5.0_fp16.safetensors` varsa kendisi seçer): LoRA'lar Z-Image yerine RealVisXL V5.0 üzerinde, 1024 px'te, rank 32 ile eğitilir (~35 dk/karakter); ana görsel de RealVisXL ile çizilir, 30 hareketlik veri yine klein ile. Görseller `realvisxl-txt2img/lora1/lora2.json` ile (30 adım, CFG 4.5, dpmpp_2m_sde karras, gerçekçilik olumsuz istemi). Modeli `studio\uretim\realvisxl-kur.cmd` indirir (~7 GB). LoRA dosyaları `<tetik>-sdxl.safetensors`; Z-Image'dan geçen bir koşuda `kitap lora` eksik SDXL LoRA'larını eğitir, eğitim verisini yeniden kullanır.
+`COMFYUI_GORSEL=sdxl-lora` (Windows betikleri, AI Toolkit ve `models\checkpoints\RealVisXL_V5.0_fp16.safetensors` varsa kendisi seçer): LoRA'lar Z-Image yerine RealVisXL V5.0 üzerinde, 1024 px'te, rank 32 ile eğitilir (~35 dk/karakter); ana görsel de RealVisXL ile çizilir, 30 hareketlik veri yine klein ile. Görseller `realvisxl-txt2img/lora1/lora2.json` ile (30 adım, CFG 4.5, dpmpp_2m_sde karras, gerçekçilik olumsuz istemi; ardından 1,5 kat ayrıntı geçişi, denoise 0,4, ve istenen boyuta küçültme). Modeli `studio\uretim\realvisxl-kur.cmd` indirir (~7 GB). LoRA dosyaları `<tetik>-sdxl.safetensors`; Z-Image'dan geçen bir koşuda `kitap lora` eksik SDXL LoRA'larını eğitir, eğitim verisini yeniden kullanır.
 
 ## MiniMax H3
 
