@@ -23,8 +23,10 @@ if "%URETIM%"=="" set "URETIM=yerel"
 rem Ses: windows\elevenlabs-anahtar.txt varsa ElevenLabs (--ses otomatik), yoksa Piper.
 if "%ELEVENLABS_API_KEY%"=="" if exist "%~dp0elevenlabs-anahtar.txt" set /p ELEVENLABS_API_KEY=<"%~dp0elevenlabs-anahtar.txt"
 if /i "%URETIM%"=="minimax" goto :minimax
-rem Karakter LoRA'lari: AI Toolkit varsa (hocanin film-orkestrasyon kurulumu) gorseller Z-Image Turbo + karakter LoRA'lariyla.
+rem Karakter LoRA'lari: AI Toolkit varsa (hocanin film-orkestrasyon kurulumu) gorseller karakter LoRA'lariyla.
 if "%AI_TOOLKIT_DIR%"=="" if exist "D:\ai-toolkit\venv\Scripts\python.exe" set "AI_TOOLKIT_DIR=D:\ai-toolkit"
+rem RealVisXL (fotogercekci SDXL, studio\uretim\realvisxl-kur.cmd) varsa LoRA'lar SDXL ile, yoksa Z-Image Turbo ile.
+if "%COMFYUI_GORSEL%"=="" if not "%AI_TOOLKIT_DIR%"=="" if exist "%USERPROFILE%\ComfyUI-Shared\models\checkpoints\RealVisXL_V5.0_fp16.safetensors" set "COMFYUI_GORSEL=sdxl-lora"
 if "%COMFYUI_GORSEL%"=="" if not "%AI_TOOLKIT_DIR%"=="" set "COMFYUI_GORSEL=zimage-lora"
 if "%COMFYUI_GORSEL%"=="" set "COMFYUI_GORSEL=klein"
 if "%COMFY_LORA_DIR%"=="" if exist "%USERPROFILE%\ComfyUI-Shared\models\loras" set "COMFY_LORA_DIR=%USERPROFILE%\ComfyUI-Shared\models\loras"

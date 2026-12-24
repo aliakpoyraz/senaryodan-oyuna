@@ -3,7 +3,7 @@ import { copyFileSync, createWriteStream, existsSync, mkdirSync, readdirSync, re
 import { basename, extname, join } from "node:path";
 import type { Game } from "@oyun/schema";
 import { defaultConfigDir, loadStyle } from "./config";
-import { comfyUrl, createImageProvider } from "./providers";
+import { comfyUrl, createImageProvider, loraModel } from "./providers";
 import type { CharacterLora, LoraRegistry } from "./providers/comfyui";
 import type { ImageProvider } from "./types";
 import { fetchWithTimeout, seedFrom, sha256 } from "./util";
@@ -15,6 +15,10 @@ import { fetchWithTimeout, seedFrom, sha256 } from "./util";
  * Ostris AI Toolkit (the job file of D:\ai-toolkit\config\cezeri, 2000 steps at 512 px, ~49 min on
  * an RTX 3090); then the LoRA copied into ComfyUI's loras folder and written to
  * `lora/loralar.json`, which `COMFYUI_GORSEL=zimage-lora` reads.
+ *
+ * With LORA_MODEL=sdxl (or COMFYUI_GORSEL=sdxl-lora) the LoRAs are trained on RealVisXL V5.0, the
+ * photorealistic SDXL, at 1024 px instead (the main picture is drawn with it too), for
+ * `COMFYUI_GORSEL=sdxl-lora`.
  *
  * The pictures are made with FLUX.2 klein from one main picture (`ana.png` in the character's
  * folder: put a ChatGPT picture there to use it, otherwise klein draws one from the character's
@@ -75,7 +79,12 @@ export interface LoraCharacterPlan {
   folder: string;
   /** How many shots show the character. */
   shots: number;
+  /** The base model the LoRA is for. */
+  model: "zimage" | "sdxl";
 }
+
+/** The photorealistic SDXL checkpoint the sdxl LoRAs are trained on and drawn with. */
+export const SDXL_CHECKPOINT = "RealVisXL_V5.0_fp16.safetensors";
 
 export interface LoraOptions {
   game: Game;
@@ -91,6 +100,8 @@ export interface LoraOptions {
   dataOnly?: boolean;
   /** Tests: the image provider for the training set (default: FLUX.2 klein from ComfyUI). */
   imageProvider?: ImageProvider;
+  /** Tests: the image provider for the main picture (default: klein; RealVisXL for SDXL LoRAs). */
+  mainImageProvider?: ImageProvider;
   /** Tests: runs one AI Toolkit job (default: `venv\Scripts\python.exe run.py <job>`). */
   train?: (job: string, log: string, plan: LoraCharacterPlan) => Promise<void>;
   /** Tests: frees ComfyUI's graphics memory before training (default POST /free). */
@@ -136,6 +147,8 @@ export function loraPaths(runDir: string, env: NodeJS.ProcessEnv = process.env) 
     python: join(toolkit, "venv", process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python"),
     output: env.LORA_CIKTI_DIR || join(toolkit, "output", "senaryodan"),
     comfyLoras: env.COMFY_LORA_DIR || "",
+    /** SDXL_CKPT, else RealVisXL next to the loras folder (models\checkpoints). */
+    sdxlCheckpoint: env.SDXL_CKPT || (env.COMFY_LORA_DIR ? join(env.COMFY_LORA_DIR, "..", "checkpoints", SDXL_CHECKPOINT) : ""),
     logs: join(runDir, "lora"),
   };
 }
@@ -147,13 +160,14 @@ export function planLoras(game: Game, runDir: string, env: NodeJS.ProcessEnv = p
   const max = num(env.LORA_EN_COK, 6);
   const tag = sha256(basename(runDir)).slice(0, 3);
   const { data } = loraPaths(runDir, env);
+  const model = loraModel(env);
   const chosen = game.world.characters
     .filter((c) => (only ? only.includes(c.id) : (counts.get(c.id) ?? 0) > 0))
     .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
     .slice(0, only ? undefined : max);
   return chosen.map((c) => {
     const trigger = `s${slug(c.id)}${tag}`;
-    return { id: c.id, name: c.name, trigger, lora: `${trigger}.safetensors`, folder: join(data, c.id), shots: counts.get(c.id) ?? 0 };
+    return { id: c.id, name: c.name, trigger, lora: model === "sdxl" ? `${trigger}-sdxl.safetensors` : `${trigger}.safetensors`, folder: join(data, c.id), shots: counts.get(c.id) ?? 0, model };
   });
 }
 
@@ -169,9 +183,16 @@ function writeRegistry(file: string, registry: LoraRegistry): void {
   renameSync(`${file}.tmp`, file);
 }
 
-/** The AI Toolkit job, the same as the film-orkestrasyon one (Z-Image Turbo, training adapter v2). */
-export function loraJob(plan: LoraCharacterPlan, output: string, steps = 2000, resolution = 512): Record<string, unknown> {
+/** Default training size per base model (px). */
+export const LORA_RESOLUTION: Record<"zimage" | "sdxl", number> = { zimage: 512, sdxl: 1024 };
+
+/**
+ * The AI Toolkit job: for Z-Image the film-orkestrasyon one (Z-Image Turbo, training adapter v2);
+ * for SDXL a rank-32 LoRA on the RealVisXL checkpoint file (`checkpoint`).
+ */
+export function loraJob(plan: LoraCharacterPlan, output: string, steps = 2000, resolution = LORA_RESOLUTION[plan.model ?? "zimage"], checkpoint = ""): Record<string, unknown> {
   const name = basename(plan.lora, ".safetensors");
+  if (plan.model === "sdxl") return sdxlJob(plan, name, output, steps, resolution, checkpoint);
   return {
     job: "extension",
     meta: { name: "[name]", version: "1.0" },
@@ -222,6 +243,53 @@ export function loraJob(plan: LoraCharacterPlan, output: string, steps = 2000, r
             walk_seed: true,
             guidance_scale: 1,
             sample_steps: 9,
+          },
+        },
+      ],
+    },
+  };
+}
+
+function sdxlJob(plan: LoraCharacterPlan, name: string, output: string, steps: number, resolution: number, checkpoint: string): Record<string, unknown> {
+  return {
+    job: "extension",
+    meta: { name: "[name]", version: "1.0" },
+    config: {
+      name,
+      process: [
+        {
+          type: "sd_trainer",
+          training_folder: output,
+          device: "cuda:0",
+          trigger_word: plan.trigger,
+          network: { type: "lora", linear: 32, linear_alpha: 32 },
+          save: { dtype: "float16", save_every: 500, max_step_saves_to_keep: 4 },
+          datasets: [{ folder_path: plan.folder, caption_ext: "txt", caption_dropout_rate: 0.05, shuffle_tokens: false, cache_latents_to_disk: true, resolution: [resolution] }],
+          train: {
+            batch_size: 1,
+            steps,
+            gradient_accumulation_steps: 1,
+            train_unet: true,
+            train_text_encoder: false,
+            gradient_checkpointing: true,
+            noise_scheduler: "ddpm",
+            skip_first_sample: true,
+            optimizer: "adamw8bit",
+            lr: 0.0001,
+            dtype: "bf16",
+          },
+          model: { name_or_path: checkpoint, arch: "sdxl", is_xl: true },
+          sample: {
+            sampler: "ddpm",
+            sample_every: steps,
+            width: resolution,
+            height: resolution,
+            prompts: [`[trigger], ${LORA_POSES[0]!.caption}, ${LORA_BACKGROUNDS[1]!.caption}, photo`, `[trigger], ${LORA_POSES[3]!.caption}, ${LORA_BACKGROUNDS[0]!.caption}, photo`],
+            neg: "cartoon, illustration, blurry",
+            seed: 42,
+            walk_seed: true,
+            guidance_scale: 5,
+            sample_steps: 25,
           },
         },
       ],
@@ -288,11 +356,18 @@ export async function prepareLoras(opts: LoraOptions): Promise<LoraSummary> {
   const style = loadStyle(configDir);
   const count = Math.min(LORA_POSES.length * LORA_BACKGROUNDS.length, num(env.LORA_GORSEL, 30));
   const steps = num(env.LORA_ADIM, 2000);
-  const resolution = num(env.LORA_COZUNURLUK, 512);
+  const model = loraModel(env);
+  const resolution = num(env.LORA_COZUNURLUK, LORA_RESOLUTION[model]);
   const registry = readRegistry(paths.registry);
   const trained: string[] = [];
   let images: ImageProvider | undefined = opts.imageProvider;
   const imageProvider = () => (images ??= createImageProvider("comfyui", { env: { ...env, COMFYUI_GORSEL: "klein" }, configDir })!);
+  // SDXL: the main picture comes from RealVisXL itself (no LoRAs yet), so the set starts photoreal.
+  let mainImages: ImageProvider | undefined = opts.mainImageProvider ?? opts.imageProvider;
+  const mainProvider = () =>
+    model === "sdxl"
+      ? (mainImages ??= createImageProvider("comfyui", { env: { ...env, COMFYUI_GORSEL: "sdxl-lora", LORA_KAYIT: "", COMFYUI_WORKFLOW: undefined, COMFYUI_WORKFLOW_REF: undefined, COMFYUI_WORKFLOW_REF2: undefined }, configDir })!)
+      : imageProvider();
 
   const isReady = (p: LoraCharacterPlan) => {
     const entry = registry.characters[p.id];
@@ -312,7 +387,7 @@ export async function prepareLoras(opts: LoraOptions): Promise<LoraSummary> {
     if (!main) {
       const appearance = c.appearancePrompt ?? c.appearance;
       const prompt = [style.portrait.template.replace(/\{(name|appearance|role)\}/g, (_m, k: string) => (k === "appearance" ? appearance : k === "name" ? c.name : c.role)), style.suffix].join(", ");
-      const r = await imageProvider().generate({ id: `lora/${plan.id}/ana`, prompt, negative: style.negative, width: style.portrait.width, height: style.portrait.height, seed: seedFrom(`lora/${plan.id}/ana`, style.seed), outBase: join(plan.folder, "ana") });
+      const r = await mainProvider().generate({ id: `lora/${plan.id}/ana`, prompt, negative: style.negative, width: style.portrait.width, height: style.portrait.height, seed: seedFrom(`lora/${plan.id}/ana`, style.seed), outBase: join(plan.folder, "ana") });
       main = r.file;
       log(`${plan.id}: ana görsel çizildi (${basename(main)}); ChatGPT görseli kullanmak için ana.png'yi değiştirip veri görsellerini silin`);
     }
@@ -337,15 +412,16 @@ export async function prepareLoras(opts: LoraOptions): Promise<LoraSummary> {
     // 3. Training: one at a time (one card), ComfyUI's models unloaded first.
     if (!paths.comfyLoras) throw new Error("COMFY_LORA_DIR tanımlı değil (ComfyUI'nin models\\loras klasörü)");
     if (!opts.train && !existsSync(paths.python)) throw new Error(`AI Toolkit bulunamadı: ${paths.python} (AI_TOOLKIT_DIR)`);
+    if (model === "sdxl" && !opts.train && !existsSync(paths.sdxlCheckpoint)) throw new Error(`SDXL modeli bulunamadı: ${paths.sdxlCheckpoint || "(SDXL_CKPT tanımsız)"} (windows\\realvisxl-kur.cmd indirir)`);
     const jobDir = join(paths.toolkit, "config", "senaryodan");
     mkdirSync(jobDir, { recursive: true });
     const job = join(jobDir, `${basename(plan.lora, ".safetensors")}.json`);
-    writeFileSync(job, JSON.stringify(loraJob(plan, paths.output, steps, resolution), null, 2));
+    writeFileSync(job, JSON.stringify(loraJob(plan, paths.output, steps, resolution, paths.sdxlCheckpoint), null, 2));
     const logFile = join(paths.logs, `${plan.id}-egitim.log`);
     mkdirSync(paths.logs, { recursive: true });
     await (opts.freeComfy ?? (() => freeComfy(env)))();
     if (!opts.train) patchToolkit(paths.toolkit, log);
-    log(`${plan.id}: LoRA eğitimi başladı (${steps} adım, ${resolution} px; RTX 3090'da ~50 dk; günlük ${logFile})`);
+    log(`${plan.id}: LoRA eğitimi başladı (${model === "sdxl" ? "RealVisXL SDXL" : "Z-Image Turbo"}, ${steps} adım, ${resolution} px; RTX 3090'da ~${model === "sdxl" ? 35 : 50} dk; günlük ${logFile})`);
     const started = Date.now();
     await (opts.train ?? runToolkit(paths.python, paths.toolkit, env))(job, logFile, plan);
     const result = join(paths.output, basename(plan.lora, ".safetensors"), plan.lora);

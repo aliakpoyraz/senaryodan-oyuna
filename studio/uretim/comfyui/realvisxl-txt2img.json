@@ -1,0 +1,108 @@
+{
+  "_comment": "Fotogercekci SDXL, LoRA'siz. RealVisXL V5.0 (SDXL'in fotogercekci surumu; models\\checkpoints\\RealVisXL_V5.0_fp16.safetensors). 30 adim, CFG 4.5, dpmpp_2m_sde karras. Yer tutucular: {{prompt}} {{negative}} {{seed}} {{width}} {{height}}.",
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "RealVisXL V5.0 (SDXL)"
+    },
+    "inputs": {
+      "ckpt_name": "RealVisXL_V5.0_fp16.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Olumlu istem"
+    },
+    "inputs": {
+      "text": "{{prompt}}",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Olumsuz istem"
+    },
+    "inputs": {
+      "text": "{{negative}}, cartoon, anime, illustration, painting, 3d render, cgi, plastic skin, airbrushed, deformed face, asymmetric eyes, extra fingers, blurry, watermark, text",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Boyut"
+    },
+    "inputs": {
+      "width": "{{width}}",
+      "height": "{{height}}",
+      "batch_size": 1
+    }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    },
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 30,
+      "cfg": 4.5,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "denoise": 1,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE çöz"
+    },
+    "inputs": {
+      "samples": [
+        "5",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Kaydet"
+    },
+    "inputs": {
+      "filename_prefix": "senaryodan-oyuna/img",
+      "images": [
+        "6",
+        0
+      ]
+    }
+  }
+}
