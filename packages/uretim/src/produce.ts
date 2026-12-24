@@ -264,7 +264,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         id: checkedId(`img/portrait/${charId}`),
         kind: "image",
         key: { p: providerKey, ...req },
-        run: (outBase) => imageProvider.generate({ id: `img/portrait/${charId}`, ...req, outBase }),
+        run: (outBase) => imageProvider.generate({ id: `img/portrait/${charId}`, ...req, characters: [charId], outBase }),
         apply: (g, id) => {
           const target = g.world.characters.find((x) => x.id === charId);
           if (target) target.portrait = id;
@@ -285,7 +285,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
       // The first characters listed (the director lists the most important first) go with the shot.
       const refChars = [...new Set(shot.characters ?? [])].filter((id) => characters.has(id)).slice(0, imageProvider.maxReferences);
       const names = refChars.map((id) => characters.get(id)!.name);
-      const lead = refChars.length === 0 ? undefined : (refChars.length === 1 ? style.reference.one : style.reference.two).replace(/\{(\d)\}/g, (_m, k: string) => names[Number(k) - 1] ?? "");
+      // Character LoRAs know the faces without pictures: no "Picture 1" lead then.
+      const lead = refChars.length === 0 || imageProvider.referenceImages === false ? undefined : (refChars.length === 1 ? style.reference.one : style.reference.two).replace(/\{(\d)\}/g, (_m, k: string) => names[Number(k) - 1] ?? "");
       const req = {
         prompt: joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, style.suffix),
         negative: style.negative,
@@ -302,7 +303,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         run: (outBase) => {
           const missing = refs.find((r) => !r.done);
           if (missing) throw new Error(`${missing.id} portresi yok, referanslı çekim üretilemez`);
-          return imageProvider.generate({ id: `img/shot/${node}/${shot.id}`, ...req, references: refs.map((r) => r.done!.file), outBase });
+          return imageProvider.generate({ id: `img/shot/${node}/${shot.id}`, ...req, references: refs.map((r) => r.done!.file), characters: refChars, outBase });
         },
         apply: (g, id) => {
           const target = g.nodes.find((n) => n.id === node)?.visual?.shots.find((s) => s.id === shot.id);

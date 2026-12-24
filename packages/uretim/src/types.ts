@@ -18,6 +18,8 @@ export interface ImageRequest {
    * important first. A provider uses at most `maxReferences` of them.
    */
   references?: string[];
+  /** Ids of the characters in the image, most important first (portrait: its character). Not part of the cache key. */
+  characters?: string[];
   /** Absolute path without extension; the provider appends one. Defaults to a temp file. */
   outBase?: string;
 }
@@ -31,6 +33,11 @@ export interface ImageProvider {
   readonly name: string;
   /** How many `references` change the output (0: none; IPAdapter: 1; FLUX.2 klein: 2). */
   readonly maxReferences: number;
+  /**
+   * false: the provider knows the characters by `characters` (character LoRAs), not by pictures:
+   * production writes no "the person in Picture 1" lead into the prompt. Default true.
+   */
+  readonly referenceImages?: boolean;
   /**
    * Everything besides the request that changes the output (model, workflow,
    * size snapping). Part of the content hash, so changing it invalidates the cache.

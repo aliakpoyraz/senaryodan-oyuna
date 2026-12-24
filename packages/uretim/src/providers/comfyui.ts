@@ -40,6 +40,11 @@ export interface PlaceholderValues {
   /** Lip-sync workflows: the uploaded voice file and its length in seconds. */
   audio?: string;
   duration?: number;
+  /** Character LoRA workflows: the LoRA files (ComfyUI loras folder) and their strengths. */
+  lora1?: string;
+  lora1_strength?: number;
+  lora2?: string;
+  lora2_strength?: number;
 }
 
 const PLACEHOLDER = /\{\{(\w+)\}\}/g;
@@ -295,6 +300,94 @@ export class ComfyUIProvider extends ComfyUIClient implements ImageProvider {
     writeFileSync(file, bytes);
     return { file, mime: kind.mime };
   }
+}
+
+/** One character's LoRA (written by `kitap lora`). */
+export interface CharacterLora {
+  /** File name in ComfyUI's loras folder. */
+  lora: string;
+  /** Word the LoRA was trained on; written at the start of the prompt. */
+  trigger: string;
+  strength?: number;
+}
+
+/** `lora/loralar.json` of a run: character id → its LoRA. */
+export interface LoraRegistry {
+  characters: Record<string, CharacterLora>;
+}
+
+export interface ComfyUILoraOptions extends ClientOptions {
+  /** Without a LoRA (no character, or one without a LoRA): the plain text-to-image workflow. */
+  workflow: Workflow;
+  /** Reads `{{lora1}}` and `{{lora1_strength}}`. */
+  loraWorkflow: Workflow;
+  /** Two characters: also `{{lora2}}` and `{{lora2_strength}}`. */
+  loraWorkflow2?: Workflow;
+  registry: LoraRegistry;
+  /** Default strength of one LoRA (hoca: 0.8). */
+  strength?: number;
+  /** Strength of each of two LoRAs in one image. Default 0.8 (hoca: 0.8 and 0.8, or 0.5 and 0.8). */
+  strength2?: number;
+}
+
+/**
+ * Character LoRAs (Z-Image Turbo, ai-toolkit): an image of characters that have a LoRA in the
+ * registry is made with their LoRAs chained (at most two) and their trigger words at the start of
+ * the prompt, as in the film-orkestrasyon setup. Faces come from the LoRAs, so no portrait goes in
+ * as a picture; everything else uses the plain text-to-image workflow.
+ */
+export class ComfyUILoraProvider extends ComfyUIClient implements ImageProvider {
+  readonly name = "comfyui";
+  readonly maxReferences: number;
+  readonly referenceImages = false;
+
+  constructor(private readonly opts: ComfyUILoraOptions) {
+    super(opts);
+    this.maxReferences = opts.loraWorkflow2 ? 2 : 1;
+  }
+
+  cacheKey(): string {
+    return `comfyui-lora|${sha256(stableJson([this.opts.workflow, this.opts.loraWorkflow, this.opts.loraWorkflow2 ?? null, this.opts.registry, this.opts.strength ?? null, this.opts.strength2 ?? null]))}`;
+  }
+
+  /** The characters of a request that have a LoRA, most important first, at most two. */
+  lorasFor(req: Pick<ImageRequest, "characters">): CharacterLora[] {
+    const seen = new Set<string>();
+    return (req.characters ?? [])
+      .filter((id) => !seen.has(id) && seen.add(id))
+      .map((id) => this.opts.registry.characters[id])
+      .filter((l): l is CharacterLora => !!l)
+      .slice(0, this.maxReferences);
+  }
+
+  async generate(req: ImageRequest): Promise<ImageResult> {
+    const loras = this.lorasFor(req);
+    const template = loras.length === 2 ? this.opts.loraWorkflow2! : loras.length === 1 ? this.opts.loraWorkflow : this.opts.workflow;
+    const strength = (l: CharacterLora) => l.strength ?? (loras.length === 2 ? (this.opts.strength2 ?? 0.8) : (this.opts.strength ?? 0.8));
+    const prompt = fillWorkflow(template, {
+      prompt: loras.length ? `${loras.map((l) => l.trigger).join(", ")}. ${req.prompt}` : req.prompt,
+      negative: req.negative ?? "",
+      seed: req.seed ?? Math.floor(Math.random() * 2 ** 32),
+      width: req.width,
+      height: req.height,
+      ...(loras[0] ? { lora1: loras[0].lora, lora1_strength: strength(loras[0]) } : {}),
+      ...(loras[1] ? { lora2: loras[1].lora, lora2_strength: strength(loras[1]) } : {}),
+    });
+    const promptId = await this.queue(prompt);
+    const image = await this.waitFor(promptId, req.id, "image");
+    const { bytes, contentType } = await this.download(image, req.id);
+    const kind = sniffImage(bytes) ?? { mime: contentType ?? "image/png", ext: extname(image.filename) || ".png" };
+    const file = `${req.outBase ?? tempOutBase(req.id)}${kind.ext}`;
+    writeFileSync(file, bytes);
+    return { file, mime: kind.mime };
+  }
+}
+
+/** Reads a run's `lora/loralar.json`; a missing file is an empty registry. */
+export function loadLoraRegistry(file: string | undefined): LoraRegistry {
+  if (!file || !existsSync(file)) return { characters: {} };
+  const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<LoraRegistry>;
+  return { characters: parsed.characters ?? {} };
 }
 
 export interface ComfyUIVideoOptions extends ClientOptions {

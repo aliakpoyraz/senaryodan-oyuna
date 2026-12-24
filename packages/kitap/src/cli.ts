@@ -50,6 +50,11 @@ const USAGE = `Kullanım:
   kitap derle <koşu>          oyun/game.json
   kitap uret <koşu> [--gorsel threejs|comfyui|api|minimax] [--video yok|comfyui|minimax] [--hizli | --video-kapsam tumu|onemli] [--ses tarayici|otomatik|say|elevenlabs|piper] [--dudaksiz] [--sadece d1,d2] [--tahmin]
       --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
+  kitap lora <koşu> [--tek] [--sadece k1,k2] [--veri]
+      ana karakterlere LoRA: her biri için ~30 hareketlik eğitim verisi (FLUX.2 klein, ana.png'den)
+      ve etiketleri, sonra AI Toolkit ile Z-Image Turbo LoRA'sı (~50 dk/karakter); lora/loralar.json'a
+      yazar, COMFYUI_GORSEL=zimage-lora ile uret bunları kullanır. --tek: en çok bir karakter eğitir
+      (yeniden çalıştırınca sıradakine geçer); --veri: yalnız eğitim verisi. Bitince "LORA HAZIR".
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
       hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
@@ -204,8 +209,29 @@ switch (command) {
     console.log(report.ready ? `HAZIR${warnings ? ` (${warnings} uyarı)` : ""}` : `HAZIR DEĞİL: ${errors} hata. Yukarıdaki HATA satırlarını giderip yeniden çalıştırın.`);
     process.exit(report.ready ? 0 : 1);
   }
+  case "lora": {
+    const run = open(positional[0]);
+    const { prepareLoras } = await import("@oyun/uretim");
+    const summary = await prepareLoras({
+      game: run.read("oyun/game.json") as never,
+      runDir: run.path(""),
+      configDir: join(studio, "uretim"),
+      only: flag("--sadece")?.split(",").filter(Boolean),
+      one: rest.includes("--tek"),
+      dataOnly: rest.includes("--veri"),
+      log: (line: string) => console.log(`  ${line}`),
+    });
+    const names = summary.plans.map((p) => `${p.id} (${p.shots} çekim, tetik ${p.trigger})`).join(", ");
+    console.log(`  karakterler: ${names || "yok"}`);
+    if (summary.remaining.length) console.log(`LORA EKSİK: ${summary.remaining.join(", ")} (aynı komutu yeniden çalıştırın)`);
+    else console.log(`LORA HAZIR: ${summary.ready.join(", ") || "eğitilecek karakter yok"}`);
+    break;
+  }
+
   case "uret": {
     const run = open(positional[0]);
+    // Character LoRAs of this run (kitap lora) for COMFYUI_GORSEL=zimage-lora.
+    if (!process.env.LORA_KAYIT && existsSync(run.path("lora/loralar.json"))) process.env.LORA_KAYIT = run.path("lora/loralar.json");
     const image = flag("--gorsel") ?? "threejs";
     const requested = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];
     const video = ({ yok: "none", comfyui: "comfyui", minimax: "minimax" } as Record<string, string>)[flag("--video") ?? "yok"];
