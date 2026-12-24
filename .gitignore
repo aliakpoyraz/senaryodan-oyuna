@@ -16,3 +16,4 @@ windows/minimax-anahtar.txt
 windows/istem-gecici.txt
 windows/istem-devam-gecici.txt
 windows/elevenlabs-anahtar.txt
+*.tsbuildinfo
