@@ -743,6 +743,22 @@ describe("voice mode", () => {
   });
 });
 
+describe("shipped MiniMax H3 workflow (local ComfyUI)", () => {
+  it("reads its 17n+5 grid, fills every placeholder and sends the ambience into the clip", () => {
+    const file = join(studioWorkflows, "minimax-h3-i2v.json");
+    const settings = loadVideoDefaults(file, { width: 1, height: 1, frames: 1, fps: 1, negative: "", frameStep: 1, maxFrames: 1, audio: false });
+    expect(settings).toMatchObject({ width: 1344, height: 768, frames: 124, fps: 24, frameStep: 17, frameOffset: 5, minFrames: 124, maxFrames: 362, audio: true });
+    const filled = fillWorkflow(loadWorkflow(file), { prompt: "The ferry rocks.", negative: "", seed: 7, width: 1344, height: 768, image: "a.png", frames: 158, fps: 24 }) as Record<string, { class_type: string; inputs: Record<string, unknown> }>;
+    expect(JSON.stringify(filled)).not.toContain("{{");
+    expect(filled["6"]!.inputs).toMatchObject({ width: 1344, height: 768, length: 158 });
+    expect(String(filled["6"]!.inputs.prompt)).toContain("[Shot 1] The ferry rocks.");
+    expect(filled["14"]!.inputs.audio).toEqual(["13", 0]);
+    expect(filled["10"]!.inputs.noise_seed).toBe(7);
+    const video = createVideoProvider("comfyui", { env: { COMFYUI_VIDEO_WORKFLOW: file } })!;
+    expect(video.settings.frameOffset).toBe(5);
+  });
+});
+
 describe("clip timing", () => {
   it("estimates speech from text and sizes clips to the model's frame steps", () => {
     expect(speechSeconds("x".repeat(26))).toBeCloseTo(2.6);
@@ -755,6 +771,14 @@ describe("clip timing", () => {
     const wan = { fps: 16, frameStep: 4, maxFrames: 81 };
     expect(clipFrames(4, wan)).toBe(65);
     expect(clipFrames(9, wan)).toBe(81);
+    // MiniMax H3: 17n+5 frames, trained from 124 (~5 s) up.
+    const h3 = { fps: 24, frameStep: 17, frameOffset: 5, minFrames: 124, maxFrames: 362 };
+    expect(clipFrames(0, h3)).toBe(124);
+    expect(clipFrames(5, h3)).toBe(124);
+    expect(clipFrames(5.5, h3)).toBe(158);
+    expect(clipFrames(42, h3)).toBe(243);
+    expect(clipFrames(42, h3, 15)).toBe(362);
+    expect(clipFrames(3, h3, 3)).toBe(124);
     // Lip-sync never outlasts the voice.
     expect(lipsyncFrames(3.2, ltx)).toBe(73);
     expect(lipsyncFrames(0.2, ltx)).toBe(9);

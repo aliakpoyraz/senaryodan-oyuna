@@ -69,8 +69,12 @@ export interface VideoSettings {
   frames: number;
   fps: number;
   negative: string;
-  /** Frame counts the model accepts are `step·n + 1` (Wan: 4, LTX: 8). */
+  /** Frame counts the model accepts are `step·n + frameOffset` (Wan: 4n+1, LTX: 8n+1, MiniMax H3: 17n+5). */
   frameStep: number;
+  /** Default 1. */
+  frameOffset?: number;
+  /** Shortest clip the model is trained for, in frames (MiniMax H3: 124, ~5 s). Default: no minimum beyond 3 s. */
+  minFrames?: number;
   /** Longest clip the workflow is tuned for, in frames. */
   maxFrames: number;
   /** Seconds one clip of `frames` frames takes on the target GPU, for estimates. */
