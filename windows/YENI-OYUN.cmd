@@ -1,4 +1,6 @@
 @echo off
+rem Ayarlar bu pencerede kalmasin (ayni pencerede YENI-OYUN sonra DEVAM calisinca eski COMFYUI_GORSEL kullaniliyordu).
+setlocal
 rem Yeni oyun: windows\fikir.txt'teki fikirle Claude Code orkestratorunu basindan sonuna kadar,
 rem kimse basinda olmadan calistirir. Gorsel ve videolar MiniMax H3 ile uretilir (asagida URETIM). Once
 rem "kitap hazirlik" bu bilgisayari denetler (ComfyUI ve modeller ya da MiniMax anahtari, ses, ffmpeg, tarayici); gecmezse hat hic baslamaz.
