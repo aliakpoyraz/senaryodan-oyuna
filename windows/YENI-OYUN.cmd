@@ -59,6 +59,6 @@ if errorlevel 1 (
 echo Yeni oyun uretiliyor. Bu pencereyi kapatmayin; kapanirsa windows\DEVAM.cmd kaldigi yerden surdurur.
 rem Istem: ilk satir uretim bayraklari, sonra windows\istem-yeni.txt.
 (echo Uretim bayraklari: %BAYRAK% --ses otomatik& echo Karakter LoRA: COMFYUI_GORSEL=%COMFYUI_GORSEL%& type "%~dp0istem-yeni.txt") > "%~dp0istem-gecici.txt"
-claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose > "%~dp0oyun-log.jsonl" 2> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
+call claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose > "%~dp0oyun-log.jsonl" 2> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
 echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"
 echo Bitti.
