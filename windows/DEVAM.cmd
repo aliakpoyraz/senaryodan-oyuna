@@ -47,6 +47,6 @@ if errorlevel 1 (
   goto :eof
 )
 echo Oyun uretimi kaldigi yerden suruyor. Bu pencereyi kapatmayin.
-claude -p --continue --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-devam.txt"
+call claude -p --continue --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-devam.txt"
 echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"
 echo Bitti.
