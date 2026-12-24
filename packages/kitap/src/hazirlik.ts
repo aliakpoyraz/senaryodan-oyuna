@@ -15,6 +15,9 @@ import {
   lipsyncFrames,
   lipsyncWorkflowFile,
   loadStyle,
+  LORA_PRESETS,
+  loraModel,
+  loraPaths,
   loadVoices,
   loadWorkflow,
   MINIMAX_IMAGE_MODEL,
@@ -320,7 +323,7 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
         workflows.push({ what: "görsel", file: files.txt2img });
         if (files.ref) workflows.push({ what: "görsel (1 referans)", file: files.ref });
         if (files.ref2) workflows.push({ what: "görsel (2 referans)", file: files.ref2 });
-        if ((env.COMFYUI_GORSEL ?? "").trim().toLowerCase() === "zimage-lora") {
+        if (LORA_PRESETS.includes((env.COMFYUI_GORSEL ?? "").trim().toLowerCase())) {
           // kitap lora draws the training sets with FLUX.2 klein and trains with AI Toolkit.
           const klein = imageWorkflowFiles({ env: { ...env, COMFYUI_GORSEL: "klein", COMFYUI_WORKFLOW: undefined, COMFYUI_WORKFLOW_REF: undefined, COMFYUI_WORKFLOW_REF2: undefined }, configDir });
           workflows.push({ what: "LoRA eğitim verisi (klein)", file: klein.txt2img });
@@ -328,7 +331,11 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
           const toolkit = env.AI_TOOLKIT_DIR || "D:\\ai-toolkit";
           const python = join(toolkit, "venv", process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python");
           if (!existsSync(python)) add("hata", `karakter LoRA'sı için AI Toolkit yok: ${python}`, "AI_TOOLKIT_DIR'i ai-toolkit klasörüne ayarlayın (film-orkestrasyon\\scripts\\lora_egit.py --kur kurar)");
-          else add("tamam", `AI Toolkit: ${toolkit} (karakter LoRA'ları, ~50 dk/karakter)`);
+          else add("tamam", `AI Toolkit: ${toolkit} (karakter LoRA'ları, ${loraModel(env) === "sdxl" ? "RealVisXL SDXL, ~35" : "Z-Image Turbo, ~50"} dk/karakter)`);
+          if (loraModel(env) === "sdxl") {
+            const ckpt = loraPaths("", env).sdxlCheckpoint;
+            if (!ckpt || !existsSync(ckpt)) add("hata", `SDXL LoRA eğitimi için RealVisXL yok: ${ckpt || "(SDXL_CKPT tanımsız)"}`, "studio\\uretim\\realvisxl-kur.cmd ile indirin ya da SDXL_CKPT'yi checkpoint dosyasına ayarlayın");
+          }
           if (!env.COMFY_LORA_DIR || !existsSync(env.COMFY_LORA_DIR)) add("hata", `COMFY_LORA_DIR yok ya da bulunamadı: ${env.COMFY_LORA_DIR ?? "(tanımsız)"}`, "ComfyUI'nin models\\loras klasörünü COMFY_LORA_DIR olarak ayarlayın");
         }
       }

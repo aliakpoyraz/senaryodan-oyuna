@@ -52,8 +52,9 @@ const USAGE = `Kullanım:
       --ses otomatik: ELEVENLABS_API_KEY varsa ElevenLabs (kredi harcar), yoksa yerel Piper
   kitap lora <koşu> [--tek] [--sadece k1,k2] [--veri]
       ana karakterlere LoRA: her biri için ~30 hareketlik eğitim verisi (FLUX.2 klein, ana.png'den)
-      ve etiketleri, sonra AI Toolkit ile Z-Image Turbo LoRA'sı (~50 dk/karakter); lora/loralar.json'a
-      yazar, COMFYUI_GORSEL=zimage-lora ile uret bunları kullanır. --tek: en çok bir karakter eğitir
+      ve etiketleri, sonra AI Toolkit ile LoRA: Z-Image Turbo (~50 dk/karakter) ya da LORA_MODEL=sdxl /
+      COMFYUI_GORSEL=sdxl-lora ile fotoğerçekçi RealVisXL SDXL (1024 px, ~35 dk); lora/loralar.json'a
+      yazar, COMFYUI_GORSEL=zimage-lora|sdxl-lora ile uret bunları kullanır. --tek: en çok bir karakter eğitir
       (yeniden çalıştırınca sıradakine geçer); --veri: yalnız eğitim verisi. Bitince "LORA HAZIR".
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
@@ -230,7 +231,7 @@ switch (command) {
 
   case "uret": {
     const run = open(positional[0]);
-    // Character LoRAs of this run (kitap lora) for COMFYUI_GORSEL=zimage-lora.
+    // Character LoRAs of this run (kitap lora) for COMFYUI_GORSEL=zimage-lora / sdxl-lora.
     if (!process.env.LORA_KAYIT && existsSync(run.path("lora/loralar.json"))) process.env.LORA_KAYIT = run.path("lora/loralar.json");
     const image = flag("--gorsel") ?? "threejs";
     const requested = ({ tarayici: "browser", otomatik: "auto", say: "say", elevenlabs: "elevenlabs", piper: "piper" } as Record<string, string>)[flag("--ses") ?? "tarayici"];

@@ -15,8 +15,10 @@ if "%URETIM%"=="" set "URETIM=yerel"
 rem Ses: windows\elevenlabs-anahtar.txt varsa ElevenLabs (--ses otomatik), yoksa Piper.
 if "%ELEVENLABS_API_KEY%"=="" if exist "%~dp0elevenlabs-anahtar.txt" set /p ELEVENLABS_API_KEY=<"%~dp0elevenlabs-anahtar.txt"
 if /i "%URETIM%"=="minimax" goto :minimax
-rem Karakter LoRA'lari: AI Toolkit varsa (hocanin film-orkestrasyon kurulumu) gorseller Z-Image Turbo + karakter LoRA'lariyla.
+rem Karakter LoRA'lari: AI Toolkit varsa (hocanin film-orkestrasyon kurulumu) gorseller karakter LoRA'lariyla.
 if "%AI_TOOLKIT_DIR%"=="" if exist "D:\ai-toolkit\venv\Scripts\python.exe" set "AI_TOOLKIT_DIR=D:\ai-toolkit"
+rem RealVisXL (fotogercekci SDXL, studio\uretim\realvisxl-kur.cmd) varsa LoRA'lar SDXL ile, yoksa Z-Image Turbo ile.
+if "%COMFYUI_GORSEL%"=="" if not "%AI_TOOLKIT_DIR%"=="" if exist "%USERPROFILE%\ComfyUI-Shared\models\checkpoints\RealVisXL_V5.0_fp16.safetensors" set "COMFYUI_GORSEL=sdxl-lora"
 if "%COMFYUI_GORSEL%"=="" if not "%AI_TOOLKIT_DIR%"=="" set "COMFYUI_GORSEL=zimage-lora"
 if "%COMFYUI_GORSEL%"=="" set "COMFYUI_GORSEL=klein"
 if "%COMFY_LORA_DIR%"=="" if exist "%USERPROFILE%\ComfyUI-Shared\models\loras" set "COMFY_LORA_DIR=%USERPROFILE%\ComfyUI-Shared\models\loras"
@@ -47,6 +49,7 @@ if errorlevel 1 (
   goto :eof
 )
 echo Oyun uretimi kaldigi yerden suruyor. Bu pencereyi kapatmayin.
-call claude -p --continue --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-devam.txt"
+(echo Karakter LoRA: COMFYUI_GORSEL=%COMFYUI_GORSEL%. Gorsel uretiminden once ./bin/kitap lora ^<kosu^> --tek komutunu "LORA HAZIR" diyene dek calistir; LoRA modeli degistiyse LoRA'lar yeniden egitilir, bitmis egitim verisi kullanilir.& type "%~dp0istem-devam.txt") > "%~dp0istem-devam-gecici.txt"
+call claude -p --continue --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-devam-gecici.txt"
 echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"
 echo Bitti.

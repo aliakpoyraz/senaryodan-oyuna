@@ -52,6 +52,8 @@ const num = (v: string | undefined) => (v && Number.isFinite(Number(v)) ? Number
  * - zimage: Z-Image Turbo; no references.
  * - zimage-lora: Z-Image Turbo with the run's character LoRAs (LORA_KAYIT, written by `kitap lora`):
  *   the LoRAs of up to two characters in the image, their trigger words first; no pictures.
+ * - sdxl-lora: the same with RealVisXL V5.0, the photorealistic SDXL (LoRAs trained on it by
+ *   `kitap lora`, LORA_MODEL=sdxl).
  * - sdxl: SDXL with an IPAdapter reference for one character.
  */
 export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2?: string }> = {
@@ -60,8 +62,19 @@ export const IMAGE_PRESETS: Record<string, { txt2img: string; ref?: string; ref2
   zimage: { txt2img: "zimage-txt2img.json" },
   // "ref"/"ref2" here are the one- and two-LoRA graphs (checked like the reference ones).
   "zimage-lora": { txt2img: "zimage-txt2img.json", ref: "zimage-lora1.json", ref2: "zimage-lora2.json" },
+  "sdxl-lora": { txt2img: "realvisxl-txt2img.json", ref: "realvisxl-lora1.json", ref2: "realvisxl-lora2.json" },
   sdxl: { txt2img: "sdxl-txt2img.json", ref: "sdxl-ipadapter.json" },
 };
+
+/** Presets that draw with the run's character LoRAs (`kitap lora`). */
+export const LORA_PRESETS: readonly string[] = ["zimage-lora", "sdxl-lora"];
+
+/** The base model the character LoRAs are trained on: LORA_MODEL, else from COMFYUI_GORSEL. */
+export function loraModel(env: NodeJS.ProcessEnv = process.env): "zimage" | "sdxl" {
+  const explicit = (env.LORA_MODEL ?? "").trim().toLowerCase();
+  if (explicit === "sdxl" || explicit === "zimage") return explicit;
+  return (env.COMFYUI_GORSEL ?? "").trim().toLowerCase() === "sdxl-lora" ? "sdxl" : "zimage";
+}
 
 /** The ComfyUI address production uses (COMFYUI_URL), without a trailing slash. */
 export function comfyUrl(env: NodeJS.ProcessEnv = process.env): string {
@@ -93,8 +106,9 @@ export function createImageProvider(mode: ImageMode, { env = process.env, config
       return undefined;
     case "comfyui": {
       const files = imageWorkflowFiles({ env, configDir });
-      if ((env.COMFYUI_GORSEL ?? "").trim().toLowerCase() === "zimage-lora") {
-        if (!files.ref) throw new Error("zimage-lora için zimage-lora1.json iş akışı bulunamadı");
+      const gorsel = (env.COMFYUI_GORSEL ?? "").trim().toLowerCase();
+      if (LORA_PRESETS.includes(gorsel)) {
+        if (!files.ref) throw new Error(`${gorsel} için ${IMAGE_PRESETS[gorsel]!.ref} iş akışı bulunamadı`);
         return new ComfyUILoraProvider({
           url: comfyUrl(env),
           workflow: loadWorkflow(files.txt2img),

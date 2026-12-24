@@ -153,9 +153,87 @@ describe("kitap lora", () => {
   });
 
   it("writes the hoca's AI Toolkit job", () => {
-    const job = loraJob({ id: "ada", name: "Ada", trigger: "sada1", lora: "sada1.safetensors", folder: "C:\\oyunork\\egitim\\ada", shots: 3 }, "D:\\lora_cikti");
+    const job = loraJob({ id: "ada", name: "Ada", trigger: "sada1", lora: "sada1.safetensors", folder: "C:\\oyunork\\egitim\\ada", shots: 3, model: "zimage" }, "D:\\lora_cikti");
     const p = (job.config as { name: string; process: Record<string, unknown>[] }).process[0]!;
     expect((job.config as { name: string }).name).toBe("sada1");
     expect(p).toMatchObject({ training_folder: "D:\\lora_cikti", network: { linear: 16, linear_alpha: 16 }, train: { lr: 0.0001, optimizer: "adamw8bit" }, model: { qtype: "qfloat8", assistant_lora_path: expect.stringContaining("training_adapter_v2") } });
+  });
+
+  it("writes an SDXL job on the RealVisXL checkpoint at 1024 px", () => {
+    const job = loraJob({ id: "ada", name: "Ada", trigger: "sada1", lora: "sada1-sdxl.safetensors", folder: "C:\\veri\\ada", shots: 3, model: "sdxl" }, "D:\\lora_cikti", 2000, undefined, "C:\\ckpt\\RealVisXL_V5.0_fp16.safetensors");
+    const p = (job.config as { name: string; process: Record<string, unknown>[] }).process[0]!;
+    expect((job.config as { name: string }).name).toBe("sada1-sdxl");
+    expect(p).toMatchObject({ network: { linear: 32 }, datasets: [{ resolution: [1024] }], train: { noise_scheduler: "ddpm", train_text_encoder: false }, model: { arch: "sdxl", is_xl: true, name_or_path: "C:\\ckpt\\RealVisXL_V5.0_fp16.safetensors" } });
+    expect(JSON.stringify(p)).not.toContain("zimage");
+  });
+});
+
+describe("photorealistic SDXL LoRAs (COMFYUI_GORSEL=sdxl-lora)", () => {
+  const fakeImages = (made: ImageRequest[]): ImageProvider => ({
+    name: "comfyui",
+    maxReferences: 2,
+    cacheKey: () => "fake",
+    generate: async (req) => {
+      made.push(req);
+      const file = `${req.outBase}.png`;
+      writeFileSync(file, PNG);
+      return { file, mime: "image/png" };
+    },
+  });
+
+  it("draws with RealVisXL and chains LoRA loaders on model and clip", async () => {
+    const { server, queued } = await comfy();
+    const dir = tmp();
+    const registry = join(dir, "loralar.json");
+    writeFileSync(registry, JSON.stringify({ characters: { ada: { lora: "sada1-sdxl.safetensors", trigger: "sada1" }, kaptan: { lora: "skap1-sdxl.safetensors", trigger: "skap1" } } }));
+    const env = { COMFYUI_URL: server.url, COMFYUI_GORSEL: "sdxl-lora", LORA_KAYIT: registry };
+    const provider = createImageProvider("comfyui", { env, configDir: join(studioWorkflows, "..") })!;
+    expect(provider.referenceImages).toBe(false);
+    const base: Omit<ImageRequest, "id"> = { prompt: "in the lab", negative: "text", width: 1280, height: 720, seed: 5 };
+    await provider.generate({ id: "a", ...base, characters: ["ada", "kaptan"], outBase: join(dir, "a") });
+    await provider.generate({ id: "b", ...base, outBase: join(dir, "b") });
+    const [two, none] = queued as Record<string, { class_type: string; inputs: Record<string, unknown> }>[];
+    expect(two!["1"]!.inputs.ckpt_name).toBe("RealVisXL_V5.0_fp16.safetensors");
+    expect(two!.lora1!.inputs).toMatchObject({ lora_name: "sada1-sdxl.safetensors", strength_model: 0.8, strength_clip: 0.8, model: ["1", 0], clip: ["1", 1] });
+    expect(two!.lora2!.inputs).toMatchObject({ lora_name: "skap1-sdxl.safetensors", model: ["lora1", 0], clip: ["lora1", 1] });
+    expect(two!["5"]!.inputs.model).toEqual(["lora2", 0]);
+    expect(two!["2"]!.inputs).toMatchObject({ text: "sada1, skap1. in the lab", clip: ["lora2", 1] });
+    expect(String(two!["3"]!.inputs.text)).toMatch(/^text, cartoon/);
+    expect(two!["4"]!.inputs).toMatchObject({ width: 1280, height: 720 });
+    expect(none!.lora1).toBeUndefined();
+    expect(none!["2"]!.inputs.clip).toEqual(["1", 1]);
+  });
+
+  it("plans -sdxl LoRAs, draws the main picture with RealVisXL and retrains a run that had Z-Image LoRAs", async () => {
+    const run = tmp();
+    const loras = join(run, "comfy-loras");
+    const out = join(run, "cikti");
+    mkdirSync(loras);
+    const ckpt = join(run, "RealVisXL_V5.0_fp16.safetensors");
+    writeFileSync(ckpt, "x");
+    const env = { LORA_VERI_DIR: join(run, "egitim"), COMFY_LORA_DIR: loras, LORA_CIKTI_DIR: out, AI_TOOLKIT_DIR: join(run, "toolkit"), LORA_GORSEL: "2", COMFYUI_GORSEL: "sdxl-lora", SDXL_CKPT: ckpt };
+    // A Z-Image LoRA from before the switch is not an SDXL one.
+    const zplan = planLoras(miniGame(), run, { ...env, COMFYUI_GORSEL: "zimage-lora" }).find((p) => p.id === "ada")!;
+    mkdirSync(join(run, "lora"), { recursive: true });
+    writeFileSync(join(loras, zplan.lora), "z");
+    writeFileSync(join(run, "lora", "loralar.json"), JSON.stringify({ characters: { ada: { lora: zplan.lora, trigger: zplan.trigger } } }));
+    const made: ImageRequest[] = [];
+    const mains: ImageRequest[] = [];
+    const jobs: string[] = [];
+    const train = async (job: string, _log: string, plan: { lora: string }) => {
+      jobs.push(job);
+      const d = join(out, plan.lora.replace(/\.safetensors$/, ""));
+      mkdirSync(d, { recursive: true });
+      writeFileSync(join(d, plan.lora), "lora");
+    };
+    const summary = await prepareLoras({ game: miniGame(), runDir: run, env, imageProvider: fakeImages(made), mainImageProvider: fakeImages(mains), train, freeComfy: async () => {}, configDir: join(studioWorkflows, ".."), only: ["ada"] });
+    expect(summary.trained).toEqual(["ada"]);
+    const plan = summary.plans[0]!;
+    expect(plan.lora).toBe(`${zplan.trigger}-sdxl.safetensors`);
+    expect(mains.map((r) => r.id)).toEqual(["lora/ada/ana"]);
+    expect(made.every((r) => r.references?.length === 1)).toBe(true);
+    const job = JSON.parse(readFileSync(jobs[0]!, "utf8"));
+    expect(job.config.process[0]).toMatchObject({ datasets: [{ resolution: [1024] }], model: { arch: "sdxl", name_or_path: ckpt } });
+    expect(readRegistry(join(run, "lora", "loralar.json")).characters.ada!.lora).toBe(plan.lora);
   });
 });

@@ -80,6 +80,10 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 3. AI Toolkit (`AI_TOOLKIT_DIR`, hocanın `D:\ai-toolkit`'i) ile Z-Image Turbo LoRA'sı: film-orkestrasyon'daki iş dosyasının aynısı (2000 adım `LORA_ADIM`, 512 px `LORA_COZUNURLUK`, rank 16, eğitim adaptörü v2, qfloat8). RTX 3090'da ~49 dk/karakter. Eğitimden önce ComfyUI'nin modelleri bellekten atılır (`/free`), ComfyUI açık kalır.
 4. Çıktı `COMFY_LORA_DIR`'e kopyalanır ve `lora/loralar.json`'a yazılır; `kitap uret` bunu kendisi okur (`LORA_KAYIT`). LoRA gücü 0,8 (`LORA_GUC`, iki karakterde `LORA_GUC2`).
 
+### Fotoğerçekçi SDXL (RealVisXL V5.0)
+
+`COMFYUI_GORSEL=sdxl-lora` (Windows betikleri, AI Toolkit ve `models\checkpoints\RealVisXL_V5.0_fp16.safetensors` varsa kendisi seçer): LoRA'lar Z-Image yerine RealVisXL V5.0 üzerinde, 1024 px'te, rank 32 ile eğitilir (~35 dk/karakter); ana görsel de RealVisXL ile çizilir, 30 hareketlik veri yine klein ile. Görseller `realvisxl-txt2img/lora1/lora2.json` ile (30 adım, CFG 4.5, dpmpp_2m_sde karras, gerçekçilik olumsuz istemi). Modeli `studio\uretim\realvisxl-kur.cmd` indirir (~7 GB). LoRA dosyaları `<tetik>-sdxl.safetensors`; Z-Image'dan geçen bir koşuda `kitap lora` eksik SDXL LoRA'larını eğitir, eğitim verisini yeniden kullanır.
+
 ## MiniMax H3
 
 Görsel ve video MiniMax'in sunucusunda üretilir: ComfyUI, model dosyası ve güçlü ekran kartı gerekmez, her başarılı görsel ve her klip saniyesi hesaptan düşer. Kurulum: platform.minimax.io'da hesap, bakiye, **API Keys**'ten anahtar; Windows'ta `windows\minimax-anahtar.txt` (YENI-OYUN.cmd ve DEVAM.cmd okur), başka yerde `MINIMAX_API_KEY`.
