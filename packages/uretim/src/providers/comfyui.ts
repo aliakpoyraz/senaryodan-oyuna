@@ -101,6 +101,8 @@ export function loadVideoDefaults(file: string, fallback: VideoSettings): VideoS
     fps: int(d.fps, fallback.fps),
     negative: typeof d.negative === "string" ? d.negative : fallback.negative,
     frameStep: int(d.frameStep, fallback.frameStep),
+    ...(int(d.frameOffset, 0) ? { frameOffset: int(d.frameOffset, 1) } : {}),
+    ...(int(d.minFrames, 0) ? { minFrames: int(d.minFrames, 1) } : {}),
     // Without a declared maximum the default length is the longest the workflow is tuned for.
     maxFrames: Math.max(frames, int(d.maxFrames, frames)),
     ...(clipSeconds !== undefined ? { clipSeconds } : {}),

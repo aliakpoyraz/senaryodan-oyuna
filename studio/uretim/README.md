@@ -9,6 +9,7 @@
 | görsel | `api` | OpenAI images uyumlu HTTP API |
 | görsel | `minimax` | MiniMax-H3-Image (MiniMax API, sunucuda). Karakterli çekimlerde portreler referans gider (`/v1/images/edits`), diğerleri `/v1/images/generations` |
 | video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
+| video | `comfyui` + `COMFYUI_VIDEO_WORKFLOW=...\comfyui\minimax-h3-i2v.json` | MiniMax H3 yerel ComfyUI'de (0.49+, `MiniMaxH3ImageToVideo`): görsel ilk kare, ortam sesli klip; kare sayısı 17n+5, en az 124 (~5 sn), en çok 362. 24 GB kartta 5 sn ~6 dk. Dudak senkronu yok (`COMFYUI_LIPSYNC_WORKFLOW=yok`) |
 | video | `minimax` | MiniMax-H3 (MiniMax API, sunucuda): çekimin görseli ilk kare, 4-15 sn ortam sesli klip; 4 sn'den kısa istenenler ffmpeg ile kısaltılır. Dudak senkronu deneysel, `MINIMAX_DUDAK=ac` ile |
 | video | `comfyui` | Her çekimin görselini ilk kare alıp çekimin ekranda kaldığı kadar (3-10 sn) ortam sesli klip üretir; seslendirilen repliklere dudak senkronu klibi (LTX 2.5, aynı ComfyUI) |
 | ses | `browser` | Dosya üretmez (varsayılan) |

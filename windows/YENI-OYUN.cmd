@@ -1,7 +1,7 @@
 @echo off
 rem Yeni oyun: windows\fikir.txt'teki fikirle Claude Code orkestratorunu basindan sonuna kadar,
-rem kimse basinda olmadan calistirir. Gorsel ve videolar MiniMax H3 ile uretilir (windows\minimax-anahtar.txt). Once
-rem "kitap hazirlik" bu bilgisayari denetler (MiniMax anahtari, ses, ffmpeg, tarayici); gecmezse hat hic baslamaz.
+rem kimse basinda olmadan calistirir. Gorsel ve videolar MiniMax H3 ile uretilir (asagida URETIM). Once
+rem "kitap hazirlik" bu bilgisayari denetler (ComfyUI ve modeller ya da MiniMax anahtari, ses, ffmpeg, tarayici); gecmezse hat hic baslamaz.
 rem Gunluk: windows\oyun-log.jsonl (her adim), windows\oyun-durum.txt (baslangic/bitis), windows\oyun-hata.txt
 chcp 65001 >nul
 for %%I in ("%~dp0..") do set "KOK=%%~fI"
@@ -16,14 +16,29 @@ set "PATH=%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
 if exist "%KOK%\.node\node.exe" set "PATH=%KOK%\.node;%PATH%"
 if exist "%LOCALAPPDATA%\piper\venv\Scripts\piper.exe" set "PIPER_BIN=%LOCALAPPDATA%\piper\venv\Scripts\piper.exe"
 if exist "%LOCALAPPDATA%\piper\modeller" set "PIPER_MODEL_DIR=%LOCALAPPDATA%\piper\modeller"
-rem Gorsel ve videolar MiniMax H3 ile sunucuda uretilir; anahtar windows\minimax-anahtar.txt dosyasindan okunur.
-if "%MINIMAX_API_KEY%"=="" if exist "%~dp0minimax-anahtar.txt" set /p MINIMAX_API_KEY=<"%~dp0minimax-anahtar.txt"
+rem Uretim yolu (URETIM): windows\minimax-anahtar.txt varsa "minimax" (MiniMax H3, sunucuda, ucretli),
+rem yoksa "yerel" (bu bilgisayardaki ComfyUI: MiniMax H3 video + FLUX.2 klein 4B gorsel; 24 GB kart, ucretsiz).
+if "%URETIM%"=="" if exist "%~dp0minimax-anahtar.txt" set "URETIM=minimax"
+if "%URETIM%"=="" set "URETIM=yerel"
+if /i "%URETIM%"=="minimax" goto :minimax
+if "%COMFYUI_GORSEL%"=="" set "COMFYUI_GORSEL=klein"
+if "%COMFYUI_VIDEO_WORKFLOW%"=="" set "COMFYUI_VIDEO_WORKFLOW=%KOK%\studio\uretim\comfyui\minimax-h3-i2v.json"
+if "%COMFYUI_LIPSYNC_WORKFLOW%"=="" set "COMFYUI_LIPSYNC_WORKFLOW=yok"
+if "%COMFYUI_URL%"=="" curl -s -o nul -m 3 http://127.0.0.1:8188/system_stats && set "COMFYUI_URL=http://127.0.0.1:8188"
+if "%COMFYUI_URL%"=="" curl -s -o nul -m 3 http://127.0.0.1:8000/system_stats && set "COMFYUI_URL=http://127.0.0.1:8000"
+set "BAYRAK=--gorsel comfyui --video comfyui"
+goto :yol
+:minimax
+if "%MINIMAX_API_KEY%"=="" set /p MINIMAX_API_KEY=<"%~dp0minimax-anahtar.txt"
+set "BAYRAK=--gorsel minimax --video minimax"
+:yol
 rem Claude Code Windows'ta Git Bash ister; Git for Windows yoksa GitHub Desktop'in icindeki bash kullanilir.
 if not exist "C:\Program Files\Git\bin\bash.exe" if "%CLAUDE_CODE_GIT_BASH_PATH%"=="" for /d %%D in ("%LOCALAPPDATA%\GitHubDesktop\app-*") do if exist "%%D\resources\app\git\usr\bin\bash.exe" set "CLAUDE_CODE_GIT_BASH_PATH=%%D\resources\app\git\usr\bin\bash.exe"
 set "DURUM=%~dp0oyun-durum.txt"
 echo Baslangic %date% %time%> "%DURUM%"
+echo URETIM=%URETIM% (%BAYRAK%)>> "%DURUM%"
 echo Hazirlik kontrolu...
-call "%KOK%\studio\bin\kitap.cmd" hazirlik --gorsel minimax --video minimax --ses otomatik
+call "%KOK%\studio\bin\kitap.cmd" hazirlik %BAYRAK% --ses otomatik
 if errorlevel 1 (
   echo Hazirlik gecmedi %date% %time%>> "%DURUM%"
   echo.
@@ -32,6 +47,8 @@ if errorlevel 1 (
   goto :eof
 )
 echo Yeni oyun uretiliyor. Bu pencereyi kapatmayin; kapanirsa windows\DEVAM.cmd kaldigi yerden surdurur.
-claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose > "%~dp0oyun-log.jsonl" 2> "%~dp0oyun-hata.txt" < "%~dp0istem-yeni.txt"
+rem Istem: ilk satir uretim bayraklari, sonra windows\istem-yeni.txt.
+(echo Uretim bayraklari: %BAYRAK% --ses otomatik& type "%~dp0istem-yeni.txt") > "%~dp0istem-gecici.txt"
+claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose > "%~dp0oyun-log.jsonl" 2> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
 echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"
 echo Bitti.

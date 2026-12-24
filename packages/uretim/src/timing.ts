@@ -80,11 +80,14 @@ export function shotSeconds(node: GameNode): Map<string, number> {
  * clip), at least `MIN_CLIP_SECONDS`, at most the workflow's longest and `maxSeconds`, rounded
  * up to the frame count the model takes (`step·n + 1`).
  */
-export function clipFrames(seconds: number, v: Pick<VideoSettings, "fps" | "frameStep" | "maxFrames">, maxSeconds = MAX_CLIP_SECONDS): number {
+export function clipFrames(seconds: number, v: Pick<VideoSettings, "fps" | "frameStep" | "maxFrames" | "frameOffset" | "minFrames">, maxSeconds = MAX_CLIP_SECONDS): number {
   const whole = Math.min(maxSeconds, Math.max(MIN_CLIP_SECONDS, Math.ceil(seconds)));
-  const frames = 1 + Math.ceil((whole * v.fps) / v.frameStep) * v.frameStep;
-  const max = 1 + Math.floor((v.maxFrames - 1) / v.frameStep) * v.frameStep;
-  return Math.min(frames, max);
+  // Frame counts are offset + step·n: 1 for Wan and LTX, 5 for MiniMax H3 (whose clip is offset frames longer than step·n).
+  const offset = v.frameOffset ?? 1;
+  const grid = (n: number) => offset + Math.ceil(Math.max(0, n - offset) / v.frameStep) * v.frameStep;
+  const frames = grid(1 + whole * v.fps);
+  const max = offset + Math.floor((v.maxFrames - offset) / v.frameStep) * v.frameStep;
+  return Math.min(Math.max(frames, v.minFrames ? grid(v.minFrames) : 0), max);
 }
 
 /**
