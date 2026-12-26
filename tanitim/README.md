@@ -8,7 +8,7 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 | `afis/afis.html` | Afişin düzeni ve metinleri. |
 | `afis/paneller.html` | Üç cam panelin içi: siz yazın, 22 ajan kurgulasın, başkası oynasın. |
 | `sahne/kristal.py`, `sahne/parlama.py` | Ana görsel (kristal oyun kolu, halkalar, kablolar, paneller) ve kırmızı parlama. |
-| `sahne/mektup.py`, `sahne/nesneler.py`, `sahne/film.py` | Üçüncü paneldeki gönderilmemiş mektup, sahnenin nesneleri ve fotoğraf makinesi izi (ışık taşması, gren). |
+| `sahne/kapi.py`, `sahne/nesneler.py`, `sahne/film.py` | Üçüncü paneldeki sahne: buzlu camın ardında kapıyı çalan siluet, sahnenin nesneleri ve fotoğraf makinesi izi (ışık taşması, gren). |
 | `sahne/otobus.py`, `afis/pano.html`, `afis/otobus.jpg` | Afişin ilk sürümündeki otobüs durağı; yeni sürümde kullanılmıyor. |
 | `video/` | Videonun hareket taslağı, ilk sürümün panellerine göre; afiş onaylanınca güncellenecek. |
 | `varlik/logo-*.png` | Logo. **Geçici:** gönderilen afiş görselinden çıkarıldı; baskıdan önce üniversitenin orijinal dosyasıyla değiştirilmeli. |
@@ -16,8 +16,8 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 
 ```sh
 pip install bpy pillow scikit-image          # Python 3.13
-python sahne/mektup.py --cikti mektup.png --en 1600 --ornek 48
-python sahne/film.py mektup.png afis/mektup.jpg
+python sahne/kapi.py --cikti kapi.png --en 1600 --ornek 52
+python sahne/film.py kapi.png afis/kapi.jpg
 node afis/cikti.mjs paneller afis
 python sahne/kristal.py --cikti ana.png --en 5000 --ornek 24
 python sahne/parlama.py ana.png afis/gorsel.jpg
