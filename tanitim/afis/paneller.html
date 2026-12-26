@@ -10,18 +10,17 @@
 /* 9 px = afişte 1 mm; panel 261×176 mm */
 body{font-family:M,sans-serif;width:2349px;background:#fff}
 section{width:2349px;height:1584px;position:relative;overflow:hidden;background:#f6f7f9}
-.ic{position:absolute;inset:0 0 420px;overflow:hidden;background:#080b16;color:#fff}
-.etiket{position:absolute;left:0;right:0;bottom:0;height:420px;display:flex;align-items:center;gap:56px;padding:0 90px;color:#0d0f16}
-.etiket svg{flex:none;width:176px;height:176px;fill:none;stroke:#c40012;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
-.etiket i{flex:none;width:5px;height:250px;background:#0d0f16}
-.etiket b{display:block;font-weight:900;font-size:124px;line-height:1;letter-spacing:-.02em}
-.etiket p{font-size:75px;line-height:1.24;margin-top:26px;white-space:nowrap}
+.ic{position:absolute;inset:0 0 447px;overflow:hidden;background:#080b16;color:#fff}
+.etiket{position:absolute;left:0;right:0;bottom:0;height:447px;display:flex;align-items:center;gap:74px;padding:0 90px 6px;color:#0d0f16}
+.etiket i{flex:none;width:226px;font-style:normal;font-weight:900;font-size:350px;line-height:1;letter-spacing:-.04em;color:#c4000f;margin-top:-16px}
+.etiket b{display:block;font-weight:900;font-size:144px;line-height:1;letter-spacing:-.02em}
+.etiket p{font-size:88px;line-height:1.24;margin-top:18px;white-space:nowrap}
 /* 1 */
 #p1 .ic{background:radial-gradient(1500px 900px at 74% 108%,#6d0410 0,#2a0712 38%,#0a0c17 72%)}
-#p1 small{position:absolute;left:130px;top:96px;font-size:78px;font-weight:500;color:#c9cede}
-#p1 .cumle{position:absolute;left:122px;top:225px;font-weight:900;font-size:196px;line-height:1.08;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 70px rgba(255,40,54,.55)}
+#p1 small{position:absolute;left:130px;top:74px;font-size:80px;font-weight:500;color:#c9cede}
+#p1 .cumle{position:absolute;left:122px;top:176px;font-weight:900;font-size:196px;line-height:1.08;letter-spacing:-.03em;white-space:nowrap}
 #p1 .devam b{display:inline-block;width:11px;height:92px;background:#ff1f2d;margin-left:16px;vertical-align:-16px;border-radius:6px;box-shadow:0 0 30px 7px rgba(255,31,45,.85)}
-#p1 .devam{position:absolute;left:130px;top:712px;font-size:88px;line-height:1.36;color:#d5d9e6;white-space:nowrap}
+#p1 .devam{position:absolute;left:130px;top:662px;font-size:98px;line-height:1.33;color:#e6e6ea;white-space:nowrap}
 /* 2 */
 #p2 .ic{background:radial-gradient(1300px 900px at 50% 50%,#5a0510 0,#240814 46%,#0a0c17 82%)}
 #p2 svg.ag{position:absolute;inset:0;width:2349px;height:1164px}
@@ -30,20 +29,20 @@ section{width:2349px;height:1584px;position:relative;overflow:hidden;background:
 /* 3 */
 #p3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transform-origin:84% 12%}
 #p3 .ic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,5,10,.94) 4%,rgba(6,5,10,.8) 26%,rgba(6,5,10,0) 58%)}
-#p3 .dal{position:absolute;z-index:2;inset:0;width:2349px;height:1164px}
-#p3 .soru{position:absolute;z-index:3;left:0;right:0;bottom:392px;text-align:center;font-weight:500;font-size:84px;color:#f4ecea;text-shadow:0 2px 26px #000}
-#p3 .sec{position:absolute;z-index:3;left:90px;right:90px;bottom:58px;display:grid;grid-template-columns:repeat(3,1fr)}
-#p3 .sec span{text-align:center;font-weight:700;font-size:92px;line-height:1.16;letter-spacing:-.015em;text-shadow:0 2px 22px #000}
-#p3 .sec small{display:block;font-weight:500;font-size:70px;letter-spacing:0;color:#e9a9a6}
+#p3 .dal{position:absolute;z-index:2;inset:0;width:2349px;height:1137px}
+#p3 .soru{position:absolute;z-index:3;left:252px;top:338px;font-weight:700;font-size:92px;line-height:1.22;text-shadow:0 2px 26px #000}
+#p3 .sec span{position:absolute;z-index:3;bottom:50px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-weight:900;font-size:98px;line-height:1.2;letter-spacing:-.02em;color:#d9d3d3;text-shadow:0 2px 22px #000}
+#p3 .sec small{display:block;font-weight:700;font-size:84px;letter-spacing:0;color:#d9d3d3}
+#p3 .sec .yanan,#p3 .sec .yanan small{color:#fff}
 </style>
 <body>
 <section id="p1"><div class="ic"><small>Hayatınızdan bir an</small><p class="cumle">Kapıyı çalan, yirmi<br>yıl sonraki bendim.</p>
 <p class="devam">Cebinde, duvarımda asılı duran saatin<br>aynısı vardı. İçeri girmeden önce<br>bana tek bir şey söyledi:<b></b></p></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><path d="M20 80l5-21 43-43a8 8 0 0 1 12 0l4 4a8 8 0 0 1 0 12L41 75z M60 24l16 16 M52 84h30"/></svg><i></i><div><b>Siz yazın</b><p>Bir cümle ve size ait birkaç<br>ayrıntı, oyunun başlangıcıdır.</p></div></div></section>
+<div class="etiket"><i>1</i><div><b>Siz yazın</b><p>Bir cümle ve size ait birkaç<br>ayrıntı, oyunun başlangıcıdır.</p></div></div></section>
 <section id="p2"><div class="ic"><svg class="ag" viewBox="0 0 2350 1164"></svg></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="12"/><circle cx="18" cy="22" r="8"/><circle cx="82" cy="22" r="8"/><circle cx="18" cy="78" r="8"/><circle cx="82" cy="78" r="8"/><path d="M24 27l17 15M76 27L59 42M24 73l17-15M76 73L59 58"/></svg><i></i><div><b>22 ajan kurgulasın</b><p>Biri yazar, öteki sınar. Onay<br>almayan sahne yeniden yazılır.</p></div></div></section>
-<section id="p3"><div class="ic"><img src="kapi.jpg" alt=""><svg class="dal" viewBox="0 0 2349 1164"><g fill="none" stroke="#ff3a44" stroke-width="22" opacity=".16"><path d="M1174.5 796C1174.5 856 452 822 452 888"/><path d="M1174.5 796C1174.5 856 1174 822 1174 888"/><path d="M1174.5 796C1174.5 856 1898 822 1898 888"/></g><g fill="none" stroke="#ff6a70" stroke-width="4.5" opacity=".9"><path d="M1174.5 796C1174.5 856 452 822 452 888"/><path d="M1174.5 796C1174.5 856 1174 822 1174 888"/><path d="M1174.5 796C1174.5 856 1898 822 1898 888"/></g><g fill="#ffd9d6"><circle cx="452" cy="894" r="9"/><circle cx="1174" cy="894" r="9"/><circle cx="1898" cy="894" r="9"/></g></svg><div class="soru">Bir kez daha çaldı.</div><div class="sec"><span><small>Siz</small>açmazsınız</span><span><small>Kardeşiniz</small>içeri alır</span><span><small>Bir yabancı</small>geleceği sorar</span></div></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><path d="M30 28h40c14 0 20 14 22 34 1 12-11 16-18 7l-6-9H32l-6 9c-7 9-19 5-18-7 2-20 8-34 22-34z M32 38v14M25 45h14"/><circle cx="64" cy="41" r="2.5"/><circle cx="73" cy="49" r="2.5"/></svg><i></i><div><b>Başkası oynasın</b><p>Aynı kapı, başka seçimler.<br>Son, oynayana göre değişir.</p></div></div></section>
+<div class="etiket"><i>2</i><div><b>22 ajan kurgulasın</b><p>Biri yazar, öteki sınar. Onay<br>almayan sahne yeniden yazılır.</p></div></div></section>
+<section id="p3"><div class="ic"><img src="kapi.jpg" alt=""><svg class="dal" viewBox="0 0 2349 1137"><defs><filter id="b40" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter><filter id="b14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="655"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="sol" maskUnits="userSpaceOnUse" x="0" y="0" width="2349" height="1137"><rect width="2349" height="1137" fill="url(#sg)"/></mask></defs><g fill="none" stroke-linecap="round"><g mask="url(#sol)"><path d="M1140 520V640C1140 760 420 690 420 792" stroke="#ff1626" stroke-width="26" opacity=".28" filter="url(#b14)"/><path d="M1140 520V640C1140 760 420 690 420 792" stroke="#7d1119" stroke-width="16"/><path d="M1140 520V640C1140 760 420 690 420 792" stroke="#c22a34" stroke-width="10"/><path d="M1140 520V640C1140 760 420 690 420 792" stroke="#ff9d9a" stroke-width="2.6" opacity=".75" transform="translate(-3.4 0)"/></g><circle cx="420" cy="819" r="24" fill="#12060a" stroke="#c22a34" stroke-width="9"/><path d="M403 802A24 24 0 0 1 425 795" stroke="#ffb0ab" stroke-width="3.5"/><g mask="url(#sol)"><path d="M1174 520V640C1174 760 1174 690 1174 792" stroke="#ff1626" stroke-width="26" opacity=".28" filter="url(#b14)"/><path d="M1174 520V640C1174 760 1174 690 1174 792" stroke="#7d1119" stroke-width="16"/><path d="M1174 520V640C1174 760 1174 690 1174 792" stroke="#c22a34" stroke-width="10"/><path d="M1174 520V640C1174 760 1174 690 1174 792" stroke="#ff9d9a" stroke-width="2.6" opacity=".75" transform="translate(-3.4 0)"/></g><circle cx="1174" cy="819" r="24" fill="#12060a" stroke="#c22a34" stroke-width="9"/><path d="M1157 802A24 24 0 0 1 1179 795" stroke="#ffb0ab" stroke-width="3.5"/><g mask="url(#sol)"><path d="M1208 520V640C1208 760 1888 690 1888 792" stroke="#ff1626" stroke-width="58" opacity=".55" filter="url(#b40)"/><path d="M1208 520V640C1208 760 1888 690 1888 792" stroke="#ff2a3a" stroke-width="30" opacity=".85" filter="url(#b14)"/><path d="M1208 520V640C1208 760 1888 690 1888 792" stroke="#ff2233" stroke-width="19"/><path d="M1208 520V640C1208 760 1888 690 1888 792" stroke="#ffd2cc" stroke-width="8"/><path d="M1208 520V640C1208 760 1888 690 1888 792" stroke="#fff" stroke-width="3.5"/></g><ellipse cx="1888" cy="816" rx="150" ry="92" fill="#ff1a2a" opacity=".5" filter="url(#b40)"/><circle cx="1888" cy="819" r="27" fill="#ff2233" stroke="#ffb9b3" stroke-width="6"/><circle cx="1888" cy="819" r="13" fill="#fff"/></g></svg><div class="soru">Bir kez<br>daha çaldı.</div><div class="sec"><span style="left:420px"><small>Siz</small>açmazsınız</span><span style="left:1174px"><small>Kardeşiniz</small>içeri alır</span><span class=yanan style="left:1888px"><small>Bir yabancı</small>geleceği sorar</span></div></div>
+<div class="etiket"><i>3</i><div><b>Başkası oynasın</b><p>Aynı kapı, başka seçimler.<br>Son, oynayana göre değişir.</p></div></div></section>
 <script>
 // studio/.claude/agents'taki 22 ajan: on biri adıyla, on biri nokta olarak
 const ad=[["Baş senarist",420,200],["Dünya kurucu",1130,144],["Yapı mimarı",1870,200],["Sahne yazarı",330,476],["Yönetmen",2010,476],["Türkçe editör",350,748],["Görsel yönetmen",1960,748],["Ses yönetmeni",520,990],["Arayüz tasarımcısı",1215,1033],["İlk okur",1870,990]];
