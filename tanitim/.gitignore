@@ -1,4 +1,3 @@
-# birkaç saniyede yeniden üretilir: node afis/cikti.mjs pano|paneller
+# birkaç saniyede yeniden üretilir: node afis/cikti.mjs paneller
 afis/panel-*.png
-afis/pano.png
 __pycache__/

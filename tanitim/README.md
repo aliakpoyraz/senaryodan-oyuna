@@ -9,8 +9,11 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 | `afis/paneller.html` | Üç cam panelin içi: siz yazın, 22 ajan kurgulasın, başkası oynasın. |
 | `sahne/kristal.py`, `sahne/parlama.py` | Ana görsel (kristal oyun kolu, halkalar, kablolar, paneller) ve kırmızı parlama. |
 | `sahne/kapi.py`, `sahne/nesneler.py`, `sahne/film.py` | Üçüncü paneldeki sahne: buzlu camın ardında kapıyı çalan siluet, sahnenin nesneleri ve fotoğraf makinesi izi (ışık taşması, gren). |
-| `sahne/otobus.py`, `afis/pano.html`, `afis/otobus.jpg` | Afişin ilk sürümündeki otobüs durağı; yeni sürümde kullanılmıyor. |
-| `video/` | Videonun hareket taslağı, ilk sürümün panellerine göre; afiş onaylanınca güncellenecek. |
+| `video/zaman.json` | Videonun zaman çizgisi (46 sn, 24 kare/sn); görüntü ve ses aynı dosyayı okur. |
+| `video/kapi_katman.py`, `video/kapi_kare.py` | Kapı sahnesi: her ışık kaynağı bir kez çizilir, kısılıp açılması kare kare toplanır. |
+| `video/anim.py` | Cam paneller ve kristal kol çekimleri. |
+| `video/katman.html`, `video/katman.js`, `video/cek.mjs` | Yazılar, kablodan geçen ışık, seçim telleri; karelerin dışa aktarılması. |
+| `video/ses.py` | Videonun sesi; hazır kayıt yok, hepsi üretilir. |
 | `varlik/logo-*.png` | Logo. **Geçici:** gönderilen afiş görselinden çıkarıldı; baskıdan önce üniversitenin orijinal dosyasıyla değiştirilmeli. |
 | `yazi/` | Montserrat (SIL Open Font License). |
 
@@ -26,3 +29,13 @@ node afis/cikti.mjs baski <klasör>           # PDF ve 5000×3500 PNG
 ```
 
 Paneller 3B sahnede de durur, ama `afis.html` aynı görüntüleri tam yerlerine yeniden basar; panel metni değişince ana görseli yeniden çizmek gerekmez.
+
+## Video
+
+```sh
+pip install opencolorio OpenEXR opencv-python-headless
+PYTHON=python video/uret.sh <iş klasörü> taslak   # düşük çözünürlük, hızlı
+PYTHON=python video/uret.sh <iş klasörü> tam      # 1920×1080
+```
+
+Sergi ekranında döngüde oynar: siyahtan başlar, siyahta biter. Biten kareler atlanır; yarıda kesilirse aynı komut kaldığı yerden sürer.

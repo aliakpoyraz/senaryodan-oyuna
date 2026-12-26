@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>Tanıtım videosu, 2B katman</title>
+<!-- cek.mjs her kare için kare(n) çağırır; zemin görüntüleri anim.py ve kapi_kare.py'den gelir. -->
+<style>
+@font-face{font-family:M;font-weight:500;src:url(../yazi/Montserrat-500.ttf)}
+@font-face{font-family:M;font-weight:700;src:url(../yazi/Montserrat-700.ttf)}
+@font-face{font-family:M;font-weight:900;src:url(../yazi/Montserrat-900.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:M;font-weight:500}
+.tam{position:absolute;inset:0}
+#sahne{transform-origin:22% 46%}
+#sahne img{position:absolute;left:0;top:0}
+#zemin,#ust,#serit img{width:1920px;height:1080px}
+.p{width:2349px;height:1584px;transform-origin:0 0}
+canvas{position:absolute;left:0;top:0}
+#serit{position:absolute;inset:0}
+#serit div{position:absolute;left:0;width:1920px;overflow:hidden}
+/* ajanlar */
+#ajan{color:#0a0a0c}
+#ajan .sayi{position:absolute;left:104px;top:150px;font-weight:900;font-size:300px;line-height:.8;letter-spacing:-.05em;color:#c40012;font-variant-numeric:tabular-nums}
+#ajan .ad{position:absolute;left:112px;top:420px;font-weight:900;font-size:92px;line-height:1;letter-spacing:-.02em}
+#ajan p{position:absolute;left:114px;top:640px;font-size:34px;line-height:1.36;color:#2a2a2e}
+.et{position:absolute;transform:translate(-50%,-50%);padding:11px 24px 12px;border-radius:40px;background:rgba(12,10,16,.9);border:2.5px solid #ff2a3a;box-shadow:0 0 26px rgba(255,30,45,.5),0 8px 22px rgba(60,0,8,.25);color:#fff;font-weight:700;font-size:27px;white-space:nowrap}
+/* kapı */
+#kapi{color:#fff}
+#kapi .koyu{position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,4,9,.95) 3%,rgba(5,4,9,.78) 24%,rgba(5,4,9,0) 52%)}
+#kapi svg{position:absolute;left:-156px;top:0;width:2231px;height:1080px}
+#kapi .bas{position:absolute;font-weight:700;font-size:64px;line-height:1.2;text-shadow:0 2px 26px #000}
+.sec{position:absolute;bottom:52px;text-align:center;white-space:nowrap;font-weight:900;font-size:86px;line-height:1.16;letter-spacing:-.02em;text-shadow:0 2px 22px #000;transform-origin:50% 100%}
+.sec small{display:block;font-weight:700;font-size:62px;letter-spacing:0}
+#sar{position:absolute;left:0;right:0;top:64px;text-align:center;color:#fff;font-weight:700;font-size:46px;text-shadow:0 0 24px #000}
+#sar i{display:inline-block;width:0;height:0;border:17px solid transparent;border-right:25px solid #ff2a3a;border-left:0;margin-right:4px;vertical-align:-3px}
+/* soru */
+#soru{color:#fff;font-size:92px;line-height:1.32;letter-spacing:-.01em;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-shadow:0 0 40px rgba(0,0,0,.9)}
+#soru b{font-weight:900;color:#ff2f3e;text-shadow:0 0 50px rgba(255,30,45,.55)}
+/* kapanış */
+#son{color:#0a0a0c}
+#son img{position:absolute;left:92px;top:48px;height:74px}
+#son .bolum{position:absolute;left:336px;top:55px;height:60px;padding-left:22px;border-left:1.5px solid #0a0a0c66;display:flex;align-items:center;font-size:20px;line-height:1.36}
+#son h1{position:absolute;left:88px;top:176px;font-weight:900;font-size:128px;line-height:1.045;letter-spacing:-.014em}
+#son h1 span{display:block}
+#son h1 .k{color:#c40012}
+#son .imza{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:35px}
+#son .imza b{font-weight:900;color:#c40012}
+#perde{background:#fff}
+</style>
+<div id="sahne" class="tam"><img id="zemin"><img id="ust"><img class="p" id="p1"><img class="p" id="p2"><img class="p" id="p3"><img class="p" id="p3b"></div>
+<div id="serit"></div>
+<canvas id="isik" width="1920" height="1080"></canvas>
+<div id="ajan" class="tam"><div class="sayi"></div><div class="ad">ajan<br>kurgulasın</div><p>Biri yazar, öteki sınar.<br>Onay almayan sahne<br>yeniden yazılır.</p><div id="etler"></div></div>
+<div id="kapi" class="tam"><div class="koyu"></div><svg viewBox="0 0 2349 1137"></svg><div class="bas" style="left:448px;top:300px">Bir kez<br>daha çaldı.</div>
+<div class="sec"><small>Siz</small>açmazsınız</div><div class="sec"><small>Kardeşiniz</small>içeri alır</div><div class="sec"><small>Arkadaşınız</small>polisi arar</div><div id="sar"><i></i><i></i>&nbsp; Aynı kapı, baştan</div></div>
+<div id="soru" class="tam"><div>Hayatınızı <b>başka biri</b> oynasaydı</div><div>aynı seçimleri yapar mıydı?</div></div>
+<div id="son" class="tam"><img src="../varlik/logo-acik-zemin.png"><div class="bolum">Mühendislik Fakültesi<br>Yazılım Mühendisliği Bölümü</div><h1><span>Hayatınızı</span><span class="k">Oyuna</span><span>Çeviriyoruz</span></h1><div class="imza"><b>Senaryodan Oyuna</b> - Yapay Zekâ Ajan Orkestrasyonları Sergisi</div></div>
+<div id="perde" class="tam"></div>
+<script src="katman.js"></script>

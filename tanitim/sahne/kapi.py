@@ -107,36 +107,51 @@ def smin(a, b, kk):
     return b * (1 - h) + a * h - kk * h * (1 - h)
 
 
-def siluet(x0, y0):
-    """Paltolu biri, sağ yumruğu cama değmek üzere. Yüz yok; buzlu camın ardında yalnızca karaltı."""
+def siluet(x0, y0, vurus=0.0, inis=0.0):
+    """Paltolu biri, sağ yumruğu cama değmek üzere. Yüz yok; buzlu camın ardında yalnızca karaltı.
+
+    vurus: yumruğun camdan geri çekilme açısı (derece); inis: 0 kol havada, 1 kol yanda.
+    """
     from skimage.measure import marching_cubes
 
-    nx, ny, nz = 150, 110, 240
-    X, Y, Z = np.meshgrid(np.linspace(-0.55, 0.6, nx), np.linspace(-0.62, 0.32, ny), np.linspace(0.55, 1.95, nz), indexing="ij")
+    nx, ny, nz = 150, 115, 330
+    X, Y, Z = np.meshgrid(np.linspace(-0.55, 0.6, nx), np.linspace(-0.62, 0.36, ny), np.linspace(-0.055, 1.95, nz), indexing="ij")
     P = np.stack([X, Y, Z], -1)
     bas = np.linalg.norm((P - (0.0, -0.02, 1.70)) / (0.078, 0.098, 0.118), axis=-1) * 0.09 - 0.09
     sac = np.linalg.norm((P - (0.0, 0.008, 1.735)) / (0.092, 0.108, 0.105), axis=-1) * 0.1 - 0.1
     s = smin(bas, sac, 0.02)
+    for yan in (-1, 1):  # kulaklar
+        s = smin(s, np.linalg.norm((P - (yan * 0.084, 0.0, 1.692)) / (0.012, 0.022, 0.034), axis=-1) * 0.018 - 0.018, 0.008)
     s = smin(s, kapsul(P, (0, 0.0, 1.46), (0, -0.01, 1.62), 0.068, 0.060), 0.045)
     omuz = kapsul(P, (-0.165, 0.01, 1.415), (0.165, 0.01, 1.415), 0.075, 0.075)
-    govde = kapsul(P * (1, 1.45, 1), (0, 0, 1.30), (0, 0, 0.5), 0.205, 0.27)
+    govde = np.maximum(kapsul(P * (1, 1.45, 1), (0, 0, 1.30), (0, 0, 0.5), 0.205, 0.27), 0.52 - Z)
     s = smin(s, smin(omuz, govde, 0.09), 0.045)
     yaka = np.maximum(kapsul(P, (-0.075, -0.03, 1.47), (0.075, -0.03, 1.47), 0.062, 0.062), -kapsul(P, (0, -0.05, 1.5), (0, -0.05, 1.9), 0.06, 0.09))
     s = smin(s, yaka, 0.02)
     s = smin(s, smin(kapsul(P, (-0.215, 0.01, 1.40), (-0.265, 0.0, 1.10), 0.07, 0.058), kapsul(P, (-0.265, 0.0, 1.10), (-0.25, -0.05, 0.82), 0.058, 0.046), 0.03), 0.04)
-    kol = smin(kapsul(P, (0.215, 0.0, 1.40), (0.30, -0.17, 1.19), 0.072, 0.06), kapsul(P, (0.30, -0.17, 1.19), (0.235, -0.40, 1.405), 0.06, 0.044), 0.03)
+    for yan in (-1, 1):  # bacaklar ve ayakkabılar
+        s = np.minimum(s, kapsul(P, (yan * 0.095, 0.01, 0.75), (yan * 0.115, 0.03, 0.05), 0.088, 0.060))
+        s = np.minimum(s, np.maximum(kapsul(P, (yan * 0.118, 0.05, 0.0), (yan * 0.135, -0.12, -0.012), 0.050, 0.042), -0.046 - Z))
+    # sağ kol: önkol ve yumruk dirseğin çevresinde döner
+    dirsek, dirsek1 = np.array((0.30, -0.17, 1.19)), np.array((0.285, 0.0, 1.10))
+    don = math.radians(vurus - 128 * inis)
+    Q = P - (dirsek + (dirsek1 - dirsek) * inis)
+    y, z = Q[..., 1].copy(), Q[..., 2].copy()
+    Q[..., 1], Q[..., 2] = y * math.cos(don) - z * math.sin(don), y * math.sin(don) + z * math.cos(don)
+    Q = Q + dirsek
+    kol = smin(kapsul(P, (0.215, 0.0, 1.40), dirsek + (dirsek1 - dirsek) * inis, 0.072, 0.06), kapsul(Q, dirsek, (0.235, -0.40, 1.405), 0.06, 0.044), 0.03)
     s = smin(s, kol, 0.04)
     # yumruk: bileğe göre hafif yatık, parmak boğumları yay çizer
     C, u, w = np.array((0.226, -0.468, 1.476)), np.array((0.94, 0, 0.34)), np.array((-0.34, 0, 0.94))
-    el = kapsul(P, (0.234, -0.405, 1.41), C - 0.02 * w + (0, 0.02, 0), 0.031, 0.034)
+    el = kapsul(Q, (0.234, -0.405, 1.41), C - 0.02 * w + (0, 0.02, 0), 0.031, 0.034)
     for q, boy, r in ((-1.45, 0.019, 0.0135), (-0.5, 0.026, 0.0150), (0.5, 0.024, 0.0148), (1.4, 0.014, 0.0128)):
         m = C + 0.0225 * q * u + (0, -0.018, 0)
-        el = smin(el, kapsul(P, m + boy * w, m - 0.018 * w, r, r * 0.9), 0.009)
-    el = smin(el, kapsul(P, C - 0.040 * u - 0.012 * w, C - 0.012 * u - 0.030 * w + (0, -0.03, 0), 0.0135, 0.012), 0.010)
+        el = smin(el, kapsul(Q, m + boy * w, m - 0.018 * w, r, r * 0.9), 0.009)
+    el = smin(el, kapsul(Q, C - 0.040 * u - 0.012 * w, C - 0.012 * u - 0.030 * w + (0, -0.03, 0), 0.0135, 0.012), 0.010)
     s = smin(s, el, 0.012)
-    v, f, _, _ = marching_cubes(s, 0, spacing=(1.15 / (nx - 1), 0.94 / (ny - 1), 1.4 / (nz - 1)))
-    v += (-0.55, -0.62, 0.55)
-    aga(None, v, f[:, ::-1], boya("#08070A", 0.9, kadife=0.3), konum=(x0, y0, 0.05))
+    v, f, _, _ = marching_cubes(s, 0, spacing=(1.15 / (nx - 1), 0.98 / (ny - 1), 2.005 / (nz - 1)))
+    v += (-0.55, -0.62, -0.055)
+    return aga(None, v, f[:, ::-1], boya("#08070A", 0.9, kadife=0.3), konum=(x0, y0, 0.05))
 
 
 # ---------------------------------------------------------------- kapı ve hol
@@ -167,7 +182,8 @@ def kanat(x0, x1, tahta, camm, pirinc, kol_yani):
         kutu(None, x, -K / 2 - 0.006, 0.977, 0.006, 0.003, 0.02, boya("#050505"), 0)
 
 
-def kur():
+def kur(kol="sol"):
+    """kol: kapı kolunun durduğu ve videoda açılan kanat. Döndürülenler videonun oynattığı parçalardır."""
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     n.DOKU = d.KOK / "varlik"
@@ -190,9 +206,12 @@ def kur():
         kutu(None, s * (G + 0.09), -0.052, 0, 0.035, 0.03, 2.31, tahta, 0.011, dilim=4)
     kutu(None, 0, 0.05, 2.155, 2 * G, 0.2, 0.05, tahta, 0.004)
     kutu(None, 0, -0.035, 2.17, 2 * G + 0.23, 0.035, 0.125, tahta, 0.012, dilim=4)
-    kanat(-G + 0.05, -0.002, tahta, camm, pirinc, 1)
-    kanat(0.002, G - 0.05, tahta, camm, pirinc, 0)
+    kanat(-G + 0.05, -0.002, tahta, camm, pirinc, 1 if kol == "sol" else 0)
+    once = set(bpy.data.objects)
+    kanat(0.002, G - 0.05, tahta, camm, pirinc, 0 if kol == "sol" else -1)
     kutu(None, 0.012, -0.03, 0.01, 0.045, 0.018, 2.13, tahta, 0.006)
+    sag = [o for o in bpy.data.objects if o not in once]
+    once = set(bpy.data.objects)
     # zincirli emniyet: takılı, hafif sarkık
     kutu(None, 0.055, -0.03, 1.285, 0.075, 0.012, 0.026, pirinc, 0.003)
     kutu(None, -0.052, -0.03, 1.275, 0.036, 0.012, 0.046, pirinc, 0.003)
@@ -200,6 +219,7 @@ def kur():
     e.scale = (0.062,) * 3
     yol = [Vector(q) / 0.062 for q in ((-0.052, -0.044, 1.29), (-0.028, -0.05, 1.262), (0.0, -0.052, 1.252), (0.03, -0.05, 1.268), (0.055, -0.044, 1.297))]
     n.zincir(e, n.yumusat(yol, 14), pirinc)
+    emniyet = [o for o in bpy.data.objects if o not in once]
     # sağda askılık: şemsiye değil, dedenin saati ve anahtarlar
     kutu(None, 1.32, -0.035, 1.62, 0.36, 0.026, 0.10, n.ahsap("#4A2A18"), 0.008)
     for x in (1.22, 1.42):
@@ -236,15 +256,17 @@ def kur():
     b.inputs["Base Color"].default_value = (0, 0, 0, 1)
     t.links.new(ram.outputs[0], b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 3.0
-    aga(None, [(-3, 2.6, -0.5), (3, 2.6, -0.5), (3, 2.6, 3.4), (-3, 2.6, 3.4)], [(0, 1, 2, 3)], m)
-    siluet(0.40, 0.585)
+    fon = aga(None, [(-3, 2.6, -0.5), (3, 2.6, -0.5), (3, 2.6, 3.4), (-3, 2.6, 3.4)], [(0, 1, 2, 3)], m)
+    adam = siluet(0.40, 0.585)
     # camdan hole vuran kırmızı ışık (buzlu camdan kendisi zor geçer, elle verilir)
+    vuran = []
     for x in (-0.47, 0.47):
         o = isik_alani((x, -0.06, 1.42), (x * 1.3, -2.5, 0.9), 0.7, 26, "#FF1A1E")
         o.visible_glossy = o.visible_camera = False
         o.visible_transmission = False
-    isik_alani((-2.6, -2.6, 2.5), (-0.6, 0, 1.3), 0.9, 120, "#FFC48A")
-    isik_alani((2.4, -3.0, 2.4), (1.2, 0, 1.4), 1.2, 60, "#8FA8E8")
+        vuran.append(o)
+    hol = [isik_alani((-2.6, -2.6, 2.5), (-0.6, 0, 1.3), 0.9, 120, "#FFC48A"), isik_alani((2.4, -3.0, 2.4), (1.2, 0, 1.4), 1.2, 60, "#8FA8E8")]
+    return dict(sag=sag, mentese=(G - 0.05, 0.0, 0.0), emniyet=emniyet, fon=fon, adam=adam, vuran=vuran, hol=hol, gok=bg, tahta=tahta, duvar=duvar)
 
 
 def duz(o):

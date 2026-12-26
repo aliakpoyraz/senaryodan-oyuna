@@ -1,10 +1,9 @@
-"""Videonun 3B kareleri.
+"""Videonun cam paneller ve kristal kol çekimleri.
 
-    python anim.py ana <klasör> [--en 1280 --ornek 9 --adim 1]      # cam paneller ve kristal kol
-    python anim.py otobus <klasör> [--en 1280 --ornek 10 --adim 1]  # duraktan kalkan otobüs
+    python anim.py <klasör> [--en 1920 --ornek 9 --adim 1] [--kareler 288-396] [--yalniz-izdusum]
 
 Kare adı = videodaki kare numarası; var olan kare atlanır, yarıda kesilirse aynı komut kaldığı yerden sürer.
-`ana`, 2B katmanın (yazılar, ışık vuruşları) oturacağı izdüşümleri <klasör>/izdusum.json'a yazar.
+2B katmanın (yazılar, ışık vuruşları) oturacağı izdüşümleri <klasör>/izdusum.js dosyasına yazar.
 """
 import argparse
 import json
@@ -39,12 +38,14 @@ def oran(n, ad):
 # ---------------------------------------------------------------- cam paneller ve kol
 
 LENS = 50.0
+PANEL_YUK = 5.28 * 1137 / 1584  # üçüncü paneldeki görselin yüksekliği ve ortası
+PANEL_ORTA = -8.45 + 6.0 - 0.36 - PANEL_YUK / 2
 K = dict(  # (kamera yeri, baktığı nokta)
     panel1=((-11.6, -16.6, -4.0), (-9.05, 0.0, -4.95)),
     kol_a=((-2.5, -29.0, 6.6), (3.9, -1.0, 4.1)),
     kol_b=((7.5, -28.5, 3.4), (4.3, -1.0, 4.1)),
-    panel3=((9.27, -10.62, -4.593), (9.27, 0.0, -4.593)),
-    son=((0.0, -50.4, 0.55), (0.0, 0.0, 0.55)),
+    panel3=((9.27, -(PANEL_YUK * 16 / 9 / 0.72) - 0.036, PANEL_ORTA), (9.27, 0.0, PANEL_ORTA)),  # görsel kareyi tam doldurur
+    son=((0.0, -52.4, 0.12), (0.0, 0.0, 0.12)),
 )
 
 
@@ -59,7 +60,7 @@ def ana_kamera(n):
     if n < C["gir"][0]:
         t = oran(n, "kol")
         return ara(K["kol_a"][0], K["kol_b"][0], 0.5 - 0.5 * math.cos(math.pi * t)), ara(K["kol_a"][1], K["kol_b"][1], t)
-    if n < C["kacis"][0]:
+    if n < C["gir"][1]:
         t = yumusa(oran(n, "gir"))
         p = ara(K["kol_b"][0], K["panel3"][0], t)
         p.y -= 5 * math.sin(math.pi * t) * (1 - t)
@@ -70,7 +71,7 @@ def ana_kamera(n):
     return K["son"]
 
 
-def ana(klasor, en, ornek, adim, yalniz_izdusum):
+def ana(klasor, en, ornek, adim, yalniz_izdusum, secilen=None):
     import kristal as k
 
     r = k.kur([str(k.d.KOK / f"afis/panel-{i}.png") for i in (1, 2, 3)])
@@ -131,151 +132,32 @@ def ana(klasor, en, ornek, adim, yalniz_izdusum):
             kol=izd(m @ Vector((0, 0, 0.1))),
         )
     klasor.mkdir(parents=True, exist_ok=True)
-    (klasor / "izdusum.json").write_text(json.dumps(iz, separators=(",", ":")))
+    (klasor / "izdusum.js").write_text("window.IZ=" + json.dumps(iz, separators=(",", ":")))
     if yalniz_izdusum:
         return
     for n in kareler:
+        if secilen and n not in secilen:
+            continue
         if n % adim and n not in (C["yaz"][0], C["slogan"][0]):
             continue
         slogan = n > C["slogan"][0]
-        if slogan and (n - C["slogan"][0]) % 2:  # duran kadrajda saniyede 12 kare yeter, arası tamamlanır
-            continue
         yol = klasor / f"{n:04d}.jpg"
         if yol.exists():
             continue
         ayarla(n)
         s.render.use_border = slogan  # son kadrajda yalnızca kolun çevresi değişir
         s.render.use_crop_to_border = False
-        s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0.50, 0.93, 0.40, 1.0
-        ciz(yol, ornek, 8, False)
+        s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0.50, 0.93, 0.36, 1.0
+        ciz(yol, ornek, 8)
 
 
-# ---------------------------------------------------------------- otobüs
-
-def otobus(klasor, en, ornek, adim):
-    import otobus as k
-
-    k.yagmur = lambda kam: None  # yağmur videoda ayrı katman, akar
-    k.kur(en, round(en * 9 / 16))
-    s = bpy.context.scene
-    for o in bpy.data.objects:
-        if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split(".")[0] in ("pus", "sprey"):
-            o.hide_render = True  # hacim yerine derinlik pusu: kare başına yarı süre
-    pus(s)
-    arac = bpy.data.objects["otobus"]
-    kam = s.camera
-    bas = arac.location.copy()
-    yon = Vector((-math.sin(arac.rotation_euler.z), math.cos(arac.rotation_euler.z), 0))
-    duz = arac.rotation_euler.z
-
-    def guc(ad):
-        return [m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"] for m in bpy.data.materials if m.name.startswith(ad)]
-
-    fren, sol = guc("#FF0006"), guc("#FF5A00-0.28")
-    sag = guc("#FF5A00-9.6")
-    ilk = [f.default_value for f in fren]
-    fren_l = [o for o in bpy.data.objects if o.type == "LIGHT" and o.parent == arac and abs(o.data.color[0] - 1) < 0.01 and o.data.color[1] < 0.01]
-    ilk_l = [o.data.energy for o in fren_l]
-    # su yüzeyi: gürültünün 4. boyutu zamanla akar
-    dalga = None
-    for m in bpy.data.materials:
-        if m.name.startswith("asfalt"):
-            for q in m.node_tree.nodes:
-                if q.type == "TEX_NOISE" and abs(q.inputs["Scale"].default_value - 9.0) < 0.01:
-                    q.noise_dimensions = "4D"
-                    dalga = q.inputs["W"]
-    s.cycles.volume_bounces = 0
-
-    def ayarla(n):
-        t = n / FPS
-        dalga.default_value = t * 1.6
-        kos = n >= C["kos"][0]
-        if not kos:
-            u = max(0.0, (n - C["kacis"][0]) / FPS - 0.35)
-            yol = 0.42 * u * u
-            arac.location = bas + yon * yol
-            arac.rotation_euler.z = duz * (1 - 0.8 * yumusa(yol / 9))
-            el = 0.012  # elde tutulan kamera
-            kam.location = (2.45 + el * math.sin(t * 1.7), -2.6 + 0.10 * u, 1.5 + el * math.sin(t * 2.3 + 1))
-            hedef = Vector((1.42, 7.4, 0.86)).lerp(Vector((1.0, 16.0, 0.6)), yumusa(u / 5))
-            donme = 0.004 * math.sin(t * 1.3)
-            basinc = 1.0 if u <= 0 else 0.55
-        else:
-            u = (n - C["kos"][0]) / FPS
-            T = (C["kos"][1] - C["kos"][0]) / FPS
-            # otobüs frene basar, koşan yetişir
-            fr = 0.75
-            v0, dur = 5.0, 2.35
-            yol = v0 * u if u < fr else v0 * fr + v0 * ((min(u, dur) - fr) - (min(u, dur) - fr) ** 2 / (2 * (dur - fr)))
-            arac.location = (-0.35, 15.6 + yol, 0)
-            arac.rotation_euler.z = math.radians(1.2)
-            h = 1 - 0.55 * yumusa((u - 1.9) / 1.1)
-            ko = 5.3 * u - (0.9 * max(0, u - 1.9) ** 2 * 1.5)
-            adimlar = 2 * math.pi * 1.45 * u
-            kam.location = (2.45 - 1.35 * yumusa(ko / 9) + 0.035 * h * math.sin(adimlar), 1.2 + ko, 1.5 + 0.055 * h * abs(math.sin(adimlar)))
-            hedef = Vector((0.15, arac.location.y, 1.25))
-            donme = 0.016 * h * math.sin(adimlar + 0.6)
-            basinc = 0.6 + 2.6 * yumusa((u - fr) / 0.12)
-        kam.rotation_euler = (hedef - kam.location).to_track_quat("-Z", "Y").to_euler()
-        kam.rotation_euler.rotate_axis("Z", donme)
-        bpy.context.view_layer.update()
-        arka = arac.matrix_world @ Vector((0, 0, 1.2))
-        kam.data.dof.focus_distance = (arka - kam.location).length
-        for f, a in zip(fren, ilk):
-            f.default_value = a * basinc
-        for o, a in zip(fren_l, ilk_l):
-            o.data.energy = a * basinc
-        for f in sol:  # duraktan çıkarken sol sinyal
-            f.default_value = 11.0 if (not kos and (t * 1.6) % 1 < 0.55) else 0.25
-        for f in sag:
-            f.default_value = 0.25
-        bpy.context.view_layer.update()
-
-    klasor.mkdir(parents=True, exist_ok=True)
-    for n in range(C["kacis"][0], C["kos"][1]):
-        kos = n >= C["kos"][0]
-        if n % adim or (not kos and n % 2):  # kaçış 12 kare/sn, arası tamamlanır; koşu tam hız
-            continue
-        yol = klasor / f"{n:04d}.jpg"
-        if yol.exists():
-            continue
-        ayarla(n)
-        ciz(yol, ornek, 5, True)
-
-
-def pus(s):
-    """Derinliğe göre yağmur pusu (birleştiricide, ton eşlemesinden önce)."""
-    s.view_layers[0].use_pass_mist = True
-    s.world.mist_settings.start, s.world.mist_settings.depth, s.world.mist_settings.falloff = 3, 95, "LINEAR"
-    t = bpy.data.node_groups.new("pus", "CompositorNodeTree")
-    t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    kat, us, kar, cik = t.nodes.new("CompositorNodeRLayers"), t.nodes.new("ShaderNodeMath"), t.nodes.new("ShaderNodeMix"), t.nodes.new("NodeGroupOutput")
-    us.operation = "POWER"
-    us.inputs[1].default_value = 0.62
-    carp = t.nodes.new("ShaderNodeMath")
-    carp.operation = "MULTIPLY"
-    carp.inputs[1].default_value = 0.93
-    kar.data_type = "RGBA"
-    kar.inputs[7].default_value = (0.030, 0.026, 0.034, 1)
-    t.links.new(kat.outputs["Mist"], us.inputs[0])
-    t.links.new(us.outputs[0], carp.inputs[0])
-    t.links.new(carp.outputs[0], kar.inputs[0])
-    t.links.new(kat.outputs["Image"], kar.inputs[6])
-    t.links.new(kar.outputs[2], cik.inputs[0])
-    s.compositing_node_group = t
-    s.render.use_compositing = True
-
-
-def ciz(yol, ornek, sicrama, film):
+def ciz(yol, ornek, sicrama):
     s = bpy.context.scene
     s.render.use_persistent_data = True
     s.render.image_settings.file_format = "JPEG"
     s.render.image_settings.quality = 97
     _ciz_ayar(s, ornek, sicrama)
-    if not film:
-        s.view_settings.view_transform, s.view_settings.exposure = "Standard", 0.27  # fon beyaza çıksın (afişteki parlama.py kazancı)
-    else:
-        s.view_settings.view_transform, s.view_settings.look, s.view_settings.exposure = "AgX", "AgX - Medium High Contrast", 0.6
+    s.view_settings.view_transform, s.view_settings.exposure = "Standard", 0.27  # fon beyaza çıksın (afişteki parlama.py kazancı)
     gecici = yol.with_name("_" + yol.name)
     s.render.filepath = str(gecici)
     bpy.ops.render.render(write_still=True)
@@ -295,14 +177,12 @@ def _ciz_ayar(s, ornek, sicrama):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("sahne", choices=("ana", "otobus"))
     ap.add_argument("klasor", type=Path)
     ap.add_argument("--en", type=int, default=1280)
     ap.add_argument("--ornek", type=int, default=9)
     ap.add_argument("--adim", type=int, default=1)
     ap.add_argument("--yalniz-izdusum", action="store_true")
+    ap.add_argument("--kareler", default="")
     a = ap.parse_args()
-    if a.sahne == "ana":
-        ana(a.klasor, a.en, a.ornek, a.adim, a.yalniz_izdusum)
-    else:
-        otobus(a.klasor, a.en, a.ornek, a.adim)
+    secilen = {n for q in a.kareler.split(",") for n in (range(*map(int, q.split("-"))) if "-" in q else [int(q)])} if a.kareler else None
+    ana(a.klasor, a.en, a.ornek, a.adim, a.yalniz_izdusum, secilen)

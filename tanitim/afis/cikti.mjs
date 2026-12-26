@@ -1,15 +1,10 @@
-// node cikti.mjs pano <png> | paneller <klasör> | onizleme <png> | baski <klasör>
+// node cikti.mjs paneller <klasör> | onizleme <png> | baski <klasör>
 import { createRequire } from "node:module";
 const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
 const [tur, hedef] = process.argv.slice(2);
 const sayfa = new URL("afis.html", import.meta.url).href;
 const t = await chromium.launch();
-if (tur === "pano") {
-  const p = await t.newPage({ viewport: { width: 672, height: 1116 } });
-  await p.goto(new URL("pano.html", import.meta.url).href);
-  await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: hedef });
-} else if (tur === "paneller") {
+if (tur === "paneller") {
   const p = await t.newPage({ viewport: { width: 2349, height: 1584 } });
   await p.goto(new URL("paneller.html", import.meta.url).href);
   await p.evaluate(() => document.fonts.ready);
