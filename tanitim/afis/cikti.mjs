@@ -10,7 +10,7 @@ if (tur === "pano") {
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: hedef });
 } else if (tur === "paneller") {
-  const p = await t.newPage({ viewport: { width: 2350, height: 1674 } });
+  const p = await t.newPage({ viewport: { width: 2349, height: 1584 } });
   await p.goto(new URL("paneller.html", import.meta.url).href);
   await p.evaluate(() => document.fonts.ready);
   for (const i of [1, 2, 3]) await p.locator(`#p${i}`).screenshot({ path: `${hedef}/panel-${i}.png` });

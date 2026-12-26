@@ -7,51 +7,55 @@
 @font-face{font-family:M;src:url(../yazi/Montserrat-700.ttf);font-weight:700}
 @font-face{font-family:M;src:url(../yazi/Montserrat-900.ttf);font-weight:900}
 *{box-sizing:border-box;margin:0}
-body{font-family:M,sans-serif;width:2350px;background:#fff}
-section{width:2350px;height:1674px;position:relative;overflow:hidden;background:#f6f7f9}
-.ic{position:absolute;inset:0 0 304px;overflow:hidden;background:#080b16;color:#fff}
-.etiket{position:absolute;left:0;right:0;bottom:0;height:304px;display:flex;align-items:center;justify-content:center;gap:52px;font-weight:700;font-size:122px;color:#0d0f16;letter-spacing:-.01em}
-.etiket svg{width:150px;height:150px;fill:none;stroke:#c40012;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.etiket i{width:5px;height:130px;background:#0d0f16}
+/* 9 px = afişte 1 mm; panel 261×176 mm */
+body{font-family:M,sans-serif;width:2349px;background:#fff}
+section{width:2349px;height:1584px;position:relative;overflow:hidden;background:#f6f7f9}
+.ic{position:absolute;inset:0 0 420px;overflow:hidden;background:#080b16;color:#fff}
+.etiket{position:absolute;left:0;right:0;bottom:0;height:420px;display:flex;align-items:center;gap:56px;padding:0 90px;color:#0d0f16}
+.etiket svg{flex:none;width:176px;height:176px;fill:none;stroke:#c40012;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+.etiket i{flex:none;width:5px;height:250px;background:#0d0f16}
+.etiket b{display:block;font-weight:900;font-size:124px;line-height:1;letter-spacing:-.02em}
+.etiket p{font-size:75px;line-height:1.24;margin-top:26px;white-space:nowrap}
 /* 1 */
 #p1 .ic{background:radial-gradient(1500px 900px at 74% 108%,#6d0410 0,#2a0712 38%,#0a0c17 72%)}
-#p1 small{position:absolute;left:170px;top:190px;font-size:84px;font-weight:500;color:#c9cede}
-#p1 p{position:absolute;left:160px;top:380px;font-weight:900;font-size:246px;line-height:1.06;letter-spacing:-.025em;text-shadow:0 0 70px rgba(255,40,54,.55)}
-#p1 b{display:inline-block;width:20px;height:236px;background:#ff1f2d;margin-left:26px;vertical-align:-40px;border-radius:9px;box-shadow:0 0 34px 8px rgba(255,31,45,.85)}
-#p1 hr{position:absolute;left:170px;right:170px;top:1085px;border:0;height:7px;border-radius:4px;background:#ff1f2d;box-shadow:0 0 40px 9px rgba(255,31,45,.75)}
+#p1 small{position:absolute;left:130px;top:96px;font-size:78px;font-weight:500;color:#c9cede}
+#p1 .cumle{position:absolute;left:122px;top:205px;font-weight:900;font-size:226px;line-height:1.04;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 70px rgba(255,40,54,.55)}
+#p1 .cumle b{display:inline-block;width:18px;height:206px;background:#ff1f2d;margin-left:22px;vertical-align:-34px;border-radius:9px;box-shadow:0 0 34px 8px rgba(255,31,45,.85)}
+#p1 dl{position:absolute;left:130px;right:130px;bottom:90px;display:grid;grid-template-columns:1fr 1fr;gap:34px 44px}
+#p1 dl div{display:flex;align-items:baseline;gap:30px;height:160px;padding:36px 44px 0;border-radius:30px;border:5px solid rgba(255,62,74,.85);background:rgba(10,12,24,.7);box-shadow:0 0 34px 3px rgba(255,31,45,.4)}
+#p1 dt{font-size:68px;color:#ff8f96;font-weight:700}
+#p1 dd{font-size:78px;font-weight:700;white-space:nowrap;margin:0}
 /* 2 */
-#p2 .ic{background:radial-gradient(1300px 900px at 50% 50%,#5a0510 0,#240814 46%,#0a0c17 82%)}
-#p2 svg.ag{position:absolute;inset:0;width:2350px;height:1370px}
-#p2 .ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:68px;padding:20px 42px 24px;border-radius:60px;background:rgba(10,12,24,.86);border:5px solid #ff2a38;box-shadow:0 0 38px 4px rgba(255,31,45,.6)}
-#p2 .ad.orta{font-weight:900;font-size:96px;background:#e00012;border-color:#ff8f96;padding:34px 62px 40px;border-radius:90px;box-shadow:0 0 120px 26px rgba(255,31,45,.8)}
+#p2 .ic{background:radial-gradient(1300px 1000px at 14% 50%,#6a0511 0,#280814 48%,#0a0c17 84%)}
+#p2 svg.ag{position:absolute;inset:0;width:2349px;height:1164px}
+#p2 .orta{position:absolute;left:70px;top:582px;transform:translateY(-50%);font-weight:900;font-size:88px;background:#e00012;border:5px solid #ff8f96;padding:32px 50px 38px;border-radius:90px;box-shadow:0 0 120px 26px rgba(255,31,45,.8)}
+#p2 ol{position:absolute;left:960px;right:40px;top:42px;bottom:42px;list-style:none;padding:0;display:grid;grid-template-rows:repeat(5,1fr);align-items:center}
+#p2 li b{display:block;font-weight:900;font-size:88px;line-height:1.05}
+#p2 li span{display:block;font-size:71px;line-height:1.2;color:#dfe2ee;white-space:nowrap;letter-spacing:-.01em}
 /* 3 */
-#p3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.22)}
-#p3 .ic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,16,.9) 5%,rgba(5,7,16,.62) 28%,rgba(5,7,16,0) 48%)}
-#p3 .soru{position:absolute;z-index:2;left:0;right:0;bottom:318px;text-align:center;font-weight:700;font-size:104px;text-shadow:0 4px 30px #000}
-#p3 .sec{position:absolute;z-index:2;left:110px;right:110px;bottom:84px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
-#p3 .sec span{height:182px;display:grid;place-items:center;border-radius:34px;font-weight:700;font-size:92px;background:rgba(12,15,30,.82);border:6px solid #fff}
-#p3 .sec span:first-child{background:#e00012;border-color:#ff7f88;box-shadow:0 0 90px 12px rgba(255,31,45,.75)}
+#p3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#p3 .ic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,16,.93) 6%,rgba(5,7,16,.72) 32%,rgba(5,7,16,0) 56%)}
+#p3 .soru{position:absolute;z-index:2;left:0;right:0;bottom:356px;text-align:center;font-weight:900;font-size:104px;text-shadow:0 4px 30px #000}
+#p3 .sec{position:absolute;z-index:2;left:80px;right:80px;bottom:66px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+#p3 .sec span{height:248px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:34px;font-weight:900;font-size:98px;line-height:1.1;background:rgba(12,15,30,.86);border:6px solid #fff;letter-spacing:-.02em}
+#p3 .sec small{font-weight:700;font-size:72px;color:#ff9aa0;letter-spacing:0}
+#p3 .sec span:nth-child(2){background:#e00012;border-color:#ff7f88;box-shadow:0 0 90px 12px rgba(255,31,45,.75)}
+#p3 .sec span:nth-child(2) small{color:#fff}
 </style>
 <body>
-<section id="p1"><div class="ic"><small>Hayatınızdan bir cümle</small><p>Bugün otobüsü<br>kaçırdım.<b></b></p><hr></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><path d="M20 80l5-21 43-43a8 8 0 0 1 12 0l4 4a8 8 0 0 1 0 12L41 75z M60 24l16 16 M52 84h30"/></svg><i></i>Siz yazın</div></section>
-<section id="p2"><div class="ic"><svg class="ag" viewBox="0 0 2350 1370"></svg></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="12"/><circle cx="18" cy="22" r="8"/><circle cx="82" cy="22" r="8"/><circle cx="18" cy="78" r="8"/><circle cx="82" cy="78" r="8"/><path d="M24 27l17 15M76 27L59 42M24 73l17-15M76 73L59 58"/></svg><i></i>Ajanlar kurgulasın</div></section>
-<section id="p3"><div class="ic"><img src="otobus.jpg" alt=""><div class="soru">Otobüs kaçtı. Ne yaparsınız?</div><div class="sec"><span>Peşinden koşarım</span><span>Kahve içerim</span></div></div>
-<div class="etiket"><svg viewBox="0 0 100 100"><path d="M30 28h40c14 0 20 14 22 34 1 12-11 16-18 7l-6-9H32l-6 9c-7 9-19 5-18-7 2-20 8-34 22-34z M32 38v14M25 45h14"/><circle cx="64" cy="41" r="2.5"/><circle cx="73" cy="49" r="2.5"/></svg><i></i>Siz oynayın</div></section>
+<section id="p1"><div class="ic"><small>Hayatınızdan bir an</small><p class="cumle">O mektubu hiç<br>göndermedim.<b></b></p>
+<dl><div><dt>Yer</dt><dd>Eski evimiz</dd></div><div><dt>Eşya</dt><dd>Dedemin saati</dd></div><div><dt>Korku</dt><dd>Unutulmak</dd></div><div><dt>Yoldaş</dt><dd>Kardeşim</dd></div></dl></div>
+<div class="etiket"><svg viewBox="0 0 100 100"><path d="M20 80l5-21 43-43a8 8 0 0 1 12 0l4 4a8 8 0 0 1 0 12L41 75z M60 24l16 16 M52 84h30"/></svg><i></i><div><b>Siz yazın</b><p>Bir cümle ve size ait birkaç<br>ayrıntı, oyunun başlangıcıdır.</p></div></div></section>
+<section id="p2"><div class="ic"><svg class="ag" viewBox="0 0 2349 1164"></svg><div class="orta">Orkestratör</div>
+<ol><li><div><b>Hikâye</b><span>Dünya kurucu, baş senarist</span></div></li><li><div><b>Yapı</b><span>Yapı mimarı, yönetmen</span></div></li><li><div><b>Sahneler</b><span>Sahne yazarı, ilk okur, editör</span></div></li><li><div><b>Görsel ve ses</b><span>Görsel yönetmen, ses yönetmeni</span></div></li><li><div><b>Denetim</b><span>Hakemler, 1.000 deneme oyunu</span></div></li></ol></div>
+<div class="etiket"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="12"/><circle cx="18" cy="22" r="8"/><circle cx="82" cy="22" r="8"/><circle cx="18" cy="78" r="8"/><circle cx="82" cy="78" r="8"/><path d="M24 27l17 15M76 27L59 42M24 73l17-15M76 73L59 58"/></svg><i></i><div><b>22 ajan kurgulasın</b><p>Biri yazar, öteki sınar. Onay<br>almayan sahne yeniden yazılır.</p></div></div></section>
+<section id="p3"><div class="ic"><img src="mektup.jpg" alt=""><div class="soru">Mektup hâlâ masada.</div><div class="sec"><span><small>Siz</small>saklarsınız</span><span><small>Kardeşiniz</small>gönderir</span><span><small>Bir yabancı</small>açıp okur</span></div></div>
+<div class="etiket"><svg viewBox="0 0 100 100"><path d="M30 28h40c14 0 20 14 22 34 1 12-11 16-18 7l-6-9H32l-6 9c-7 9-19 5-18-7 2-20 8-34 22-34z M32 38v14M25 45h14"/><circle cx="64" cy="41" r="2.5"/><circle cx="73" cy="49" r="2.5"/></svg><i></i><div><b>Başkası oynasın</b><p>Aynı mektup, başka seçimler.<br>Son, oynayana göre değişir.</p></div></div></section>
 <script>
-// studio/.claude/agents'taki 22 ajan: on biri adıyla, on biri nokta olarak
-const ad=[["Baş senarist",420,235],["Dünya kurucu",1130,170],["Yapı mimarı",1870,235],["Sahne yazarı",330,560],["Yönetmen",2010,560],["Türkçe editör",350,880],["Görsel yönetmen",1960,880],["Ses yönetmeni",520,1165],["Arayüz tasarımcısı",1215,1215],["İlk okur",1870,1165]];
-const nokta=[[760,390],[1480,330],[780,760],[1640,720],[830,1010],[1530,1010],[1180,390],[640,60],[1560,75],[90,390],[2270,400],[1190,980]];
-const s=document.querySelector(".ag"),m=[1175,685];let h="";
-const cizgi=(a,b,w,o)=>h+=`<path d="M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+(a[0]-b[0])*.07} ${b[0]} ${b[1]}" fill="none" stroke="#ff2a38" stroke-width="${w*3.6}" opacity="${o*.22}"/><path d="M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+(a[0]-b[0])*.07} ${b[0]} ${b[1]}" fill="none" stroke="#ff5a64" stroke-width="${w}" opacity="${o}"/>`;
-const hep=[...ad.map(a=>[a[1],a[2]]),...nokta];
-hep.forEach((p,i)=>{cizgi(p,m,i<ad.length?8:5,i<ad.length?1:.75);hep.filter(q=>q!==p).sort((x,y)=>Math.hypot(x[0]-p[0],x[1]-p[1])-Math.hypot(y[0]-p[0],y[1]-p[1])).slice(0,2).forEach(q=>cizgi(p,q,3,.5))});
-nokta.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="46" fill="#ff2a38" opacity=".25"/><circle cx="${p[0]}" cy="${p[1]}" r="20" fill="#fff"/>`);
+// Orkestratör'den beş aşamaya ışıklı kablolar
+const y=[0,1,2,3,4].map(i=>42+216*(i+.5)),s=document.querySelector(".ag");let h="";
+y.forEach(b=>{const p=`M640 582C780 582 740 ${b} 880 ${b}`;h+=`<path d="${p}" fill="none" stroke="#ff2a38" stroke-width="40" opacity=".2"/><path d="${p}" fill="none" stroke="#ff4a55" stroke-width="11"/><circle cx="884" cy="${b}" r="50" fill="#ff2a38" opacity=".28"/><circle cx="884" cy="${b}" r="23" fill="#fff"/>`});
 s.innerHTML=h;
-const ic=document.querySelector("#p2 .ic");
-ad.forEach(a=>ic.insertAdjacentHTML("beforeend",`<div class="ad" style="left:${a[1]}px;top:${a[2]}px">${a[0]}</div>`));
-ic.insertAdjacentHTML("beforeend",`<div class="ad orta" style="left:${m[0]}px;top:${m[1]}px">Orkestratör</div>`);
 </script>
 </body>
 </html>

@@ -6,17 +6,18 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 | --- | --- |
 | `afis/afis-100x70cm.pdf` | Baskı dosyası: 100×70 cm yatay, sayfa üstündeki yazılar vektör. |
 | `afis/afis.html` | Afişin düzeni ve metinleri. |
-| `afis/paneller.html`, `afis/pano.html` | Üç cam panelin ve duraktaki ışıklı panonun içi. |
+| `afis/paneller.html` | Üç cam panelin içi: siz yazın, 22 ajan kurgulasın, başkası oynasın. |
 | `sahne/kristal.py`, `sahne/parlama.py` | Ana görsel (kristal oyun kolu, halkalar, kablolar, paneller) ve kırmızı parlama. |
-| `sahne/otobus.py`, `sahne/film.py` | Üçüncü paneldeki yağmurlu otobüs durağı ve fotoğraf makinesi izi (ışık taşması, gren). |
+| `sahne/mektup.py`, `sahne/nesneler.py`, `sahne/film.py` | Üçüncü paneldeki gönderilmemiş mektup, sahnenin nesneleri ve fotoğraf makinesi izi (ışık taşması, gren). |
+| `sahne/otobus.py`, `afis/pano.html`, `afis/otobus.jpg` | Afişin ilk sürümündeki otobüs durağı; yeni sürümde kullanılmıyor. |
+| `video/` | Videonun hareket taslağı, ilk sürümün panellerine göre; afiş onaylanınca güncellenecek. |
 | `varlik/logo-*.png` | Logo. **Geçici:** gönderilen afiş görselinden çıkarıldı; baskıdan önce üniversitenin orijinal dosyasıyla değiştirilmeli. |
 | `yazi/` | Montserrat (SIL Open Font License). |
 
 ```sh
 pip install bpy pillow scikit-image          # Python 3.13
-node afis/cikti.mjs pano afis/pano.png
-python sahne/otobus.py --cikti otobus.png --en 1500 --ornek 44
-python sahne/film.py otobus.png afis/otobus.jpg
+python sahne/mektup.py --cikti mektup.png --en 1600 --ornek 48
+python sahne/film.py mektup.png afis/mektup.jpg
 node afis/cikti.mjs paneller afis
 python sahne/kristal.py --cikti ana.png --en 5000 --ornek 24
 python sahne/parlama.py ana.png afis/gorsel.jpg

@@ -198,11 +198,12 @@ def kol(ust):
         kutu(ust, dx, -0.193, 0.235, 0.075, 0.03, 0.026, chr_, 0.012)
     for yan in (-1, 1):
         kutu(ust, 0.56 * yan, 0.02, 0.405, 0.42, 0.17, 0.075, chr_, 0.035, (0, 9 * yan, 0), 5)
+    return dict(tel=tel, dugum=dugum, nokta=nokta)
 
 
 # ---------------------------------------------------------------- sahne
 
-PANEL = dict(en=8.55, boy=6.3, alt=-8.25, x=(-9.27, 0.0, 9.27))
+PANEL = dict(en=8.55, boy=6.0, alt=-8.45, x=(-9.27, 0.0, 9.27))
 KOL = Vector((7.7, -1.0, 4.35))
 
 
@@ -222,14 +223,17 @@ def panel(x, yol):
         boru([(-a / 2 + 0.3, 0.2, zz), (a / 2 - 0.3, 0.2, zz)], 0.02, isik(KIRMIZI, 2.4), p)
 
 
-def kablo(bas, son, tel=2):
+def kablo(bas, son, tel=2, yay=0.8):
+    yollar = []
     for i in range(tel):
         s = (i - (tel - 1) / 2) * 0.16
         a, b = Vector(bas) + Vector((s, 0, 0)), Vector(son) + Vector((s * 0.9, 0, 0))
-        orta = b.z + 0.8 + s * 0.8
+        orta = b.z + yay + s * 0.8
         p = [a, Vector((a.x + (b.x - a.x) * 0.04, a.y, orta + 0.1)), Vector((b.x + (a.x - b.x) * 0.10, b.y, orta - 0.1)), b]
-        boru([d.bezier(p, t / 80) for t in range(81)], 0.034, isik(KIRMIZI, 5), parlak=True)
+        yollar.append([d.bezier(p, t / 80) for t in range(81)])
+        boru(yollar[-1], 0.034, isik(KIRMIZI, 5), parlak=True)
     PARLAK.append(kure(None, son[0], son[1], son[2], 0.13, isik("#FF4A50", 12)))
+    return yollar[tel // 2]
 
 
 def serit(fn, en_fn, m, n=260, k=10):
@@ -295,7 +299,8 @@ def studyo():
     aga(None, v, f, m)
 
 
-def kur(paneller):
+def kur(paneller=(), hedefler=None, dalga_z=-0.6, yay=0.25):
+    """hedefler: panel yerine başka nesneler konacaksa kabloların varacağı noktalar."""
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     studyo()
@@ -304,32 +309,31 @@ def kur(paneller):
     g = bos("kol", KOL)
     g.scale = (4.35,) * 3
     g.rotation_euler = [math.radians(a) for a in (-16, -11, 20)]
-    kol(g)
+    ag = kol(g)
     h = bos("halkalar", KOL)
     chr_, kir = krom(), krom("#C40010", 0.1)
-    halka(h, 5.5, 0.46, 0.15, chr_, (27, 24, 0))
-    halka(h, 5.75, 0.5, 0.16, kir, (24, -36, 0))
-    halka(h, 5.3, 0.4, 0.14, chr_, (52, 80, 0))
+    halkalar = [halka(h, 5.5, 0.46, 0.15, chr_, (27, 24, 0)), halka(h, 5.75, 0.5, 0.16, kir, (24, -36, 0)), halka(h, 5.3, 0.4, 0.14, chr_, (52, 80, 0))]
+    yorungeler = []
     for R, don, acilar in ((6.5, (17, 8, 0), (200, 352)), (6.1, (15, -62, 0), (18, 196))):
         e = bos("yorunge", KOL)
+        yorungeler.append(e)
         e.rotation_euler = [math.radians(a) for a in don]
         boru([(R * math.cos(a), R * math.sin(a), 0) for a in np.linspace(0, 2 * math.pi, 160, endpoint=False)], 0.014, isik("#FF5A60", 1.6), e, True)
         for a in acilar:
             kure(e, R * math.cos(math.radians(a)), R * math.sin(math.radians(a)), 0, 0.25, krom("#D00012", 0.08))
-    ust = PANEL["alt"] + PANEL["boy"]
-    for x, k in zip(PANEL["x"], (-0.55, 0.0, 0.55)):
-        kablo((KOL.x + k, -0.9, KOL.z - 0.1), (x, 0.35, ust), 3)
+    ust, kablolar = PANEL["alt"] + PANEL["boy"], []
+    for son, k in zip(hedefler or [(x, 0.35, ust) for x in PANEL["x"]], (-0.55, 0.0, 0.55)):
+        kablolar.append(kablo((KOL.x + k, -0.9, KOL.z - 0.1), son, 3, yay))
     # krom ve kırmızı dalgalar
     def dalga(z0, faz, y0):
         def fn(t):
             x = 19 - 38 * t
-            return (x, y0 + 1.2 * math.sin(2.2 * t * math.pi + faz), z0 + 1.5 * math.sin(1.75 * t * math.pi + faz) - 1.2 * t), 1.15 * math.sin(2.6 * t * math.pi + faz) + 0.35
+            return (x, y0 + 1.2 * math.sin(2.2 * t * math.pi + faz), z0 + dalga_z + 1.5 * math.sin(1.75 * t * math.pi + faz) - 1.2 * t), 1.15 * math.sin(2.6 * t * math.pi + faz) + 0.35
         return fn
     ince = lambda a: (lambda t: 0.12 + a * (abs(2 * t - 1) ** 1.6))  # uçlarda geniş, ortada ince
-    serit(dalga(-0.9, 0.5, 5.0), ince(3.4), chr_)
-    serit(dalga(-1.6, 0.8, 4.3), ince(2.0), kir)
-    serit(dalga(0.1, 0.2, 6.2), ince(1.3), krom("#DfE2EA", 0.18))
+    seritler = [serit(dalga(-0.9, 0.5, 5.0), ince(3.4), chr_), serit(dalga(-1.6, 0.8, 4.3), ince(2.0), kir), serit(dalga(0.1, 0.2, 6.2), ince(1.3), krom("#DfE2EA", 0.18))]
     bpy.context.view_layer.update()
+    return dict(kol=g, ag=ag, halkalar=halkalar, yorungeler=yorungeler, kablolar=kablolar, seritler=seritler)
 
 
 def kamera(en, boy):
