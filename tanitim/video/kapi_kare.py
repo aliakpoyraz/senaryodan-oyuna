@@ -116,12 +116,12 @@ def isiklar(n):
 
 
 def polis(u, g):
-    """Dönen tepe lambası: kırmızı soldan, mavi sağdan; ikişer hızlı çakış."""
-    f = (u / 24 * 1.55) % 1
+    """Dönen tepe lambası: kırmızı soldan, mavi sağdan. Işığa duyarlılar için saniyede 3 çakışın altında kalır."""
+    f = (u / 24 * 1.15) % 1
 
     def cak(o):
-        return sum(math.exp(-(((f - o - e + 0.5) % 1 - 0.5) / 0.035) ** 2) for e in (0.0, 0.13))
-    a, b = 2.6 * g * cak(0.12), 4.4 * g * cak(0.62)
+        return math.exp(-(((f - o + 0.5) % 1 - 0.5) / 0.10) ** 2)
+    a, b = 2.6 * g * cak(0.20), 4.4 * g * cak(0.70)
     return [("polis_a", a * P_KIRMIZI), ("polis_b", b * P_MAVI), ("vuran", 0.7 * a * P_KIRMIZI + 0.9 * b * P_MAVI)] if g > 0.01 else []
 
 

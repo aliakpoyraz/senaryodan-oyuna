@@ -76,7 +76,7 @@ window.kare = async (n) => {
     await hazir($("#zemin"), `${window.KOK}/ana/${String(q).padStart(4, "0")}.jpg`);
     if (son) { await hazir($("#ust"), `${window.KOK}/ana/${enYakin("ana", n)}.jpg`); $("#ust").style.clipPath = "inset(0 7.2% 36.2% 50.2%)"; }
     if (yazi) sahne.style.transform = `scale(${1 + 0.045 * yum((n - C.yaz[0]) / 120)})`;
-    const u = n - C.yaz[0], kaynak = [yazi ? `${window.KOK}/p1/${String(u).padStart(3, "0")}.jpg` : "../afis/panel-1.png", "../afis/panel-2.png", `${window.KOK}/panel-3.png`, "../afis/panel-3.png"];
+    const u = n - C.yaz[0], kaynak = [yazi ? `${window.KOK}/p1/${String(u).padStart(3, "0")}.jpg` : "../afis/panel-1.png", "../afis/panel-2.png", `${window.KOK}/panel-3.png`, `${window.KOK}/panel-3s.png`];
     for (const [i, el] of ["#p1", "#p2", "#p3", "#p3b"].entries()) {
       const k = iz.panel[Math.min(i, 2)], xs = k.map((p) => p[0]), ys = k.map((p) => p[1]);
       if (Math.min(...k.map((p) => p[2])) < 0.3 || Math.max(...xs) < 0 || Math.min(...xs) > 1 || Math.max(...ys) < 0 || Math.min(...ys) > 1) continue;

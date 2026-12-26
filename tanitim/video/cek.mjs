@@ -17,6 +17,9 @@ if (tur === "paneller") {
     document.head.insertAdjacentHTML("beforeend", "<style>#p3 .dal,#p3 .soru,#p3 .sec,#p3 .ic::after{display:none!important}</style>");
   }, pathToFileURL(`${kok}/panel.jpg`).href);
   await p.locator("#p3").screenshot({ path: `${kok}/panel-3.png` });
+  // kapanıştaki hâli: aynı kapı, afişteki seçimler üstünde
+  await p.evaluate(() => { document.head.lastElementChild.remove(); document.querySelector("#p3 .soru").style.cssText = "left:635px;top:316px;font-size:67px"; });
+  await p.locator("#p3").screenshot({ path: `${kok}/panel-3s.png` });
   // harf harf yazılma
   await p.evaluate(() => {
     window.H = [".cumle", ".devam"].map((s) => {
