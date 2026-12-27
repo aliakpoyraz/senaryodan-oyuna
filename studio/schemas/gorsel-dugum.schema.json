@@ -33,6 +33,25 @@
         ],
         "additionalProperties": false
       }
+    },
+    "spotShots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "spot": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "shot": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "required": [
+          "spot",
+          "shot"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

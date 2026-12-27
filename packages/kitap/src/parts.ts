@@ -205,6 +205,11 @@ export const VisualNode = z.strictObject({
   shots: z.array(PlannedShot).min(1).max(6),
   /** Which shot each beat switches to, by beat index in the node's `beats`. */
   beatShots: z.array(z.strictObject({ beat: z.int().min(0), shot: Id })),
+  /**
+   * Explore nodes: the shot each examined spot switches to (its first beat), so the picture
+   * changes with every spot instead of the scene looking stuck.
+   */
+  spotShots: z.array(z.strictObject({ spot: Id, shot: Id })).optional(),
 });
 export type VisualNode = z.infer<typeof VisualNode>;
 

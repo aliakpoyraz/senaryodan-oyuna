@@ -133,6 +133,15 @@ export function checkIntegrity(game: Game): Finding[] {
       if (interaction.spots.some((s) => s.id === EXIT_ID)) {
         out.push(err("RESERVED_ID", `"${EXIT_ID}" kimliği çıkış için ayrılmıştır.`, { node: node.id, path: `${ib}.spots` }));
       }
+      // With a visual plan, a spot with no shot of its own leaves the same picture on screen
+      // for every spot: the scene looks stuck.
+      if ((node.visual?.shots?.length ?? 0) >= 2) {
+        for (const spot of interaction.spots) {
+          if (!spot.beats.some((b) => b.shot)) {
+            out.push(warn("SPOT_NO_SHOT", `Keşif noktası "${spot.id}" hiçbir plana geçmiyor; her seçimde aynı görüntü kalır. İlk beat'ine o noktayı gösteren bir shot ver.`, { node: node.id, path: `${ib}.spots[${spot.id}]` }));
+          }
+        }
+      }
     }
   }
 

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
-import { buildIndex, Session } from "@oyun/engine";
+import { buildIndex, EXIT_ID, Session } from "@oyun/engine";
 import type { GameIndex, StepResult, View } from "@oyun/engine";
 import type { Beat, Character, Game, GameNode, Location, Shot, StageSet, Transition } from "@oyun/schema";
 import { AudioDirector } from "./audio/audio";
@@ -15,6 +15,7 @@ import {
   type VoiceSettings,
 } from "./logic/defaults";
 import { luminance, mix } from "./logic/hash";
+import { spotShot } from "./logic/shots";
 import { interpretLocal } from "./logic/intent";
 import { fallbackProfile, fallbackSummary, kitSummary, type Summary, type SummaryRequest, type SummaryStep } from "./logic/summary";
 import { Stage, type Framing, type Motion } from "./stage/stage";
@@ -388,6 +389,8 @@ class Director {
   private motion: Motion;
   /** A lip-synced clip is (or was last) on screen in the current shot. */
   private lipShown = false;
+  /** Shots shown so far in this node. */
+  private used = new Set<string>();
 
   constructor(private node: GameNode) {
     this.shots = node.visual?.shots ?? [];
@@ -407,6 +410,11 @@ class Director {
     return ids.filter((id) => characters.has(id));
   }
 
+  /** The shot for an examined spot whose beats name none (see spotShot). */
+  shotFor(id: string, label: string): string | undefined {
+    return spotShot(this.shots, this.shot?.id, this.used, id, label);
+  }
+
   apply(beat: Beat | null, beatIndex: number, instant: boolean): void {
     let cut = false;
     if (beat?.shot) {
@@ -416,6 +424,7 @@ class Director {
         cut = true;
       }
     }
+    if (this.shot) this.used.add(this.shot.id);
     const cast = this.cast();
     stage.setCast(cast.map((id) => ({ id, look: resolveLook(characters.get(id)!) })));
     const imageUrl = this.shot?.asset && game.assets?.[this.shot.asset]?.kind === "image" ? assetUrl(this.shot.asset) : undefined;
@@ -860,7 +869,16 @@ async function interact(g: number, v: View): Promise<void> {
   persist();
   clearInteraction();
 
-  if (result.outcome.length > 0) await playBeats(g, node, result.outcome.map((beat, index) => ({ beat, index })), { outcome: true });
+  let outcome = result.outcome;
+  // An examined spot whose beats switch to no shot: pick one for it, so the picture changes
+  // with every spot instead of the scene looking stuck (see Director.shotFor).
+  if (outcome.length > 0 && !outcome.some((b) => b.shot) && director && pick.id !== EXIT_ID) {
+    const i = "interaction" in node ? node.interaction : undefined;
+    const spot = i?.type === "explore" ? i.spots.find((s) => s.id === pick.id) : undefined;
+    const shot = spot ? director.shotFor(spot.id, spot.label) : undefined;
+    if (shot) outcome = [{ ...outcome[0]!, shot }, ...outcome.slice(1)];
+  }
+  if (outcome.length > 0) await playBeats(g, node, outcome.map((beat, index) => ({ beat, index })), { outcome: true });
   guard(g);
   if (result.remember) toast(result.remember);
 

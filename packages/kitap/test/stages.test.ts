@@ -408,6 +408,24 @@ describe("stage 2-5 checks on the sample game", () => {
       run.write(`ses/${node.id}.json`, { node: node.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [{ id: "dalga", description: "Dalga", kind: "splash", atBeat: 0 }] });
     }
     expect(checkVisuals(run, 1).notes).toEqual([]);
+    // Explore: every spot switches to the shot of what is examined.
+    run.write("gorsel/n02_guverte.json", {
+      node: "n02_guverte",
+      shots: [
+        { id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" },
+        { id: "zarf", description: "Zarf.", framing: "detail", motion: "static", prompt: "a sealed envelope", captionAlign: "orta" },
+      ],
+      beatShots: [{ beat: 0, shot: "genis" }],
+      spotShots: [{ spot: "zarf", shot: "zarf" }, { spot: "canta", shot: "genis" }, { spot: "adam", shot: "genis" }],
+    });
+    expect(checkVisuals(run, 1).notes).toEqual([]);
+    const explored = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n02_guverte")!;
+    const spots = "interaction" in explored && explored.interaction.type === "explore" ? explored.interaction.spots : [];
+    expect(spots.map((sp) => sp.beats[0]!.shot)).toEqual(["zarf", "genis", "genis"]);
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }], spotShots: [{ spot: "yok", shot: "genis" }] });
+    expect(checkVisuals(run, 1).notes.join(" ")).toMatch(/"yok" diye bir keşif noktası yok/);
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }] });
+    expect(checkVisuals(run, 1).notes).toEqual([]);
     // Every voice needs an English design prompt, the narrator's too.
     const undesigned = checkAudio(run, 1);
     expect(undesigned.passed).toBe(false);
