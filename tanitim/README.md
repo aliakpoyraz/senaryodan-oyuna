@@ -44,15 +44,26 @@ Hocanın belirlediği başlık, alt metin ve üç adım; iki ayrı görünüşle
 | `afis/film/` | Film şeridinin kareleri; `masa.jpg` ve `kapi.jpg` görsellerinden kesildi. |
 
 ```sh
-for a in depo masa; do python sahne/lab.py $a --cikti $a.png && python sahne/film.py $a.png afis/lab-$a.jpg; done
+for a in depo masa; do python sahne/lab.py $a --cikti $a.png --en 3300 --ornek 40 && python sahne/film.py $a.png afis/lab-$a.jpg; done
 python sahne/masa.py --cikti masa.png --en 1700 --ornek 44 && python sahne/film.py masa.png afis/masa.jpg
 node afis/cikti.mjs paneller afis
 python sahne/kristal.py --cikti sinema.png --en 1500 --ornek 24 --paneller afis/sinema-{1,2,3}.png --film afis/film/{1,2,3,4}.jpg
 python sahne/parlama.py sinema.png afis/gorsel-sinema.jpg
-python sahne/kristal.py --cikti afis/kol.png --en 1000 --ornek 16 --yalniz-kol
+python sahne/kristal.py --cikti afis/kol.png --en 2560 --ornek 24 --yalniz-kol
 node afis/cikti.mjs onizleme onizleme.png beyaz                           # ya da sinema
-node afis/cikti.mjs baski <klasör> beyaz
+python afis/baski.py <klasör>                                             # baskı dosyaları
 ```
+
+### Baskı
+
+`afis/baski.py` iki dosya yazar (`apt install ghostscript colord-data poppler-utils`, `pip install pikepdf pillow`):
+
+| Dosya | Ne |
+| --- | --- |
+| `afis-baski-cmyk.pdf` | Matbaa için: 100×70 cm, 300 dpi, CMYK (FOGRA39), her yanda 3 mm kesim payı, yazılar vektör. |
+| `afis-baski-rgb.jpg` | Resim isteyen yer için: 11811×8268 piksel, 300 dpi, sRGB, kesim paysız. |
+
+Kart resimleri ve kol, afişteki boylarında en az 300 dpi olacak şekilde çizilir (kart 3300, kol 2560 piksel).
 
 ## Video
 
