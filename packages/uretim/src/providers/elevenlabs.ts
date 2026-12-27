@@ -128,7 +128,7 @@ export class ElevenLabsVoiceProvider implements VoiceProvider {
         voice_description: design,
         model_id: model,
         ...(text ? { text } : { auto_generate_text: true }),
-        seed: seedFrom(`ses/${entry.speaker}`),
+        seed: seedFrom(`ses/${entry.speaker}`) & 0x7fffffff, // ElevenLabs accepts at most 2^31 - 1
       },
       `ElevenLabs ses tasarımı (${entry.speaker})`,
     );
