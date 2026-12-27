@@ -64,7 +64,7 @@ const USAGE = `Kullanım:
       düğümün bulgusunu ajanının geri bildirimine (sahneler/, gorsel/) yazar; bitmiş oyunun onarımı buradan başlar.
   kitap onar [koşu] [--surdur]
       bitmiş oyunun onarımını başlatır (ya da sürdürür; koşu verilmezse en son bitmiş oyun): sıradaki adımı kitap durum söyler, ayrıntı CLAUDE.md "Onarım".
-      --surdur: yalnızca süren onarımı sürdürür; süren onarım yoksa yenisini açmaz, çıkış kodu 3
+      --surdur: yalnızca süren onarımı sürdürür; yenisini açmaz; çıkış kodu onarım bittiyse 4, hiç açılmadıysa 3
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
       hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
@@ -210,8 +210,9 @@ switch (command) {
     const title = (run.read("oyun/game.json") as { meta?: { title?: string } }).meta?.title;
     // For ONAR.cmd, which asks after every session: is there a step left? A finished repair is not started over.
     if (rest.includes("--surdur") && !run.repairPending()) {
-      console.log(`onarım bitti: ${basename(run.dir)}`);
-      process.exitCode = 3;
+      const finished = run.repair() !== undefined;
+      console.log(`${finished ? "Bu oyunun onarımı bitmiş" : "Süren onarım yok"}: ${basename(run.dir)}`);
+      process.exitCode = finished ? 4 : 3;
       break;
     }
     console.log(`Onarılacak koşu: ${basename(run.dir)}${title ? ` (${title})` : ""}`);
@@ -339,6 +340,9 @@ switch (command) {
       if (!(error instanceof UretimHatasi)) throw error;
       // Keep what was produced; a re-run only retries what failed.
       run.write("oyun/game.json", error.game);
+      if (video !== "none" && lipsync && !only && error.failures.every((f) => f.id.startsWith("vid/lip/"))) {
+        run.record("konusma", 1, { passed: false, score: -error.failures.length, notes: [`${error.failures.length} konuşan klip üretilemedi`] });
+      }
       print("kk6", 1, run.record("kk6", 1, { passed: false, score: -error.failures.length, notes: [`${error.failures.length} varlık üretilemedi; aynı komutu yeniden çalıştırmak yalnızca bunları dener.`, ...error.failures.slice(0, 20).map((f) => `${f.id}: ${f.message}`)] }));
     }
     run.write("oyun/game.json", game);

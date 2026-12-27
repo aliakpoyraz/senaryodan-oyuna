@@ -48,6 +48,14 @@ set "DURUM=%~dp0oyun-durum.txt"
 echo Onarim %date% %time%> "%DURUM%"
 echo URETIM=%URETIM% (%BAYRAK%)>> "%DURUM%"
 echo COMFYUI_GORSEL=%COMFYUI_GORSEL% LORA_VERI_DIR=%LORA_VERI_DIR%>> "%DURUM%"
+rem Onarimi bitmis oyun: pencere yanlislikla yeniden acildiysa bastan baslamasin.
+call "%KOK%\studio\bin\kitap.cmd" onar %KOSU% --surdur > "%~dp0onarim-kosu.txt"
+if not errorlevel 4 goto :hazirlik
+type "%~dp0onarim-kosu.txt"
+echo Yayin klasoru hazir: studio\runs\KOSU-ADI\yayin
+choice /c EH /m "Yine de yeni bir onarim baslatilsin mi (E: evet, H: hayir)"
+if errorlevel 2 goto :eof
+:hazirlik
 echo Hazirlik kontrolu...
 call "%KOK%\studio\bin\kitap.cmd" hazirlik %BAYRAK% --ses otomatik
 if errorlevel 1 (
@@ -71,8 +79,11 @@ type nul > "%~dp0oyun-log.jsonl"
 type nul > "%~dp0oyun-hata.txt"
 rem Oturum onarim bitmeden kapanirsa (kullanim siniri, baglanti) 20 dakika beklenip kaldigi yerden yeni oturum acilir.
 rem Ayni adimda art arda 20 deneme (~7 saat) ilerlemezse durur; adim degisince sayac sifirlanir.
+rem Toplam 100 oturumdan sonra da durur.
 set "DENEME=0"
+set "TOPLAM=0"
 :oturum
+set /a TOPLAM+=1
 rem Istem: uretim bayraklari, onarilacak kosu, sonra windows\istem-onar.txt.
 (echo Uretim bayraklari: %BAYRAK% --ses otomatik& echo Karakter LoRA: COMFYUI_GORSEL=%COMFYUI_GORSEL%& type "%~dp0onarim-kosu.txt"& type "%~dp0istem-onar.txt") > "%~dp0istem-gecici.txt"
 call claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
@@ -83,6 +94,7 @@ if errorlevel 3 goto :bitti
 if errorlevel 1 goto :durdu
 fc /b "%~dp0onarim-kosu.txt" "%~dp0onarim-onceki.txt" >nul && set /a DENEME+=1 || set "DENEME=0"
 if %DENEME% GEQ 20 goto :durdu
+if %TOPLAM% GEQ 100 goto :durdu
 echo Oturum kapandi, onarim bitmedi. 20 dakika sonra kaldigi yerden surecek...
 type "%~dp0onarim-kosu.txt"
 ping -n 1201 127.0.0.1 >nul

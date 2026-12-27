@@ -668,7 +668,12 @@ describe("repairing a finished game", () => {
     const game = run.read("oyun/game.json") as Game;
     run.write("oyun/game.json", { ...game, assets: { "vid/shot/a/b": { kind: "video", src: "assets/a.mp4" } } });
     expect(run.next()).toMatch(/^ONARIM: kitap uret .*konuşan klipler\) → kitap paket$/);
-    run.record("konusma", 1, { passed: true, score: 0, notes: [] });
+    // Clips that fail are tried again without going back to the scenes; a few that never work do not hold the game.
+    for (let i = 0; i < 3; i++) {
+      expect(run.next()).toMatch(/konuşan klipler\) → kitap paket$/);
+      run.record("konusma", 1, { passed: false, score: i < 2 ? -40 : -2, notes: [] });
+      run.record("kk6", 1, { passed: false, score: -2, notes: [] });
+    }
     expect(run.next()).toBe("ONARIM: kitap paket");
     run.record("paket", 1, { passed: true, score: 0, notes: [] });
     expect(run.next()).toContain("onarım bitti");

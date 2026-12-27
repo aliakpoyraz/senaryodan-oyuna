@@ -410,14 +410,16 @@ export class Run {
       [!!last("ses")?.passed, `${returned("ses-yonetmeni", "ses") ?? ask("ses-yonetmeni", rewritten)}kitap kontrol ses ${this.nextRound("ses")}`],
       [passed("onay3") || tries("onay3") >= 2, `kitap pilot → onay3-hakem (tur ${this.nextRound("onay3")}) → kitap kontrol onay3 ${this.nextRound("onay3")}`],
       [!!last("derleme")?.passed && after("derleme", "gorsel"), "kitap derle"],
-      [!!last("kk6")?.passed && after("kk6", "derleme"), "kitap uret (istemdeki bayraklar ve --dudaksiz: önce bozuk sahneler, konuşan klipler en sonda)"],
+      // Once packed, a failed production is a speaking clip's: it does not send the repair back here.
+      [(!!last("kk6")?.passed && after("kk6", "derleme")) || (passed("paket") && after("paket", "derleme")), "kitap uret (istemdeki bayraklar ve --dudaksiz: önce bozuk sahneler, konuşan klipler en sonda)"],
       [!this.has("kk5/kareler.json") || after("kk5", "derleme") || tries("kk5") > 0, `kk5-gorsel (tur ${this.nextRound("kk5")}) → kitap kontrol kk5 ${this.nextRound("kk5")}`],
       [!!last("bot")?.passed, "kitap kontrol bot"],
       [!!last("onay4"), `kitap rapor → onay4-hakem (tur ${this.nextRound("onay4")}) → kitap kontrol onay4 ${this.nextRound("onay4")}`],
       [passed("paket") && after("paket", "onay4"), "kitap paket"],
       // Publishable from here on. A speaking clip per line takes longer than all the rest, so it comes last.
-      [!this.wantsSpeakingClips() || passed("konusma"), "kitap uret (istemdeki bayraklarla, --dudaksiz olmadan: konuşan klipler) → kitap paket"],
-      [!passed("konusma") || after("paket", "konusma"), "kitap paket"],
+      // A few lines whose clip fails three times keep their ordinary shot.
+      [!this.wantsSpeakingClips() || passed("konusma") || (tries("konusma") >= 3 && last("konusma")!.score >= -5), "kitap uret (istemdeki bayraklarla, --dudaksiz olmadan: konuşan klipler) → kitap paket"],
+      [!last("konusma") || after("paket", "konusma"), "kitap paket"],
     ];
     const pending = steps.find(([done]) => !done);
     return pending ? `ONARIM: ${pending[1]}` : "onarım bitti: yayin/ klasörü barındırıcıya yüklenir";
