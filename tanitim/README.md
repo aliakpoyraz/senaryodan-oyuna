@@ -4,7 +4,7 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 
 | Yer | Ne |
 | --- | --- |
-| `afis/afis-100x70cm.pdf` | Baskı dosyası: 100×70 cm yatay, sayfa üstündeki yazılar vektör. |
+| `afis/afis-100x70cm.pdf` | Baskı dosyası: 100×70 cm yatay, sayfa üstündeki yazılar ve logo vektör. |
 | `afis/afis.html` | Afişin düzeni ve metinleri. |
 | `afis/paneller.html` | Üç cam panelin içi: siz yazın, 22 ajan kurgulasın, başkası oynasın. |
 | `sahne/kristal.py`, `sahne/parlama.py` | Ana görsel (kristal oyun kolu, halkalar, kablolar, paneller) ve kırmızı parlama. |
@@ -14,7 +14,8 @@ Slogan: **Hayatınızı Oyuna Çeviriyoruz**. Görseller oyunlardan alınmadı; 
 | `video/anim.py` | Cam paneller ve kristal kol çekimleri. |
 | `video/katman.html`, `video/katman.js`, `video/cek.mjs` | Yazılar, kablodan geçen ışık, seçim telleri; karelerin dışa aktarılması. |
 | `video/ses.py` | Videonun sesi; hazır kayıt yok, hepsi üretilir. |
-| `varlik/logo-*.png` | Logo. **Geçici:** gönderilen afiş görselinden çıkarıldı; baskıdan önce üniversitenin orijinal dosyasıyla değiştirilmeli. |
+| `varlik/logo-acik-zemin.svg` | Logo, vektör. Üniversitenin orijinal dosyası bulunamadığı için gönderilen afişteki logoya bire bir oturtularak yeniden çizildi (yazılar Montserrat, `M` elle). |
+| `varlik/logo-*.png` | Aynı logonun ilk, görselden çıkarılmış hâli; ilk afiş ve video kullanır. |
 | `yazi/` | Montserrat (SIL Open Font License). |
 
 ```sh
@@ -60,7 +61,7 @@ python afis/baski.py <klasör>                                             # bas
 
 | Dosya | Ne |
 | --- | --- |
-| `afis-baski-cmyk.pdf` | Matbaa için: 100×70 cm, 300 dpi, CMYK (FOGRA39), her yanda 3 mm kesim payı, yazılar vektör. |
+| `afis-baski-cmyk.pdf` | Matbaa için: 100×70 cm, 300 dpi, CMYK (FOGRA39), her yanda 3 mm kesim payı, yazılar ve logo vektör. |
 | `afis-baski-rgb.jpg` | Resim isteyen yer için: 11811×8268 piksel, 300 dpi, sRGB, kesim paysız. |
 
 Kart resimleri ve kol, afişteki boylarında en az 300 dpi olacak şekilde çizilir (kart 3300, kol 2560 piksel).
