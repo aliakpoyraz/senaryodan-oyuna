@@ -32,24 +32,26 @@ Paneller 3B sahnede de durur, ama `afis.html` aynı görüntüleri tam yerlerine
 
 ## Hocanın metinleriyle iki afiş
 
-Hocanın belirlediği başlık, alt metin ve üç adım; iki ayrı görünüşle. İkisi de aynı panel içlerini (`afis/sinema-paneller.html`) kullanır.
+Hocanın belirlediği başlık, alt metin ve üç adım; iki ayrı görünüşle. **Seçilen: `afis/beyaz.html`.**
 
 | Yer | Ne |
 | --- | --- |
-| `afis/sinema.html` | Bizim tarz: kristal kol, çevresinde film şeridi, cam paneller. |
-| `afis/beyaz.html` | Hocanın düzeni: beyaz fon, çizgi ikonlar, üç kart; üstünde kırmızı ışık kabloları ve küçük kristal kol. |
-| `sahne/masa.py` | Birinci panel: gece masasında ilk cümlesini yazan biri. |
+| `afis/sinema.html`, `afis/sinema-paneller.html` | Bizim tarz: kristal kol, çevresinde film şeridi, cam paneller. |
+| `afis/beyaz.html` | Hocanın düzeni: beyaz fon, çizgi ikonlar, üç kart; altta film şeridinden kristal kola akan ışık telleri. |
+| `afis/kartlar.html` | Beyaz afişin kart resimleri: prototip oyunun hikâyesi, ajan ağı, karar anı. |
+| `sahne/lab.py` | Prototip oyunun laboratuvarı: Deniz silinen depoyu görür; boş test masası, çay bardağı, yağlı eldiven, aralık kapı. |
+| `sahne/masa.py` | `sinema.html`'in birinci paneli: gece masasında ilk cümlesini yazan biri. |
 | `afis/film/` | Film şeridinin kareleri; `masa.jpg` ve `kapi.jpg` görsellerinden kesildi. |
 
 ```sh
-python sahne/masa.py --cikti masa.png --en 1700 --ornek 44               # yüksek hâli: --oran 0.61
-python sahne/film.py masa.png afis/masa.jpg
+for a in depo masa; do python sahne/lab.py $a --cikti $a.png && python sahne/film.py $a.png afis/lab-$a.jpg; done
+python sahne/masa.py --cikti masa.png --en 1700 --ornek 44 && python sahne/film.py masa.png afis/masa.jpg
 node afis/cikti.mjs paneller afis
 python sahne/kristal.py --cikti sinema.png --en 1500 --ornek 24 --paneller afis/sinema-{1,2,3}.png --film afis/film/{1,2,3,4}.jpg
 python sahne/parlama.py sinema.png afis/gorsel-sinema.jpg
 python sahne/kristal.py --cikti afis/kol.png --en 1000 --ornek 16 --yalniz-kol
-node afis/cikti.mjs onizleme onizleme.png sinema                          # ya da beyaz
-node afis/cikti.mjs baski <klasör> sinema
+node afis/cikti.mjs onizleme onizleme.png beyaz                           # ya da sinema
+node afis/cikti.mjs baski <klasör> beyaz
 ```
 
 ## Video

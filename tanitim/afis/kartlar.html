@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>beyaz.html kartlarının içi: prototip oyunun hikâyesi</title>
+<style>
+@font-face{font-family:M;src:url(../yazi/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:M;src:url(../yazi/Montserrat-700.ttf);font-weight:700}
+@font-face{font-family:M;src:url(../yazi/Montserrat-900.ttf);font-weight:900}
+*{box-sizing:border-box;margin:0}
+/* 9 px = afişte 1 mm. Her resim 266×162 mm */
+body{font-family:M,sans-serif;width:2349px;background:#fff}
+section{width:2349px;height:1432px;position:relative;overflow:hidden;background:#f6f7f9}
+.ic{position:absolute;left:0;right:0;top:0;height:1432px;overflow:hidden;background:#080b16;color:#fff}
+.ic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 1 */
+#p1 .ic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,7,14,0) 30%,rgba(6,7,14,.66) 52%,rgba(6,7,14,.72) 100%);-webkit-mask:linear-gradient(#000 48%,transparent 74%)}
+#p1 .fikir{position:absolute;z-index:2;left:1040px;top:96px}
+#p1 small{display:block;font-size:66px;font-weight:700;color:#ff4a55;margin-bottom:26px}
+#p1 .fikir p{font-weight:700;font-size:102px;line-height:1.24;letter-spacing:-.02em;white-space:nowrap;text-indent:-.44em;text-shadow:0 2px 30px #000}
+/* 2 */
+#p2 .ic{background:radial-gradient(1300px 900px at 50% 50%,#5a0510 0,#240814 46%,#0a0c17 82%)}
+#p2 svg.ag{position:absolute;left:0;top:0;width:2349px;height:1432px}
+#p2 .ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:68px;padding:18px 42px 22px;border-radius:60px;background:rgba(10,12,24,.86);border:5px solid #ff2a38;box-shadow:0 0 38px 4px rgba(255,31,45,.6)}
+#p2 .ad.orta{font-weight:900;font-size:96px;background:#e00012;border-color:#ff8f96;padding:34px 62px 40px;border-radius:90px;box-shadow:0 0 120px 26px rgba(255,31,45,.8)}
+/* 3 */
+#p3 .ic>img{transform:scale(1.035);transform-origin:50% 100%}
+#p3 .ic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1137px;background:linear-gradient(0deg,rgba(6,5,10,.94) 4%,rgba(6,5,10,.8) 26%,rgba(6,5,10,0) 58%)}
+#p3 .dal{position:absolute;z-index:2;left:0;bottom:0;width:2349px;height:1137px}
+#p3 .soru{position:absolute;z-index:3;left:96px;top:80px;font-weight:700;font-size:94px;line-height:1.22;letter-spacing:-.01em;text-shadow:0 2px 26px #000}
+#p3 .sec span{position:absolute;z-index:3;top:calc(100% - 263px);transform:translateX(-50%);text-align:center;white-space:nowrap;font-weight:700;font-size:92px;line-height:1.16;letter-spacing:-.015em;color:#d9d3d3;text-shadow:0 2px 22px #000}
+#p3 .sec .yanan{font-weight:900;color:#fff}
+</style>
+<body>
+<section id="p1"><div class="ic"><img src="lab-depo.jpg" alt=""><div class="fikir"><small>Senaryo fikri</small><p>“Sunumdan bir gece<br>önce Deniz’in projesi<br>silinir. Silen hesap,<br>kendi hesabıdır.”</p></div></div>
+</section>
+<section id="p2"><div class="ic"><svg class="ag"></svg></div>
+</section>
+<section id="p3"><div class="ic"><img src="lab-masa.jpg" alt=""><svg class="dal" viewBox="0 0 2349 1137"><defs><filter id="b40" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter><filter id="b14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="655"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="sol" maskUnits="userSpaceOnUse" x="0" y="0" width="2349" height="1137"><rect width="2349" height="1137" fill="url(#sg)"/></mask></defs><g id="teller" fill="none" stroke-linecap="round"></g></svg>
+<div class="soru">Seçiminiz ne olacak?</div><div class="sec"><span class="yanan" style="left:430px">Eldivenin<br>sahibini bul</span><span style="left:1174px">Silinen kodu<br>kurtar</span><span style="left:1900px">Güvenliğe<br>haber ver</span></div></div>
+</section>
+<script>
+const H=1432;
+// seçim telleri; ilki yanıyor
+let g="";
+[[430,1140,1],[1174,1174,0],[1900,1208,0]].forEach(([x,b,yanan])=>{
+  const d=`d="M${b} 520V640C${b} 760 ${x} 690 ${x} 792"`;
+  g+=`<g mask="url(#sol)">`+(yanan
+    ?`<path ${d} stroke="#ff1626" stroke-width="58" opacity=".55" filter="url(#b40)"/><path ${d} stroke="#ff2a3a" stroke-width="30" opacity=".85" filter="url(#b14)"/><path ${d} stroke="#ff2233" stroke-width="19"/><path ${d} stroke="#ffd2cc" stroke-width="8"/><path ${d} stroke="#fff" stroke-width="3.5"/>`
+    :`<path ${d} stroke="#ff1626" stroke-width="26" opacity=".28" filter="url(#b14)"/><path ${d} stroke="#7d1119" stroke-width="16"/><path ${d} stroke="#c22a34" stroke-width="10"/><path ${d} stroke="#ff9d9a" stroke-width="2.6" opacity=".75" transform="translate(-3.4 0)"/>`)+`</g>`+(yanan
+    ?`<ellipse cx="${x}" cy="816" rx="150" ry="92" fill="#ff1a2a" opacity=".5" filter="url(#b40)"/><circle cx="${x}" cy="819" r="27" fill="#ff2233" stroke="#ffb9b3" stroke-width="6"/><circle cx="${x}" cy="819" r="13" fill="#fff"/>`
+    :`<circle cx="${x}" cy="819" r="24" fill="#12060a" stroke="#c22a34" stroke-width="9"/>`);
+});
+document.querySelector("#teller").innerHTML=g;
+document.querySelector(".ag").setAttribute("viewBox",`0 0 2349 ${H}`);
+// studio/.claude/agents'taki 22 ajan: on biri adıyla, on biri nokta olarak
+const ad=[["Baş senarist",420,200],["Dünya kurucu",1130,144],["Yapı mimarı",1870,200],["Sahne yazarı",330,476],["Yönetmen",2010,476],["Türkçe editör",350,748],["Görsel yönetmen",1960,748],["Ses yönetmeni",520,990],["Arayüz tasarımcısı",1215,1033],["İlk okur",1870,990]];
+const nokta=[[760,332],[1480,280],[780,646],[1640,612],[830,858],[1530,858],[1180,332],[640,51],[1560,64],[90,332],[2270,340],[1190,833]];
+const s=document.querySelector(".ag"),oy=H/1137,m=[1175,582*oy];ad.forEach(a=>a[2]*=oy);nokta.forEach(p=>p[1]*=oy);let h="";
+const cizgi=(a,b,w,o)=>h+=`<path d="M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+(a[0]-b[0])*.07} ${b[0]} ${b[1]}" fill="none" stroke="#ff2a38" stroke-width="${w*3.6}" opacity="${o*.22}"/><path d="M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+(a[0]-b[0])*.07} ${b[0]} ${b[1]}" fill="none" stroke="#ff5a64" stroke-width="${w}" opacity="${o}"/>`;
+const hep=[...ad.map(a=>[a[1],a[2]]),...nokta];
+hep.forEach((p,i)=>{cizgi(p,m,i<ad.length?8:5,i<ad.length?1:.75);hep.filter(q=>q!==p).sort((x,y)=>Math.hypot(x[0]-p[0],x[1]-p[1])-Math.hypot(y[0]-p[0],y[1]-p[1])).slice(0,2).forEach(q=>cizgi(p,q,3,.5))});
+nokta.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="46" fill="#ff2a38" opacity=".25"/><circle cx="${p[0]}" cy="${p[1]}" r="20" fill="#fff"/>`);
+s.innerHTML=h;
+const ic=document.querySelector("#p2 .ic");
+ad.forEach(a=>ic.insertAdjacentHTML("beforeend",`<div class="ad" style="left:${a[1]}px;top:${a[2]}px">${a[0]}</div>`));
+ic.insertAdjacentHTML("beforeend",`<div class="ad orta" style="left:${m[0]}px;top:${m[1]}px">Orkestratör</div>`);
+</script>
+</body>
+</html>

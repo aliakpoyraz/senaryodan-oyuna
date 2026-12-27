@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="tr">
 <meta charset="utf-8">
-<title>Hocanın metinleriyle panellerin içi (sinema.html ve beyaz.html kullanır)</title>
+<title>Hocanın metinleriyle panellerin içi (sinema.html kullanır)</title>
 <style>
 @font-face{font-family:M;src:url(../yazi/Montserrat-500.ttf);font-weight:500}
 @font-face{font-family:M;src:url(../yazi/Montserrat-700.ttf);font-weight:700}
 @font-face{font-family:M;src:url(../yazi/Montserrat-900.ttf);font-weight:900}
 *{box-sizing:border-box;margin:0}
-/* 9 px = afişte 1 mm. Resmin yüksekliği --y: cam panelde 1064, beyaz kartta 1432 */
+/* 9 px = afişte 1 mm. Resmin yüksekliği --y */
 body{font-family:M,sans-serif;width:2349px;background:#fff}
 section{width:2349px;height:1584px;position:relative;overflow:hidden;background:#f6f7f9}
 .ic{position:absolute;left:0;right:0;top:0;height:var(--y);overflow:hidden;background:#080b16;color:#fff}
@@ -29,9 +29,6 @@ section{width:2349px;height:1584px;position:relative;overflow:hidden;background:
 #p2 .ad.orta{font-weight:900;font-size:96px;background:#e00012;border-color:#ff8f96;padding:34px 62px 40px;border-radius:90px;box-shadow:0 0 120px 26px rgba(255,31,45,.8)}
 /* 3 */
 #p3 .ic>img{transform:scale(1.2);transform-origin:84% 12%}
-.yuksek #p3 .ic>img{transform:none}
-.yuksek .etiket{display:none}
-.yuksek #p1 .fikir{left:1056px}
 #p3 .ic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1137px;background:linear-gradient(0deg,rgba(6,5,10,.94) 4%,rgba(6,5,10,.8) 26%,rgba(6,5,10,0) 58%)}
 #p3 .dal{position:absolute;z-index:2;left:0;bottom:0;width:2349px;height:1137px}
 #p3 .soru{position:absolute;z-index:3;left:246px;bottom:calc(1137px - 575px);font-weight:700;font-size:94px;line-height:1.22;letter-spacing:-.01em;text-shadow:0 2px 26px #000}
@@ -47,9 +44,8 @@ section{width:2349px;height:1584px;position:relative;overflow:hidden;background:
 <div class="soru">Seçiminiz<br>ne olacak?</div><div class="sec"><span class="yanan" style="left:430px">Kapıyı aç</span><span style="left:1174px">Geri çekil<br>ve gizlen</span><span style="left:1900px">Kardeşine<br>haber ver</span></div></div>
 <div class="etiket"><i>03</i><div><b>Karar anları ve<br>etkileşimli oyun</b><p>Senaryonun seyrini siz belirleyin.<br>Seçimleriniz hikâyeyi ve finali değiştirir.</p></div></div></section>
 <script>
-const H=+new URLSearchParams(location.search).get("y")||1064;
+const H=1064;
 document.documentElement.style.setProperty("--y",H+"px");
-if(H>1200){document.body.className="yuksek";document.querySelector("#p1 img").src="masa-yuksek.jpg";document.querySelector("#p3 img").src="kapi-yuksek.jpg"}
 // seçim telleri; ilki yanıyor
 let g="";
 [[430,1140,1],[1174,1174,0],[1900,1208,0]].forEach(([x,b,yanan])=>{

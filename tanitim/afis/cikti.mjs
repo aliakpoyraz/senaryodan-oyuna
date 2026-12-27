@@ -6,7 +6,7 @@ const adres = (d) => new URL(d, import.meta.url).href;
 const t = await chromium.launch();
 if (tur === "paneller") {
   const p = await t.newPage({ viewport: { width: 2349, height: 1584 } });
-  for (const [sayfa, on, sec] of [["paneller.html", "panel", ""], ["sinema-paneller.html?y=1064", "sinema", ""], ["sinema-paneller.html?y=1432", "kart", " .ic"]]) {
+  for (const [sayfa, on, sec] of [["paneller.html", "panel", ""], ["sinema-paneller.html", "sinema", ""], ["kartlar.html", "kart", ""]]) {
     await p.goto(adres(sayfa));
     await p.evaluate(() => document.fonts.ready);
     for (const i of [1, 2, 3]) await p.locator(`#p${i}${sec}`).screenshot({ path: `${hedef}/${on}-${i}.png` });
