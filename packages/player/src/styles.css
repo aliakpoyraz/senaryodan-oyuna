@@ -139,10 +139,13 @@ button {
   transition: filter var(--t-slow) var(--ease);
 }
 
+/* The game's pictures, one above the other: a new one fades in over the last (see stage/picture.ts). */
 #still {
   overflow: hidden;
   opacity: 0;
-  transition: opacity var(--t-slow) var(--ease);
+  transition:
+    opacity var(--pic-fade, 450ms) ease-in-out,
+    filter var(--t-slow) var(--ease);
   background: var(--ink);
 }
 
@@ -150,31 +153,38 @@ button {
   opacity: 1;
 }
 
-#still img {
+.pic {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pic img,
+.pic video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.pic img {
   transform-origin: var(--kb-x, 50%) var(--kb-y, 50%);
 }
 
-#still.is-on img {
+.pic:not(.is-clip) img {
   animation: kenburns 22s linear forwards;
 }
 
-/* A shot's clip: it moves by itself, so no Ken Burns on top. */
-#still video {
-  display: none;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* A shot's clip starts from its still and moves by itself, so no Ken Burns: the still waits
+   underneath until the clip's first frame is drawn. */
+.pic video {
+  opacity: 0;
+  transition: opacity 160ms linear;
 }
 
-#still.is-video video {
-  display: block;
-}
-
-#still.is-video img {
-  display: none;
+.pic.is-live video {
+  opacity: 1;
 }
 
 @keyframes kenburns {
@@ -198,7 +208,7 @@ button {
 
 #snap.is-fading {
   opacity: 0;
-  transition: opacity var(--t-slow) var(--ease);
+  transition: opacity var(--pic-fade, 1100ms) ease-in-out;
 }
 
 .vignette {
@@ -323,6 +333,25 @@ button {
 
 .slate-time {
   color: var(--accent);
+}
+
+/* A new place or hour: the slate says so for a moment. */
+.slate.is-new {
+  animation: slate-new 2.6s var(--ease);
+}
+
+@keyframes slate-new {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.4em;
+  }
+  35%, 70% {
+    opacity: 1;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent), 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .tools {
@@ -510,6 +539,12 @@ button {
 
 .line {
   min-height: calc(var(--lh-text) * 1em);
+}
+
+/* The last words leave with the picture, instead of vanishing at once. */
+.line.is-leaving {
+  opacity: 0;
+  transition: opacity 220ms linear;
 }
 
 .line.is-dialogue {
@@ -1716,7 +1751,8 @@ input[type="range"] {
 /* ------------------------------------------------------------------ effects */
 
 .fx-shake .reel,
-.fx-shake #stage {
+.fx-shake #stage,
+.fx-shake #still {
   animation: shake 0.45s linear;
 }
 
@@ -1849,7 +1885,7 @@ input[type="range"] {
     animation: none;
   }
 
-  #still.is-on img {
-    animation: none;
+  .pic img {
+    animation: none !important;
   }
 }

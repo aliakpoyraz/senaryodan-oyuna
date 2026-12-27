@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./server": "./src/server.ts",
+    "./build": "./src/build.ts",
     "./intent": "./src/logic/intent.ts"
   },
   "scripts": {

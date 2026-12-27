@@ -312,7 +312,11 @@ export const Shot = z.strictObject({
 });
 export type Shot = z.infer<typeof Shot>;
 
-export const VisualPlan = z.strictObject({ shots: z.array(Shot).min(1) });
+export const VisualPlan = z.strictObject({
+  shots: z.array(Shot).min(1),
+  /** Characters heard but not seen in this scene (on the phone, behind a door): their lines need no picture of them. */
+  offscreen: z.array(Id).optional(),
+});
 export type VisualPlan = z.infer<typeof VisualPlan>;
 
 export const AudioPlan = z.strictObject({
@@ -356,6 +360,11 @@ const nodeCommon = {
   title: Text,
   /** One-line beat-sheet summary from the structure stage. */
   summary: Text.optional(),
+  /**
+   * Who the player character meets in this scene, seen or only heard (structure stage; without the
+   * player character). Empty: the player character is alone. The writer gives these people lines.
+   */
+  cast: z.array(Id).optional(),
   /** May be empty in a skeleton; KK 3 requires content in a finished game. */
   beats: z.array(Beat),
   onEnter: z.array(Effect).optional(),
@@ -431,6 +440,8 @@ export const Location = z.strictObject({
   name: Text,
   description: Text,
   visual: Text.optional(),
+  /** English description of the place, the same in every image made there (see VisualGlobal). */
+  visualPrompt: Text.optional(),
   ambience: Text.optional(),
   set: StageSet.optional(),
   soundscape: z.array(Soundscape).max(3).optional(),

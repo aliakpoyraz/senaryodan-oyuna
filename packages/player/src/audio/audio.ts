@@ -787,6 +787,11 @@ export class AudioDirector {
     return tr[hashStr(seed) % tr.length];
   }
 
+  /** Loads a voice file before its line comes, so that voice and picture start together. */
+  prepare(asset: string): void {
+    if (this.ctx && this.settings.sound && this.settings.voice !== "off") void this.loadBuffer(asset);
+  }
+
   /**
    * Speaks one beat. Resolves when it ends or is cancelled. `speaker` null is
    * the narrator.
