@@ -6,9 +6,12 @@ import type { Beat, Game, GameNode } from "@oyun/schema";
 import { runKK3 } from "@oyun/gates";
 import {
   assemble,
+  auditFlow,
+  auditGame,
   botTest,
   buildGame,
   checkAudio,
+  checkCastList,
   checkContinuity,
   checkDirection,
   checkEdits,
@@ -24,19 +27,47 @@ import {
   chooseStructure,
   makeGroups,
   Run,
+  startRepair,
   writePaths,
   writePilot,
   writeReport,
 } from "../src";
 import type { ScenePatch, World } from "../src";
 
-const sample = JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")) as Game;
+/**
+ * The sample game predates the flow gate and is mostly narration: here everybody meets Kenan, who
+ * speaks up after every second piece of narration.
+ */
+const sample = ((game: Game) => {
+  for (const node of game.nodes) {
+    node.cast = ["kenan"];
+    let quiet = 0;
+    const line = (n: number): Beat => ({ type: "line", speaker: "kenan", text: `Seni dinliyorum, devam et ${n}.` });
+    node.beats = node.beats.flatMap((b, i) => {
+      quiet = b.type === "narration" ? quiet + 1 : 0;
+      return quiet === 2 ? ((quiet = 0), [b, line(i)]) : [b];
+    });
+    const enough = () => {
+      const lines = node.beats.filter((b) => b.type === "line").length;
+      return lines >= 3 && lines / node.beats.length >= 0.4;
+    };
+    while (!enough()) node.beats.push(line(node.beats.length));
+  }
+  return game;
+})(JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")) as Game);
 
 let dirs: string[] = [];
 afterEach(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
   dirs = [];
 });
+
+/** Everything the flow gate asks of a plan: Kenan in the picture, and a cut before one shot stands too long. */
+const GENIS = { id: "genis", description: "Güverte.", framing: "medium", motion: "subtle", prompt: "deck", characters: ["kenan"], captionAlign: "sol" };
+const YAKIN = { id: "yakin", description: "Kenan.", framing: "close", motion: "subtle", prompt: "an old man in a wet coat", characters: ["kenan"], captionAlign: "sag" };
+const alternate = (id: string) => sample.nodes.find((n) => n.id === id)!.beats.map((_, beat) => ({ beat, shot: beat % 2 ? "yakin" : "genis" }));
+
+const blocking = (notes: string[]) => notes.filter((n) => !n.startsWith("uyarı") && !n.startsWith("akış:"));
 
 const strip = (beats: Beat[] | undefined) => beats?.map(({ shot: _s, voice: _v, ...rest }) => rest);
 
@@ -106,7 +137,7 @@ describe("stage 2-5 checks on the sample game", () => {
     const run = sampleRun();
     const result = checkStructure(run, 1);
     expect(result.formatError).toBe(true);
-    const blocking = result.notes.filter((n) => !n.startsWith("uyarı") && !n.startsWith("son dağılımı") && !n.startsWith("Boyut hatası"));
+    const blocking = result.notes.filter((n) => !n.startsWith("uyarı") && !n.startsWith("son dağılımı") && !n.startsWith("Boyut ve kadro hatası"));
     expect(blocking.length).toBeGreaterThan(0);
     expect(blocking.filter((n) => !n.includes("TARGET_"))).toEqual([]);
     expect(result.notes.find((n) => n.startsWith("son dağılımı"))).toContain("e_taslak %10.8");
@@ -160,7 +191,8 @@ describe("stage 2-5 checks on the sample game", () => {
     approveStructure(run);
     expect(makeGroups(run).flat()).toHaveLength(sample.nodes.length);
     const scenes = checkScenes(run, 1);
-    expect(scenes.notes.filter((n) => !n.startsWith("uyarı"))).toEqual([]);
+    expect(scenes.notes.filter((n) => !n.startsWith("uyarı") && !n.startsWith("akış:"))).toEqual([]);
+    expect(scenes.notes.find((n) => n.startsWith("akış:"))).toContain("hiç konuşulmayan düğüm 0");
     expect(scenes.passed).toBe(true);
     const { game } = assemble(run, { scenes: true });
     expect(game.nodes.find((n) => n.id === sample.start)?.beats).toEqual(strip(sample.nodes[0]!.beats));
@@ -395,8 +427,8 @@ describe("stage 2-5 checks on the sample game", () => {
     mkdirSync(run.path("gorsel"));
     mkdirSync(run.path("ses"));
     run.write("gorsel/genel.json", {
-      characters: sample.world.characters.map((c) => ({ id: c.id, look, appearancePrompt: "a person", presence: "body" })),
-      locations: sample.world.locations.map((l) => ({ id: l.id, set })),
+      characters: sample.world.characters.map((c) => ({ id: c.id, look, appearancePrompt: "a person", presence: c.id === "kenan" ? "body" : "voice" })),
+      locations: sample.world.locations.map((l) => ({ id: l.id, set, setPrompt: "The open rear deck of an old city ferry: wooden slatted benches along a white iron railing, a tall funnel, life rings on hooks." })),
       cover: { prompt: "a night ferry in the rain", location: sample.world.locations[0]!.id },
     });
     run.write("ses/genel.json", {
@@ -404,21 +436,22 @@ describe("stage 2-5 checks on the sample game", () => {
       locations: sample.world.locations.map((l) => ({ id: l.id, soundscape: ["sea", "rain"] })),
     });
     for (const node of sample.nodes) {
-      run.write(`gorsel/${node.id}.json`, { node: node.id, shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }] });
+      run.write(`gorsel/${node.id}.json`, { node: node.id, shots: [GENIS, YAKIN], beatShots: alternate(node.id) });
       run.write(`ses/${node.id}.json`, { node: node.id, music: { mood: "gergin", kind: "tense", intensity: 3 }, sfx: [{ id: "dalga", description: "Dalga", kind: "splash", atBeat: 0 }] });
     }
-    expect(checkVisuals(run, 1).notes).toEqual([]);
+    expect(blocking(checkVisuals(run, 1).notes)).toEqual([]);
     // Explore: every spot switches to the shot of what is examined.
     run.write("gorsel/n02_guverte.json", {
       node: "n02_guverte",
       shots: [
-        { id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" },
+        GENIS,
+        YAKIN,
         { id: "zarf", description: "Zarf.", framing: "detail", motion: "static", prompt: "a sealed envelope", captionAlign: "orta" },
       ],
-      beatShots: [{ beat: 0, shot: "genis" }],
+      beatShots: alternate("n02_guverte"),
       spotShots: [{ spot: "zarf", shot: "zarf" }, { spot: "canta", shot: "genis" }, { spot: "adam", shot: "genis" }],
     });
-    expect(checkVisuals(run, 1).notes).toEqual([]);
+    expect(blocking(checkVisuals(run, 1).notes)).toEqual([]);
     const explored = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n02_guverte")!;
     const spots = "interaction" in explored && explored.interaction.type === "explore" ? explored.interaction.spots : [];
     expect(spots.map((sp) => sp.beats[0]!.shot)).toEqual(["zarf", "genis", "genis"]);
@@ -426,20 +459,21 @@ describe("stage 2-5 checks on the sample game", () => {
     run.write("gorsel/n02_guverte.json", {
       node: "n02_guverte",
       shots: [
-        { id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" },
+        GENIS,
+        YAKIN,
         { id: "zarf", description: "Zarf.", framing: "detail", motion: "static", prompt: "a sealed envelope", captionAlign: "orta" },
       ],
-      beatShots: [{ beat: 0, shot: "genis" }, { beat: "canta/s0", shot: "zarf" }],
+      beatShots: [...alternate("n02_guverte"), { beat: "canta/s0", shot: "zarf" }],
     });
-    expect(checkVisuals(run, 1).notes).toEqual([]);
+    expect(blocking(checkVisuals(run, 1).notes)).toEqual([]);
     const keyed = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n02_guverte")!;
     expect("interaction" in keyed && keyed.interaction.type === "explore" ? keyed.interaction.spots.find((sp) => sp.id === "canta")!.beats[0]!.shot : undefined).toBe("zarf");
-    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: "yok/o0", shot: "genis" }] });
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [GENIS, YAKIN], beatShots: [{ beat: "yok/o0", shot: "genis" }] });
     expect(checkVisuals(run, 1).notes.join(" ")).toMatch(/"yok\/o0" diye bir sonuç ya da keşif parçası yok/);
-    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }], spotShots: [{ spot: "yok", shot: "genis" }] });
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [GENIS, YAKIN], beatShots: alternate("n02_guverte"), spotShots: [{ spot: "yok", shot: "genis" }] });
     expect(checkVisuals(run, 1).notes.join(" ")).toMatch(/"yok" diye bir keşif noktası yok/);
-    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }] });
-    expect(checkVisuals(run, 1).notes).toEqual([]);
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [GENIS, YAKIN], beatShots: alternate("n02_guverte") });
+    expect(blocking(checkVisuals(run, 1).notes)).toEqual([]);
     // Every voice needs an English design prompt, the narrator's too.
     const undesigned = checkAudio(run, 1);
     expect(undesigned.passed).toBe(false);
@@ -510,3 +544,136 @@ describe("brandMentions", () => {
   });
 });
 
+
+describe("repairing a finished game", () => {
+  /** The sample run up to its plans: every scene written, drawn from two shots. */
+  function plannedRun(): Run {
+    const run = sampleRun();
+    approveStructure(run);
+    checkDirection(run, 1);
+    copyFileSync(run.path("turlar/iskelet-1.md"), run.path("iskelet.md"));
+    checkScenes(run, 1);
+    mkdirSync(run.path("gorsel"), { recursive: true });
+    mkdirSync(run.path("ses"), { recursive: true });
+    const look = { skin: "#c68863", hair: "#2b1d14", hairStyle: "short", top: "#33475b", bottom: "#222222", accent: "#aa3333", build: "average", height: "average", accessory: "none" };
+    const set = {
+      kind: "outdoor", terrain: "water", sky: { top: "#0b1026", bottom: "#33415c" }, fog: { color: "#1b2333", density: 0.3 },
+      light: { color: "#ffd8a8", intensity: 1, from: "left" }, ambient: "#223344", props: [{ kind: "boat", count: 1, place: "near" }], weather: "rain",
+    };
+    run.write("gorsel/genel.json", {
+      characters: sample.world.characters.map((c) => ({ id: c.id, look, appearancePrompt: "a person", presence: c.id === "kenan" ? "body" : "voice" })),
+      locations: sample.world.locations.map((l) => ({ id: l.id, set, setPrompt: "The open rear deck of an old city ferry: wooden slatted benches along a white iron railing, a tall funnel, life rings on hooks." })),
+      cover: { prompt: "a night ferry in the rain", location: sample.world.locations[0]!.id },
+    });
+    for (const n of sample.nodes) run.write(`gorsel/${n.id}.json`, { node: n.id, shots: [GENIS, YAKIN], beatShots: alternate(n.id) });
+    return run;
+  }
+
+  it("reads who is in each scene from kadro.json when the structure does not say", () => {
+    const run = sampleRun();
+    const yapi = run.read("turlar/yapi-1.json") as { nodes: GameNode[] };
+    for (const n of yapi.nodes) delete n.cast;
+    run.write("turlar/yapi-1.json", yapi);
+    approveStructure(run);
+    expect(checkCastList(run)).toMatchObject({ passed: false, formatError: true });
+    const nodes = sample.nodes.map((n) => ({ id: n.id, cast: ["kenan"] }));
+    run.write("kadro.json", { nodes: nodes.slice(1) });
+    expect(checkCastList(run).notes.join("\n")).toContain(`[${sample.nodes[0]!.id}] CAST_MISSING`);
+    run.write("kadro.json", { nodes });
+    expect(checkCastList(run).passed).toBe(true);
+    expect(assemble(run).game.nodes.every((n) => n.cast?.[0] === "kenan")).toBe(true);
+    const outline = readFileSync(run.path("iskelet.md"), "utf8");
+    expect(outline).toContain("Karşısındakiler: ");
+    expect(outline).toContain("Geliş: ");
+  });
+
+  it("audits the run and leaves each finding where its agent reads it", () => {
+    const run = plannedRun();
+    const clean = auditFlow(run);
+    expect(clean).toMatchObject({ scenes: [], shots: [], guessed: false });
+    expect(clean.line).toMatch(/^akış: /);
+
+    const [a, b] = sample.nodes;
+    const quiet = patchOf(a!);
+    quiet.beats = quiet.beats.filter((x) => x.type === "narration");
+    run.write(`sahneler/${a!.id}.json`, quiet);
+    run.write(`gorsel/${b!.id}.json`, { node: b!.id, shots: [{ ...GENIS, framing: "wide", characters: [] }], beatShots: [{ beat: 0, shot: "genis" }] });
+    const audit = auditFlow(run);
+    expect(audit.scenes).toEqual([a!.id]);
+    expect(audit.shots).toEqual(expect.arrayContaining([a!.id, b!.id]));
+    expect(readFileSync(run.path(`sahneler/${a!.id}.geri.md`), "utf8")).toContain("DIALOGUE_THIN");
+    expect(readFileSync(run.path(`gorsel/${b!.id}.geri.md`), "utf8")).toContain("SPEAKER_UNSEEN");
+    // The same for a game file without a run around it.
+    const bare = structuredClone(sample);
+    bare.nodes[0]!.beats = bare.nodes[0]!.beats.filter((x) => x.type === "narration");
+    expect(auditGame(bare).scenes).toEqual([a!.id]);
+  });
+
+  it("sends a plan back when its scene was rewritten after it, until it is written again", () => {
+    const run = plannedRun();
+    expect(blocking(checkVisuals(run, 1).notes)).toEqual([]);
+    const node = sample.nodes[0]!;
+    const patch = patchOf(node);
+    // One more line in the middle: every later beat moves one place.
+    patch.beats.splice(1, 0, { type: "line", speaker: "kenan", text: "Bekle." });
+    run.write(`sahneler/${node.id}.json`, patch);
+    const stale = checkVisuals(run, 2);
+    expect(stale.passed).toBe(false);
+    expect(stale.notes.join("\n")).toContain(`[${node.id}] Sahne metni bu plandan sonra yeniden yazıldı`);
+    expect(buildGame(run).passed).toBe(false);
+    // New words in the same order of speakers do not ask for new shots.
+    const reworded = patchOf(node);
+    reworded.beats[0]!.text = "Başka bir söz.";
+    run.write(`sahneler/${node.id}.json`, reworded);
+    expect(blocking(checkVisuals(run, 3).notes)).toEqual([]);
+
+    run.write(`sahneler/${node.id}.json`, patch);
+    run.write(`gorsel/${node.id}.json`, { node: node.id, shots: [GENIS, YAKIN], beatShots: patch.beats.map((_, beat) => ({ beat, shot: beat % 2 ? "yakin" : "genis" })) });
+    expect(blocking(checkVisuals(run, 4).notes)).toEqual([]);
+  });
+
+  it("repairs a finished run stage by stage and keeps the published game", () => {
+    const run = plannedRun();
+    expect(() => startRepair(run)).not.toThrow();
+    expect(run.has("gruplar.json")).toBe(true);
+    // The structure already says who is where: straight to the audit.
+    expect(run.next()).toBe("ONARIM: kitap denetle");
+    const audit = auditFlow(run);
+    // Every scene is written again, at least for its bridge from the scene before it.
+    expect(audit.scenes).toHaveLength(sample.nodes.length);
+    expect(readFileSync(run.path(`sahneler/${sample.start}.geri.md`), "utf8")).toContain("Açılış:");
+    expect(readFileSync(run.path(`sahneler/${sample.nodes.find((n) => n.id !== sample.start)!.id}.geri.md`), "utf8")).toContain("Köprü:");
+    expect(run.next()).toMatch(/^ONARIM: sahne-yazari \(tur 2;/);
+    checkScenes(run, 2);
+    expect(run.next()).toMatch(/^ONARIM: kitap yollar/);
+    run.record("okur", 1, { passed: true, score: 0, notes: [] });
+    run.record("kk4", 1, { passed: true, score: 0, notes: [] });
+    expect(run.next()).toMatch(/^ONARIM: turkce-editor/);
+    run.record("duzelti", 1, { passed: true, score: 0, notes: [] });
+    expect(run.next()).toMatch(/^ONARIM: gorsel-yonetmen/);
+    // Started again after an interruption: the same repair goes on.
+    expect(startRepair(run)).toEqual(["onarım zaten sürüyor, kaldığı yerden devam edilir"]);
+    for (const step of ["gorsel", "ses", "onay3", "derleme", "kk6", "bot", "onay4"]) run.record(step, 1, { passed: true, score: 5, notes: [] });
+    expect(run.next()).toBe("ONARIM: kitap paket");
+    run.record("paket", 1, { passed: true, score: 0, notes: [] });
+    expect(run.next()).toContain("onarım bitti");
+  });
+
+  it("refuses to repair a run that never became a game", () => {
+    expect(() => startRepair(sampleRun())).toThrow(/bitmiş bir koşu/);
+  });
+
+  it("asks twice for the same flow finding, then lets the scene go on", () => {
+    const run = sampleRun();
+    approveStructure(run);
+    const node = sample.nodes[0]!;
+    const quiet = patchOf(node);
+    quiet.beats = [...quiet.beats.filter((x) => x.type === "narration").slice(0, 3), { type: "line", speaker: "kenan", text: "Evet." }];
+    run.write(`sahneler/${node.id}.json`, quiet);
+    expect(checkScenes(run, 1).passed).toBe(false);
+    expect(checkScenes(run, 2).passed).toBe(false);
+    const third = checkScenes(run, 3);
+    expect(third.passed).toBe(true);
+    expect(third.notes.join("\n")).toContain("DIALOGUE_THIN");
+  });
+});

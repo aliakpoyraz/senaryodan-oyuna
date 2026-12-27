@@ -1,6 +1,5 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Card, cardEntries, Length, Treatment, World } from "./book";
 import { nameTokens } from "./checks";
@@ -9,9 +8,12 @@ import { checkUi, checkUiJudge } from "./arayuz";
 import { Run, STEPS } from "./run";
 import type { CheckResult, Step } from "./run";
 import {
+  auditFlow,
+  auditGame,
   botTest,
   buildGame,
   checkAudio,
+  checkCastList,
   checkContinuity,
   checkDirection,
   checkEdits,
@@ -27,6 +29,7 @@ import {
   checkVisuals,
   chooseStructure,
   makeGroups,
+  startRepair,
   writePaths,
   writePilot,
   writeReport,
@@ -39,7 +42,7 @@ const USAGE = `Kullanım:
       kart (hepsi isteğe bağlı, her biri en çok 80 karakter): {"ad","yer","esya","korku","yoldas"}
   kitap kontrol <koşu> <adım> [tur]
       hikâye: fikir | dunya | tretman | kk1 | onay1
-      yapı:   yapi | yonetim | onay2
+      yapı:   yapi | yonetim | onay2 | kadro (yalnızca onarımda)
       içerik: sahneler | kk4 | okur | duzelti [tur] | ekler | yorum [tur] | ozet [tur]
       plan:   gorsel | ses | arayuz | onayarayuz | onay3
       yayın:  kk5 | bot | onay4
@@ -56,11 +59,17 @@ const USAGE = `Kullanım:
       COMFYUI_GORSEL=sdxl-lora ile fotoğerçekçi RealVisXL SDXL (1024 px, ~35 dk); lora/loralar.json'a
       yazar, COMFYUI_GORSEL=zimage-lora|sdxl-lora ile uret bunları kullanır. --tek: en çok bir karakter eğitir
       (yeniden çalıştırınca sıradakine geçer); --veri: yalnız eğitim verisi. Bitince "LORA HAZIR".
+  kitap denetle <koşu | game.json>
+      akış denetimi: diyalog payı, konuşanın ekranda olması, boş, tekrar eden ve donan planlar. Koşuda her
+      düğümün bulgusunu ajanının geri bildirimine (sahneler/, gorsel/) yazar; bitmiş oyunun onarımı buradan başlar.
+  kitap onar [koşu]
+      bitmiş oyunun onarımını başlatır (ya da sürdürür; koşu verilmezse en son bitmiş oyun): sıradaki adımı kitap durum söyler, ayrıntı CLAUDE.md "Onarım"
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
       hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
       ilk seferde bir deneme üretimi yapar (bellek ve süre). Hata varsa çıkış kodu 1.
   kitap oyna <koşu> [--port N]
+  kitap paket <koşu>          yayin/ klasörü: güncel oynatıcı + oyun, statik barındırıcıya (Netlify) olduğu gibi yüklenir
   kitap durum <koşu>
   kitap not <koşu> "<karar>"`;
 
@@ -68,6 +77,12 @@ const USAGE = `Kullanım:
 const studio = process.env.KITAP_STUDIO ?? fileURLToPath(new URL("../../../studio/", import.meta.url));
 const runsDir = join(studio, "runs");
 const [command, ...rest] = process.argv.slice(2);
+
+/** The latest run that became a game. */
+function newestGame(): string {
+  const runs = existsSync(runsDir) ? readdirSync(runsDir).filter((d) => /^\d{8}-\d{4}/.test(d) && existsSync(join(runsDir, d, "oyun", "game.json"))) : [];
+  return runs.sort().at(-1) ?? fail("runs/ altında bitmiş oyun yok.");
+}
 
 const VALUED = new Set(["--tur", "--ton", "--uzunluk", "--ad", "--kart", "--gorsel", "--video", "--ses", "--sadece", "--port", "--video-kapsam"]);
 const flag = (name: string) => {
@@ -138,6 +153,7 @@ switch (command) {
     const later: Record<string, () => CheckResult | NodeCheck> = {
       yapi: () => checkStructure(run, round),
       yonetim: () => checkDirection(run, round),
+      kadro: () => checkCastList(run),
       onay2: () => checkJudge(run, "onay2", round),
       sahneler: () => checkScenes(run, round),
       kk4: () => checkContinuity(run, round),
@@ -188,6 +204,25 @@ switch (command) {
     break;
   case "derle":
     print("derleme", 1, buildGame(open(positional[0])));
+  case "onar": {
+    const run = open(positional[0] ?? newestGame());
+    const title = (run.read("oyun/game.json") as { meta?: { title?: string } }).meta?.title;
+    console.log(`Onarılacak koşu: ${basename(run.dir)}${title ? ` (${title})` : ""}`);
+    for (const note of startRepair(run)) console.log(note);
+    console.log(`sıradaki: ${run.next()}`);
+    break;
+  }
+  case "denetle": {
+    const target = positional[0];
+    const bare = target?.endsWith(".json");
+    const audit = bare ? auditGame(JSON.parse(readFileSync(isAbsolute(target!) ? target! : join(process.env.INIT_CWD ?? process.cwd(), target!), "utf8"))) : auditFlow(open(target));
+    console.log(audit.line);
+    for (const note of audit.notes) console.log(`- ${note}`);
+    if (audit.guessed) console.log("Not: düğümlerde kadro (cast) yok, sahnede kimin olduğu tahmin edildi. Onarımda önce kadro.json yazılır.");
+    console.log(audit.scenes.length ? `→ sahne-yazari yeniden yazacak (${audit.scenes.length}): ${audit.scenes.join(", ")}` : "→ sahne metinlerinde düzeltilecek düğüm yok");
+    console.log(audit.shots.length ? `→ gorsel-yonetmen yeniden yazacak (${audit.shots.length}): ${audit.shots.join(", ")}` : "→ planlarda düzeltilecek düğüm yok");
+    break;
+  }
   case "rapor": {
     // Onay 4 reads the sample playthroughs too: rebuild them from the text that ships,
     // or a fix made after the last `kitap yollar` reads as if it were still missing.
@@ -310,23 +345,23 @@ switch (command) {
   case "oyna": {
     const run = open(positional[0]);
     if (!run.has("oyun/game.json")) fail("Önce: kitap derle <koşu>");
-    const dist = fileURLToPath(new URL("../../player/dist/index.html", import.meta.url));
-    if (!existsSync(dist)) {
-      console.log("Oynatıcı derleniyor…");
-      const repo = fileURLToPath(new URL("../../../", import.meta.url));
-      const built = spawnSync("npm", ["run", "oynatici:derle", "--silent"], {
-        cwd: repo,
-        stdio: "inherit",
-        timeout: 180_000,
-        // npm is npm.cmd on Windows, which needs a shell.
-        shell: process.platform === "win32",
-      });
-      if (built.status !== 0) fail("Oynatıcı derlenemedi.");
-    }
+    const { ensurePlayer } = await import("@oyun/player/build");
+    await ensurePlayer();
     const { startServer } = await import("@oyun/player/server");
     // --yorumcusuz is still accepted: play needs no agent anymore, free text and the summary come from the build.
     await startServer({ gameDir: run.path("oyun"), port: Number(flag("--port") ?? 4173) });
     console.log("Durdurmak için Ctrl+C.");
+    break;
+  }
+  case "paket": {
+    const run = open(positional[0]);
+    if (!run.has("oyun/game.json")) fail("Önce: kitap derle <koşu>");
+    const { ensurePlayer, packGame } = await import("@oyun/player/build");
+    await ensurePlayer();
+    const { files, bytes } = packGame(run.path("oyun"), run.path("yayin"));
+    run.record("paket", 1, { passed: true, score: 0, notes: [`${files} dosya`] });
+    console.log(`Yayın klasörü hazır: ${run.path("yayin")} (${files} dosya, ${Math.round(bytes / 1024 ** 2)} MB)`);
+    console.log("Bu klasörün tamamını statik barındırıcıya yükle (Netlify: Deploys sekmesine sürükle-bırak). Oynatıcı ve oyun birlikte güncellenir.");
     break;
   }
   case "durum": {

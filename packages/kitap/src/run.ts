@@ -258,6 +258,8 @@ export class Run {
 
   /** Where a resumed build picks up. */
   next(): string {
+    const repair = this.repair();
+    if (repair) return this.repairNext(repair);
     const fikir = this.gates().findLast((g) => g.step === "fikir");
     if (!this.has("fikir.json") || !fikir) return "girdi-bekcisi çalışacak, sonra: kitap kontrol fikir";
     if (fikir.formatError) return "girdi-bekcisi fikir.json'u yeniden yazacak (biçim hatası)";
@@ -344,6 +346,41 @@ export class Run {
   private editsDone(): boolean {
     const last = this.gates().findLast((g) => g.step === "duzelti");
     return Boolean(last && (last.round >= 2 || !last.notes.some((n) => n.startsWith("kalıp "))));
+  }
+
+  /** Gate lines since the last `kitap onar`; undefined when this run is not being repaired. */
+  repair(): GateLine[] | undefined {
+    const gates = this.gates();
+    const at = gates.findLastIndex((g) => g.step === "onarim");
+    return at < 0 ? undefined : gates.slice(at + 1);
+  }
+
+  /** The repair of a finished game (CLAUDE.md, "Onarım"): the same stages, counted from `kitap onar`. */
+  private repairNext(gates: GateLine[]): string {
+    const last = (step: string) => gates.findLast((g) => g.step === step && !g.formatError);
+    const passed = (step: string) => gates.some((g) => g.step === step && g.passed);
+    const tries = (step: string) => gates.filter((g) => g.step === step && !g.formatError).length;
+    const read = (step: string) => passed(step) || tries(step) >= 2;
+    const after = (step: string, than: string) => gates.findLastIndex((g) => g.step === step) > gates.findLastIndex((g) => g.step === than);
+    const cast = (this.read("yapi.json") as { nodes: { cast?: unknown }[] }).nodes.every((n) => n.cast);
+    const steps: [boolean, string][] = [
+      [passed("kadro") || cast, 'yapi-mimari (görev: kadro) → kitap kontrol kadro'],
+      [!!last("denetim"), "kitap denetle"],
+      [!!last("sahneler")?.passed, `sahne-yazari (tur ${this.nextRound("sahneler")}; ilk turda bütün gruplar) → kitap kontrol sahneler ${this.nextRound("sahneler")}`],
+      [read("kk4") && read("okur"), `kitap yollar → kk4-sureklilik ve ilk-okur (tur ${this.nextRound("okur")}) → kitap kontrol kk4, kitap kontrol okur; RET ise sahne-yazari ve yeniden okuma`],
+      [!!last("duzelti") && after("duzelti", "sahneler"), "turkce-editor (bütün gruplar) → kitap kontrol duzelti"],
+      [!!last("gorsel")?.passed, `gorsel-yonetmen (genel: yalnızca setPrompt, sonra bütün gruplar) → kitap kontrol gorsel ${this.nextRound("gorsel")}`],
+      [!!last("ses")?.passed, `ses-yonetmeni (bütün gruplar) → kitap kontrol ses ${this.nextRound("ses")}`],
+      [passed("onay3") || tries("onay3") >= 2, `kitap pilot → onay3-hakem (tur ${this.nextRound("onay3")}) → kitap kontrol onay3 ${this.nextRound("onay3")}`],
+      [!!last("derleme")?.passed && after("derleme", "gorsel"), "kitap derle"],
+      [!!last("kk6")?.passed && after("kk6", "derleme"), "kitap uret (istemdeki bayraklarla)"],
+      [!this.has("kk5/kareler.json") || after("kk5", "derleme") || tries("kk5") > 0, `kk5-gorsel (tur ${this.nextRound("kk5")}) → kitap kontrol kk5 ${this.nextRound("kk5")}`],
+      [!!last("bot")?.passed, "kitap kontrol bot"],
+      [!!last("onay4"), `kitap rapor → onay4-hakem (tur ${this.nextRound("onay4")}) → kitap kontrol onay4 ${this.nextRound("onay4")}`],
+      [passed("paket") && after("paket", "onay4"), "kitap paket"],
+    ];
+    const pending = steps.find(([done]) => !done);
+    return pending ? `ONARIM: ${pending[1]}` : "onarım bitti: yayin/ klasörü barındırıcıya yüklenir";
   }
 
   private laterNext(): string {

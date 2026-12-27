@@ -1,7 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import * as z from "zod";
 import { contrast, coversTurkish, sanitizeSvg, UiTheme } from "@oyun/schema";
 import type { Asset, Game, GameNode, UiFace, UiFont } from "@oyun/schema";
@@ -257,19 +255,6 @@ const VIEWS = [
   { name: "yazma-genis", an: "yazma", width: 1440, height: 900 },
 ] as const;
 
-/** The built player must carry the preview page and be newer than its sources. */
-export function ensurePlayerBuilt(): string | undefined {
-  const pkg = fileURLToPath(new URL("../../player/", import.meta.url));
-  const built = join(pkg, "dist", "onizleme.html");
-  const newest = (dir: string): number =>
-    readdirSync(dir, { withFileTypes: true }).reduce((t, e) => Math.max(t, e.isDirectory() ? newest(join(dir, e.name)) : statSync(join(dir, e.name)).mtimeMs), 0);
-  const sources = Math.max(newest(join(pkg, "src")), statSync(join(pkg, "index.html")).mtimeMs, statSync(join(pkg, "onizleme.html")).mtimeMs);
-  if (existsSync(built) && statSync(built).mtimeMs >= sources) return undefined;
-  const repo = fileURLToPath(new URL("../../../", import.meta.url));
-  const res = spawnSync("npm", ["run", "oynatici:derle", "--silent"], { cwd: repo, stdio: "pipe", timeout: 180_000, shell: process.platform === "win32" });
-  return res.status === 0 ? undefined : `oynatıcı derlenemedi: ${String(res.stderr ?? "").slice(0, 200)}`;
-}
-
 /** Chrome, Edge or KITAP_TARAYICI through playwright-core; `undefined` when none starts. */
 export async function launchBrowser() {
   const { chromium } = await import("playwright-core");
@@ -290,8 +275,11 @@ export async function launchBrowser() {
 }
 
 async function screenshots(run: Run, game: Game, chosen: Chosen): Promise<{ files: string[]; issues: string[]; warning?: string }> {
-  const build = ensurePlayerBuilt();
-  if (build) return { files: [], issues: [], warning: `Önizleme alınamadı: ${build}` };
+  try {
+    await (await import("@oyun/player/build")).ensurePlayer();
+  } catch (error) {
+    return { files: [], issues: [], warning: `Önizleme alınamadı: oynatıcı derlenemedi: ${(error as Error).message.slice(0, 200)}` };
+  }
   // A copy beside game.json, so the preview finds the shots' images and the font files.
   const previewGame: Game = { ...game, meta: { ...game.meta, ui: chosen.ui }, assets: { ...game.assets, ...chosen.assets } };
   mkdirSync(run.path("oyun"), { recursive: true });
