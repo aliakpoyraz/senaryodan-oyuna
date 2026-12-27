@@ -375,10 +375,10 @@ describe("produce: video", () => {
     const shots = out.nodes.flatMap((n) => n.visual?.shots.map((s) => ({ node: n.id, s })) ?? []);
     expect(shots.map(({ s }) => s.video)).toEqual(["vid/shot/n1/s1", "vid/shot/n1/s2", "vid/shot/n2/s1"]);
     expect(video.calls).toHaveLength(3);
-    // Each clip lasts about as long as its shot stays on: n1/s1 carries the narration, the line
-    // and the longest outcome (5 s); n1/s2 is never switched to (the 3 s minimum); n2/s1 the
-    // narration and the longest spot (4 s).
-    const frames: Record<string, number> = { "vid/shot/n1/s1": 121, "vid/shot/n1/s2": 73, "vid/shot/n2/s1": 97 };
+    // Each clip lasts about as long as its shot stays on: n1/s1 carries the narration, n1/s2 the
+    // captain's line, which moves to his close-up by itself, and the outcome (both the 3 s
+    // minimum); n2/s1 the narration and the longest spot (4 s).
+    const frames: Record<string, number> = { "vid/shot/n1/s1": 73, "vid/shot/n1/s2": 73, "vid/shot/n2/s1": 97 };
     for (const { node, s } of shots) {
       const call = video.calls.find((c) => c.id === s.video)!;
       // The still of this very shot is the first frame.
@@ -391,7 +391,7 @@ describe("produce: video", () => {
     expect(video.calls[0]!.prompt).toBe(
       "The camera pushes in slowly and smoothly. People in the frame move a little and naturally, shifting their weight, turning their heads and breathing, while the light stays steady. The scene: ferry deck at night. No text or captions appear.",
     );
-    expect(lines.some((l) => l.startsWith("video: 3 klip, toplam 12 sn"))).toBe(true);
+    expect(lines.some((l) => l.startsWith("video: 3 klip, toplam 10 sn"))).toBe(true);
     expect(parseGame(out).ok).toBe(true);
     expect(checkProduction(out, gameDir, { image: "comfyui", voice: "browser", video: "comfyui" })).toEqual({ passed: true, findings: [] });
 
@@ -433,15 +433,15 @@ describe("produce: video", () => {
   it("estimates the production time before running it", () => {
     const game = miniGame();
     // The shipped LTX 2.5 workflow: 8n+1 frames at 24 fps, ~360 s for its default 121 frames.
-    // Clips of 5, 3 and 4 s (see above): 121, 73 and 97 frames.
+    // Clips of 3, 3 and 4 s (see above): 73, 73 and 97 frames.
     const cost = (frames: number, rate = 360) => rate * (frames / 121) ** 0.9;
     // 2 portraits + 3 shots + cover; 3 clips, or 2 in fast mode.
     expect(estimateProduction(game, { image: "comfyui", video: "comfyui" }, {})).toEqual({
       images: 6,
       clips: 3,
       lipsync: 0,
-      videoSeconds: 12,
-      seconds: Math.round(6 * 30 + cost(121) + cost(73) + cost(97)),
+      videoSeconds: 10,
+      seconds: Math.round(6 * 30 + cost(73) + cost(73) + cost(97)),
     });
     expect(estimateProduction(game, { image: "comfyui", video: "comfyui", videoScope: "key" }, {}).clips).toBe(2);
     expect(estimateProduction(game, { image: "threejs", video: "none" }, {})).toEqual({ images: 0, clips: 0, lipsync: 0, videoSeconds: 0, seconds: 0 });
@@ -451,8 +451,7 @@ describe("produce: video", () => {
     expect(estimateProduction(game, { image: "comfyui" }, { COMFYUI_GORSEL: "klein" }).seconds).toBe(6 * 12);
     expect(estimateProduction(game, { image: "comfyui" }, { COMFYUI_GORSEL: "klein9b" }).seconds).toBe(6 * 20);
     // Lip-sync clips count once lines will have voice files: the captain's line in his close-up.
-    game.nodes[0]!.beats[1]!.shot = "s2";
-    expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "say" }, {}).lipsync).toBe(1);
+    expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "say" }, {})).toMatchObject({ clips: 2, lipsync: 1 });
     expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "browser" }, {}).lipsync).toBe(0);
     expect(estimateProduction(game, { image: "threejs", video: "comfyui", voice: "say", lipsync: false }, {}).lipsync).toBe(0);
     expect(formatDuration(150)).toBe("3 dk");
@@ -548,6 +547,80 @@ describe("produce: lip-sync", () => {
   });
 });
 
+describe("produce: speaking clips", () => {
+  /** A model that says the line itself (MiniMax H3): no voice file in, the words instead. */
+  function fakeSpeaker(): VideoProvider & { calls: VideoRequest[] } {
+    const base = fakeVideo();
+    return { ...base, name: "fake-h3", settings: { ...base.settings, frameStep: 17, frameOffset: 5, minFrames: 124, maxFrames: 243 }, speaks: true, cacheKey: () => "fake-h3|1" };
+  }
+  /** ffmpeg stand-in: silence for every recording, a file for every clip. */
+  const ffmpeg = () => {
+    const cuts: string[][] = [];
+    return {
+      cuts,
+      runner: async (_cmd: string, args: string[]) => {
+        const out = args.at(-1)!;
+        writeFileSync(out, out.endsWith(".pcm") ? Buffer.alloc(32_000) : Buffer.from("ftyp"));
+        if (!out.endsWith(".pcm")) cuts.push(args);
+        return { stdout: "", stderr: "" };
+      },
+    };
+  };
+  const talking = () => {
+    const g = miniGame();
+    g.world.characters[1]!.appearancePrompt = "an old sea captain with a grey beard, navy coat";
+    g.nodes[0]!.beats[1] = { type: "line", speaker: "kaptan", text: "“Biletinizi görebilir miyim, hanımefendi…”" };
+    return g;
+  };
+
+  it("asks for the exact words, fits the clip to the voice and keeps the raw clip for a new recording", async () => {
+    const p = providers();
+    const speaker = fakeSpeaker();
+    const video = fakeVideo();
+    const first = ffmpeg();
+    const { out } = await full(talking(), p, { video: "comfyui", runner: first.runner, providers: { image: p.image, voice: fakeVoice(), video, lipsync: speaker } });
+    const call = speaker.calls[0]!;
+    expect(call.line).toBe("Biletinizi görebilir miyim, hanımefendi.");
+    expect(call.prompt).toMatch(/the old sea captain with a grey beard \(S1\) says,$/);
+    expect(call.frames).toBe(124);
+    // Exactly as long as the voice, and without the clip's own sound.
+    expect(out.assets!["vid/lip/n1/b1"]).toMatchObject({ kind: "video", durationMs: 3200 });
+    expect(first.cuts[0]).toEqual(expect.arrayContaining(["-an", "-t", "3.200"]));
+    // His close-up is only ever seen while he speaks: it needs no clip of its own.
+    expect(video.calls.map((c) => c.id)).toEqual(["vid/shot/n1/s1", "vid/shot/n2/s1"]);
+    expect(checkProduction(out, gameDir, { image: "comfyui", voice: "elevenlabs", video: "comfyui" })).toEqual({ passed: true, findings: [] });
+
+    // The same words recorded again: fitted anew, not generated anew.
+    const again = fakeSpeaker();
+    const second = ffmpeg();
+    const next = await full(out, providers(), { video: "comfyui", runner: second.runner, providers: { image: providers().image, voice: fakeVoice(2900), video: fakeVideo(), lipsync: again } });
+    expect(again.calls).toHaveLength(0);
+    expect(second.cuts).toHaveLength(1);
+    expect(next.out.assets!["vid/lip/n1/b1"]!.durationMs).toBe(2900);
+  });
+
+  it("draws a place's fixed description into its shots, but not into details", async () => {
+    const g = miniGame();
+    g.world.locations[0]!.visualPrompt = "a narrow ferry deck with green rails.";
+    g.nodes[0]!.visual!.shots.push({ id: "s3", description: "Bilet", framing: "detail", prompt: "a wet ticket" });
+    const prompts = new Map<string, string>();
+    const image: ImageProvider = {
+      name: "fake",
+      maxReferences: 0,
+      cacheKey: () => "fake",
+      generate: async (req) => {
+        prompts.set(req.id, req.prompt);
+        writeFileSync(`${req.outBase}.png`, PNG);
+        return { file: `${req.outBase}.png`, mime: "image/png" };
+      },
+    };
+    await produce(g, { gameDir, image: "comfyui", voice: "browser", configDir, providers: { image } });
+    const prompt = (id: string) => prompts.get(id)!;
+    expect(prompt("img/shot/n1/s1")).toContain("the place, always the same: a narrow ferry deck with green rails,");
+    expect(prompt("img/shot/n1/s2")).toContain("soft out-of-focus background of this place: a narrow ferry deck");
+    expect(prompt("img/shot/n1/s3")).not.toContain("green rails");
+  });
+});
 
 describe("voiceAssetId", () => {
   it("maps every beat site to a short valid id", () => {

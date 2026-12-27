@@ -40,6 +40,8 @@ export interface PlaceholderValues {
   /** Lip-sync workflows: the uploaded voice file and its length in seconds. */
   audio?: string;
   duration?: number;
+  /** Speaking clips (MiniMax H3): the words the person in the picture says. */
+  line?: string;
   /** Character LoRA workflows: the LoRA files (ComfyUI loras folder) and their strengths. */
   lora1?: string;
   lora1_strength?: number;
@@ -402,6 +404,8 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
   readonly settings: VideoSettings;
   /** Lip-sync workflow: reads the line's voice (`{{audio}}`). */
   readonly takesAudio: boolean;
+  /** Speaking workflow: the model says the line (`{{line}}`) itself. */
+  readonly speaks: boolean;
 
   constructor(private readonly opts: ComfyUIVideoOptions) {
     // A clip takes minutes, not seconds: default wait 30 min.
@@ -411,6 +415,7 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
     }
     this.settings = opts.settings;
     this.takesAudio = workflowUses(opts.workflow, "audio");
+    this.speaks = workflowUses(opts.workflow, "line");
   }
 
   cacheKey(): string {
@@ -419,7 +424,8 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
 
   async generate(req: VideoRequest): Promise<VideoResult> {
     if (this.takesAudio && (!req.audio || !req.duration)) throw new Error(`Dudak senkronu iş akışı ses dosyası ister (${req.id})`);
-    const [image, audio] = await Promise.all([this.upload(req.image), req.audio ? this.upload(req.audio) : undefined]);
+    if (this.speaks && !req.line) throw new Error(`Konuşan klip iş akışı repliğin sözlerini ister (${req.id})`);
+    const [image, audio] = await Promise.all([this.upload(req.image), this.takesAudio && req.audio ? this.upload(req.audio) : undefined]);
     const prompt = fillWorkflow(this.opts.workflow, {
       prompt: req.prompt,
       negative: req.negative ?? "",
@@ -433,6 +439,7 @@ export class ComfyUIVideoProvider extends ComfyUIClient implements VideoProvider
       fps: req.fps,
       audio,
       duration: req.duration,
+      line: req.line,
     });
     const promptId = await this.queue(prompt);
     const out = await this.waitFor(promptId, req.id, "video");

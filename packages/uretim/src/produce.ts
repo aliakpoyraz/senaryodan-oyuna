@@ -1,10 +1,11 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { AssetId, collectSites, type Asset, type Beat, type Character, type Game, type GameNode } from "@oyun/schema";
+import { AssetId, collectSites, speechSeconds, type Asset, type Beat, type Character, type Game, type GameNode, type ShotBeat } from "@oyun/schema";
+import { alignSpeech, spokenLine } from "./align";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
-import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, minimaxResolution, videoFrames, videoSettings } from "./providers";
+import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, lipsyncSettings, minimaxResolution, videoFrames, videoSettings } from "./providers";
 import { MINIMAX_PRICE_PER_SECOND, MiniMaxVideoProvider } from "./providers/minimax";
-import { beatShots, clipFrames, lipsyncFrames, MAX_CLIP_SECONDS, shotSeconds, speechSeconds } from "./timing";
+import { beatShots, clipFrames, lipsyncFrames, MAX_CLIP_SECONDS, shotSeconds, speakingFrames, spokenShots } from "./timing";
 import {
   clipShots,
   type ImageMode,
@@ -19,7 +20,7 @@ import {
   type VoiceRequest,
   type VoiceSpec,
 } from "./types";
-import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson } from "./util";
+import { hasPlaceholder, mapLimit, seedFrom, sha256, stableJson, type CommandRunner } from "./util";
 
 export interface ProduceOptions {
   /** Folder of game.json; files go to `<gameDir>/assets/{img,voice}/…`. */
@@ -49,6 +50,8 @@ export interface ProduceOptions {
   configDir?: string;
   env?: NodeJS.ProcessEnv;
   /** Ready-made providers; override what `image` / `voice` would build (tests, custom setups). */
+  /** Runs ffmpeg when speaking clips are fitted to their voices. */
+  runner?: CommandRunner;
   providers?: { image?: ImageProvider; voice?: VoiceProvider; video?: VideoProvider; lipsync?: VideoProvider };
 }
 
@@ -104,6 +107,9 @@ function saveManifest(gameDir: string, manifest: Manifest): void {
   writeFileSync(tmp, `${JSON.stringify(manifest, null, 2)}\n`);
   renameSync(tmp, file);
 }
+
+/** Clips as the model spoke them, before they are fitted to the voice; not part of the game. */
+const RAW_DIR = "ham";
 
 const nonEmptyFile = (file: string) => (statSync(file, { throwIfNoEntry: false })?.size ?? 0) > 0;
 
@@ -242,10 +248,11 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     const providerKey = imageProvider.cacheKey();
     const limit = defaultLimit(imageProvider.name);
     const characters = new Map(game.world.characters.map((c) => [c.id, c]));
+    const places = new Map(game.world.locations.map((l) => [l.id, l.visualPrompt]));
 
     const shots = game.nodes
       .filter((n) => selected(n.id))
-      .flatMap((n) => (n.visual?.shots ?? []).filter((s) => s.prompt).map((shot) => ({ node: n.id, shot })));
+      .flatMap((n) => (n.visual?.shots ?? []).filter((s) => s.prompt).map((shot) => ({ node: n.id, shot, place: places.get(n.location ?? "") })));
 
     const needed = only
       ? new Set(shots.flatMap(({ shot }) => shot.characters ?? []).filter((id) => characters.has(id)))
@@ -281,14 +288,14 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
       return asset?.hash && nonEmptyFile(join(gameDir, asset.src)) ? { file: join(gameDir, asset.src), hash: asset.hash } : undefined;
     };
 
-    const shotJobs = shots.map(({ node, shot }): Job => {
+    const shotJobs = shots.map(({ node, shot, place }): Job => {
       // The first characters listed (the director lists the most important first) go with the shot.
       const refChars = [...new Set(shot.characters ?? [])].filter((id) => characters.has(id)).slice(0, imageProvider.maxReferences);
       const names = refChars.map((id) => characters.get(id)!.name);
       // Character LoRAs know the faces without pictures: no "Picture 1" lead then.
       const lead = refChars.length === 0 || imageProvider.referenceImages === false ? undefined : (refChars.length === 1 ? style.reference.one : style.reference.two).replace(/\{(\d)\}/g, (_m, k: string) => names[Number(k) - 1] ?? "");
       const req = {
-        prompt: joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, style.suffix),
+        prompt: joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, placePrompt(place, shot.framing), style.suffix),
         negative: style.negative,
         width: style.shot.width,
         height: style.shot.height,
@@ -378,6 +385,22 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     await runAll(jobs, defaultLimit(voiceProvider.name));
   };
 
+  /** The spoken line at a beat, when a clip of its speaker saying it can be made. */
+  const spokenAt = (node: GameNode, { beat, shot: shotId }: ShotBeat) => {
+    if (!lipsyncProvider || beat.type !== "line") return undefined;
+    const v = lipsyncProvider.settings;
+    const shot = node.visual?.shots.find((s) => s.id === shotId);
+    const speaker = game.world.characters.find((c) => c.id === beat.speaker);
+    const voice = beat.voice ? game.assets?.[beat.voice] : undefined;
+    const still = shot?.asset ? game.assets?.[shot.asset] : undefined;
+    if (!shot || !speaker || speaker.presence === "voice" || (shot.framing !== "close" && shot.framing !== "medium") || !(shot.characters ?? []).includes(speaker.id)) return undefined;
+    if (voice?.kind !== "audio" || !voice.hash || !voice.durationMs || !nonEmptyFile(join(gameDir, voice.src))) return undefined;
+    if (still?.kind !== "image" || !still.hash || !nonEmptyFile(join(gameDir, still.src))) return undefined;
+    // A clip driven by the voice cannot be shorter than a few frame steps; one that speaks itself is cut to length.
+    if (voice.durationMs < (lipsyncProvider.speaks ? 600 : 1000) || voice.durationMs > (1000 * (v.maxFrames - 1)) / v.fps) return undefined;
+    return { shot, speaker, voice, still };
+  };
+
   // -------------------------------------------------------------------------
   // Videos: each shot's still is the first frame of its clip, so after images.
   // -------------------------------------------------------------------------
@@ -388,11 +411,18 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     const fixed = videoFrames(opts.env ?? process.env, v);
     const jobs: Job[] = [];
     const wanted = clipShots(game, opts.videoScope ?? "all");
+    let skipped = 0;
     for (const node of game.nodes) {
       if (!selected(node.id)) continue;
-      const onScreen = shotSeconds(node);
+      const lips = (at: ShotBeat) => !!spokenAt(node, at);
+      const onScreen = shotSeconds(node, lips);
+      const spoken = spokenShots(node, lips);
       for (const shot of node.visual?.shots ?? []) {
         if (!wanted.has(`${node.id}/${shot.id}`)) continue;
+        if (spoken.has(shot.id)) {
+          skipped++;
+          continue;
+        }
         const still = shot.asset ? game.assets?.[shot.asset] : undefined;
         const id = checkedId(`vid/shot/${node.id}/${shot.id}`);
         if (!still || still.kind !== "image" || !still.hash || !nonEmptyFile(join(gameDir, still.src))) {
@@ -426,7 +456,7 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
       }
     }
     const seconds = jobs.reduce((sum, j) => sum + ((j.key as { frames: number }).frames - 1) / v.fps, 0);
-    log(`video: ${jobs.length} klip, toplam ${Math.round(seconds)} sn (${v.width}x${v.height}, ${v.fps} fps, her klip çekimin ekranda kaldığı kadar; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})`);
+    log(`video: ${jobs.length} klip, toplam ${Math.round(seconds)} sn (${v.width}x${v.height}, ${v.fps} fps, her klip çekimin ekranda kaldığı kadar; kapsam: ${opts.videoScope === "key" ? "önemli anlar" : "bütün çekimler"})${skipped ? `; ${skipped} çekim yalnızca konuşan klipleriyle görünüyor` : ""}`);
     // ComfyUI runs one clip at a time on this computer; MiniMax renders on its servers.
     await runAll(jobs, opts.concurrency ?? (videoProvider.name === "minimax" ? 2 : 1));
   };
@@ -438,65 +468,58 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     if (!lipsyncProvider || !style) return;
     const providerKey = lipsyncProvider.cacheKey();
     const v = lipsyncProvider.settings;
+    const { speaks } = lipsyncProvider;
     const characters = new Map(game.world.characters.map((c) => [c.id, c]));
     const jobs: Job[] = [];
     for (const node of game.nodes) {
       if (!selected(node.id)) continue;
-      const shots = new Map((node.visual?.shots ?? []).map((s) => [s.id, s]));
       const { main, branches } = beatShots(node);
-      for (const { beat, shot: shotId } of [...main, ...branches.flat()]) {
-        if (beat.type !== "line") continue;
-        const target = beat;
-        const shot = shotId ? shots.get(shotId) : undefined;
-        const speaker = characters.get(beat.speaker);
-        const voice = beat.voice ? game.assets?.[beat.voice] : undefined;
-        const still = shot?.asset ? game.assets?.[shot.asset] : undefined;
-        const fits =
-          shot &&
-          speaker &&
-          speaker.presence !== "voice" &&
-          (shot.framing === "close" || shot.framing === "medium") &&
-          (shot.characters ?? []).includes(speaker.id) &&
-          voice?.kind === "audio" &&
-          voice.hash &&
-          voice.durationMs &&
-          voice.durationMs >= 1000 &&
-          voice.durationMs <= (1000 * (v.maxFrames - 1)) / v.fps &&
-          nonEmptyFile(join(gameDir, voice.src)) &&
-          still?.kind === "image" &&
-          still.hash &&
-          nonEmptyFile(join(gameDir, still.src));
-        if (!fits) {
+      for (const at of [...main, ...branches.flat()]) {
+        const target = at.beat;
+        if (target.type !== "line") continue;
+        const spoken = spokenAt(node, at);
+        if (!spoken) {
           // The line lost its voice or its shot: an older clip would show the wrong thing.
           delete target.lipsync;
           continue;
         }
+        const { shot, speaker, voice, still } = spoken;
         const seconds = voice.durationMs! / 1000;
-        const frames = lipsyncFrames(seconds, v);
-        const id = checkedId(beat.voice!.replace(/^voice\//, "vid/lip/"));
+        const frames = speaks ? speakingFrames(seconds, v) : lipsyncFrames(seconds, v);
+        const id = checkedId(target.voice!.replace(/^voice\//, "vid/lip/"));
         const req = {
-          prompt: lipsyncPrompt(shot!, speaker!, characters),
+          prompt: speaks ? speakingPrompt(shot, speaker, characters) : lipsyncPrompt(shot, speaker, characters),
           negative: v.negative,
           width: v.width,
           height: v.height,
           frames,
           fps: v.fps,
-          duration: seconds,
           seed: seedFrom(`lipsync/${id}`, style.seed),
         };
-        const image = join(gameDir, still!.src);
+        const image = join(gameDir, still.src);
         const audio = join(gameDir, voice.src);
-        const durationMs = Math.round((1000 * frames) / v.fps);
-        const shotKey = shot!.id;
+        const line = speaks ? spokenLine(target.text) : target.text;
+        // What the model is asked for; a new recording of the same words only needs a new fit.
+        const asked = { p: providerKey, ...req, image: still.hash, ...(speaks ? { line } : {}) };
         jobs.push({
           id,
           node: node.id,
           kind: "video",
-          key: { p: providerKey, ...req, image: still!.hash, audio: voice.hash },
-          // The words are not part of the cache key: the voice file's hash already changes with them.
-          run: async (outBase) => ({ ...(await lipsyncProvider.generate({ id, image, audio, line: target.text, ...req, outBase })), durationMs }),
+          key: { ...asked, duration: seconds, audio: voice.hash, ...(speaks ? { fit: 1 } : {}) },
+          // The words are not part of an audio-driven clip's key: the voice file's hash already changes with them.
+          run: async (outBase) => {
+            if (!speaks) return { ...(await lipsyncProvider.generate({ id, image, audio, line, ...req, duration: seconds, outBase })), durationMs: Math.round((1000 * frames) / v.fps) };
+            const rawBase = join(gameDir, "assets", RAW_DIR, `${id.replace(/\//g, "-")}.${sha256(stableJson(asked)).slice(0, 16)}`);
+            mkdirSync(dirname(rawBase), { recursive: true });
+            const kept = [".mp4", ".webm", ".mov"].map((ext) => `${rawBase}${ext}`).find(nonEmptyFile);
+            const raw = kept ?? (await lipsyncProvider.generate({ id, image, audio, line, ...req, duration: seconds, outBase: rawBase })).file;
+            const file = `${outBase}.mp4`;
+            const fit = await alignSpeech(raw, audio, { seconds, fps: v.fps, out: file, ffmpeg: (opts.env ?? process.env).FFMPEG_BIN, runner: opts.runner });
+            if (!fit.heard) log(`uyarı ${id}: klipte konuşma duyulmadı, sese oturtulamadı (ağız hareketine bakın)`);
+            return { file, durationMs: Math.round(1000 * seconds) };
+          },
           apply: (_g, assetId) => {
-            target.lipsync = { video: assetId, shot: shotKey };
+            target.lipsync = { video: assetId, shot: shot.id };
           },
         });
       }
@@ -505,7 +528,8 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
     await runAll(jobs, opts.concurrency ?? 1);
   };
 
-  const settled = await Promise.allSettled([images().then(videos), speech()]);
+  // Which shots need a clip of their own depends on the lines that get a speaking one, so voices come first then.
+  const settled = await Promise.allSettled(lipsyncProvider ? [Promise.all([images(), speech()]).then(videos)] : [images().then(videos), speech()]);
   for (const s of settled) {
     if (s.status === "rejected") failures.push({ id: "(hat)", message: (s.reason as Error)?.message ?? String(s.reason) });
   }
@@ -517,6 +541,14 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   }
   if (failures.length > 0) throw new UretimHatasi(game, failures);
   return game;
+}
+
+/** The place's fixed description, so that its room looks the same in every shot of it. */
+function placePrompt(place: string | undefined, framing: string | undefined): string | undefined {
+  const text = place?.trim().replace(/[.\s]+$/, "");
+  // A detail shot shows an object, not the room.
+  if (!text || framing === "detail") return undefined;
+  return framing === "close" ? `soft out-of-focus background of this place: ${text}` : `the place, always the same: ${text}`;
 }
 
 const KIND_LABEL: Record<Asset["kind"], string> = { image: "görsel", audio: "ses", video: "video", font: "yazı tipi" };
@@ -553,6 +585,20 @@ function lipsyncPrompt(shot: NonNullable<GameNode["visual"]>["shots"][number], s
     listeners.length ? `${capitalize(listeners.join(" and "))} ${listeners.length > 1 ? "listen" : "listens"} quietly with small natural reactions.` : undefined,
     "The light, the clothes and the background stay exactly as in the first frame. No text or captions appear.",
   );
+}
+
+/**
+ * Prompt of a clip in which the model speaks (MiniMax H3): one flowing paragraph that ends where
+ * the workflow writes the words, with the speaker marked (S1) as H3's prompt format asks.
+ */
+function speakingPrompt(shot: NonNullable<GameNode["visual"]>["shots"][number], speaker: Character, characters: Map<string, Character>): string {
+  const who = shortLook(speaker);
+  const listeners = (shot.characters ?? []).filter((id) => id !== speaker.id && characters.has(id)).map((id) => shortLook(characters.get(id)!));
+  return joinSentences(
+    `${shot.framing === "close" ? "A close-up" : "A medium shot"}; the camera stays still, and the light, the clothes and the background stay exactly as in the first frame.`,
+    listeners.length ? `${capitalize(listeners.join(" and "))} ${listeners.length > 1 ? "listen" : "listens"} with a closed mouth and small natural reactions.` : undefined,
+    `${capitalize(who)} faces the person they are talking to, with natural blinks, breathing and small head movements`,
+  ) + ` Right away, in a natural conversational voice, ${who} (S1) says,`;
 }
 
 /** "a woman in her sixties with short grey hair" from the English look, up to its first comma. */
@@ -697,7 +743,8 @@ export function estimateProduction(
   if ((opts.video ?? "none") === "none") return { images, clips: 0, lipsync: 0, videoSeconds: 0, seconds: Math.round(images * imageSeconds) };
 
   const v = videoSettings({ env, configDir: opts.configDir, mode: opts.video });
-  const clipSeconds = rate(env.URETIM_KLIP_SN, v.clipSeconds ?? DEFAULT_RATES.clipSeconds);
+  const clipRate = Number(env.URETIM_KLIP_SN) > 0 ? Number(env.URETIM_KLIP_SN) : undefined;
+  const clipSeconds = clipRate ?? v.clipSeconds ?? DEFAULT_RATES.clipSeconds;
   // The rate is for a clip of the workflow's default length; shorter clips take less, not linearly.
   const cost = (frames: number) => clipSeconds * Math.max(0.25, (frames / v.frames) ** 0.9);
   const fixed = videoFrames(env, v);
@@ -713,30 +760,35 @@ export function estimateProduction(
   const bill = (frames: number) => (billed += minimax ? MiniMaxVideoProvider.seconds(frames, v.fps) : 0);
   const voiced =
     opts.lipsync !== false && opts.voice !== undefined && opts.voice !== "browser" && (!minimax || env.MINIMAX_DUDAK?.trim().toLowerCase() === "ac");
+  const lip = voiced ? lipsyncSettings({ env, configDir: opts.configDir, mode: opts.video }) : undefined;
   for (const node of nodes) {
-    const onScreen = shotSeconds(node);
     const byId = new Map((node.visual?.shots ?? []).map((s) => [s.id, s]));
+    const lips = ({ beat, shot: shotId }: ShotBeat) => {
+      const shot = shotId ? byId.get(shotId) : undefined;
+      const speaker = beat.type === "line" ? characters.get(beat.speaker) : undefined;
+      if (!lip || !shot || !speaker || speaker.presence === "voice" || hasPlaceholder(beat.text)) return false;
+      if ((shot.framing !== "close" && shot.framing !== "medium") || !(shot.characters ?? []).includes(speaker.id)) return false;
+      return speechSeconds(beat.text) <= MAX_CLIP_SECONDS;
+    };
+    const onScreen = shotSeconds(node, lips);
+    const spoken = spokenShots(node, lips);
     for (const shot of node.visual?.shots ?? []) {
-      if (!wanted.has(`${node.id}/${shot.id}`) || (!shot.prompt && !shot.asset)) continue;
+      if (!wanted.has(`${node.id}/${shot.id}`) || (!shot.prompt && !shot.asset) || spoken.has(shot.id)) continue;
       const frames = fixed ?? clipFrames(onScreen.get(shot.id) ?? 0, v, opts.maxClipSeconds ?? MAX_CLIP_SECONDS);
       clips++;
       videoSeconds += (frames - 1) / v.fps;
       seconds += cost(frames);
       bill(frames);
     }
-    if (!voiced) continue;
+    if (!lip) continue;
     const { main, branches } = beatShots(node);
-    for (const { beat, shot: shotId } of [...main, ...branches.flat()]) {
-      const shot = shotId ? byId.get(shotId) : undefined;
-      const speaker = beat.type === "line" ? characters.get(beat.speaker) : undefined;
-      if (beat.type !== "line" || !shot || !speaker || speaker.presence === "voice" || hasPlaceholder(beat.text)) continue;
-      if ((shot.framing !== "close" && shot.framing !== "medium") || !(shot.characters ?? []).includes(speaker.id)) continue;
-      const s = speechSeconds(beat.text);
-      if (s > MAX_CLIP_SECONDS) continue;
-      const frames = lipsyncFrames(s, v);
+    for (const at of [...main, ...branches.flat()]) {
+      if (!lips(at)) continue;
+      const s = speechSeconds(at.beat.text);
+      const frames = lip.speaks ? speakingFrames(s, lip.settings) : lipsyncFrames(s, lip.settings);
       lipsync++;
-      videoSeconds += (frames - 1) / v.fps;
-      seconds += cost(frames);
+      videoSeconds += (frames - 1) / lip.settings.fps;
+      seconds += (clipRate ?? lip.settings.clipSeconds ?? clipSeconds) * Math.max(0.25, (frames / lip.settings.frames) ** 0.9);
       bill(frames);
     }
   }

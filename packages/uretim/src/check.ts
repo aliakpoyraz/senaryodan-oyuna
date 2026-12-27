@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { collectSites, type Asset, type Game } from "@oyun/schema";
+import { spokenShots } from "./timing";
 import { clipShots, type Finding, type ImageMode, type ProductionReport, type VideoMode, type VideoScope, type VoiceMode } from "./types";
 import { hasPlaceholder } from "./util";
 
@@ -166,8 +167,9 @@ export function checkProduction(
   if (video !== "none") {
     const wanted = clipShots(game, videoScope);
     for (const node of game.nodes) {
+      const spoken = spokenShots(node, ({ beat, shot }) => beat.type === "line" && !!beat.lipsync && beat.lipsync.shot === shot);
       for (const shot of node.visual?.shots ?? []) {
-        if (shot.asset && !shot.video && wanted.has(`${node.id}/${shot.id}`)) {
+        if (shot.asset && !shot.video && !spoken.has(shot.id) && wanted.has(`${node.id}/${shot.id}`)) {
           add("error", "SHOT_VIDEO_MISSING", `Çekimin videosu üretilmemiş: ${shot.id}`, { node: node.id, path: `nodes[${node.id}].visual.shots[${shot.id}]` });
         }
       }

@@ -217,6 +217,8 @@ export class MiniMaxVideoProvider extends MiniMaxClient implements VideoProvider
   readonly name = "minimax";
   readonly settings: VideoSettings;
   readonly takesAudio: boolean;
+  /** H3 makes the speech itself, with the voice file only as an example of the voice. */
+  readonly speaks: boolean;
   private readonly model: string;
   private readonly resolution: MiniMaxResolution;
 
@@ -231,6 +233,7 @@ export class MiniMaxVideoProvider extends MiniMaxClient implements VideoProvider
     }
     this.settings = opts.settings ?? MINIMAX_VIDEO_SETTINGS;
     this.takesAudio = !!opts.lipsync;
+    this.speaks = !!opts.lipsync;
   }
 
   cacheKey(): string {

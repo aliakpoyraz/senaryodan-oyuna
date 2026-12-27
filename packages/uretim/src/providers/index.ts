@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { defaultConfigDir, loadVoices } from "../config";
 import type { ImageMode, ImageProvider, VideoMode, VideoProvider, VideoSettings, VoiceMode, VoiceProvider } from "../types";
 import type { CommandRunner } from "../util";
-import { ComfyUILoraProvider, ComfyUIProvider, ComfyUIVideoProvider, loadLoraRegistry, loadVideoDefaults, loadWorkflow } from "./comfyui";
+import { ComfyUILoraProvider, ComfyUIProvider, ComfyUIVideoProvider, loadLoraRegistry, loadVideoDefaults, loadWorkflow, workflowUses } from "./comfyui";
 import { ElevenLabsVoiceProvider } from "./elevenlabs";
 import { HttpImageProvider } from "./http-image";
 import { MINIMAX_RESOLUTIONS, MINIMAX_VIDEO_SETTINGS, MiniMaxImageProvider, type MiniMaxResolution, MiniMaxVideoProvider } from "./minimax";
@@ -236,7 +236,8 @@ export function videoSettings({ env = process.env, configDir = defaultConfigDir(
 
 /**
  * Lip-sync (audio-to-video) provider for "comfyui": COMFYUI_LIPSYNC_WORKFLOW, else the LTX 2.5
- * workflow when its file is there. "yok" turns lip-sync off. `undefined` for "none".
+ * workflow when its file is there. A workflow reads either the voice file (`{{audio}}`: LTX) or the
+ * words (`{{line}}`: MiniMax H3, `minimax-h3-konusma.json`). "yok" turns it off. `undefined` for "none".
  */
 export function createLipsyncProvider(mode: VideoMode, { env = process.env, configDir = defaultConfigDir(env) }: ProviderEnv = {}): VideoProvider | undefined {
   if (mode === "none") return undefined;
@@ -250,8 +251,17 @@ export function createLipsyncProvider(mode: VideoMode, { env = process.env, conf
     settings: loadVideoDefaults(file, DEFAULT_VIDEO),
     timeoutMs: num(env.COMFYUI_VIDEO_TIMEOUT_MS),
   });
-  if (!provider.takesAudio) throw new Error(`Dudak senkronu iş akışı {{audio}} yer tutucusunu kullanmıyor: ${file}`);
+  if (!provider.takesAudio && !provider.speaks) throw new Error(`Dudak senkronu iş akışı {{audio}} ya da {{line}} yer tutucusunu kullanmıyor: ${file}`);
   return provider;
+}
+
+/** What `createLipsyncProvider` would make, without building it; `undefined` when lip-sync is off. */
+export function lipsyncSettings({ env = process.env, configDir = defaultConfigDir(env), mode = "comfyui" }: ProviderEnv & { mode?: VideoMode } = {}): { settings: VideoSettings; speaks: boolean } | undefined {
+  if (mode === "none") return undefined;
+  if (mode === "minimax") return env.MINIMAX_DUDAK?.trim().toLowerCase() === "ac" ? { settings: MINIMAX_VIDEO_SETTINGS, speaks: true } : undefined;
+  const file = lipsyncWorkflowFile({ env, configDir });
+  if (!file || !existsSync(file)) return undefined;
+  return { settings: loadVideoDefaults(file, DEFAULT_VIDEO), speaks: workflowUses(loadWorkflow(file), "line") };
 }
 
 /** "auto" → "elevenlabs" when ELEVENLABS_API_KEY is set, else "piper"; other modes unchanged. */
