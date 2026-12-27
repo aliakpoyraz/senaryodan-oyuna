@@ -422,6 +422,20 @@ describe("stage 2-5 checks on the sample game", () => {
     const explored = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n02_guverte")!;
     const spots = "interaction" in explored && explored.interaction.type === "explore" ? explored.interaction.spots : [];
     expect(spots.map((sp) => sp.beats[0]!.shot)).toEqual(["zarf", "genis", "genis"]);
+    // The same by beat key, as the audio plan names beats (the way Eşik Değeri was fixed).
+    run.write("gorsel/n02_guverte.json", {
+      node: "n02_guverte",
+      shots: [
+        { id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" },
+        { id: "zarf", description: "Zarf.", framing: "detail", motion: "static", prompt: "a sealed envelope", captionAlign: "orta" },
+      ],
+      beatShots: [{ beat: 0, shot: "genis" }, { beat: "canta/s0", shot: "zarf" }],
+    });
+    expect(checkVisuals(run, 1).notes).toEqual([]);
+    const keyed = (run.read("oyun/game.json") as Game).nodes.find((n) => n.id === "n02_guverte")!;
+    expect("interaction" in keyed && keyed.interaction.type === "explore" ? keyed.interaction.spots.find((sp) => sp.id === "canta")!.beats[0]!.shot : undefined).toBe("zarf");
+    run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: "yok/o0", shot: "genis" }] });
+    expect(checkVisuals(run, 1).notes.join(" ")).toMatch(/"yok\/o0" diye bir sonuç ya da keşif parçası yok/);
     run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }], spotShots: [{ spot: "yok", shot: "genis" }] });
     expect(checkVisuals(run, 1).notes.join(" ")).toMatch(/"yok" diye bir keşif noktası yok/);
     run.write("gorsel/n02_guverte.json", { node: "n02_guverte", shots: [{ id: "genis", description: "Güverte.", framing: "wide", motion: "subtle", prompt: "deck", captionAlign: "sol" }], beatShots: [{ beat: 0, shot: "genis" }] });
