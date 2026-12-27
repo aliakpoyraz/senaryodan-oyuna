@@ -45,6 +45,9 @@ Hat, Claude Code'un kendi ajan sistemiyle çalışır. Orkestratör `studio/` kl
 cd studio && claude                                  # fikri yaz; ilk açılışta klasöre güven
 ./bin/kitap durum <koşu>                             # kaldığı yer
 ./bin/kitap oyna <koşu>                              # yerel ağda oynat, telefon için QR
+./bin/kitap paket <koşu>                             # oynatıcı + oyun tek klasörde (yayin/), Netlify vb. için
+./bin/kitap denetle <koşu | game.json>               # diyalog payı, konuşan ekranda mı, boş ve donan planlar
+./bin/kitap onar <koşu>                              # bitmiş oyunu baştan üretmeden düzeltmeye başla
 ./bin/kitap uret <koşu> --gorsel comfyui --ses say   # gerçek görsel ve ses dosyaları
 ```
 

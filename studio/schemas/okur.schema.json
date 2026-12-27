@@ -22,6 +22,7 @@
           "kind": {
             "type": "string",
             "enum": [
+              "gecis",
               "kim",
               "ne",
               "neden",

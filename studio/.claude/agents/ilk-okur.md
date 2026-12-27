@@ -32,6 +32,7 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 ## Her sahnede kendine sor
 
+- **gecis:** Bu sahne bir öncekinin devamı mı, yoksa başka bir hikâyeden kopmuş gibi mi başlıyor? Buraya nasıl ve neden geldiğimi, ne kadar zaman geçtiğini ilk iki satırda anladım mı? Az önce yaptığım seçim bu sahnede yaşıyor mu?
 - **kim:** Konuşan ya da anılan kişiyi tanıyor muyum? Adı ilk kez geçtiğinde kim olduğu, oyuncunun karakteriyle ilişkisi söylendi mi? İki karakteri birbirine karıştırabilir miyim?
 - **ne:** Ne olduğunu anladım mı? Neredeyim, ne zaman, az önce ne oldu? Bir olay sahne dışında olup bitti de bana sonucu mu söylendi?
 - **neden:** Karakterler neden böyle davranıyor? Birinin kararı, öfkesi ya da sırrı bana gösterilmeden mi geldi?
@@ -45,6 +46,6 @@ Bunlara "hayır" ya da "emin değilim" diyorsan sorun yaz. Seçimler önemli old
 
 - `score`: 1-5. Hikâyenin bir oyuncu için ne kadar anlaşılır olduğu. 5: hiç takılmadım. 4: birkaç kısa duraksama. 3: bazı yerlerde ne olduğunu tahmin etmek zorunda kaldım. 2 ve 1: hikâyeyi kaybettim. Cömert olma; her şeye 4 ve 5 veren bir okur hiçbir şeyi denetlemiyor demektir.
 - `story`: Hikâyeyi kendi sözlerinle 3-5 cümleyle anlat: kim, ne istiyor, önünde ne var, seçimler neyi değiştiriyor, oyun bence ne anlatıyordu. Hikâyeyi bilen biri bunu okuyup "evet, anlatmak istediğimiz buydu" demeli. Emin olmadığın yeri emin değilmiş gibi yaz; uydurma.
-- `issues`: her sorun için `node` (sorunun düzeltileceği sahnenin kimliği: kopukluk nerede başlıyorsa orası), `kind` (`kim`, `ne`, `neden`, `secim`, `karsilik`, `son`), `severity` (`ciddi`: oyuncu burada hikâyeden kopar ya da yanlış anlar; `hafif`: kısa bir duraksama, okumaya devam eder), `problem` (hangi yolda neyi anlamadın; kısa bir alıntıyla), `fix` (yazarın o sahnede yapacağı tek ve somut değişiklik: hangi bilgiyi, kimin ağzından, nereye eklesin ya da neyi açık söylesin).
+- `issues`: her sorun için `node` (sorunun düzeltileceği sahnenin kimliği: kopukluk nerede başlıyorsa orası; geçiş kopuksa yeni başlayan sahne), `kind` (`gecis`, `kim`, `ne`, `neden`, `secim`, `karsilik`, `son`), `severity` (`ciddi`: oyuncu burada hikâyeden kopar ya da yanlış anlar; `hafif`: kısa bir duraksama, okumaya devam eder), `problem` (hangi yolda neyi anlamadın; kısa bir alıntıyla), `fix` (yazarın o sahnede yapacağı tek ve somut değişiklik: hangi bilgiyi, kimin ağzından, nereye eklesin ya da neyi açık söylesin).
 - Düzeltme önerin sahnenin içinde kalmalı: yeni sahne, yeni seçenek ya da yeni karakter isteme; yazarlar yapıyı değiştiremez. Bilgiyi bir repliğe, bir anlatım cümlesine ya da seçimin tepkisine yerleştirmeyi öner.
 - Sorun yoksa `issues` boş dizi.

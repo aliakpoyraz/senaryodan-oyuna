@@ -24,7 +24,8 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 - Oyuncunun henüz öğrenmediği bir şeyi bilmesi, ya da öğrendiğini unutması.
 - Bir karakterin önceki sahnede olanları yok sayması, yanlış adla anılması, kendi konuşma tarzından çıkması.
-- Mekân ve zaman sıçramaları (gece sahnesinden sonra açıklama yapılmadan sabah).
+- Mekân ve zaman sıçramaları (gece sahnesinden sonra açıklama yapılmadan sabah); sahnenin ilk satırları oyuncunun geldiği sahneye ve seçime bağlanmıyorsa `ciddi` yaz.
+- Konuşmanın akışı: bir replik kendinden öncekine cevap veriyor mu, oyuncu karakterinin repliği seçtiği tutumla ve henüz bilmediği şeylerle çelişiyor mu?
 - Seçimin tepkisi (`Seçim` satırının altı) ile sonraki sahnenin birbirini tutmaması.
 - Bir sonun, oraya götüren yolla çelişmesi: oyuncu bir şey yapmayı seçti, son ise onu hiç yapmamış biri gibi anlatıyor.
 - **Oyuncu kartı.** `istek.json`'da kart varsa `tretman.json`'daki `kisisel` listesi her kart öğesinin geçmesi gereken anları söyler; `iskelet.md`'deki "Oyuncu kartı" bölümü de aynı şeyi gösterir. Bu anlara denk gelen ve yollarda görünen düğümlerin metninde öğe gerçekten geçiyor mu? Eşya adıyla anılıyor ve iş görüyor mu, yoldaş sahnede mi, yer o mekân mı, korku o dalda gerçekten karşına çıkıyor mu? Geçmiyorsa o düğüm için `ciddi` sorun yaz; `fix`'e öğenin değerini ve nereye gireceğini yaz. Öğenin anı yollardan hiçbirinde yoksa onu sorun sayma.

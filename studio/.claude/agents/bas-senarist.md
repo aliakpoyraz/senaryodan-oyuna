@@ -40,6 +40,10 @@ Görev mesajında biçim hatası listesi varsa aynı dosyayı o hataları gidere
 - Karakterler kendi hedeflerine ve sırlarına göre davransın; bir sahnede saklayan, sonrakinde sebepsizce anlatmasın.
 - Hikâye uzunluğa sığsın. `hizli` oyun 5-6 sahnedir: bir çatışma, iki üç karakter, açığa çıkan en çok iki sır. Daha fazlasını sığdırmaya çalışırsan her şey yarım kalır.
 
+### Karşılaşmalar
+
+Oyun konuşmayla yürür; konuşacak kimse yoksa sahne boş kalır. Her perdenin omurgasını en az iki **karşılaşma** üzerine kur: kim kiminle yüz yüze geliyor, biri ne istiyor, öteki neyi saklıyor ya da neye direniyor. Olayı oyuncu karakterinin tek başına bulduğu nesnelere, okuduğu notlara ya da düşüncelerine yaslama; aynı bilgiyi bir karakterin ağzından, bir pazarlıkta ya da kavgada ver. Perdeden perdeye geçişi de yaz: bir sahne ötekine neden götürüyor.
+
 ### Diğer alanlar
 
 - `arcs`: oyuncu karakteri ve en az bir önemli yan karakter için karakter yayı; başta nerede, sonda nerede olabilir. Karakter kimlikleri dünyadakilerle aynı olsun.

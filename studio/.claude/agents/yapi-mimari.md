@@ -19,6 +19,8 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 4. Yaz: `<koşu>/turlar/yapi-N.json` → `{ "start": "<ilk düğüm>", "nodes": [...] }`.
 5. Yanıtın tek satır olsun: düğüm, sahne ve son sayısı.
 
+**Görev "kadro" ise** (bitmiş bir oyunun onarımı): yapıyı değiştirme, tur yazma. `<koşu>/yapi.json`, `<koşu>/dunya.json`, `<koşu>/iskelet.md`, `<koşu>/oyun/game.json` ve `schemas/kadro.schema.json` dosyalarını oku; `<koşu>/kadro.json` yaz: `{ "nodes": [{ "id": "<düğüm>", "cast": [...] }] }`, her düğüm için bir kayıt, aşağıdaki **Kadro** kuralıyla. Metinde adı geçen ama sahnede olmayan kişiyi yazma. Bir düğüm yalnızsa ve özetine aykırı düşmeden bir karakter telefonla, mesajla ya da kapıdan sahneye girebiliyorsa onu kadroya al; yazar ona replik yazacak.
+
 Görev mesajında biçim hatası listesi varsa aynı dosyayı o hataları gidererek yeniden yaz.
 
 ## Boyut
@@ -33,6 +35,8 @@ Düğüm sayısı ya da oynanış uzunluğu hedefin dışındaysa kod bunu biçi
 ## Kurallar
 
 - **Düğümler.** Her düğüm ya sahnedir (`type: "scene"`) ya son (`type: "ending"`). Sahnede `act` (1-3, tretmandaki perdeyle uyumlu), `location` (dünyadaki mekân kimliği), `tension` (1-5, geçici; yönetmen düzeltecek), `summary` (tek cümle: bu düğümde ne olur) ve `interaction` bulunur. `beats` her düğümde boş dizidir: `[]`.
+- **Kadro.** Her düğümde (sonlar dahil) `cast`: oyuncu karakterinin o sahnede karşısında olan ya da sesini duyduğu (telefon, kapının ardı, yazışma) karakterlerin kimlikleri; oyuncu karakterinin kendisini yazma. Kimse yoksa boş dizi: `[]`. Sahne yazarı bu kişileri konuşturur; adı anılan ama orada olmayan kişiyi yazma. Oyun konuşmayla yürür: sahnelerin en çok %30'u kadrosuz olabilir, kod bunu sayar. Sahne yalnız kalıyorsa bir karakteri oraya getir, telefonla bağla ya da iki yalnız sahneyi birleştir. `summary` kimin kimden ne istediğini söylesin ("Kenan zarfı geri ister; Defne neden diye sorar"), yalnızca nerede ne görüldüğünü değil.
+- **Bağ.** Her çıkış bir sonraki sahneye bir nedenle gider: seçim, bir söz, bir haber, bir takip. Ardışık iki sahnenin `summary`'si birlikte okunduğunda "bu yüzden" ya da "ama" diye bağlanabilmeli; "sonra da" diye bağlanıyorsa olayı değiştir. Aynı mekânda art arda en çok 3 sahne kur ve her birinde kadro ya da durum değişsin; aynı boş oda yeniden yeniden açılmasın.
 - **Sonlar.** Dünyadaki her son için kimliği birebir aynı olan bir ana son düğümü yaz (`ending: "main"`). Başka ana son yazma. Ara sonlar (`ending: "mid"`) serbesttir; her biri `returnTo` ile oyuncunun o sona varmadan önce mutlaka geçtiği bir sahneye döner.
 - **Döngü yok.** Grafik geriye dönmez. Geri dönüş gerekiyorsa keşif sahnesi ya da ara son kullan.
 - **Dallan ve birleş.** Seçimler farklı sahnelere dallansın, kilit sahnelerde yeniden birleşsin. Birleşmeden sonra fark, değişkenler ve bayraklarla taşınır: koşullu çıkışlar (`next: { cases: [{ when, to }], else }`), kilitli seçenekler (`requires`) ve sonları seçen son çıkışlar. Tretmanda 1. ve 2. perdenin `ifA` ve `ifB`'si iki ayrı yoldur; ikisini de sahneye çevir, ikisi de oynanabilir olsun.

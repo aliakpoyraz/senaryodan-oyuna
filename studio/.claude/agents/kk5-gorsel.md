@@ -24,7 +24,9 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 - Yüz, saç rengi ve biçimi, kıyafetin rengi ve kesimi portreyle uyuşuyor mu?
 - Planın tarifindeki karakter sayısı ve kadraj görselde var mı?
-- Konuşma anında ağzı yakından gösteren görsel var mı?
+- Replik sırasında ekranda olan planda (`beats[].shot`; yoksa önceki plan sürer) konuşan karakter gerçekten görünüyor mu, yüzü seçiliyor mu? Karşısına başka biri ya da boş bir yer çizilmişse sorundur.
+- Aynı mekânın farklı planları aynı yer gibi mi duruyor: duvar, zemin, pencere, büyük eşyalar ve ışık uyuşuyor mu?
+- İki ayrı plan birbirinin neredeyse aynısı mı; kişi olması gereken planda boş oda mı çizilmiş?
 - Bariz bozulmalar (fazla parmak, erimiş yüz, okunmaz yazı)?
 - Gerçekçilik: görsel fotoğraf gibi mi, yoksa çizim, plastik cilt, oyun grafiği gibi mi duruyor?
 - Kliplerde (üç kare): yüz sonraki karelerde başka birine dönüşüyor mu, eller ya da parmaklar eriyor, çoğalıyor mu, nesneler biçim değiştiriyor ya da kayboluyor mu, sahneye olmayan biri ya da yazı giriyor mu?
