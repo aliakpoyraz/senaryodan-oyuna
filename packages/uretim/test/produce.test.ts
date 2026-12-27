@@ -622,6 +622,53 @@ describe("produce: speaking clips", () => {
   });
 });
 
+describe("produce: repairing a finished game", () => {
+  it("keeps every picture and clip whose shot did not change, and makes only the new ones", async () => {
+    const drawn: string[] = [];
+    const image: ImageProvider = {
+      name: "fake",
+      maxReferences: 2,
+      cacheKey: () => "fake",
+      generate: async (req) => {
+        drawn.push(req.id);
+        writeFileSync(`${req.outBase}.png`, PNG);
+        return { file: `${req.outBase}.png`, mime: "image/png" };
+      },
+    };
+    const opts = (video: VideoProvider) => ({ gameDir, image: "comfyui", voice: "browser", video: "comfyui", lipsync: false, configDir, providers: { image, video } }) as const;
+    const before = miniGame();
+    before.nodes[0]!.beats.push(...Array.from({ length: 6 }, () => ({ type: "narration" as const, text: "Rüzgâr, güverteyi baştan sona yalayıp geçiyor ve kimse konuşmuyor." })));
+    const first = fakeVideo();
+    const published = await produce(before, opts(first));
+    const long = first.calls.find((c) => c.id === "vid/shot/n1/s2")!.frames;
+    expect(first.calls).toHaveLength(3);
+    drawn.length = 0;
+
+    // The repair: a fixed description for the place, a shorter scene and one more shot in it.
+    const repaired = miniGame();
+    repaired.world.locations[0]!.visualPrompt = "a narrow ferry deck with green rails.";
+    repaired.nodes[0]!.visual!.shots.push({ id: "ada", description: "Ada", characters: ["ada"], framing: "close", prompt: "young woman looking up" });
+    repaired.nodes[0]!.beats.push({ type: "line", speaker: "ada", text: "Bir dakika, buradaydı.", shot: "ada" });
+    const plan = { image: "comfyui", video: "comfyui", voice: "browser", configDir } as const;
+    expect(estimateProduction(repaired, plan, {})).toMatchObject({ clips: 4 });
+    expect(estimateProduction(repaired, { ...plan, previous: [published] }, {})).toMatchObject({ images: 1, clips: 1 });
+
+    const second = fakeVideo();
+    const out = await produce(repaired, opts(second));
+    expect(drawn).toEqual(["img/shot/n1/ada"]);
+    expect(second.calls.map((c) => c.id)).toEqual(["vid/shot/n1/ada"]);
+    expect(out.assets!["vid/shot/n1/s2"]).toEqual(published.assets!["vid/shot/n1/s2"]);
+    expect(out.assets!["vid/shot/n1/s2"]!.durationMs).toBe(Math.round((1000 * long) / 24));
+
+    // A clip that is now too short is made again, from the same picture.
+    const longer = structuredClone(before);
+    longer.nodes[1]!.beats.push(...before.nodes[0]!.beats.slice(2, 5));
+    const third = fakeVideo();
+    await produce(longer, opts(third));
+    expect(third.calls.map((c) => c.id)).toEqual(["vid/shot/n2/s1"]);
+  });
+});
+
 describe("voiceAssetId", () => {
   it("maps every beat site to a short valid id", () => {
     expect(voiceAssetId("n1", "nodes[n1].beats[3]")).toBe("voice/n1/b3");

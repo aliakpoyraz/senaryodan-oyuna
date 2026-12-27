@@ -294,7 +294,10 @@ switch (command) {
       if (!pre.ready) fail("Üretim başlatılmadı: hazırlık kontrolünde hata var (ayrıntı: ./bin/kitap hazirlik <aynı bayraklar>).");
     }
     const only = flag("--sadece")?.split(",").filter(Boolean);
+    // The published game of a repair and what this run made so far: their unchanged shots are not made again.
+    const kept = existsSync(run.path("onarim")) ? readdirSync(run.path("onarim")).filter((f) => /^game-.*\.json$/.test(f)).map((f) => `onarim/${f}`) : [];
     const estimate = estimateProduction(run.read("oyun/game.json") as never, {
+      previous: [...kept, "oyun/game.json"].map((f) => run.read(f) as never),
       image: image as "threejs",
       video: video as "none",
       videoScope: videoScope as "all",
@@ -304,10 +307,10 @@ switch (command) {
       lipsync,
       configDir,
     });
-    if (estimate.images + estimate.clips > 0) {
+    if (estimate.images + estimate.clips + estimate.lipsync > 0) {
       const lips = estimate.lipsync ? `, ${estimate.lipsync} dudak senkronu` : "";
       const total = estimate.videoSeconds ? `, toplam ${formatDuration(estimate.videoSeconds)} video` : "";
-      console.log(`  tahmini süre: en çok ${formatDuration(estimate.seconds)} (${estimate.images} görsel, ${estimate.clips} klip${lips}${total}; önbellektekiler atlanır)`);
+      console.log(`  tahmini süre: ${formatDuration(estimate.seconds)} (üretilecek ${estimate.images} görsel, ${estimate.clips} klip${lips}${total}; değişmeyen planlar sayılmaz)`);
       if (estimate.videoCostUsd !== undefined) console.log(`  MiniMax klip maliyeti: en çok ~$${estimate.videoCostUsd.toFixed(2)} (liste fiyatı; görseller ayrıca ücretlendirilir)`);
     }
     if (rest.includes("--tahmin")) break;
@@ -339,6 +342,8 @@ switch (command) {
       const frames = extractFrames(run, game as never);
       console.log(`  KK 5 için kareler: ${frames.clips} klip${frames.note ? ` (${frames.note})` : ""}`);
     }
+    // The last stage of a repair (Run.repairNext) waits for this line.
+    if (video !== "none" && lipsync && !only) run.record("konusma", 1, { passed: true, score: 0, notes: [`${Object.keys(game.assets ?? {}).filter((id) => id.startsWith("vid/lip/")).length} konuşan klip`] });
     print("kk6", 1, run.record("kk6", 1, { passed: kk6.passed, score: -notes.length, notes: notes.length ? notes : [`görsel: ${image}, video: ${video}, ses: ${voice}`] }));
     break;
   }

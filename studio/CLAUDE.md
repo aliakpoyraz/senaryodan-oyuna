@@ -92,20 +92,21 @@ Oyun internette yayınlanacaksa ayrıca `./bin/kitap paket <koşu>`: `runs/<koş
 
 ## Onarım: bitmiş oyunu düzeltme
 
-Kullanıcı bitmiş bir koşunun onarılmasını isterse (geçişler kopuk, diyalog az, konuşan ekranda değil, boş ya da tekrar eden planlar) hikâyeyi baştan üretme. Fikir, dünya, tretman ve yapı kalır; metinler konuşmaya çevrilir, planlar buna göre yeniden kurulur. Her adımdan sonra `./bin/kitap durum <koşu>` sıradaki adımı "ONARIM: …" diye söyler. Tur sınırları onarımın başından sayılır; tur numarası eski turların üstünden devam eder (`durum` numarayı verir).
+Kullanıcı bitmiş bir koşunun onarılmasını isterse (geçişler kopuk, diyalog az, konuşan ekranda değil, boş ya da tekrar eden planlar) hikâyeyi baştan üretme. Fikir, dünya, tretman ve yapı kalır. **Yalnızca denetimin bozuk bulduğu düğümler yeniden yazılır**; öbür düğümlerin metnine, planına ve sesine hiçbir ajan dokunmaz, görselleri ve klipleri önbellekten gelir (sağlam bir düğümü yeniden yazdırmak saatlerce boşuna üretim demektir). Bir adımda hangi düğümlerin işleneceğini `durum` tek tek yazar: ajanı yalnızca o düğümler için, gruplarına göre çağır; listede düğümü olmayan grubu atla. Her adımdan sonra `./bin/kitap durum <koşu>` sıradaki adımı "ONARIM: …" diye söyler. Tur sınırları onarımın başından sayılır; tur numarası eski turların üstünden devam eder (`durum` numarayı verir).
 
 1. `./bin/kitap onar <koşu>`: yayındaki `game.json`'u `onarim/` klasörüne saklar ve onarımı açar.
 2. **Kadro:** `durum` istiyorsa `yapi-mimari` (görev: **kadro**) → `kitap kontrol <koşu> kadro`. Yapıyı değiştirmez; her düğümde kimin olduğunu `kadro.json`'a yazar, kontrol `iskelet.md`'yi yeniler.
-3. **Denetim:** `kitap denetle <koşu>`. Her düğümün eksiğini `sahneler/<düğüm>.geri.md` ve `gorsel/<düğüm>.geri.md` dosyalarına yazar.
-4. **Sahneler:** `gruplar.json`'daki her grup için bir `sahne-yazari` (tek mesajda, paralel; görev mesajında tur numarası `durum`'un verdiği numara). Sonra `kontrol sahneler`; RET ise 3. aşama 2. adımdaki gibi, en çok 3 tur.
-5. **Hikâye okuması:** 3. aşama 3. adım, en çok 2 tur. İlk okurun `gecis` bulguları önemlidir: kopuk başlayan sahneyi gösterir.
-6. **Türkçe editör:** bütün gruplar → `kitap kontrol <koşu> duzelti`.
-7. **Görsel plan:** önce `gorsel-yonetmen` (görev: genel; görev mesajına ekle: "Onarım: `gorsel/genel.json` dosyasını oku, yalnızca her mekâna `setPrompt` ekle, başka hiçbir alanı değiştirme"), sonra her grup için bir `gorsel-yonetmen` → `kitap kontrol <koşu> gorsel N`, en çok 3 tur. Karakter tarifleri değişmez; değişirse bütün portreler ve LoRA'lar yeniden üretilir.
-8. **Ses planı:** her grup için bir `ses-yonetmeni` → `kitap kontrol <koşu> ses N`. Kontrol "genel" isterse (oyuncu karakterinin sesi eksikse) genel görev de.
+3. **Denetim:** `kitap denetle <koşu>`. Bozuk düğümlerin eksiğini `sahneler/<düğüm>.geri.md` ve `gorsel/<düğüm>.geri.md` dosyalarına yazar.
+4. **Sahneler:** `durum`'un saydığı düğümler için grup grup `sahne-yazari` (tek mesajda, paralel; görev mesajında tur numarası `durum`'un verdiği numara). Sonra `kontrol sahneler`; RET ise 3. aşama 2. adımdaki gibi, en çok 3 tur.
+5. **Hikâye okuması:** 3. aşama 3. adım, en çok 2 tur. İlk okurun `gecis` bulguları önemlidir: kopuk başlayan sahneyi gösterir; sağlam bir düğüm yalnızca burada geri dönerse yeniden yazılır.
+6. **Türkçe editör:** yalnızca yeniden yazılan düğümler (`durum` sayar) → `kitap kontrol <koşu> duzelti`.
+7. **Görsel plan:** önce `gorsel-yonetmen` (görev: genel; görev mesajına ekle: "Onarım: `gorsel/genel.json` dosyasını oku, yalnızca her mekâna `setPrompt` ekle, başka hiçbir alanı değiştirme"), sonra `durum`'un saydığı düğümler için `gorsel-yonetmen` (görev mesajına ekle: "Onarım: uyan planları aynen koru, yalnızca eksiği ekle") → `kitap kontrol <koşu> gorsel N`, en çok 3 tur. Karakter tarifleri değişmez; değişirse bütün portreler ve LoRA'lar yeniden üretilir.
+8. **Ses planı:** yalnızca yeniden yazılan düğümler için `ses-yonetmeni` → `kitap kontrol <koşu> ses N`. Kontrol "genel" isterse (oyuncu karakterinin sesi eksikse) genel görev de.
 9. **Pilot:** 4. aşama 5. adım.
-10. `kitap derle` → `kitap uret` (istemdeki bayraklarla; önce `--tahmin`) → `kk5-gorsel` → `kitap kontrol <koşu> bot`: 5. aşama 1-4. adımlar. Değişmeyen sesler ve portreler önbellekten gelir; LoRA'lar varsa yeniden eğitilmez.
+10. `kitap derle` → `kitap uret` (istemdeki bayraklar **ve `--dudaksiz`**; önce `--tahmin`) → `kk5-gorsel` → `kitap kontrol <koşu> bot`: 5. aşama 1-4. adımlar. Değişmeyen portreler, planlar, klipler ve sesler önbellekten gelir; `--tahmin` yalnızca üretilecekleri sayar; LoRA'lar varsa yeniden eğitilmez.
 11. `kitap rapor` → `onay4-hakem` → `kitap kontrol <koşu> onay4 N`; RET'te 5. aşama 5. adım, bir kez.
-12. `kitap paket <koşu>`.
+12. `kitap paket <koşu>`. Oyun buradan sonra yayınlanabilir; kullanıcıya tek satırla yaz.
+13. **Konuşan klipler:** `durum` istiyorsa `kitap uret` (aynı bayraklar, bu kez `--dudaksiz` **olmadan**; önce `--tahmin`), sonra yeniden `kitap paket <koşu>`. Her replik ayrı bir kliptir ve bu adım onarımın geri kalanından uzun sürer; bu yüzden en sondadır. Yarıda kalırsa aynı komutla sürer, 12. adımdaki `yayin/` klasörü bu sırada kullanılabilir.
 
 Teslimde "akış:" satırının onarımdan önceki (`kapilar.jsonl`'daki ilk `denetim`) ve sonraki (`rapor.md`) hâlini yan yana yaz; kullanıcı farkı görsün.
 

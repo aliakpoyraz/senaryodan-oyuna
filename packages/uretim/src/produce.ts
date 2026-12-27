@@ -5,7 +5,7 @@ import { alignSpeech, spokenLine } from "./align";
 import { defaultConfigDir, loadStyle, loadVoices, type StyleConfig, type VoiceConfig } from "./config";
 import { createImageProvider, createLipsyncProvider, createVideoProvider, createVoiceProvider, lipsyncSettings, minimaxResolution, videoFrames, videoSettings } from "./providers";
 import { MINIMAX_PRICE_PER_SECOND, MiniMaxVideoProvider } from "./providers/minimax";
-import { beatShots, clipFrames, lipsyncFrames, MAX_CLIP_SECONDS, shotSeconds, speakingFrames, spokenShots } from "./timing";
+import { beatShots, clipFrames, lipsyncFrames, longerClips, MAX_CLIP_SECONDS, shotSeconds, speakingFrames, spokenShots } from "./timing";
 import {
   clipShots,
   type ImageMode,
@@ -151,6 +151,8 @@ interface Job {
   kind: Asset["kind"];
   /** Everything that changes the output. */
   key: unknown;
+  /** Keys of older files that serve as well: a finished game is repaired without drawing it all again. */
+  same?: unknown[];
   run(outBase: string): Promise<JobOutput>;
   apply(game: Game, id: string): void;
 }
@@ -186,15 +188,18 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
   if (unknown.length) throw new Error(`--yalniz içinde olmayan düğüm: ${unknown.join(", ")}`);
 
   const realize = async (job: Job): Promise<Done> => {
-    const hash = sha256(stableJson(job.key));
     const existing = game.assets?.[job.id];
-    const cached = manifest.entries[hash] ?? (existing?.hash === hash ? existing : undefined);
-    if (cached && nonEmptyFile(join(gameDir, cached.src)) && (job.kind !== "audio" || cached.durationMs !== undefined)) {
-      register(job, { src: cached.src, hash, durationMs: cached.durationMs });
-      log(`${KIND_LABEL[job.kind]} ${job.id}: önbellekte`);
-      return { file: join(gameDir, cached.src), hash };
+    for (const key of [job.key, ...(job.same ?? [])]) {
+      const hash = sha256(stableJson(key));
+      const cached = manifest.entries[hash] ?? (existing?.hash === hash ? existing : undefined);
+      if (cached && nonEmptyFile(join(gameDir, cached.src)) && (job.kind !== "audio" || cached.durationMs !== undefined)) {
+        register(job, { src: cached.src, hash, durationMs: cached.durationMs });
+        log(`${KIND_LABEL[job.kind]} ${job.id}: önbellekte`);
+        return { file: join(gameDir, cached.src), hash };
+      }
     }
 
+    const hash = sha256(stableJson(job.key));
     const outBase = join(gameDir, "assets", `${job.id}.${hash.slice(0, 16)}`);
     mkdirSync(dirname(outBase), { recursive: true });
     const started = Date.now();
@@ -294,19 +299,24 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
       const names = refChars.map((id) => characters.get(id)!.name);
       // Character LoRAs know the faces without pictures: no "Picture 1" lead then.
       const lead = refChars.length === 0 || imageProvider.referenceImages === false ? undefined : (refChars.length === 1 ? style.reference.one : style.reference.two).replace(/\{(\d)\}/g, (_m, k: string) => names[Number(k) - 1] ?? "");
+      const promptWith = (room: string | undefined) => joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, room, style.suffix);
+      const room = placePrompt(place, shot.framing);
       const req = {
-        prompt: joinPrompt(lead, shot.framing ? style.framing[shot.framing] : undefined, shot.prompt!, placePrompt(place, shot.framing), style.suffix),
+        prompt: promptWith(room),
         negative: style.negative,
         width: style.shot.width,
         height: style.shot.height,
         seed: seedFrom(`shot/${node}/${shot.id}`, style.seed),
       };
       const refs = refChars.map((id) => ({ id, done: portraitOf(id) }));
+      const key = { p: providerKey, ...req, ref: refs.length ? refs.map((r) => r.done?.hash ?? null) : null };
       return {
         id: checkedId(`img/shot/${node}/${shot.id}`),
         node,
         kind: "image",
-        key: { p: providerKey, ...req, ref: refs.length ? refs.map((r) => r.done?.hash ?? null) : null },
+        key,
+        // Drawn before its place had a fixed description: the picture still shows this shot.
+        same: room ? [{ ...key, prompt: promptWith(undefined) }] : undefined,
         run: (outBase) => {
           const missing = refs.find((r) => !r.done);
           if (missing) throw new Error(`${missing.id} portresi yok, referanslı çekim üretilemez`);
@@ -442,11 +452,14 @@ export async function produce(input: Game, opts: ProduceOptions): Promise<Game> 
         const image = join(gameDir, still.src);
         const durationMs = Math.round((1000 * frames) / v.fps);
         const shotId = shot.id;
+        const key = { p: providerKey, ...req, image: still.hash };
         jobs.push({
           id,
           node: node.id,
           kind: "video",
-          key: { p: providerKey, ...req, image: still.hash },
+          key,
+          // The shot is on screen for less time than before: its longer clip is simply left earlier.
+          same: longerClips(frames, v).map((longer) => ({ ...key, frames: longer })),
           run: async (outBase) => ({ ...(await videoProvider.generate({ id, image, ...req, outBase })), durationMs }),
           apply: (g, assetId) => {
             const target = g.nodes.find((n) => n.id === node.id)?.visual?.shots.find((s) => s.id === shotId);
@@ -719,6 +732,40 @@ export interface ProductionEstimate {
   videoCostUsd?: number;
 }
 
+type VisualShot = NonNullable<GameNode["visual"]>["shots"][number];
+
+/** What earlier productions of the same run already hold, found by content: a shot or line that changed is not in it. */
+function producedBefore(games: Game[]) {
+  const stills = new Set<string>();
+  const clips = new Map<string, number>();
+  const lines = new Set<string>();
+  const portraits = new Set<string>();
+  const covers = new Set<string>();
+  const still = (node: string, s: VisualShot) => stableJson([node, s.id, s.prompt, s.framing, s.characters ?? []]);
+  const clip = (node: string, s: VisualShot) => `${still(node, s)}|${s.motionPrompt ?? ""}`;
+  const line = (node: string, { beat, shot }: ShotBeat) => stableJson([node, shot, beat.type === "line" ? beat.speaker : null, beat.text]);
+  for (const g of games) {
+    for (const c of g.world.characters) if (c.portrait && g.assets?.[c.portrait]?.hash) portraits.add(`${c.id}|${c.appearancePrompt}`);
+    if (g.meta.cover && g.meta.coverPrompt) covers.add(g.meta.coverPrompt);
+    for (const n of g.nodes) {
+      for (const s of n.visual?.shots ?? []) {
+        if (s.asset && g.assets?.[s.asset]?.kind === "image") stills.add(still(n.id, s));
+        const video = s.video ? g.assets?.[s.video] : undefined;
+        if (video) clips.set(clip(n.id, s), Math.max(video.durationMs ?? 0, clips.get(clip(n.id, s)) ?? 0));
+      }
+      const { main, branches } = beatShots(n);
+      for (const at of [...main, ...branches.flat()]) if (at.beat.type === "line" && at.beat.lipsync) lines.add(line(n.id, at));
+    }
+  }
+  return {
+    portrait: (c: Game["world"]["characters"][number]) => portraits.has(`${c.id}|${c.appearancePrompt}`),
+    cover: (prompt: string) => covers.has(prompt),
+    still: (node: string, s: VisualShot) => stills.has(still(node, s)),
+    clip: (node: string, s: VisualShot, durationMs: number) => (clips.get(clip(node, s)) ?? -1) >= durationMs,
+    spoken: (node: string, at: ShotBeat) => lines.has(line(node, at)),
+  };
+}
+
 /**
  * How long a production would take at most, before running it. Rates come from the arguments,
  * else URETIM_GORSEL_SN / URETIM_KLIP_SN, else the video workflow's `_defaults.clipSeconds`,
@@ -726,7 +773,18 @@ export interface ProductionEstimate {
  */
 export function estimateProduction(
   game: Game,
-  opts: { image: ImageMode; video?: VideoMode; videoScope?: VideoScope; only?: string[]; voice?: VoiceMode; maxClipSeconds?: number; lipsync?: boolean; configDir?: string },
+  opts: {
+    image: ImageMode;
+    video?: VideoMode;
+    videoScope?: VideoScope;
+    only?: string[];
+    voice?: VoiceMode;
+    maxClipSeconds?: number;
+    lipsync?: boolean;
+    configDir?: string;
+    /** Games already produced from this run: shots and lines they share with it are not made again. */
+    previous?: Game[];
+  },
   env: NodeJS.ProcessEnv = process.env,
 ): ProductionEstimate {
   const rate = (v: string | undefined, f: number) => (v && Number(v) > 0 ? Number(v) : f);
@@ -737,9 +795,11 @@ export function estimateProduction(
   const nodes = game.nodes.filter((n) => !only || only.has(n.id));
   const shots = nodes.flatMap((n) => (n.visual?.shots ?? []).filter((s) => s.prompt));
   const used = new Set(shots.flatMap((s) => s.characters ?? []));
-  const portraits = only ? game.world.characters.filter((c) => used.has(c.id)).length : game.world.characters.length;
-  const cover = game.meta.coverPrompt && (!only || only.has("cover")) ? 1 : 0;
-  const images = opts.image === "threejs" ? 0 : portraits + shots.length + cover;
+  const made = producedBefore(opts.previous ?? []);
+  const portraits = game.world.characters.filter((c) => (!only || used.has(c.id)) && !made.portrait(c)).length;
+  const cover = game.meta.coverPrompt && (!only || only.has("cover")) && !made.cover(game.meta.coverPrompt) ? 1 : 0;
+  const drawn = nodes.reduce((sum, n) => sum + (n.visual?.shots ?? []).filter((s) => s.prompt && !made.still(n.id, s)).length, 0);
+  const images = opts.image === "threejs" ? 0 : portraits + drawn + cover;
   if ((opts.video ?? "none") === "none") return { images, clips: 0, lipsync: 0, videoSeconds: 0, seconds: Math.round(images * imageSeconds) };
 
   const v = videoSettings({ env, configDir: opts.configDir, mode: opts.video });
@@ -775,6 +835,7 @@ export function estimateProduction(
     for (const shot of node.visual?.shots ?? []) {
       if (!wanted.has(`${node.id}/${shot.id}`) || (!shot.prompt && !shot.asset) || spoken.has(shot.id)) continue;
       const frames = fixed ?? clipFrames(onScreen.get(shot.id) ?? 0, v, opts.maxClipSeconds ?? MAX_CLIP_SECONDS);
+      if (made.clip(node.id, shot, Math.round((1000 * frames) / v.fps))) continue;
       clips++;
       videoSeconds += (frames - 1) / v.fps;
       seconds += cost(frames);
@@ -783,7 +844,7 @@ export function estimateProduction(
     if (!lip) continue;
     const { main, branches } = beatShots(node);
     for (const at of [...main, ...branches.flat()]) {
-      if (!lips(at)) continue;
+      if (!lips(at) || made.spoken(node.id, at)) continue;
       const s = speechSeconds(at.beat.text);
       const frames = lip.speaks ? speakingFrames(s, lip.settings) : lipsyncFrames(s, lip.settings);
       lipsync++;

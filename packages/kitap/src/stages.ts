@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import * as z from "zod";
 import { buildIndex, legalChoices, Session } from "@oyun/engine";
@@ -28,8 +27,8 @@ import {
   VisualReview,
   Yorum,
 } from "./parts";
-import { MAX_ROUNDS } from "./run";
-import type { CheckResult, Run } from "./run";
+import { MAX_ROUNDS, REPAIR_SCOPE } from "./run";
+import type { CheckResult, RepairScope, Run } from "./run";
 import { findCalques } from "./turkce";
 
 /** A check that also names the nodes whose agent must run again. */
@@ -411,7 +410,7 @@ export function checkScenes(run: Run, round: number): NodeCheck {
 /** Which writer text each accepted editor change was made from (a hyphen: no node id clashes). */
 const EDIT_SOURCES = "duzelti/kaynak-izi.json";
 
-const digest = (run: Run, file: string) => createHash("sha1").update(readFileSync(run.path(file))).digest("hex");
+const digest = (run: Run, file: string) => run.digest(file);
 
 function editSources(run: Run): Record<string, string> {
   return run.has(EDIT_SOURCES) ? (run.read(EDIT_SOURCES) as Record<string, string>) : {};
@@ -1019,7 +1018,7 @@ function tracePlans(run: Run, step: PlanStep, game: Game, missing = false): void
   run.write(PLAN_SOURCES, all);
 }
 
-const STALE_PLAN = "Sahne metni bu plandan sonra yeniden yazıldı; parçaların sırası değişti, planlar yanlış cümlelere denk geliyor. Dosyayı düğümün güncel metnine göre baştan yaz.";
+const STALE_PLAN = "Sahne metni bu plandan sonra yeniden yazıldı; parçaların sırası değişti, planlar yanlış cümlelere denk geliyor. Dosyayı düğümün güncel metnine göre yeniden kur; görsel planda hâlâ uyan planları id, prompt ve motionPrompt alanlarıyla aynen bırak (onların görseli ve klibi yeniden üretilmez), yalnızca eksik olanı ekle.";
 
 /** Image models draw a named brand as its real logo, so prompts must describe products without one. */
 function brandProblems(game: Game): Map<string, string[]> {
@@ -1126,18 +1125,21 @@ export function auditFlow(run: Run): Audit {
     for (const [node, texts] of grouped) if (node) run.feedback(`${dir}/${node}.geri.md`, texts);
     return [...grouped.keys()].filter(Boolean);
   };
-  const flagged = gather(talk, "sahneler");
-  // In a repair every scene is written again: the ones that talk enough still get their bridge.
-  const repair = !!run.repair()?.every((g) => g.step !== "sahneler");
-  if (repair) {
-    for (const node of game.nodes) {
-      const texts = talk.filter((f) => f.node === node.id && f.severity === "error").map(describe);
-      run.feedback(`sahneler/${node.id}.geri.md`, [...texts, node.id === game.start ? OPENING_NOTE : BRIDGE_NOTE]);
+  const scenes = gather(talk, "sahneler");
+  const drawn = gather(pictures, "gorsel");
+  // A repair touches only what is broken. A scene written again anyway gets its bridge too; where
+  // another one starts abruptly, the first reader sends it back.
+  if (run.repair()?.every((g) => g.step !== "sahneler")) {
+    for (const id of scenes) {
+      const texts = talk.filter((f) => f.node === id && f.severity === "error").map(describe);
+      run.feedback(`sahneler/${id}.geri.md`, [...texts, id === game.start ? OPENING_NOTE : BRIDGE_NOTE]);
     }
+    const metin = Object.fromEntries(game.nodes.filter((n) => run.has(`sahneler/${n.id}.json`)).map((n) => [n.id, digest(run, `sahneler/${n.id}.json`)]));
+    mkdirSync(run.path("onarim"), { recursive: true });
+    run.write(REPAIR_SCOPE, { scenes, shots: drawn, metin } satisfies RepairScope);
   }
-  const scenes = repair ? game.nodes.map((n) => n.id) : flagged;
-  // A scene with new words needs new shots anyway.
-  const shots = [...new Set([...scenes, ...gather(pictures, "gorsel")])];
+  // A scene with new words needs its shots placed again anyway.
+  const shots = [...new Set([...scenes, ...drawn])];
   // From here on a rewritten scene shows up as a stale plan.
   for (const step of ["gorsel", "ses"] as const) tracePlans(run, step, game, true);
   const line = flowLine(flowStats(game), true);

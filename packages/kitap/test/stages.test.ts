@@ -634,26 +634,39 @@ describe("repairing a finished game", () => {
 
   it("repairs a finished run stage by stage and keeps the published game", () => {
     const run = plannedRun();
+    const quiet = sample.nodes.find((n) => n.id !== sample.start && n.type === "scene" && n.beats.filter((b) => b.type === "narration").length > 1)!;
+    const patch = patchOf(quiet);
+    patch.beats = patch.beats.filter((b) => b.type === "narration");
+    run.write(`sahneler/${quiet.id}.json`, patch);
     expect(() => startRepair(run)).not.toThrow();
     expect(run.has("gruplar.json")).toBe(true);
     // The structure already says who is where: straight to the audit.
     expect(run.next()).toBe("ONARIM: kitap denetle");
     const audit = auditFlow(run);
-    // Every scene is written again, at least for its bridge from the scene before it.
-    expect(audit.scenes).toHaveLength(sample.nodes.length);
-    expect(readFileSync(run.path(`sahneler/${sample.start}.geri.md`), "utf8")).toContain("Açılış:");
-    expect(readFileSync(run.path(`sahneler/${sample.nodes.find((n) => n.id !== sample.start)!.id}.geri.md`), "utf8")).toContain("Köprü:");
-    expect(run.next()).toMatch(/^ONARIM: sahne-yazari \(tur 2;/);
+    // Only the broken scene is written again, and tied to the one before it on the way.
+    expect(audit.scenes).toEqual([quiet.id]);
+    expect(run.has(`sahneler/${sample.start}.geri.md`)).toBe(false);
+    expect(readFileSync(run.path(`sahneler/${quiet.id}.geri.md`), "utf8")).toMatch(/DIALOGUE_THIN[\s\S]*Köprü:/);
+    expect(run.next()).toBe(`ONARIM: sahne-yazari (yalnızca 1 düğüm: ${quiet.id}) → kitap kontrol sahneler 2`);
+    run.write(`sahneler/${quiet.id}.json`, patchOf(quiet));
     checkScenes(run, 2);
     expect(run.next()).toMatch(/^ONARIM: kitap yollar/);
     run.record("okur", 1, { passed: true, score: 0, notes: [] });
     run.record("kk4", 1, { passed: true, score: 0, notes: [] });
-    expect(run.next()).toMatch(/^ONARIM: turkce-editor/);
+    expect(run.next()).toBe(`ONARIM: turkce-editor (yalnızca 1 düğüm: ${quiet.id}) → kitap kontrol duzelti`);
     run.record("duzelti", 1, { passed: true, score: 0, notes: [] });
-    expect(run.next()).toMatch(/^ONARIM: gorsel-yonetmen/);
+    expect(run.next()).toMatch(new RegExp(`^ONARIM: gorsel-yonetmen \\(genel: yalnızca setPrompt\\) → gorsel-yonetmen \\(yalnızca 1 düğüm: ${quiet.id}\\)`));
     // Started again after an interruption: the same repair goes on.
     expect(startRepair(run)).toEqual(["onarım zaten sürüyor, kaldığı yerden devam edilir"]);
     for (const step of ["gorsel", "ses", "onay3", "derleme", "kk6", "bot", "onay4"]) run.record(step, 1, { passed: true, score: 5, notes: [] });
+    expect(run.next()).toBe("ONARIM: kitap paket");
+    run.record("paket", 1, { passed: true, score: 0, notes: [] });
+    expect(run.next()).toContain("onarım bitti");
+    // A game with clips can be published now, and gets its speaking clips afterwards.
+    const game = run.read("oyun/game.json") as Game;
+    run.write("oyun/game.json", { ...game, assets: { "vid/shot/a/b": { kind: "video", src: "assets/a.mp4" } } });
+    expect(run.next()).toMatch(/^ONARIM: kitap uret .*konuşan klipler\) → kitap paket$/);
+    run.record("konusma", 1, { passed: true, score: 0, notes: [] });
     expect(run.next()).toBe("ONARIM: kitap paket");
     run.record("paket", 1, { passed: true, score: 0, notes: [] });
     expect(run.next()).toContain("onarım bitti");

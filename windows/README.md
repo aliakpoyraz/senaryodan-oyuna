@@ -29,7 +29,7 @@ Bitmiş bir oyunda geçişler kopuk, diyalog az, konuşan ekranda değil ya da b
 
 1. Depoyu güncelleyin (GitHub Desktop: **Pull origin**).
 2. **`ONAR.cmd`**. En son bitmiş oyunu onarır; başka bir oyun için `windows\onar.txt` dosyasına koşu adını (`studio\runs` altındaki klasör adı) yazın.
-3. Hikâye ve yapı kalır; metinler karşılıklı konuşmaya çevrilir, sahneler birbirine bağlanır, planlar ve klipler buna göre yeniden üretilir. Yarıda kalırsa aynı dosyayı yeniden çalıştırın: `kitap durum` hangi adımda kaldığını bilir, biten görsel ve klipler önbellekten gelir.
+3. Hikâye ve yapı kalır. Yalnızca bozuk sahneler yeniden yazılır; değişmeyen planların görseli ve klibi yeniden üretilmez. Üretim iki aşamalıdır: önce bozuk sahnelerin eksik planları üretilir ve `yayin\` klasörü hazır olur; sonra her replik için konuşan klip üretilir (klip başına ~6-9 dk, toplamda ilk aşamadan çok daha uzun) ve `yayin\` yenilenir. İkinci aşamayı istemiyorsanız `ONAR.cmd`'den önce `COMFYUI_LIPSYNC_WORKFLOW=yok` ayarlayın. Her aşama başlamadan süresi yazılır. Yarıda kalırsa aynı dosyayı yeniden çalıştırın: `kitap durum` hangi adımda kaldığını bilir, biten görsel ve klipler önbellekten gelir.
 4. Sonuç `studio\runs\<koşu>\yayin\`. Önceki oyunun `game.json`'u `onarim\` klasöründe durur.
 
 **İlk seferde bir replikle deneyin.** Yerel H3'ün Türkçe konuşması bu projede henüz ölçülmedi. `kitap hazirlik` kısa bir konuşan klip üretip klipte konuşma duyulup duyulmadığını yazar; ağız hareketi kötüyse `set COMFYUI_LIPSYNC_WORKFLOW=yok` ile konuşan klipleri kapatıp onarımı öyle sürdürün: planlar yine konuşanın yüzünü gösterir.

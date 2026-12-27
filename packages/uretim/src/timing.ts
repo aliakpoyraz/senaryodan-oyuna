@@ -65,6 +65,13 @@ export function clipFrames(seconds: number, v: Pick<VideoSettings, "fps" | "fram
   return Math.min(Math.max(frames, v.minFrames ? grid(v.minFrames) : 0), max);
 }
 
+/** Frame counts above `frames` a clip of the same shot may have been made with. */
+export function longerClips(frames: number, v: Pick<VideoSettings, "frameStep" | "maxFrames">): number[] {
+  const out: number[] = [];
+  for (let n = frames + v.frameStep; n <= v.maxFrames; n += v.frameStep) out.push(n);
+  return out;
+}
+
 /**
  * Frames for a lip-sync clip of a line `seconds` long, as the official LTX audio-to-video graph
  * counts them (1 + ⌊s·fps/step⌋·step): never longer than the voice.
