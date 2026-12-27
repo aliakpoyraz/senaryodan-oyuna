@@ -364,6 +364,11 @@ export class Run {
     return at < 0 ? undefined : gates.slice(at + 1);
   }
 
+  /** A repair was started and still has a step to do. */
+  repairPending(): boolean {
+    return this.repair() !== undefined && this.next().startsWith("ONARIM");
+  }
+
   /** What the repair's audit sent back (`onarim/kapsam.json`), and the scenes rewritten since, whoever asked for it. */
   repairScope(): { scenes: string[]; shots: string[]; rewritten: string[] } {
     if (!this.has(REPAIR_SCOPE)) return { scenes: [], shots: [], rewritten: [] };

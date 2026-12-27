@@ -62,8 +62,9 @@ const USAGE = `Kullanım:
   kitap denetle <koşu | game.json>
       akış denetimi: diyalog payı, konuşanın ekranda olması, boş, tekrar eden ve donan planlar. Koşuda her
       düğümün bulgusunu ajanının geri bildirimine (sahneler/, gorsel/) yazar; bitmiş oyunun onarımı buradan başlar.
-  kitap onar [koşu]
-      bitmiş oyunun onarımını başlatır (ya da sürdürür; koşu verilmezse en son bitmiş oyun): sıradaki adımı kitap durum söyler, ayrıntı CLAUDE.md "Onarım"
+  kitap onar [koşu] [--surdur]
+      bitmiş oyunun onarımını başlatır (ya da sürdürür; koşu verilmezse en son bitmiş oyun): sıradaki adımı kitap durum söyler, ayrıntı CLAUDE.md "Onarım".
+      --surdur: yalnızca süren onarımı sürdürür; süren onarım yoksa yenisini açmaz, çıkış kodu 3
   kitap rapor <koşu>          rapor.md (Onay 4 bunu okur)
   kitap hazirlik [--gorsel …] [--video …] [--ses …] [--dudaksiz] [--denemesiz | --yeniden]
       hattı başlatmadan önce bu bilgisayarı denetler (uret'in bayraklarıyla); ComfyUI kullanılıyorsa
@@ -207,6 +208,12 @@ switch (command) {
   case "onar": {
     const run = open(positional[0] ?? newestGame());
     const title = (run.read("oyun/game.json") as { meta?: { title?: string } }).meta?.title;
+    // For ONAR.cmd, which asks after every session: is there a step left? A finished repair is not started over.
+    if (rest.includes("--surdur") && !run.repairPending()) {
+      console.log(`onarım bitti: ${basename(run.dir)}`);
+      process.exitCode = 3;
+      break;
+    }
     console.log(`Onarılacak koşu: ${basename(run.dir)}${title ? ` (${title})` : ""}`);
     for (const note of startRepair(run)) console.log(note);
     console.log(`sıradaki: ${run.next()}`);

@@ -638,7 +638,9 @@ describe("repairing a finished game", () => {
     const patch = patchOf(quiet);
     patch.beats = patch.beats.filter((b) => b.type === "narration");
     run.write(`sahneler/${quiet.id}.json`, patch);
+    expect(run.repairPending()).toBe(false);
     expect(() => startRepair(run)).not.toThrow();
+    expect(run.repairPending()).toBe(true);
     expect(run.has("gruplar.json")).toBe(true);
     // The structure already says who is where: straight to the audit.
     expect(run.next()).toBe("ONARIM: kitap denetle");
@@ -670,6 +672,7 @@ describe("repairing a finished game", () => {
     expect(run.next()).toBe("ONARIM: kitap paket");
     run.record("paket", 1, { passed: true, score: 0, notes: [] });
     expect(run.next()).toContain("onarım bitti");
+    expect(run.repairPending()).toBe(false);
   });
 
   it("refuses to repair a run that never became a game", () => {

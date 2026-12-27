@@ -67,8 +67,33 @@ if errorlevel 1 (
 )
 type "%~dp0onarim-kosu.txt"
 echo Oyun onariliyor. Bu pencereyi kapatmayin; kapanirsa bu dosyayi yeniden calistirin.
+type nul > "%~dp0oyun-log.jsonl"
+type nul > "%~dp0oyun-hata.txt"
+rem Oturum onarim bitmeden kapanirsa (kullanim siniri, baglanti) 20 dakika beklenip kaldigi yerden yeni oturum acilir.
+rem Ayni adimda art arda 20 deneme (~7 saat) ilerlemezse durur; adim degisince sayac sifirlanir.
+set "DENEME=0"
+:oturum
 rem Istem: uretim bayraklari, onarilacak kosu, sonra windows\istem-onar.txt.
 (echo Uretim bayraklari: %BAYRAK% --ses otomatik& echo Karakter LoRA: COMFYUI_GORSEL=%COMFYUI_GORSEL%& type "%~dp0onarim-kosu.txt"& type "%~dp0istem-onar.txt") > "%~dp0istem-gecici.txt"
-call claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose > "%~dp0oyun-log.jsonl" 2> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
-echo Bitis %date% %time% (kod %errorlevel%)>> "%DURUM%"
+call claude -p --model sonnet --permission-mode acceptEdits --output-format stream-json --verbose >> "%~dp0oyun-log.jsonl" 2>> "%~dp0oyun-hata.txt" < "%~dp0istem-gecici.txt"
+echo Oturum kapandi %date% %time% (kod %errorlevel%)>> "%DURUM%"
+copy /y "%~dp0onarim-kosu.txt" "%~dp0onarim-onceki.txt" >nul
+call "%KOK%\studio\bin\kitap.cmd" onar %KOSU% --surdur > "%~dp0onarim-kosu.txt"
+if errorlevel 3 goto :bitti
+if errorlevel 1 goto :durdu
+fc /b "%~dp0onarim-kosu.txt" "%~dp0onarim-onceki.txt" >nul && set /a DENEME+=1 || set "DENEME=0"
+if %DENEME% GEQ 20 goto :durdu
+echo Oturum kapandi, onarim bitmedi. 20 dakika sonra kaldigi yerden surecek...
+type "%~dp0onarim-kosu.txt"
+ping -n 1201 127.0.0.1 >nul
+goto :oturum
+:durdu
+type "%~dp0onarim-kosu.txt"
+echo Durdu %date% %time%>> "%DURUM%"
+echo Onarim ilerlemiyor. windows\oyun-hata.txt dosyasina bakin, sonra bu dosyayi yeniden calistirin.
+pause
+goto :eof
+:bitti
+echo Bitis %date% %time%>> "%DURUM%"
 echo Bitti. Yayin klasoru: studio\runs\KOSU-ADI\yayin (Netlify'a surukleyip birakin).
+pause

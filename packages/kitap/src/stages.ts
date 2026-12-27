@@ -1098,7 +1098,7 @@ export function startRepair(run: Run): string[] {
   const missing = ["yapi.json", "yonetim.json", "iskelet.md", "oyun/game.json"].filter((f) => !run.has(f));
   if (missing.length) throw new Error(`Onarım bitmiş bir koşu ister; eksik: ${missing.join(", ")}`);
   const notes: string[] = [];
-  if (run.repair() && run.next().startsWith("ONARIM")) notes.push("onarım zaten sürüyor, kaldığı yerden devam edilir");
+  if (run.repairPending()) notes.push("onarım zaten sürüyor, kaldığı yerden devam edilir");
   else {
     const copy = `onarim/game-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json`;
     mkdirSync(run.path("onarim"), { recursive: true });
