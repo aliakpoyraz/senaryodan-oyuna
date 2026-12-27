@@ -61,7 +61,7 @@ python afis/baski.py <klasör>                                             # bas
 
 | Dosya | Ne |
 | --- | --- |
-| `afis-baski-cmyk.pdf` | Matbaa için: 100×70 cm, 300 dpi, CMYK (FOGRA39), her yanda 3 mm kesim payı, yazılar ve logo vektör. |
+| `afis-baski-cmyk.pdf` (depoda) | Matbaa için: 100×70 cm, 300 dpi, CMYK (FOGRA39), her yanda 3 mm kesim payı, yazılar ve logo vektör. |
 | `afis-baski-rgb.jpg` | Resim isteyen yer için: 11811×8268 piksel, 300 dpi, sRGB, kesim paysız. |
 
 Kart resimleri ve kol, afişteki boylarında en az 300 dpi olacak şekilde çizilir (kart 3300, kol 2560 piksel).
