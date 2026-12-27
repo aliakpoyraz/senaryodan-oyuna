@@ -15,5 +15,8 @@ studio/fikir.txt
 windows/minimax-anahtar.txt
 windows/istem-gecici.txt
 windows/istem-devam-gecici.txt
+windows/onar.txt
+windows/onarim-kosu.txt
+windows/onarim-onceki.txt
 windows/elevenlabs-anahtar.txt
 *.tsbuildinfo

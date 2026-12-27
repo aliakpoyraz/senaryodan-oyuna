@@ -1,6 +1,6 @@
 # Devir notu
 
-Son güncelleme: 18.12.2026. Projeyi devralan ekip için: nerede ne var, nasıl kurulur, hangi işler açık.
+Son güncelleme: 27.12.2026. Projeyi devralan ekip için: nerede ne var, nasıl kurulur, hangi işler açık.
 
 ## Kısaca
 
@@ -14,7 +14,7 @@ Ayrıntılı anlatım [README.md](README.md)'de. Eski plan ve tasarım gerekçel
 | --- | --- |
 | `studio/` | Orkestratör. Claude Code burada açılır. |
 | `studio/CLAUDE.md` | Beş aşamalı akış: hikâye, yapı, içerik, görsel ve ses planı, üretim ve yayın. |
-| `studio/.claude/agents/` | 21 ajan. Her biri koşu klasöründen okur, JSON yazar. |
+| `studio/.claude/agents/` | 22 ajan. Her biri koşu klasöründen okur, JSON yazar. |
 | `studio/schemas/` | Ajanların çıktı sözleşmeleri. Elle düzenlenmez, `npm run semalar` üretir. |
 | `studio/uretim/` | ComfyUI iş akışları, stil ve ses eşlemesi. Ayrıntı: `studio/uretim/README.md`. |
 | `studio/ornek-kosular/` | Aralık başındaki dört koşu. Çıktının neye benzediğini görmek için. |
@@ -72,7 +72,11 @@ Koşular `studio/runs/<koşu>/` altına yazılır ve git'e girmez. Bir koşu her
 - Hazırlık kontrolü: `kitap hazirlik` hattan önce bilgisayarı denetler (ComfyUI düğüm/model listesine göre iş akışları, ses, ffmpeg, tarayıcı) ve ilk seferde en uzun klibi tam boyutta üreterek belleği sınar; süreleri `--tahmin`'e işler. Windows betikleri ve orkestratör bununla başlar.
 - Ses sağlayıcıları: tarayıcı TTS, macOS `say`, Piper (yerel, ücretsiz), ElevenLabs (`eleven_v4`; ses yönetmeninin İngilizce tarifinden her karaktere ve anlatıcıya `eleven_ttv_v4` ile tasarlanmış ses, seyrek söyleyiş etiketleri). `--ses otomatik`: `ELEVENLABS_API_KEY` varsa ElevenLabs, yoksa Piper.
 
+- **Akış düzeltmeleri (27.12, yayındaki "Eşik Değeri" şikâyetleri üzerine).** Geçişler: oynatıcı planları ve sahneleri artık yüklenmiş görüntüler arasında yumuşak geçişle bağlar (`packages/player/src/stage/picture.ts`); siyaha düşme ve arkadaki 3B sahnenin görünmesi yok. Konuşma: planı belirtilmemiş replik konuşanın yakın planına geçer (`packages/schema/src/shots.ts`), her replik için konuşan klip üretilir ve sese oturtulur (`packages/uretim/src/align.ts`). Diyalog: oyuncu karakteri de konuşur; her düğümde kadro (`cast`) yazılır. Kod kapısı (`packages/gates/src/flow.ts`) konuşma payını, konuşanın ekranda olmasını, boş, donan ve tekrar eden planları sayar; aynı bulguyu iki kez geri yollar, sonra rapora bırakır. Bitmiş oyun `windows/ONAR.cmd` ya da `kitap onar` ile onarılır; ölçü için `kitap denetle <koşu | game.json>`, yayın klasörü için `kitap paket`.
+
 ## Açık işler
+
+0. **Yerel H3 konuşan klipleri gerçek kartta denenmedi.** İş akışı ve hizalama hazır (hizalama gerçek ffmpeg ile sınandı), ama Türkçe ağız hareketinin kalitesi üretim bilgisayarında görülmeli. Kötüyse `COMFYUI_LIPSYNC_WORKFLOW=yok`.
 
 Önem sırasıyla:
 

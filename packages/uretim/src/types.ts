@@ -120,6 +120,11 @@ export interface VideoProvider {
   readonly settings: VideoSettings;
   /** Lip-sync providers: `generate` needs the line's voice file (`audio`, `duration`). */
   readonly takesAudio?: boolean;
+  /**
+   * Lip-sync providers that make the speech themselves from the words (`line`), at their own pace:
+   * the clip is then fitted to the voice file (`alignSpeech`).
+   */
+  readonly speaks?: boolean;
   cacheKey(): string;
   generate(req: VideoRequest): Promise<VideoResult>;
 }

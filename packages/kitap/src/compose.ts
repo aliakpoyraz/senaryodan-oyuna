@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { Personal, UiTheme } from "@oyun/schema";
 import type { Asset, Beat, Game, GameNode } from "@oyun/schema";
 import { Brief, Treatment, World } from "./book";
-import { AudioGlobal, AudioNode, Direction, Extras, Ozet, ScenePatch, Structure, VisualGlobal, VisualNode, Yorum } from "./parts";
+import { AudioGlobal, AudioNode, CastList, Direction, Extras, Ozet, ScenePatch, Structure, VisualGlobal, VisualNode, Yorum } from "./parts";
 import type { Run } from "./run";
 
 /**
@@ -99,6 +99,18 @@ export function assemble(run: Run, layers: Layers = {}): { game: Game; problems:
 
   const direction = layers.direction === null ? undefined : layers.direction ?? (run.has("yonetim.json") ? "yonetim.json" : undefined);
   if (direction && run.has(direction)) applyDirection(Direction.parse(run.read(direction)), nodes, problems);
+
+  if (run.has("kadro.json")) {
+    const list = CastList.safeParse(run.read("kadro.json"));
+    if (!list.success) problems.push({ message: "kadro.json biçim hatası" });
+    else {
+      for (const { id, cast } of list.data.nodes) {
+        const node = nodes.get(id);
+        if (node) node.cast = cast;
+        else problems.push({ message: `kadro.json: "${id}" diye bir düğüm yok.` });
+      }
+    }
+  }
 
   if (layers.scenes) {
     for (const node of game.nodes) {
@@ -268,8 +280,10 @@ function applyVisuals(run: Run, game: Game, nodes: Map<string, GameNode>, proble
     }
     for (const l of g.locations) {
       const location = game.world.locations.find((x) => x.id === l.id);
-      if (location) location.set = l.set;
-      else problems.push({ message: `Görsel planda olmayan mekân: ${l.id}` });
+      if (location) {
+        location.set = l.set;
+        if (l.setPrompt) location.visualPrompt = l.setPrompt;
+      } else problems.push({ message: `Görsel planda olmayan mekân: ${l.id}` });
     }
     game.meta.coverPrompt = g.cover.prompt;
     if (game.world.locations.some((l) => l.id === g.cover.location)) game.meta.coverLocation = g.cover.location;
@@ -288,8 +302,9 @@ function applyVisuals(run: Run, game: Game, nodes: Map<string, GameNode>, proble
       problems.push({ message: `${file}: "${v.node}" diye bir düğüm yok.` });
       continue;
     }
-    node.visual = { shots: v.shots };
+    node.visual = { shots: v.shots, ...(v.offscreen?.length ? { offscreen: v.offscreen } : {}) };
     const shotIds = new Set(v.shots.map((s) => s.id));
+    for (const c of v.offscreen ?? []) if (!characters.has(c)) problems.push({ node: node.id, message: `offscreen alanında tanımsız karakter: ${c}` });
     for (const shot of v.shots) {
       for (const c of shot.characters ?? []) if (!characters.has(c)) problems.push({ node: node.id, message: `"${shot.id}" planında tanımsız karakter: ${c}` });
     }

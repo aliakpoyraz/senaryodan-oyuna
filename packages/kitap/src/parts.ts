@@ -37,6 +37,15 @@ export const Structure = z.strictObject({
 });
 export type Structure = z.infer<typeof Structure>;
 
+/**
+ * kadro.json: who the player character meets in each node, for a run whose structure was drawn
+ * before nodes carried `cast`. Written once while repairing such a run (kitap denetle).
+ */
+export const CastList = z.strictObject({
+  nodes: z.array(z.strictObject({ id: Id, cast: z.array(Id) })).min(1),
+});
+export type CastList = z.infer<typeof CastList>;
+
 /** Yönetmen: tension, time of day, a note for the writer, and how each exit cuts. */
 export const Direction = z.strictObject({
   nodes: z
@@ -141,8 +150,8 @@ export const Reading = z.strictObject({
   issues: z.array(
     z.strictObject({
       node: Id,
-      /** kim: who is this; ne: what happened; neden: why they act so; secim: what the choice is about; karsilik: a setup never paid off; son: the ending does not land. */
-      kind: z.enum(["kim", "ne", "neden", "secim", "karsilik", "son"]),
+      /** gecis: this scene does not follow from the one before; kim: who is this; ne: what happened; neden: why they act so; secim: what the choice is about; karsilik: a setup never paid off; son: the ending does not land. */
+      kind: z.enum(["gecis", "kim", "ne", "neden", "secim", "karsilik", "son"]),
       severity: z.enum(["ciddi", "hafif"]),
       problem: Text,
       fix: Text,
@@ -193,7 +202,20 @@ export const VisualGlobal = z.strictObject({
   characters: z
     .array(z.strictObject({ id: Id, look: Look, appearancePrompt: Text, presence: z.enum(["body", "voice"]) }))
     .min(1),
-  locations: z.array(z.strictObject({ id: Id, set: StageSet })).min(1),
+  locations: z
+    .array(
+      z.strictObject({
+        id: Id,
+        set: StageSet,
+        /**
+         * The place in English, the same words in every picture made there: layout, walls, floor,
+         * furniture, what stands where. No people, no time of day. Optional only so older runs
+         * still build; `kitap kontrol gorsel` asks for it.
+         */
+        setPrompt: z.string().min(80).max(700).optional(),
+      }),
+    )
+    .min(1),
   cover: z.strictObject({ prompt: Text, location: Id }),
 });
 export type VisualGlobal = z.infer<typeof VisualGlobal>;
@@ -202,7 +224,9 @@ const PlannedShot = Shot.omit({ asset: true, video: true });
 
 export const VisualNode = z.strictObject({
   node: Id,
-  shots: z.array(PlannedShot).min(1).max(6),
+  shots: z.array(PlannedShot).min(1).max(8),
+  /** Characters heard but not seen in this scene (on the phone, behind a door). */
+  offscreen: z.array(Id).optional(),
   /**
    * Which shot each beat switches to: a beat index in the node's `beats`, or an outcome or spot
    * beat named as the audio plan names it ("<option>/o0", "<spot>/s1").

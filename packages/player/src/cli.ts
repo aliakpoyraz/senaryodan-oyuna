@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { DIST_DIR, startServer } from "./server";
+import { ensurePlayer } from "./build";
+import { startServer } from "./server";
 
 /** npm run oynatici -- <game.json> [--port N] [--derle] */
 
@@ -25,12 +25,7 @@ if (!existsSync(gameFile)) {
   process.exit(1);
 }
 
-const packageDir = fileURLToPath(new URL("..", import.meta.url));
-if (values.derle || !existsSync(resolve(DIST_DIR, "index.html"))) {
-  console.log("Oynatıcı derleniyor…");
-  const { build } = await import("vite");
-  await build({ root: packageDir, configFile: resolve(packageDir, "vite.config.ts"), logLevel: "warn" });
-}
+await ensurePlayer({ force: values.derle });
 
 const port = values.port ? Number(values.port) : 5180;
 const running = await startServer({ gameDir: dirname(gameFile), port });

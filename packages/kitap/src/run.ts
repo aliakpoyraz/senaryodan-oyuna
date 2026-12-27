@@ -1,4 +1,5 @@
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import * as z from "zod";
 import type { Personal } from "@oyun/schema";
@@ -45,6 +46,14 @@ export interface CheckResult {
   stop?: string;
   /** The file is missing or malformed: the same agent rewrites the same round. */
   formatError?: boolean;
+}
+
+/** The nodes a repair works on, and a hash of the writer's text of every node when it started. */
+export const REPAIR_SCOPE = "onarim/kapsam.json";
+export interface RepairScope {
+  scenes: string[];
+  shots: string[];
+  metin: Record<string, string>;
 }
 
 export class Run {
@@ -258,6 +267,8 @@ export class Run {
 
   /** Where a resumed build picks up. */
   next(): string {
+    const repair = this.repair();
+    if (repair) return this.repairNext(repair);
     const fikir = this.gates().findLast((g) => g.step === "fikir");
     if (!this.has("fikir.json") || !fikir) return "girdi-bekcisi çalışacak, sonra: kitap kontrol fikir";
     if (fikir.formatError) return "girdi-bekcisi fikir.json'u yeniden yazacak (biçim hatası)";
@@ -344,6 +355,74 @@ export class Run {
   private editsDone(): boolean {
     const last = this.gates().findLast((g) => g.step === "duzelti");
     return Boolean(last && (last.round >= 2 || !last.notes.some((n) => n.startsWith("kalıp "))));
+  }
+
+  /** Gate lines since the last `kitap onar`; undefined when this run is not being repaired. */
+  repair(): GateLine[] | undefined {
+    const gates = this.gates();
+    const at = gates.findLastIndex((g) => g.step === "onarim");
+    return at < 0 ? undefined : gates.slice(at + 1);
+  }
+
+  /** A repair was started and still has a step to do. */
+  repairPending(): boolean {
+    return this.repair() !== undefined && this.next().startsWith("ONARIM");
+  }
+
+  /** What the repair's audit sent back (`onarim/kapsam.json`), and the scenes rewritten since, whoever asked for it. */
+  repairScope(): { scenes: string[]; shots: string[]; rewritten: string[] } {
+    if (!this.has(REPAIR_SCOPE)) return { scenes: [], shots: [], rewritten: [] };
+    const { scenes, shots, metin } = this.read(REPAIR_SCOPE) as RepairScope;
+    return { scenes, shots, rewritten: Object.keys(metin).filter((id) => this.has(`sahneler/${id}.json`) && this.digest(`sahneler/${id}.json`) !== metin[id]) };
+  }
+
+  /** The game has clips, and a workflow for speaking ones is not switched off. */
+  private wantsSpeakingClips(): boolean {
+    if (process.env.COMFYUI_LIPSYNC_WORKFLOW?.trim().toLowerCase() === "yok") return false;
+    const { assets } = this.read("oyun/game.json") as { assets?: Record<string, { kind: string }> };
+    return Object.values(assets ?? {}).some((a) => a.kind === "video");
+  }
+
+  digest(file: string): string {
+    return createHash("sha1").update(readFileSync(this.path(file))).digest("hex");
+  }
+
+  /** The repair of a finished game (CLAUDE.md, "Onarım"): the same stages, counted from `kitap onar`. */
+  private repairNext(gates: GateLine[]): string {
+    const last = (step: string) => gates.findLast((g) => g.step === step && !g.formatError);
+    const passed = (step: string) => gates.some((g) => g.step === step && g.passed);
+    const tries = (step: string) => gates.filter((g) => g.step === step && !g.formatError).length;
+    const read = (step: string) => passed(step) || tries(step) >= 2;
+    const after = (step: string, than: string) => gates.findLastIndex((g) => g.step === step) > gates.findLastIndex((g) => g.step === than);
+    const cast = (this.read("yapi.json") as { nodes: { cast?: unknown }[] }).nodes.every((n) => n.cast);
+    // Only what the audit found is made again: every untouched scene keeps its words, voices, pictures and clips.
+    const { scenes, shots, rewritten } = this.repairScope();
+    const ask = (agent: string, ids: string[]) => (ids.length ? `${agent} (yalnızca ${ids.length} düğüm: ${ids.join(", ")}) → ` : "");
+    const plans = [...new Set([...shots, ...rewritten])];
+    const returned = (agent: string, step: string) => (tries(step) > 0 ? `${agent} (yalnızca son kontrolde geri dönen düğümler) → ` : undefined);
+    const steps: [boolean, string][] = [
+      [passed("kadro") || cast, 'yapi-mimari (görev: kadro) → kitap kontrol kadro'],
+      [!!last("denetim"), "kitap denetle"],
+      [!!last("sahneler")?.passed, `${returned("sahne-yazari", "sahneler") ?? ask("sahne-yazari", scenes)}kitap kontrol sahneler ${this.nextRound("sahneler")}`],
+      [read("kk4") && read("okur"), `kitap yollar → kk4-sureklilik ve ilk-okur (tur ${this.nextRound("okur")}) → kitap kontrol kk4, kitap kontrol okur; RET ise sahne-yazari ve yeniden okuma`],
+      [!!last("duzelti") && after("duzelti", "sahneler"), `${ask("turkce-editor", rewritten)}kitap kontrol duzelti`],
+      [!!last("gorsel")?.passed, `${returned("gorsel-yonetmen", "gorsel") ?? `gorsel-yonetmen (genel: yalnızca setPrompt) → ${ask("gorsel-yonetmen", plans)}`}kitap kontrol gorsel ${this.nextRound("gorsel")}`],
+      [!!last("ses")?.passed, `${returned("ses-yonetmeni", "ses") ?? ask("ses-yonetmeni", rewritten)}kitap kontrol ses ${this.nextRound("ses")}`],
+      [passed("onay3") || tries("onay3") >= 2, `kitap pilot → onay3-hakem (tur ${this.nextRound("onay3")}) → kitap kontrol onay3 ${this.nextRound("onay3")}`],
+      [!!last("derleme")?.passed && after("derleme", "gorsel"), "kitap derle"],
+      // Once packed, a failed production is a speaking clip's: it does not send the repair back here.
+      [(!!last("kk6")?.passed && after("kk6", "derleme")) || (passed("paket") && after("paket", "derleme")), "kitap uret (istemdeki bayraklar ve --dudaksiz: önce bozuk sahneler, konuşan klipler en sonda)"],
+      [!this.has("kk5/kareler.json") || after("kk5", "derleme") || tries("kk5") > 0, `kk5-gorsel (tur ${this.nextRound("kk5")}) → kitap kontrol kk5 ${this.nextRound("kk5")}`],
+      [!!last("bot")?.passed, "kitap kontrol bot"],
+      [!!last("onay4"), `kitap rapor → onay4-hakem (tur ${this.nextRound("onay4")}) → kitap kontrol onay4 ${this.nextRound("onay4")}`],
+      [passed("paket") && after("paket", "onay4"), "kitap paket"],
+      // Publishable from here on. A speaking clip per line takes longer than all the rest, so it comes last.
+      // A few lines whose clip fails three times keep their ordinary shot.
+      [!this.wantsSpeakingClips() || passed("konusma") || (tries("konusma") >= 3 && last("konusma")!.score >= -5), "kitap uret (istemdeki bayraklarla, --dudaksiz olmadan: konuşan klipler) → kitap paket"],
+      [!last("konusma") || after("paket", "konusma"), "kitap paket"],
+    ];
+    const pending = steps.find(([done]) => !done);
+    return pending ? `ONARIM: ${pending[1]}` : "onarım bitti: yayin/ klasörü barındırıcıya yüklenir";
   }
 
   private laterNext(): string {

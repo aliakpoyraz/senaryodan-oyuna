@@ -26,4 +26,5 @@ Görev mesajında hata listesi varsa aynı dosyayı o hataları gidererek yenide
 - **Gerilim eğrisi** inişli çıkışlı olsun: her perdede bir yükseliş, doruktan sonra kısa bir nefes. 3. perdenin doruğu 5.
 - Süreli seçimi (`timer`) ya da üç-dört listelenen seçeneği olan sahnelerin gerilimi en az 4 olmalı; bu kurala kod bakar.
 - `transitions`: geçişi "kesme" (`cut`) dışında olacak çıkışlar. `choice` seçenek kimliği ya da `freeText` niyet kimliği; keşif sahnesinde `"exit"`, devam sahnesinde `"continue"`. Türler: `cut`, `dissolve` (zaman geçişi), `fade` (bölüm sonu, büyük zaman atlaması), `flashback` (geçmişe dönüş), `shock` (ani darbe, yalnızca doruk anlarında).
-- Mekân ve zaman değişen çıkışa `cut` dışında bir geçiş seç; aynı mekânda devam eden çıkış `cut` kalsın (yazma).
+- Mekân ya da zaman değişen **her** çıkışa `cut` dışında bir geçiş seç; aynı mekânda ve aynı anda devam eden çıkış `cut` kalsın (yazma; oynatıcı onu kısa bir geçişle bağlar). `shock` ekranı sertçe keser: oyun boyunca en çok iki kez.
+- `time` ardışık sahnelerde mantıklı ilerlesin; `note` tempo yanında **bağı** da söylesin: bu sahne bir öncekinden hangi söz, nesne ya da duyguyla devralıyor ("Kapıda yarım kalan cümle hâlâ havada; Melis onu tamamlatmak istiyor").

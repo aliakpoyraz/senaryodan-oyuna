@@ -7,6 +7,7 @@ import { Approval, Brief, KK1Rubric, Request, Treatment, World } from "../src/bo
 import {
   AudioGlobal,
   AudioNode,
+  CastList,
   Continuity,
   Direction,
   Extras,
@@ -33,6 +34,7 @@ const schemas: Record<string, z.ZodType> = {
   kk1: KK1Rubric,
   onay1: Approval,
   yapi: Structure,
+  kadro: CastList,
   yonetim: Direction,
   onay2: Approval,
   sahne: ScenePatch,

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
 import {
+  alignSpeech,
   checkWorkflow,
   comfyUrl,
   createImageProvider,
@@ -13,6 +14,7 @@ import {
   fetchWithTimeout,
   imageWorkflowFiles,
   lipsyncFrames,
+  lipsyncSettings,
   lipsyncWorkflowFile,
   loadStyle,
   LORA_PRESETS,
@@ -27,6 +29,8 @@ import {
   PiperVoiceProvider,
   resolveVoiceMode,
   sha256,
+  speakingFrames,
+  spokenLine,
   videoFrames,
   videoWorkflowFile,
   type ImageMode,
@@ -231,6 +235,7 @@ const SHOT =
 const CLIP =
   "The camera holds still on the man at the railing. He breathes slowly, rain drifts past the deck lamps and the sea moves behind him; he turns his head a little toward the water. Rain patters on the metal deck and a distant ferry horn sounds once. No text or captions appear.";
 const LIP = "A medium shot; the camera stays still. The man speaks calmly to someone just off camera, his face relaxed. No text or captions appear.";
+const TALK = "A medium shot; the camera stays still, and the light and the background stay exactly as in the first frame. The man faces the person he is talking to, with natural blinks and small head movements. Right away, in a natural conversational voice, the man (S1) says,";
 const LINE = "Bu bir deneme cümlesi. Rüzgâr dindi, vapur birazdan iskeleye yanaşacak.";
 
 /** Runs every check that applies to the given production settings. */
@@ -279,6 +284,7 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
   let stats: SystemStats | undefined;
   const url = comfyUrl(env);
   const workflows: { what: string; file: string }[] = [];
+  let speaks = false;
   // Errors from here to the end of the workflow checks stop the test production; others do not.
   const comfyStart = findings.length;
   const comfyFailed = () => findings.slice(comfyStart).some((f) => f.level === "hata");
@@ -342,7 +348,10 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
       if (video === "comfyui") {
         workflows.push({ what: "klip", file: videoWorkflowFile({ env, configDir }) });
         const lip = lipsync ? lipsyncWorkflowFile({ env, configDir }) : undefined;
-        if (lip) workflows.push({ what: "dudak senkronu", file: lip });
+        if (lip) {
+          workflows.push({ what: "dudak senkronu", file: lip });
+          speaks = !!lipsyncSettings({ env, configDir })?.speaks;
+        } else if (lipsync && env.COMFYUI_LIPSYNC_WORKFLOW?.trim().toLowerCase() === "yok") add("uyari", "konuşan klipler kapalı (COMFYUI_LIPSYNC_WORKFLOW=yok): replikler ağzı kapalı kliplerin üstünde okunur", "yerel H3 için COMFYUI_LIPSYNC_WORKFLOW=...\\comfyui\\minimax-h3-konusma.json");
         else if (lipsync && env.COMFYUI_LIPSYNC_WORKFLOW?.trim().toLowerCase() !== "yok") add("uyari", "dudak senkronu iş akışı yok; replikler dudak senkronsuz kalır");
       }
     } catch (error) {
@@ -404,7 +413,8 @@ export async function checkReadiness(opts: ReadinessOptions): Promise<ReadinessR
     if (ffmpegOk) add("tamam", String(run.stdout).split("\n")[0]!.replace(/ Copyright.*$/, "").trim());
     else {
       const loses = [video !== "none" ? "KK 5 kliplerin karelerine bakamaz" : "", video === "minimax" ? "4 sn'den kısa istenen klipler kısaltılamaz" : "", voice === "piper" ? "kadın ve çocuk sesleri inceltilmez" : ""].filter(Boolean).join(", ");
-      add("uyari", `ffmpeg bulunamadı: ${loses}`, "studio\\uretim\\piper-kur.cmd ffmpeg'i de kurar; başka yerdeyse FFMPEG_BIN");
+      if (speaks) add("hata", `ffmpeg bulunamadı: konuşan klipler sese oturtulamaz${loses ? `; ${loses}` : ""}`, "studio\\uretim\\piper-kur.cmd ffmpeg'i de kurar; başka yerdeyse FFMPEG_BIN");
+      else add("uyari", `ffmpeg bulunamadı: ${loses}`, "studio\\uretim\\piper-kur.cmd ffmpeg'i de kurar; başka yerdeyse FFMPEG_BIN");
     }
   }
 
@@ -574,21 +584,27 @@ async function smokeTest(o: {
         const l = lipsync.settings;
         const seconds = durationMs / 1000;
         const t2 = Date.now();
-        await lipsync.generate({
+        const talk = await lipsync.generate({
           id: "hazirlik-dudak",
           image: still,
           audio,
           duration: seconds,
-          prompt: LIP,
+          prompt: lipsync.speaks ? TALK : LIP,
+          line: spokenLine(LINE),
           negative: l.negative,
           width: l.width,
           height: l.height,
-          frames: lipsyncFrames(seconds, l),
+          frames: lipsync.speaks ? speakingFrames(seconds, l) : lipsyncFrames(seconds, l),
           fps: l.fps,
           seed: 7,
           outBase: join(dir, "dudak"),
         });
         add("tamam", `dudak senkronu (${seconds.toFixed(1).replace(".", ",")} sn ses): ${elapsed(Date.now() - t2)}`);
+        if (lipsync.speaks) {
+          const fit = await alignSpeech(talk.file, audio, { seconds, fps: l.fps, out: join(dir, "dudak-hizali.mp4"), ffmpeg: o.ffmpeg });
+          if (fit.heard) add("tamam", `konuşan klip sese oturtuldu (${fit.cut.toFixed(1).replace(".", ",")} sn kesildi, hız ×${fit.speed.toFixed(2).replace(".", ",")})`);
+          else add("uyari", "konuşan klipte konuşma duyulmadı: model Türkçe sözleri söylemiyor olabilir", "ilk oyundan önce kısa bir üretimle ağız hareketine bakın; kötüyse COMFYUI_LIPSYNC_WORKFLOW=yok");
+        }
       }
     }
     mkdirSync(join(o.studio, "runs"), { recursive: true });

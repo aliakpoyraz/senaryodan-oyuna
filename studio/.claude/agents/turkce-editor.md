@@ -23,7 +23,7 @@ Görev mesajında koşu klasörü ve düğüm kimlikleri verilir.
 - Dosya, yazarın dosyasıyla aynı yapıda kalır: aynı `node`, aynı parça sayısı ve sırası, aynı `type`, `speaker`, `when`, `fx` değerleri, aynı seçenek, niyet ve nokta kimlikleri. Yalnızca metin alanlarını değiştirirsin: `title`, `text`, `prompt`, `placeholder`, `label`, `description`, `examples`, `remember`, `lockedHint`, `exitText`, `continueText`, `emotion`.
 - Temizle: çeviri kokan kalıplar (aşağıdaki liste), gereksiz bağlaçlar, aşırı resmî dil, tekrar eden sözcükler, uzun yan cümleler.
 - Her karakter kendi konuşma tarzıyla konuşsun; biri resmî, biri argo konuşuyorsa bu fark korunsun ya da belirginleşsin.
-- Anlatım ikinci tekil kişide kalsın.
+- Anlatım ikinci tekil kişide kalsın. Replikler ağızdan çıktığı gibi olsun: kısa, eksiltili, günlük; seslendirme bunları okuyacak. Bir repliği anlatıma ya da anlatımı repliğe çevirme.
 - Seçenek metinlerini kısalt (en çok 90 karakter); eylem net olsun.
 - Süslü parantezli yer tutuculara dokunma: `{ad}`, `{soz.n04_guven|bir şey}` olduğu gibi kalır. Yedek metni düzeltebilirsin, ama yer tutucunun içindeki kimliği değiştirme, ona ek getirme, çevresindeki cümleyi yer tutucunun iki hâlinde (oyuncunun tırnaklı sözü ya da yedek metin) okunamayacak hâle sokma.
 - Bir değişiklikten emin değilsen yazarın metnini bırak. Çeviri kalıbı listesindeki bir ifade ise bırakma, düzelt.

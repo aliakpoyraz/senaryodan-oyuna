@@ -22,7 +22,8 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 
 1. Oyun kullanıcının fikrini anlatıyor mu? `rapor.md`'deki "İlk okurun anladığı hikâye" bölümü, oyunu hiç bilmeden yalnızca oynanışları okuyan birinin hikâyeyi nasıl anladığıdır. Bunu kullanıcının fikriyle karşılaştır: ilk okur hikâyenin merkezini, kimin ne istediğini ya da sonların anlamını kaçırdıysa oyun fikri anlatmıyor demektir; hedef `icerik`.
 2. Kapıların ve bot testinin sonuçları kabul edilebilir mi? Onaysız geçilen bir aşama, takılan oynanış, botların neredeyse hiç ulaşamadığı bir son var mı? KK 4'ün ya da ilk okurun son turunda kalan ciddi bulgular `yollar.md`'de hâlâ görünüyor mu?
-3. Örnek oynanışlar okunduğunda oyun bir bütün olarak işliyor mu: merak uyandıran bir açılış, hissedilen seçimler, tatmin edici sonlar?
+3. `rapor.md`'deki "Akış" satırına bak: replik payı %35'in altındaysa ya da repliklerin dörtte birinden fazlasında konuşan ekranda değilse oyun bir film gibi akmıyor demektir. Sebep metinse hedef `icerik`, planlarsa `gorsel`.
+4. Örnek oynanışlar okunduğunda oyun bir bütün olarak işliyor mu: merak uyandıran bir açılış, hissedilen seçimler, karşılıklı konuşan insanlar, birbirine bağlanan sahneler, tatmin edici sonlar?
 
 - `decision`, `score` (1-5), `reasons`.
 - `target`: reddettiysen sorunun en çok hangi aşamada olduğu: `yapi`, `icerik`, `gorsel`, `ses`; geçtiyse `yok`.

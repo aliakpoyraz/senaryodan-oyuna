@@ -3,6 +3,8 @@
 import { buildIndex, EXIT_ID, Session } from "@oyun/engine";
 import type { GameIndex, StepResult, View } from "@oyun/engine";
 import type { Beat, Character, Game, GameNode, Location, Shot, StageSet, Transition } from "@oyun/schema";
+import { shotForBeat } from "@oyun/schema/shots";
+import { gotoTargets } from "@oyun/schema/walk";
 import { AudioDirector } from "./audio/audio";
 import {
   deriveMusicKind,
@@ -18,6 +20,7 @@ import { luminance, mix } from "./logic/hash";
 import { spotShot } from "./logic/shots";
 import { interpretLocal } from "./logic/intent";
 import { fallbackProfile, fallbackSummary, kitSummary, type Summary, type SummaryRequest, type SummaryStep } from "./logic/summary";
+import { Picture, type PictureRequest } from "./stage/picture";
 import { Stage, type Framing, type Motion } from "./stage/stage";
 import { depths, renderMap } from "./ui/map";
 import { drawCard, saveCard } from "./ui/card";
@@ -36,10 +39,9 @@ const app = $("#app");
 const ui = {
   canvas: $<HTMLCanvasElement>("#stage"),
   still: $("#still"),
-  stillImg: $<HTMLImageElement>("#still img"),
-  stillVideo: $<HTMLVideoElement>("#still video"),
   snap: $<HTMLImageElement>("#snap"),
   veil: $("#veil"),
+  slate: $(".slate"),
   place: $(".slate-place"),
   time: $(".slate-time"),
   tools: $(".tools"),
@@ -111,6 +113,7 @@ let game: Game;
 let index: GameIndex;
 let session: Session;
 let stage: Stage;
+let picture: Picture;
 let audio: AudioDirector;
 let saveKey = "";
 const characters = new Map<string, Character>();
@@ -183,6 +186,9 @@ async function boot(): Promise<void> {
   new ResizeObserver(insets).observe(ui.reel);
   audio = new AudioDirector((id) => assetUrl(id));
   audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
+  // The drawn stage rests while a picture covers it.
+  picture = new Picture(ui.still, { reducedMotion, onCover: (covered) => (stage.paused = covered) });
+  picture.sound = settings.sound;
 
   // Title card over the cover location (or the cover image).
   const startNode = game.nodes.find((n) => n.id === game.start);
@@ -192,7 +198,8 @@ async function boot(): Promise<void> {
   stage.setShot({ framing: "wide", motion: "subtle" }, true);
   stage.orbit = true;
   const coverUrl = assetUrl(game.meta.cover);
-  if (coverUrl) showStill(coverUrl);
+  if (coverUrl) void picture.show({ image: coverUrl }, 1100);
+  if (startNode) preloadEntry([startNode]);
 
   $(".title-genre").textContent = [game.meta.genre, game.meta.estimatedMinutes ? `yaklaşık ${game.meta.estimatedMinutes} dakika` : ""]
     .filter(Boolean)
@@ -277,7 +284,6 @@ function persist(): void {
 function begin(saved: SaveData | null): void {
   audio.unlock();
   stage.orbit = false;
-  hideStill();
   const slots = saved?.slots ?? readPersonal();
   session = new Session(index, slots);
   seen = [];
@@ -325,58 +331,62 @@ function showLocation(id: string): void {
   ui.place.textContent = loc.name;
 }
 
-/** What `#still` shows now; a shot's clip replaces its still when there is one. */
-let stillSrc: string | undefined;
+// ---------------------------------------------------------------------------
+// Pictures
+// ---------------------------------------------------------------------------
 
-/** A shot's clip may carry its own ambient sound (steps, wind): quietly, under voice and music. */
-const CLIP_VOLUME = 0.35;
-/** Lip-synced clips stay silent: the line's voice file is what speaks. */
-let stillSilent = false;
+/** Between two shots of one scene: soft enough not to snap, quick enough for a conversation. */
+const SHOT_FADE = 480;
+/** Into a line's lip-synced clip, which starts from the picture of the same shot. */
+const LIP_FADE = 260;
 
-function clipSound(): void {
-  ui.stillVideo.muted = stillSilent || !settings.sound;
-  ui.stillVideo.volume = CLIP_VOLUME;
+/** A shot's still and clip, when they were produced. */
+function shotPicture(shot: Shot | undefined): PictureRequest | undefined {
+  const image = shot?.asset && game.assets?.[shot.asset]?.kind === "image" ? assetUrl(shot.asset) : undefined;
+  if (!image) return undefined;
+  const video = shot?.video && game.assets?.[shot.video]?.kind === "video" ? assetUrl(shot.video) : undefined;
+  return { image, video };
 }
 
-function showStill(url: string, video?: string, { silent = false } = {}): void {
-  // Reduced motion: keep the still, skip the clip.
-  const clip = video && !reducedMotion ? video : undefined;
-  stillSrc = clip ?? url;
-  ui.still.classList.toggle("is-video", !!clip);
-  // A clip plays once and then holds its last frame (no loop, no drift: moving a video layer shimmers).
-  if (clip) {
-    stillSilent = silent;
-    clipSound();
-    ui.stillVideo.poster = url;
-    if (ui.stillVideo.getAttribute("src") !== clip) ui.stillVideo.src = clip;
-    ui.stillVideo.currentTime = 0;
-    void ui.stillVideo.play().catch(() => {
-      // Sound refused before any tap: play muted rather than not at all.
-      if (ui.stillVideo.muted) return;
-      ui.stillVideo.muted = true;
-      void ui.stillVideo.play().catch(() => {
-        /* autoplay refused: the poster still shows */
-      });
-    });
-  } else {
-    ui.stillVideo.pause();
-  }
-  ui.stillImg.src = url;
-  ui.still.style.setProperty("--kb-x", `${30 + Math.random() * 40}%`);
-  ui.still.style.setProperty("--kb-y", `${30 + Math.random() * 40}%`);
-  ui.still.classList.remove("is-on");
-  void ui.still.offsetWidth;
-  ui.still.classList.add("is-on");
-  setTimeout(() => {
-    if (ui.still.classList.contains("is-on")) stage.paused = true;
-  }, 1200);
+/** The clip of a line's speaker saying it, when it was produced and the voice will be heard. */
+function lipPicture(shot: Shot | undefined, beat: Beat | null | undefined): PictureRequest | undefined {
+  const still = shotPicture(shot);
+  if (!still || reducedMotion || beat?.type !== "line" || !beat.lipsync || beat.lipsync.shot !== shot?.id) return undefined;
+  if (!beat.voice || !settings.sound || settings.voice === "off") return undefined;
+  const video = game.assets?.[beat.lipsync.video]?.kind === "video" ? assetUrl(beat.lipsync.video) : undefined;
+  return video ? { image: still.image, video, lip: true } : undefined;
 }
 
-function hideStill(): void {
-  ui.still.classList.remove("is-on");
-  ui.stillVideo.pause();
-  stillSrc = undefined;
-  stage.paused = false;
+/**
+ * The picture for a node whose own shots have none: another scene's picture of the same place,
+ * wide before close. In a game with pictures the drawn stage would look like an empty scene.
+ */
+function placePicture(location: string | undefined): PictureRequest | undefined {
+  const shots = game.nodes.flatMap((n) => (location && n.location === location ? (n.visual?.shots ?? []) : [])).filter((s) => shotPicture(s));
+  const best = shots.find((s) => s.framing === "wide") ?? shots[0];
+  return best ? { image: shotPicture(best)!.image } : undefined;
+}
+
+/** Loads the opening picture of the scenes that may come next. */
+function preloadEntry(nodes: readonly GameNode[]): void {
+  picture.preload(
+    nodes.slice(0, 4).flatMap((n) => {
+      const shots = n.visual?.shots ?? [];
+      const id = n.beats[0] ? shotForBeat(shots, n.beats[0], shots[0]?.id) : shots[0]?.id;
+      return shotPicture(shots.find((s) => s.id === id)) ?? [];
+    }),
+  );
+}
+
+function nextNodes(node: GameNode): GameNode[] {
+  if (node.type !== "scene") return [];
+  const i = node.interaction;
+  const exits =
+    i.type === "choice" ? i.options.map((o) => o.next)
+    : i.type === "freeText" ? i.intents.map((o) => o.next)
+    : i.type === "explore" ? [i.exit.next]
+    : [i.next];
+  return [...new Set(exits.flatMap(gotoTargets))].flatMap((id) => index.nodes.get(id) ?? []);
 }
 
 /** Decides cast and framing per beat from the node's visual plan, or by itself when there is none. */
@@ -387,10 +397,10 @@ class Director {
   private speakers: string[];
   private lastFraming: Framing = "wide";
   private motion: Motion;
-  /** A lip-synced clip is (or was last) on screen in the current shot. */
-  private lipShown = false;
   /** Shots shown so far in this node. */
   private used = new Set<string>();
+  /** Shots whose clip has played: coming back to one holds its last frame, it does not start over. */
+  private played = new Set<string>();
 
   constructor(private node: GameNode) {
     this.shots = node.visual?.shots ?? [];
@@ -415,38 +425,33 @@ class Director {
     return spotShot(this.shots, this.shot?.id, this.used, id, label);
   }
 
-  apply(beat: Beat | null, beatIndex: number, instant: boolean): void {
-    let cut = false;
-    if (beat?.shot) {
-      const next = this.shots.find((s) => s.id === beat.shot);
-      if (next && next !== this.shot) {
-        this.shot = next;
-        cut = true;
-      }
+  /** Loads the pictures of the beats coming up, their lip-synced clips and voices included. */
+  ahead(beats: readonly Beat[]): void {
+    let current = this.shot?.id;
+    const wanted: PictureRequest[] = [];
+    for (const beat of beats.slice(0, 4)) {
+      current = shotForBeat(this.shots, beat, current);
+      const shot = this.shots.find((s) => s.id === current);
+      const request = lipPicture(shot, beat) ?? shotPicture(shot);
+      if (request) wanted.push(request);
+      if (beat.voice && assetUrl(beat.voice)) audio.prepare(beat.voice);
     }
+    picture.preload(wanted);
+  }
+
+  /** The scene's first picture: the opening beat's shot, so it does not change as the scene begins. */
+  enter(beat: Beat | null, fade: number): Promise<void> {
+    return this.apply(beat, 0, { instant: true, fade, enter: true });
+  }
+
+  /** Resolves when the beat's picture is up, so that words never run ahead of it. */
+  apply(beat: Beat | null, beatIndex: number, { instant = false, fade = SHOT_FADE, enter = false } = {}): Promise<void> {
+    const before = this.shot?.id;
+    if (beat) this.shot = this.shots.find((s) => s.id === shotForBeat(this.shots, beat, before)) ?? this.shot;
     if (this.shot) this.used.add(this.shot.id);
     const cast = this.cast();
     stage.setCast(cast.map((id) => ({ id, look: resolveLook(characters.get(id)!) })));
-    const imageUrl = this.shot?.asset && game.assets?.[this.shot.asset]?.kind === "image" ? assetUrl(this.shot.asset) : undefined;
-    const videoUrl = this.shot?.video && game.assets?.[this.shot.video]?.kind === "video" ? assetUrl(this.shot.video) : undefined;
-    // A line spoken in its own lip-synced clip: shown only in the shot it was made from, with the voice on.
-    const lip = beat?.type === "line" ? beat.lipsync : undefined;
-    const lipUrl =
-      lip && lip.shot === this.shot?.id && beat?.voice && settings.sound && settings.voice !== "off" && game.assets?.[lip.video]?.kind === "video"
-        ? assetUrl(lip.video)
-        : undefined;
-    if (imageUrl && lipUrl && !reducedMotion) {
-      showStill(imageUrl, lipUrl, { silent: true });
-      this.lipShown = true;
-    } else if (imageUrl) {
-      const wanted = videoUrl && !reducedMotion ? videoUrl : imageUrl;
-      // After a lip-synced line the shot holds that clip's last frame until the next cut.
-      const holdLip = this.lipShown && !cut && ui.still.classList.contains("is-on");
-      if (!holdLip && (stillSrc !== wanted || !ui.still.classList.contains("is-on"))) {
-        showStill(imageUrl, videoUrl);
-        this.lipShown = false;
-      }
-    } else hideStill();
+    const ready = this.present(beat, this.shot?.id !== before, fade, enter);
 
     const speaker = beat?.type === "line" ? beat.speaker : undefined;
     let framing: Framing;
@@ -460,19 +465,55 @@ class Director {
     app.dataset.align = this.shot?.captionAlign ?? "orta";
     stage.setShot({ framing, motion: this.shot?.motion ?? this.motion, focus: speaker ?? cast[0] }, instant);
     stage.setSpeaker(speaker ?? null);
+    return ready;
+  }
+
+  private present(beat: Beat | null, moved: boolean, fade: number, enter: boolean): Promise<void> {
+    const lip = lipPicture(this.shot, beat);
+    if (lip) {
+      // As the scene opens the line has not begun yet: its shot's still waits for it.
+      if (enter) return picture.show({ image: lip.image }, fade);
+      return picture.show(lip, moved ? fade : LIP_FADE);
+    }
+    const own = shotPicture(this.shot);
+    if (own) {
+      const id = this.shot!.id;
+      // After a lip-synced line the shot holds that clip's last frame until the next shot.
+      if (!enter && !moved && (picture.speaking || this.played.has(id) || picture.shows(own))) return Promise.resolve();
+      const speaks = beat?.type === "line" && this.shot!.characters?.includes(beat.speaker);
+      const hold = this.played.has(id) && !speaks;
+      this.played.add(id);
+      return picture.show({ ...own, hold }, fade);
+    }
+    // No picture of its own: the one on screen stays, a new scene opens on one of its place.
+    if (!enter && picture.on) return Promise.resolve();
+    const other = shotPicture(this.shots.find((s) => shotPicture(s))) ?? placePicture(this.node.location);
+    if (other) return picture.show(other, fade);
+    picture.hide(fade);
+    return Promise.resolve();
   }
 }
 
 let director: Director | null = null;
 
-function setupNode(node: GameNode): void {
+/** Place and hour of the scene on screen: a change between scenes asks for a longer transition. */
+let shown = "";
+
+/** Puts a scene on screen, opening on `beat`'s shot. Resolves when its picture is up. */
+function setupNode(node: GameNode, beat: Beat | null, fade: number): Promise<void> {
   const loc = node.location ?? (currentLocation || game.world.locations[0]!.id);
+  if (sceneKey(node) !== shown) {
+    shown = sceneKey(node);
+    ui.slate.classList.remove("is-new");
+    void ui.slate.offsetWidth;
+    ui.slate.classList.add("is-new");
+  }
   showLocation(loc);
   const tension = node.type === "scene" ? node.tension : 2;
   app.style.setProperty("--tension", String(tension));
   ui.time.textContent = node.type === "scene" ? [node.time, `Perde ${["I", "II", "III"][node.act - 1]}`].filter(Boolean).join(" · ") : "Son";
   director = new Director(node);
-  director.apply(null, 0, true);
+  const ready = director.enter(beat, fade);
 
   // Sound for the node.
   const location = locations.get(loc);
@@ -504,6 +545,11 @@ function setupNode(node: GameNode): void {
   ui.codexDot.hidden = codexFresh.size === 0;
   updateTools();
   persist();
+  return ready;
+}
+
+function sceneKey(node: GameNode): string {
+  return `${node.location ?? currentLocation}|${node.type === "scene" ? (node.time ?? "") : ""}`;
 }
 
 function updateTools(): void {
@@ -522,42 +568,62 @@ function veil(opacity: number, ms: number, white = false): Promise<void> {
   return wait(ms);
 }
 
-async function transition(kind: Transition | "fade", swap: () => void): Promise<void> {
+/** Between two scenes in one place, in one place at another hour (or elsewhere), and a planned dissolve. */
+const SCENE_FADE = { same: 600, moved: 1000, dissolve: 1300 };
+
+/** Crossfades to the next scene: pictures fade over each other, the drawn stage fades out of a copy of itself. */
+async function crossfade(ms: number, swap: (fade: number) => Promise<void>): Promise<void> {
+  let copied = false;
+  if (!picture.on) {
+    try {
+      ui.snap.src = stage.capture();
+      ui.snap.style.setProperty("--pic-fade", `${ms}ms`);
+      ui.snap.classList.remove("is-fading");
+      ui.snap.classList.add("is-on");
+      copied = true;
+    } catch {
+      /* capture can fail on some GPUs: fall back to a cut */
+    }
+  }
+  await swap(ms);
+  if (copied) {
+    await wait(60);
+    ui.snap.classList.add("is-fading");
+    ui.snap.classList.remove("is-on");
+  }
+  await wait(ms * 0.6);
+}
+
+/**
+ * From one scene to the next. `swap` puts the next scene on screen, its picture fading in over
+ * the given time, and resolves when that picture is up. A plain "cut" (the default between
+ * scenes) is a short crossfade: scenes follow each other instead of snapping. Only "shock" is hard.
+ */
+async function transition(kind: Transition | "fade", moved: boolean, swap: (fade: number) => Promise<void>): Promise<void> {
+  ui.line.classList.add("is-leaving");
   app.classList.remove("is-flashback");
   switch (kind) {
     case "cut":
-      swap();
+      await crossfade(moved ? SCENE_FADE.moved : SCENE_FADE.same, swap);
       break;
     case "fade":
       await veil(1, 450);
-      swap();
+      await swap(0);
       await wait(120);
       void veil(0, 800);
       break;
-    case "dissolve": {
-      try {
-        ui.snap.src = stage.capture();
-        ui.snap.classList.remove("is-fading");
-        ui.snap.classList.add("is-on");
-      } catch {
-        /* capture can fail on some GPUs: fall back to a cut */
-      }
-      swap();
-      await wait(60);
-      ui.snap.classList.add("is-fading");
-      ui.snap.classList.remove("is-on");
-      await wait(500);
+    case "dissolve":
+      await crossfade(SCENE_FADE.dissolve, swap);
       break;
-    }
     case "flashback":
       await veil(reducedMotion ? 0.5 : 0.9, 260, true);
-      swap();
+      await swap(0);
       app.classList.add("is-flashback");
       void veil(0, 1100, true);
       await wait(300);
       break;
     case "shock":
-      swap();
+      await swap(0);
       ui.veil.classList.add("is-white");
       ui.veil.style.transitionDuration = "0ms";
       ui.veil.style.opacity = reducedMotion ? "0.5" : "1";
@@ -791,7 +857,11 @@ async function playBeats(g: number, node: GameNode, beats: IndexedBeat[], opts: 
   for (let k = 0; k < beats.length; k++) {
     guard(g);
     const { beat, index: i } = beats[k]!;
-    director?.apply(beat, opts.outcome ? 1 + k : k, false);
+    if (beat.voice && assetUrl(beat.voice)) audio.prepare(beat.voice);
+    const pictured = director?.apply(beat, opts.outcome ? 1 + k : k);
+    director?.ahead(beats.slice(k + 1).map((b) => b.beat));
+    await pictured;
+    guard(g);
     for (const s of sfx) {
       if ((s.atBeat ?? 0) === i || (k === beats.length - 1 && (s.atBeat ?? 0) > i && !beats.some((b) => b.index === s.atBeat))) {
         audio.sfx(s.kind ?? deriveSfxKind(s.description), s.asset && assetUrl(s.asset) ? s.asset : undefined);
@@ -829,13 +899,15 @@ async function playNode(g: number, kind: Transition | "fade", opts: { recap?: bo
   const node = v.node;
   clearInteraction();
   ui.speaker.hidden = true;
-  await transition(kind, () => setupNode(node));
+  // Back after a rewind or a checkpoint the scene opens on its last beat, otherwise on its first.
+  const opening = (opts.recap ? v.beats[v.beats.length - 1] : v.beats[0]) ?? null;
+  await transition(kind, shown !== "" && sceneKey(node) !== shown, (fade) => setupNode(node, opening, fade));
   guard(g);
+  ui.line.classList.remove("is-leaving");
 
   if (opts.recap && v.beats.length > 0) {
     // Back after a rewind or a checkpoint: show where we are, skip the reading.
     const last = v.beats[v.beats.length - 1]!;
-    director?.apply(last, v.beats.length - 1, true);
     ui.speaker.hidden = last.type !== "line";
     if (last.type === "line") ui.speakerName.textContent = characters.get(last.speaker)?.name ?? last.speaker;
     ui.line.className = `line${last.type === "line" ? " is-dialogue" : ""}`;
@@ -848,6 +920,7 @@ async function playNode(g: number, kind: Transition | "fade", opts: { recap?: bo
   guard(g);
 
   if (v.mode === "ending") return ending(g, v);
+  preloadEntry(nextNodes(node));
   await interact(g, v);
 }
 
@@ -1185,7 +1258,7 @@ function showFinal(): void {
   // Grab the stage now, before the final card's own frames move on.
   let backdrop: string | undefined;
   try {
-    backdrop = stage.capture();
+    backdrop = picture.capture() ?? stage.capture();
   } catch {
     /* no backdrop on the card */
   }
@@ -1290,7 +1363,7 @@ function applySetting(name: string, value: string): void {
   else if (name === "auto") setAuto(value === "on");
   audio.settings = { sound: settings.sound, music: settings.music, voice: settings.voice };
   audio.applySettings();
-  clipSound();
+  picture.sound = settings.sound;
   saveSettings();
 }
 

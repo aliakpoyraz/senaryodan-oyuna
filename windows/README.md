@@ -6,7 +6,7 @@ Bu klasördeki dosyalar, sistemi Windows'ta **terminal açmadan** kurar ve çal�
 
 1. **`KURULUM.cmd`**: Node.js yoksa ya da eskiyse taşınabilir sürümü `.node\` klasörüne indirir, `npm ci`, oynatıcı derlemesi ve testler. Günlük: `windows\kurulum-log.txt`.
 2. **Üretim yolu** (`YENI-OYUN.cmd` kendisi seçer, `URETIM` ortam değişkeniyle de seçilir):
-   - **yerel** (`minimax-anahtar.txt` yoksa): bu bilgisayardaki ComfyUI. Video **MiniMax H3** (`studio\uretim\comfyui\minimax-h3-i2v.json`; ComfyUI 0.49+ ve H3 modelleri, ~42 GB, 24 GB kart), görsel FLUX.2 klein 4B (`studio\uretim\klein-kur.cmd`, ~4,3 GB). Ücretsiz; RTX 3090'da 5 sn'lik klip ~6 dk. Dudak senkronu kapalı. Comfy Desktop açık olmalı.
+   - **yerel** (`minimax-anahtar.txt` yoksa): bu bilgisayardaki ComfyUI. Video **MiniMax H3** (`studio\uretim\comfyui\minimax-h3-i2v.json`; ComfyUI 0.49+ ve H3 modelleri, ~42 GB, 24 GB kart), görsel FLUX.2 klein 4B (`studio\uretim\klein-kur.cmd`, ~4,3 GB). Ücretsiz; RTX 3090'da 5 sn'lik klip ~6 dk. Her replik için konuşanın o sözü söylediği ayrı bir klip de üretilir (`minimax-h3-konusma.json`, aynı modeller; ffmpeg gerekir; kapatmak için `COMFYUI_LIPSYNC_WORKFLOW=yok`). Comfy Desktop açık olmalı.
    - **minimax** (`minimax-anahtar.txt` varsa): MiniMax'in sunucusu, aşağıda.
    - **Karakter LoRA'ları:** `D:\ai-toolkit` varsa yerel yolda görseller Z-Image Turbo + karakter LoRA'larıyla üretilir (`COMFYUI_GORSEL=zimage-lora`). Hat hikâyeden sonra her ana karakter için 30 etiketli görseli `C:\oyunork\egitim\<karakter>` klasörüne yazar ve LoRA'yı eğitir (~50 dk/karakter). Ayrıntı: `studio\uretim\README.md`.
    - **ElevenLabs:** `elevenlabs-anahtar.txt` (tek satır anahtar) varsa sesler ElevenLabs'ten gelir, yoksa Piper.
@@ -21,7 +21,20 @@ Bu klasördeki dosyalar, sistemi Windows'ta **terminal açmadan** kurar ve çal�
 2. **`YENI-OYUN.cmd`**: önce `kitap hazirlik` bu bilgisayarı denetler (MiniMax anahtarı, ses, ffmpeg, tarayıcı). Bir şey eksikse hat hiç başlamaz, pencerede HATA satırı ve çözümü yazar. Geçerse Claude Code orkestratörü (`claude -p`) hattı baştan sona yürütür. Görseller MiniMax-H3-Image ile (her çekime içindeki karakterlerin portreleri referans olarak gider, yüzler ve kıyafetler tutarlı kalır), her çekime MiniMax-H3 ile ortam sesli klip, sesler `--ses otomatik` ile (anahtar varsa ElevenLabs, yoksa Piper) üretilir. Acele ya da bütçe kısıtı varsa `fikir.txt`'ye "hızlı" yazın: yalnızca önemli çekimler klip olur. Pencere açık kalmalı.
    - İlerleme: `oyun-log.jsonl` (her adım), `oyun-durum.txt` (başlangıç ve bitiş).
 3. Kesinti olursa **`DEVAM.cmd`**: Kullanım sınırı dolduysa sıfırlandıktan sonra, bilgisayar ya da pencere kapandıysa yeniden açınca. Claude Code aynı konuşmayı sürdürür (`--continue`). Üretim önbellekten devam eder, biten görsel, ses ve klipler yeniden yapılmaz.
-4. Oyun `studio\runs\<koşu>\oyun\` klasöründe. Yerelde oynamak için `studio\bin\kitap.cmd oyna <koşu>`. Yayın için bu klasör ve derlenmiş oynatıcı, herhangi bir statik barındırıcıya (Netlify vb.) yüklenir.
+4. Oyun `studio\runs\<koşu>\oyun\` klasöründe. Yerelde oynamak için `studio\bin\kitap.cmd oyna <koşu>`. Yayın için `studio\bin\kitap.cmd paket <koşu>`: `studio\runs\<koşu>\yayin\` klasörüne oynatıcıyı ve oyunu birlikte yazar; bu klasörün tamamını Netlify'da **Deploys** sekmesine sürükleyip bırakın. Oynatıcı değiştiyse (ör. geçiş düzeltmeleri) komut onu kendiliğinden yeniden derler.
+
+## Yayındaki oyunu onarma: `ONAR.cmd`
+
+Bitmiş bir oyunda geçişler kopuk, diyalog az, konuşan ekranda değil ya da boş planlar tekrar ediyorsa oyunu baştan üretmeyin:
+
+1. Depoyu güncelleyin (GitHub Desktop: **Pull origin**).
+2. **`ONAR.cmd`**. En son bitmiş oyunu onarır; başka bir oyun için `windows\onar.txt` dosyasına koşu adını (`studio\runs` altındaki klasör adı) yazın.
+3. Hikâye ve yapı kalır. Yalnızca bozuk sahneler yeniden yazılır; değişmeyen planların görseli ve klibi yeniden üretilmez. Üretim iki aşamalıdır: önce bozuk sahnelerin eksik planları üretilir ve `yayin\` klasörü hazır olur; sonra her replik için konuşan klip üretilir (klip başına ~6-9 dk, toplamda ilk aşamadan çok daha uzun) ve `yayin\` yenilenir. İkinci aşamayı istemiyorsanız `ONAR.cmd`'den önce `COMFYUI_LIPSYNC_WORKFLOW=yok` ayarlayın. Her aşama başlamadan süresi yazılır. Başında durmanız gerekmez: Claude kullanım sınırı dolarsa pencere 20 dakikada bir yeniden dener ve kaldığı yerden sürer. Bilgisayarın uyku modunu kapatın. Bilgisayar yeniden başlarsa ya da pencere kapanırsa aynı dosyayı yeniden çalıştırın: `kitap durum` hangi adımda kaldığını bilir, biten görsel ve klipler önbellekten gelir.
+4. Sonuç `studio\runs\<koşu>\yayin\`. Önceki oyunun `game.json`'u `onarim\` klasöründe durur.
+
+**İlk seferde bir replikle deneyin.** Yerel H3'ün Türkçe konuşması bu projede henüz ölçülmedi. `kitap hazirlik` kısa bir konuşan klip üretip klipte konuşma duyulup duyulmadığını yazar; ağız hareketi kötüyse `set COMFYUI_LIPSYNC_WORKFLOW=yok` ile konuşan klipleri kapatıp onarımı öyle sürdürün: planlar yine konuşanın yüzünü gösterir.
+
+Yalnızca oynatıcıyı (yumuşak geçişler) güncellemek isterseniz üretim gerekmez: `studio\bin\kitap.cmd paket <koşu>` ve klasörü yeniden yükleyin.
 
 ## Denemeden notlar
 

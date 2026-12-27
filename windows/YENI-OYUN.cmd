@@ -36,7 +36,8 @@ if "%LORA_VERI_DIR%"=="" if exist "C:\oyunork" set "LORA_VERI_DIR=C:\oyunork\egi
 if "%LORA_CIKTI_DIR%"=="" if exist "D:\lora_cikti" set "LORA_CIKTI_DIR=D:\lora_cikti"
 if "%COMFYUI_VIDEO_TIMEOUT_MS%"=="" set "COMFYUI_VIDEO_TIMEOUT_MS=3600000"
 if "%COMFYUI_VIDEO_WORKFLOW%"=="" set "COMFYUI_VIDEO_WORKFLOW=%KOK%\studio\uretim\comfyui\minimax-h3-i2v.json"
-if "%COMFYUI_LIPSYNC_WORKFLOW%"=="" set "COMFYUI_LIPSYNC_WORKFLOW=yok"
+rem Konusan klipler: her replikte konusanin yakin plani H3 ile konusur (kapatmak icin COMFYUI_LIPSYNC_WORKFLOW=yok).
+if "%COMFYUI_LIPSYNC_WORKFLOW%"=="" set "COMFYUI_LIPSYNC_WORKFLOW=%KOK%\studio\uretim\comfyui\minimax-h3-konusma.json"
 if "%COMFYUI_URL%"=="" curl -s -o nul -m 3 http://127.0.0.1:8188/system_stats && set "COMFYUI_URL=http://127.0.0.1:8188"
 if "%COMFYUI_URL%"=="" curl -s -o nul -m 3 http://127.0.0.1:8000/system_stats && set "COMFYUI_URL=http://127.0.0.1:8000"
 set "BAYRAK=--gorsel comfyui --video comfyui"

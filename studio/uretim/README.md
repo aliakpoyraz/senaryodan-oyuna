@@ -9,7 +9,7 @@
 | görsel | `api` | OpenAI images uyumlu HTTP API |
 | görsel | `minimax` | MiniMax-H3-Image (MiniMax API, sunucuda). Karakterli çekimlerde portreler referans gider (`/v1/images/edits`), diğerleri `/v1/images/generations` |
 | video | `yok` | Klip üretmez, oynatıcı görseli kendisi hareketlendirir (varsayılan) |
-| video | `comfyui` + `COMFYUI_VIDEO_WORKFLOW=...\comfyui\minimax-h3-i2v.json` | MiniMax H3 yerel ComfyUI'de (0.49+, `MiniMaxH3ImageToVideo`): görsel ilk kare, ortam sesli klip; kare sayısı 17n+5, en az 124 (~5 sn), en çok 362. 24 GB kartta 5 sn ~6 dk. Dudak senkronu yok (`COMFYUI_LIPSYNC_WORKFLOW=yok`) |
+| video | `comfyui` + `COMFYUI_VIDEO_WORKFLOW=...\comfyui\minimax-h3-i2v.json` | MiniMax H3 yerel ComfyUI'de (0.49+, `MiniMaxH3ImageToVideo`): görsel ilk kare, ortam sesli klip; kare sayısı 17n+5, en az 124 (~5 sn), en çok 362. 24 GB kartta 5 sn ~6 dk. Konuşan klipler: `COMFYUI_LIPSYNC_WORKFLOW=...\comfyui\minimax-h3-konusma.json` (aşağıda "Konuşan klipler") |
 | video | `minimax` | MiniMax-H3 (MiniMax API, sunucuda): çekimin görseli ilk kare, 4-15 sn ortam sesli klip; 4 sn'den kısa istenenler ffmpeg ile kısaltılır. Dudak senkronu deneysel, `MINIMAX_DUDAK=ac` ile |
 | video | `comfyui` | Her çekimin görselini ilk kare alıp çekimin ekranda kaldığı kadar (3-10 sn) ortam sesli klip üretir; seslendirilen repliklere dudak senkronu klibi (LTX 2.5, aynı ComfyUI) |
 | ses | `browser` | Dosya üretmez (varsayılan) |
@@ -83,6 +83,19 @@ Metninde `{…}` yer tutucu olan replikler (`{ad}`, `{soz.d3|…}`) hiçbir sağ
 ### Fotoğerçekçi SDXL (RealVisXL V5.0)
 
 `COMFYUI_GORSEL=sdxl-lora` (Windows betikleri, AI Toolkit ve `models\checkpoints\RealVisXL_V5.0_fp16.safetensors` varsa kendisi seçer): LoRA'lar Z-Image yerine RealVisXL V5.0 üzerinde, 1024 px'te, rank 32 ile eğitilir (~35 dk/karakter); ana görsel de RealVisXL ile çizilir, 30 hareketlik veri yine klein ile. Görseller `realvisxl-txt2img/lora1/lora2.json` ile (30 adım, CFG 4.5, dpmpp_2m_sde karras, gerçekçilik olumsuz istemi; ardından 1,5 kat ayrıntı geçişi, denoise 0,4, ve istenen boyuta küçültme). Modeli `studio\uretim\realvisxl-kur.cmd` indirir (~7 GB). LoRA dosyaları `<tetik>-sdxl.safetensors`; Z-Image'dan geçen bir koşuda `kitap lora` eksik SDXL LoRA'larını eğitir, eğitim verisini yeniden kullanır.
+
+## Konuşan klipler
+
+Seslendirilen her replik için, konuşanın `close` ya da `medium` planından ayrı bir klip üretilir ve replik boyunca o oynar. İki tür iş akışı var:
+
+- **Sesle sürüklenen** (`{{audio}}`; `ltx25-a2v-distilled.json`): model gerçek ses dosyasını dinler, dudaklar sese göre oynar.
+- **Kendisi konuşan** (`{{line}}`; `minimax-h3-konusma.json`, MiniMax sunucusunda `MINIMAX_DUDAK=ac`): model sözleri kendisi söyler. H3'ün belgelenmiş bir "bu sese göre konuş" kipi yok; sözler `<d>[Turkish] …</d>` biçiminde verilir. Hat klipteki konuşmanın başını ve sonunu ffmpeg ile bulur, klibi keser ve hızını (0,7-1,45 kat) ayarlayarak gerçek sesin üstüne oturtur; klibin kendi sesi oyunda çalınmaz. Ham klipler `oyun/assets/ham/` altında kalır: ses yeniden üretilirse klip yeniden üretilmez, yalnızca yeniden oturtulur.
+
+Bir yakın plan yalnızca konuşurken görünüyorsa onun ayrıca klibi üretilmez. 0,6 saniyeden kısa ve en uzun klipten uzun replikler konuşan klipsiz kalır.
+
+**Ölçülmedi:** yerel H3'ün Türkçe ağız hareketinin kalitesi. `kitap hazirlik` deneme üretiminde bir konuşan klip yapar ve konuşma duyulup duyulmadığını yazar. H3'te en kısa klip 5,2 sn olduğu için kısa bir replik de ~6 dk sürer; toplamı `kitap uret … --tahmin` yazar.
+
+Bir mekânın `setPrompt` tarifi (görsel yönetmenin `gorsel/genel.json` dosyası) o mekândaki her planın istemine eklenir; oda plandan plana aynı kalır.
 
 ## MiniMax H3
 

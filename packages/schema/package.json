@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./walk": "./src/walk.ts",
     "./text": "./src/text.ts",
-    "./ui": "./src/ui.ts"
+    "./ui": "./src/ui.ts",
+    "./shots": "./src/shots.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

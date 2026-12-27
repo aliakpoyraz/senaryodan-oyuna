@@ -1,12 +1,11 @@
-import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import * as z from "zod";
 import { buildIndex, legalChoices, Session } from "@oyun/engine";
 import type { Beat, Game, GameNode } from "@oyun/schema";
 import { gotoTargets, collectSites, scanPlaceholders } from "@oyun/schema";
 import { interpretLocal } from "@oyun/player/intent";
-import { checkEndingShares, ENDING_SHARE, formatShares, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
-import type { Finding, SimulationResult } from "@oyun/gates";
+import { checkCast, checkDialogue, checkEndingShares, checkPictures, ENDING_SHARE, flowStats, formatShares, runKK2, runKK3, simulate, TARGETS } from "@oyun/gates";
+import type { Finding, FlowStats, SimulationResult } from "@oyun/gates";
 import { Approval, cardEntries, Treatment, World } from "./book";
 import { brandMentions } from "./checks";
 import { ALL_LAYERS, assemble } from "./compose";
@@ -14,6 +13,7 @@ import type { Layers, Problem } from "./compose";
 import {
   AudioGlobal,
   AudioNode,
+  CastList,
   Continuity,
   Direction,
   Extras,
@@ -27,8 +27,8 @@ import {
   VisualReview,
   Yorum,
 } from "./parts";
-import { MAX_ROUNDS } from "./run";
-import type { CheckResult, Run } from "./run";
+import { MAX_ROUNDS, REPAIR_SCOPE } from "./run";
+import type { CheckResult, RepairScope, Run } from "./run";
 import { findCalques } from "./turkce";
 
 /** A check that also names the nodes whose agent must run again. */
@@ -81,6 +81,28 @@ function gates(game: Game, run: Run, skeleton: boolean): Finding[] {
   return [...kk3.findings, ...kk2.findings];
 }
 
+/** The player character of the run's world: they are always there, so no `cast` names them. */
+const playerOf = (run: Run): string | undefined => World.parse(run.read("dunya.json")).characters.find((c) => c.isPlayer)?.id;
+
+/**
+ * Akış findings that still send a node back. A node already returned twice in a row for the same
+ * thing is not returned a third time: the game works without it, so it is noted and the pipeline
+ * goes on.
+ */
+function stillDue(run: Run, step: string, findings: Finding[]): { due: Finding[]; noted: Finding[] } {
+  const last = run.gates().filter((g) => g.step === step && !g.formatError).slice(-2);
+  const worn = (f: Finding) => last.length === 2 && last.every((g) => !g.passed && g.notes.some((n) => !n.startsWith("uyarı") && n.includes(`[${f.node}] ${f.code}:`)));
+  const due = findings.filter((f) => f.severity === "error" && !worn(f));
+  return { due, noted: findings.filter((f) => !due.includes(f)) };
+}
+
+const percent = (part: number, whole: number) => (whole ? `%${Math.round((part / whole) * 100)}` : "%0");
+
+function flowLine(s: FlowStats, pictures: boolean): string {
+  const talk = `akış: ${s.beats} parçanın ${s.lines} tanesi replik (${percent(s.lines, s.beats)}), hiç konuşulmayan düğüm ${s.silent.length}`;
+  return pictures ? `${talk}; ${s.shots} planın ${s.emptyShots} tanesinde kimse yok (${percent(s.emptyShots, s.shots)}), ${s.seenLines} repliğin ${s.offscreenLines} tanesinde konuşan ekranda değil (${percent(s.offscreenLines, s.seenLines)})` : talk;
+}
+
 function byNode(items: { node?: string; text: string }[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const item of items) {
@@ -120,7 +142,7 @@ function incomingOf(edges: Map<string, string[]>): Map<string, string[]> {
 // ---------------------------------------------------------------------------
 
 /** Size errors only the structure architect can fix, and only by redrawing: they cost no round. */
-const SIZE_CODES = new Set(["TARGET_NODES", "TARGET_LENGTH"]);
+const SIZE_CODES = new Set(["TARGET_NODES", "TARGET_LENGTH", "CAST_MISSING", "CAST_UNKNOWN"]);
 
 /** Random bots on a game that passed KK 3; the distribution is what stage 5 will measure too. */
 function distribution(game: Game): SimulationResult {
@@ -150,12 +172,14 @@ export function checkStructure(run: Run, round: number): CheckResult {
   // Reachable is not enough: a 1% ending fails Onay 4 after every later stage ran.
   const sim = kk3.game ? distribution(kk3.game) : undefined;
   if (sim) findings.push(...checkEndingShares(sim));
+  // A scene where the player character is alone can hold no dialogue, however it is written.
+  findings.push(...checkCast(game, { player: playerOf(run) }));
   const { errors, warnings } = errorsAndWarnings(findings.map((f) => (f.code === "FLAG_NEVER_READ" ? { ...f, severity: "warn" as const } : f)));
   notes.push(...errors.map(describe));
   const info = sim ? [sharesLine(sim)] : [];
   const all = [...notes, ...info, ...warnings.map((w) => `uyarı ${describe(w)}`)];
   if (errors.some((f) => SIZE_CODES.has(f.code))) {
-    return run.record("yapi", round, { ...formatFail(all), notes: [...all, "Boyut hatası tur sayılmaz: aynı turu düğüm sayısını ve oynanış uzunluğunu hedefe getirerek yeniden yaz."] });
+    return run.record("yapi", round, { ...formatFail(all), notes: [...all, "Boyut ve kadro hatası tur sayılmaz: aynı turu düğüm sayısını ve oynanış uzunluğunu hedefe getirerek, her düğüme cast yazarak yeniden yaz."] });
   }
   const passed = notes.length === 0;
   return run.record("yapi", round, { passed, score: -notes.length, notes: all }, `turlar/yapi-${round}.geri.md`);
@@ -174,6 +198,19 @@ export function checkDirection(run: Run, round: number): CheckResult {
 
   writeFileSync(run.path(`turlar/iskelet-${round}.md`), outline(run, game, parsed.value, kk3.game ? distribution(kk3.game) : undefined));
   return run.record("yonetim", round, { passed: true, score: 0, notes: [`iskelet özeti: turlar/iskelet-${round}.md`] });
+}
+
+/** kadro.json: who is met in each node, added to a structure drawn before `cast` existed. */
+export function checkCastList(run: Run): CheckResult {
+  const parsed = parseFile(run, "kadro.json", CastList);
+  if (!parsed.ok) return run.record("kadro", 1, formatFail(parsed.notes));
+  const { game, problems } = assemble(run);
+  const findings = checkCast(game, { player: playerOf(run) });
+  const notes = [...problems.map((p) => p.message), ...findings.filter((f) => f.code !== "SOLO_SCENES").map(describe)];
+  if (notes.length) return run.record("kadro", 1, formatFail(notes));
+  // The structure stands: too many lonely scenes can only be noted now.
+  writeFileSync(run.path("iskelet.md"), outline(run, game, Direction.parse(run.read("yonetim.json")), distribution(game)));
+  return run.record("kadro", 1, { passed: true, score: 0, notes: ["iskelet.md kadroyla yenilendi", ...findings.map((f) => `uyarı ${describe(f)}`)] });
 }
 
 /** Onay 2 and Onay 3 share the judge format. */
@@ -245,14 +282,27 @@ function outline(run: Run, game: Game, direction: Direction, sim?: SimulationRes
       ? []
       : [`Ortak düğüm: buraya ${from.map(name).join(" / ")} sahnelerinden gelinir. Yalnızca bir yolda olan bir şeyi sabit cümleyle yazma; \`when\` koşuluna bağla.`];
   };
+  const castLines = (node: GameNode) =>
+    node.cast ? [node.cast.length ? `Karşısındakiler: ${node.cast.map((id) => game.world.characters.find((c) => c.id === id)?.name ?? id).join(", ")} (konuşurlar)` : "Karşısındakiler: kimse (oyuncu karakteri yalnız)"] : [];
+  // How the player gets here: the opening beat must pick the story up from there.
+  const arrivalLines = (node: GameNode) => {
+    const place = (id: string | undefined) => game.world.locations.find((l) => l.id === id)?.name ?? "?";
+    const when = (n: GameNode) => (n.type === "scene" && n.time ? ` · ${n.time}` : "");
+    return (incoming.get(node.id) ?? []).flatMap((id) => {
+      const from = game.nodes.find((n) => n.id === id);
+      if (!from) return [];
+      const moved = from.location !== node.location ? `; mekân değişiyor: ${place(from.location)} → ${place(node.location)}` : "";
+      return [`Geliş: ${from.title} (${place(from.location)}${when(from)})${exitTexts(from, node.id)}${moved}`];
+    });
+  };
   for (const node of game.nodes) {
     if (node.type === "ending") {
-      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", ...sharedLines(node), ...quoteLines(node), "");
+      lines.push(`## ${node.id} · SON (${node.ending === "main" ? "ana" : `ara → ${node.returnTo}`}) · ${node.title}`, node.summary ?? "", ...castLines(node), ...arrivalLines(node), ...sharedLines(node), ...quoteLines(node), "");
       continue;
     }
     lines.push(`## ${node.id} · ${node.title}`, `Perde ${node.act} · ${node.location} · ${node.time ?? ""} · gerilim ${node.tension}`, node.summary ?? "");
     if (notes.get(node.id)) lines.push(`Yönetmen notu: ${notes.get(node.id)}`);
-    lines.push(...sharedLines(node), ...quoteLines(node));
+    lines.push(...castLines(node), ...arrivalLines(node), ...sharedLines(node), ...quoteLines(node));
     lines.push(...exitLines(node, name), "");
   }
   return `${lines.join("\n")}\n`;
@@ -269,6 +319,13 @@ function personalLines(run: Run): string[] {
     out.push(`- ${field}: "${value}"${entry ? ` · ${entry.nasil}` : ""}`, ...(entry?.sahneler ?? []).map((s) => `  - ${s.perde}. perde: ${s.an}`));
   }
   return [...out, ""];
+}
+
+/** The options of a scene that lead to `to`, quoted. */
+function exitTexts(node: GameNode, to: string): string {
+  if (node.type !== "scene" || node.interaction.type !== "choice") return "";
+  const texts = node.interaction.options.filter((o) => gotoTargets(o.next).includes(to)).map((o) => `"${o.text}"`);
+  return texts.length ? `, seçim: ${texts.join(" ya da ")}` : "";
 }
 
 function exitLines(node: Extract<GameNode, { type: "scene" }>, name: (id: string) => string): string[] {
@@ -328,9 +385,10 @@ export function checkScenes(run: Run, round: number): NodeCheck {
       .filter((f) => !f.code.startsWith("TARGET_"))
       .map((f) => (f.code === "FLAG_NEVER_READ" ? { ...f, severity: "warn" as const } : f)),
   );
+  const flow = stillDue(run, "sahneler", checkDialogue(game, { player: playerOf(run) }));
   const grouped = byNode([
     ...problems.map((p) => ({ node: p.node, text: p.message })),
-    ...errors.map((f) => ({ node: f.node, text: describe(f) })),
+    ...[...errors, ...flow.due].map((f) => ({ node: f.node, text: describe(f) })),
   ]);
   const redo: string[] = [];
   const notes: string[] = [];
@@ -345,14 +403,14 @@ export function checkScenes(run: Run, round: number): NodeCheck {
   }
   const passed = grouped.size === 0;
   const stale = reedit.map((node) => `[${node}] yazar düğümü editörden sonra yeniden yazdı; eski düzelti duzelti/eski/ altına alındı, Türkçe editör bu düğümden yeniden geçmeli.`);
-  const result = run.record("sahneler", round, { passed, score: -notes.length, notes: [...notes, ...stale, ...warnings.map((w) => `uyarı ${describe(w)}`)] });
+  const result = run.record("sahneler", round, { passed, score: -notes.length, notes: [...notes, ...stale, flowLine(flowStats(game), false), ...[...flow.noted, ...warnings].map((w) => `uyarı ${describe(w)}`)] });
   return { ...result, redo, ...(reedit.length ? { reedit } : {}) };
 }
 
 /** Which writer text each accepted editor change was made from (a hyphen: no node id clashes). */
 const EDIT_SOURCES = "duzelti/kaynak-izi.json";
 
-const digest = (run: Run, file: string) => createHash("sha1").update(readFileSync(run.path(file))).digest("hex");
+const digest = (run: Run, file: string) => run.digest(file);
 
 function editSources(run: Run): Record<string, string> {
   return run.has(EDIT_SOURCES) ? (run.read(EDIT_SOURCES) as Record<string, string>) : {};
@@ -523,6 +581,7 @@ export type StoryStep = "kk4" | "okur";
 const STORY_TITLE: Record<StoryStep, string> = { kk4: "Süreklilik ve bütünlük (KK 4)", okur: "İlk okur" };
 
 const KIND_LABEL: Record<string, string> = {
+  gecis: "geçiş",
   butunluk: "bütünlük",
   kim: "kim bu",
   ne: "ne oldu",
@@ -847,11 +906,14 @@ function checkPlan(
   const { game: base } = assemble(run, { scenes: true, edits: true, extras: true });
   const redo = new Set<string>();
   const notes: string[] = [];
+  const said = new Map<string, string[]>();
   const say = (node: string, texts: string[]) => {
     redo.add(node);
     notes.push(...texts.map((t) => `[${node}] ${t}`));
-    run.feedback(`${step}/${node}.geri.md`, texts);
+    said.set(node, [...(said.get(node) ?? []), ...texts]);
+    run.feedback(`${step}/${node}.geri.md`, said.get(node)!);
   };
+  const info: string[] = [];
 
   const g = parseFile(run, `${step}/genel.json`, global);
   if (!g.ok) say("genel", g.notes);
@@ -882,13 +944,81 @@ function checkPlan(
   if (redo.size === 0) {
     const { game, problems } = assemble(run, { ...ALL_LAYERS, ...layers });
     for (const p of problems) say(p.node ?? "genel", [p.message]);
+    if (step === "gorsel") {
+      // One fixed description per place keeps its room the same from shot to shot.
+      const bare = game.world.locations.filter((l) => !l.visualPrompt).map((l) => l.id);
+      if (bare.length) say("genel", [`Şu mekânların sabit İngilizce tarifi (setPrompt) yok: ${bare.join(", ")}`]);
+    }
+    const stale = stalePlans(run, step, game);
+    for (const node of stale) say(node, [STALE_PLAN]);
     if (step === "gorsel") for (const [node, texts] of brandProblems(game)) say(node, texts);
     for (const f of runKK3(game).findings.filter((f) => f.severity === "error")) say(f.node ?? "genel", [describe(f)]);
-    if (redo.size === 0) writeGame(run, game);
+    if (step === "gorsel") {
+      const { due, noted } = stillDue(run, "gorsel", checkPictures(game, { player: playerOf(run) }));
+      // A stale plan is redrawn from scratch: what its shots show now does not matter.
+      for (const f of due) if (!stale.includes(f.node ?? "")) say(f.node ?? "genel", [describe(f)]);
+      info.push(flowLine(flowStats(game), true), ...noted.map((f) => `uyarı ${describe(f)}`));
+    }
+    if (redo.size === 0) {
+      tracePlans(run, step, game);
+      writeGame(run, game);
+    }
   }
-  const result = run.record(step, round, { passed: redo.size === 0, score: -notes.length, notes });
+  const result = run.record(step, round, { passed: redo.size === 0, score: -notes.length, notes: [...notes, ...info] });
   return { ...result, redo: [...redo] };
 }
+
+/** What each node's plan was made from: the plan file, and the beats its shots and sounds hang on. */
+const PLAN_SOURCES = "turlar/plan-izi.json";
+type PlanStep = "gorsel" | "ses";
+type PlanSources = Record<PlanStep, Record<string, { plan: string; beats: string }>>;
+
+function planSources(run: Run): PlanSources {
+  try {
+    return { gorsel: {}, ses: {}, ...(run.read(PLAN_SOURCES) as Partial<PlanSources>) };
+  } catch {
+    return { gorsel: {}, ses: {} };
+  }
+}
+
+/** Who speaks where: a plan names beats by position, so added, removed or reordered beats break it. */
+function beatOrder(node: GameNode): string {
+  const list = (beats: readonly Beat[] | undefined) => (beats ?? []).map((b) => (b.type === "line" ? b.speaker : "-")).join(",");
+  const parts = [list(node.beats)];
+  if (node.type === "scene") {
+    const i = node.interaction;
+    if (i.type === "choice") parts.push(...i.options.map((o) => `${o.id}:${list(o.outcome)}`));
+    else if (i.type === "freeText") parts.push(...i.intents.map((o) => `${o.id}:${list(o.outcome)}`));
+    else if (i.type === "explore") parts.push(...i.spots.map((p) => `${p.id}:${list(p.beats)}`));
+  }
+  return parts.join("|");
+}
+
+/** The plan file as it stands; rewriting it counts as looking at it again, even with the same words. */
+const planStamp = (run: Run, file: string) => `${digest(run, file)}@${Math.round(statSync(run.path(file)).mtimeMs)}`;
+
+/** Nodes whose plan was made for other beats: its shots and sounds would fall on the wrong words. */
+function stalePlans(run: Run, step: PlanStep, game: Game): string[] {
+  const known = planSources(run)[step];
+  return game.nodes.filter((n) => {
+    const file = `${step}/${n.id}.json`;
+    const source = known[n.id];
+    return source && run.has(file) && source.plan === planStamp(run, file) && source.beats !== beatOrder(n);
+  }).map((n) => n.id);
+}
+
+/** Remembers the beats each plan stands for; `missing` leaves the known ones alone. */
+function tracePlans(run: Run, step: PlanStep, game: Game, missing = false): void {
+  const all = planSources(run);
+  for (const n of game.nodes) {
+    const file = `${step}/${n.id}.json`;
+    if (run.has(file) && !(missing && all[step][n.id])) all[step][n.id] = { plan: planStamp(run, file), beats: beatOrder(n) };
+  }
+  mkdirSync(run.path("turlar"), { recursive: true });
+  run.write(PLAN_SOURCES, all);
+}
+
+const STALE_PLAN = "Sahne metni bu plandan sonra yeniden yazıldı; parçaların sırası değişti, planlar yanlış cümlelere denk geliyor. Dosyayı düğümün güncel metnine göre yeniden kur; görsel planda hâlâ uyan planları id, prompt ve motionPrompt alanlarıyla aynen bırak (onların görseli ve klibi yeniden üretilmez), yalnızca eksik olanı ekle.";
 
 /** Image models draw a named brand as its real logo, so prompts must describe products without one. */
 function brandProblems(game: Game): Map<string, string[]> {
@@ -926,6 +1056,7 @@ export function writePilot(run: Run): string[] {
     const loc = node.location ? locs.get(node.location) : undefined;
     md.push(`## ${node.id} · ${node.title}`, `Mekân: ${loc?.name ?? "-"} | sahne: ${JSON.stringify(loc?.set)} | ortam sesi: ${loc?.soundscape?.join(", ") ?? "-"}`);
     if (node.type === "scene") md.push(`Gerilim: ${node.tension}`);
+    if (node.visual?.offscreen?.length) md.push(`Yalnızca sesi duyulanlar (offscreen): ${node.visual.offscreen.map((id) => chars.get(id)?.name ?? id).join(", ")}`);
     md.push("", "Metin:", ...node.beats.map((b, i) => `${i}. ${b.type === "line" ? `${chars.get(b.speaker)?.name ?? b.speaker} (${b.emotion ?? "-"})` : "anlatım"}: ${b.text}${b.shot ? ` [plan ${b.shot}]` : ""}`));
     md.push("", "Planlar:", ...(node.visual?.shots ?? []).map((s) => `- ${s.id} (${s.framing ?? "-"}, ${s.motion ?? "-"}, ${s.characters?.join("+") ?? "-"}): ${s.description} | prompt: ${s.prompt ?? "-"}`));
     md.push("", `Müzik: ${JSON.stringify(node.audio?.music)}`, ...(node.audio?.sfx ?? []).map((s) => `- efekt ${s.kind} @${s.atBeat}: ${s.description}`), "");
@@ -941,9 +1072,94 @@ export function writePilot(run: Run): string[] {
 export function buildGame(run: Run): CheckResult {
   const { game, problems } = assemble(run, ALL_LAYERS);
   const kk3 = runKK3(game);
-  const notes = [...problems.map((p) => (p.node ? `[${p.node}] ${p.message}` : p.message)), ...kk3.findings.filter((f) => f.severity === "error").map(describe)];
+  const stale = (["gorsel", "ses"] as const).flatMap((step) => stalePlans(run, step, game).map((node) => `[${node}] ${step} planı eski metne göre yazılmış; önce ${step === "gorsel" ? "gorsel-yonetmen" : "ses-yonetmeni"} bu düğümü yeniden yazsın, sonra kitap kontrol ${step}.`));
+  const notes = [...problems.map((p) => (p.node ? `[${p.node}] ${p.message}` : p.message)), ...stale, ...kk3.findings.filter((f) => f.severity === "error").map(describe)];
   writeGame(run, game);
   return run.record("derleme", 1, { passed: notes.length === 0, score: -notes.length, notes: notes.length ? notes : ["oyun/game.json yazıldı"] });
+}
+
+export interface Audit {
+  /** The one-line measure of the whole game. */
+  line: string;
+  /** Nodes whose words need the writer again, and nodes whose shots need the visual director. */
+  scenes: string[];
+  shots: string[];
+  notes: string[];
+  /** The structure has no `cast`: the audit guessed who is in each scene. */
+  guessed: boolean;
+}
+
+const OPENING_NOTE = "Açılış: ilk iki parçada oyuncu nerede olduğunu, kim olduğunu ve ne istediğini anlasın; olayları ve seçenekleri değiştirme.";
+const BRIDGE_NOTE =
+  "Köprü: sahneler birbirinden kopuk başlıyor. iskelet.md'deki \"Geliş\" satırlarına bak; ilk parçayı oyuncunun geldiği söze, seçime ya da nesneye bağla, mekân ya da zaman değiştiyse nerede olduğunu ve ne kadar zaman geçtiğini söyle. Olayları, bilgileri ve seçeneklerin anlamını değiştirme.";
+
+/** `kitap onar`: a finished game starts its repair. The game as published stays in onarim/. */
+export function startRepair(run: Run): string[] {
+  const missing = ["yapi.json", "yonetim.json", "iskelet.md", "oyun/game.json"].filter((f) => !run.has(f));
+  if (missing.length) throw new Error(`Onarım bitmiş bir koşu ister; eksik: ${missing.join(", ")}`);
+  const notes: string[] = [];
+  if (run.repairPending()) notes.push("onarım zaten sürüyor, kaldığı yerden devam edilir");
+  else {
+    const copy = `onarim/game-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json`;
+    mkdirSync(run.path("onarim"), { recursive: true });
+    copyFileSync(run.path("oyun/game.json"), run.path(copy));
+    notes.push(`yayındaki oyun saklandı: ${copy}`);
+    run.record("onarim", 1, { passed: true, score: 0, notes });
+  }
+  if (!run.has("gruplar.json")) makeGroups(run);
+  return notes;
+}
+
+/**
+ * Akış denetimi of a finished run: measures dialogue and pictures, and leaves each node's
+ * findings where its agent reads them, so a game already produced can be repaired node by node
+ * instead of starting over.
+ */
+export function auditFlow(run: Run): Audit {
+  const { game } = assemble(run, ALL_LAYERS);
+  const player = playerOf(run);
+  const talk = checkDialogue(game, { player });
+  const pictures = checkPictures(game, { player });
+  const gather = (findings: Finding[], dir: "sahneler" | "gorsel") => {
+    const grouped = byNode(findings.filter((f) => f.severity === "error").map((f) => ({ node: f.node, text: describe(f) })));
+    for (const [node, texts] of grouped) if (node) run.feedback(`${dir}/${node}.geri.md`, texts);
+    return [...grouped.keys()].filter(Boolean);
+  };
+  const scenes = gather(talk, "sahneler");
+  const drawn = gather(pictures, "gorsel");
+  // A repair touches only what is broken. A scene written again anyway gets its bridge too; where
+  // another one starts abruptly, the first reader sends it back.
+  if (run.repair()?.every((g) => g.step !== "sahneler")) {
+    for (const id of scenes) {
+      const texts = talk.filter((f) => f.node === id && f.severity === "error").map(describe);
+      run.feedback(`sahneler/${id}.geri.md`, [...texts, id === game.start ? OPENING_NOTE : BRIDGE_NOTE]);
+    }
+    const metin = Object.fromEntries(game.nodes.filter((n) => run.has(`sahneler/${n.id}.json`)).map((n) => [n.id, digest(run, `sahneler/${n.id}.json`)]));
+    mkdirSync(run.path("onarim"), { recursive: true });
+    run.write(REPAIR_SCOPE, { scenes, shots: drawn, metin } satisfies RepairScope);
+  }
+  // A scene with new words needs its shots placed again anyway.
+  const shots = [...new Set([...scenes, ...drawn])];
+  // From here on a rewritten scene shows up as a stale plan.
+  for (const step of ["gorsel", "ses"] as const) tracePlans(run, step, game, true);
+  const line = flowLine(flowStats(game), true);
+  const notes = [...talk, ...pictures].map((f) => `${f.severity === "warn" ? "uyarı " : ""}${describe(f)}`);
+  run.record("denetim", 1, { passed: shots.length === 0, score: -shots.length, notes: [line, ...notes] });
+  return { line, scenes, shots, notes, guessed: game.nodes.some((n) => !n.cast) };
+}
+
+/** The same measure for a bare game.json, without a run around it. */
+export function auditGame(game: Game): Audit {
+  const talk = checkDialogue(game);
+  const pictures = checkPictures(game);
+  const nodesOf = (findings: Finding[]) => [...new Set(findings.flatMap((f) => (f.severity === "error" && f.node ? [f.node] : [])))];
+  return {
+    line: flowLine(flowStats(game), true),
+    scenes: nodesOf(talk),
+    shots: nodesOf(pictures),
+    notes: [...talk, ...pictures].map((f) => `${f.severity === "warn" ? "uyarı " : ""}${describe(f)}`),
+    guessed: game.nodes.some((n) => !n.cast),
+  };
 }
 
 /** KK 7 · Bot testi: thousands of random playthroughs, in code. */
@@ -993,6 +1209,7 @@ export function writeReport(run: Run): string {
     const scenes = game.nodes.filter((n) => n.type === "scene").length;
     lines.push(`**${game.meta.title}** · ${game.meta.tagline}`, "", `${game.nodes.length} düğüm (${scenes} sahne, ${game.nodes.length - scenes} son), ${game.world.characters.length} karakter, ${game.world.locations.length} mekân, tahmini ${game.meta.estimatedMinutes ?? "?"} dk`, "");
   }
+  if (game) lines.push(flowLine(flowStats(game), true).replace(/^akış/, "Akış"), "");
   // What a first-time player took the story to be: Onay 4 holds it against the user's idea.
   const readingOf = (round: number) => {
     const parsed = parseFile(run, `turlar/okur-${round}.json`, Reading);

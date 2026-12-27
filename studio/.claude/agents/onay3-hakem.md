@@ -23,7 +23,8 @@ Görev mesajında koşu klasörü ve tur numarası (N) verilir.
 1. **Karakter kimliği:** Karakterlerin görünüş değerleri (renkler, saç, yapı) dünyadaki tarifleriyle uyuşuyor mu? Planlarda ve promptlarda aynı karakter aynı mı tarif ediliyor?
 2. **Görsel stil:** Mekân sahnelerinin renkleri, ışığı ve havası oyunun tonuna ve saatine uygun mu; mekânlar arasında tutarlı bir palet var mı?
 3. **Ses uyumu:** Müzik türü ve yoğunluğu sahnenin gerilimine uyuyor mu; karakter sesleri birbirinden ayrışıyor mu; efektler metinde olan şeyler mi?
-4. **Planlar:** Kadrajlar sahneye uygun mu; konuşma anlarında ağız yakın planı var mı (olmamalı)?
+4. **Planlar:** Kadrajlar sahneye uygun mu? Bir karakter konuşurken (metindeki `[plan …]` işaretlerini izle; işaret yoksa önceki plan sürer) ekranda **konuşanın yüzü** yakın ya da orta planda mı? Karşılıklı konuşmada plan konuşanla birlikte değişiyor mu? Konuşma boş mekân, nesne ya da başka birinin görüntüsü üstünde geçiyorsa reddet. (Yalnızca sesi duyulan karakterler `offscreen` satırında yazar.)
+5. **Akış:** Aynı boş mekân ya da aynı kare tekrar tekrar mı gösteriliyor; sahnenin çoğunda ekranda kimse yok mu?
 
 Ciddi bir uyumsuzluk varsa reddet.
 
