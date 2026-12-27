@@ -294,8 +294,12 @@ function applyVisuals(run: Run, game: Game, nodes: Map<string, GameNode>, proble
       for (const c of shot.characters ?? []) if (!characters.has(c)) problems.push({ node: node.id, message: `"${shot.id}" planında tanımsız karakter: ${c}` });
     }
     for (const b of v.beatShots) {
-      const beat = node.beats[b.beat];
-      if (!beat) problems.push({ node: node.id, message: `${b.beat}. anlatım parçası yok (düğümde ${node.beats.length} parça var).` });
+      const beat = typeof b.beat === "number" ? node.beats[b.beat] : beatByKey(node, b.beat);
+      if (!beat)
+        problems.push({
+          node: node.id,
+          message: typeof b.beat === "number" ? `${b.beat}. anlatım parçası yok (düğümde ${node.beats.length} parça var).` : `"${b.beat}" diye bir sonuç ya da keşif parçası yok.`,
+        });
       else if (!shotIds.has(b.shot)) problems.push({ node: node.id, message: `"${b.shot}" diye bir plan yok.` });
       else beat.shot = b.shot;
     }

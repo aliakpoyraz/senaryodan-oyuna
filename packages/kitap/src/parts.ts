@@ -203,8 +203,11 @@ const PlannedShot = Shot.omit({ asset: true, video: true });
 export const VisualNode = z.strictObject({
   node: Id,
   shots: z.array(PlannedShot).min(1).max(6),
-  /** Which shot each beat switches to, by beat index in the node's `beats`. */
-  beatShots: z.array(z.strictObject({ beat: z.int().min(0), shot: Id })),
+  /**
+   * Which shot each beat switches to: a beat index in the node's `beats`, or an outcome or spot
+   * beat named as the audio plan names it ("<option>/o0", "<spot>/s1").
+   */
+  beatShots: z.array(z.strictObject({ beat: z.union([z.int().min(0), z.string().regex(/^[a-z][a-z0-9_]*\/[os]\d+$/)]), shot: Id })),
   /**
    * Explore nodes: the shot each examined spot switches to (its first beat), so the picture
    * changes with every spot instead of the scene looking stuck.
