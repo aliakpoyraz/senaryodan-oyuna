@@ -488,6 +488,10 @@ describe("ElevenLabsVoiceProvider", () => {
     expect(calls).toEqual(["/v1/text-to-voice/design", "/v1/text-to-voice"]);
     const body = JSON.parse(server.requests[0]!.body.toString()) as Record<string, unknown>;
     expect(body).toMatchObject({ voice_description: design, model_id: "eleven_ttv_v4", text: `${line} ${line.toUpperCase()}` });
+    // ElevenLabs takes a seed of at most 2^31 - 1 (a larger one fails the design).
+    expect(body.seed).toEqual(expect.any(Number));
+    expect(body.seed as number).toBeGreaterThanOrEqual(0);
+    expect(body.seed as number).toBeLessThanOrEqual(2 ** 31 - 1);
     expect(JSON.parse(server.requests[1]!.body.toString())).toMatchObject({ voice_name: "kosu-ada", generated_voice_id: "gen1" });
     expect(p.voiceId({ id: "v", text: "t", voice: { profile: "genç kadın", design }, speaker: "ada" })).toBe("designed_ada");
     expect(JSON.parse(readFileSync(join(gameDir, DESIGNED_VOICES), "utf8")).voices.ada.voiceId).toBe("designed_ada");
