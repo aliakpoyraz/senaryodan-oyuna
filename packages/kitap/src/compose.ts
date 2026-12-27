@@ -299,6 +299,13 @@ function applyVisuals(run: Run, game: Game, nodes: Map<string, GameNode>, proble
       else if (!shotIds.has(b.shot)) problems.push({ node: node.id, message: `"${b.shot}" diye bir plan yok.` });
       else beat.shot = b.shot;
     }
+    const spots = "interaction" in node && node.interaction.type === "explore" ? node.interaction.spots : [];
+    for (const s of v.spotShots ?? []) {
+      const spot = spots.find((x) => x.id === s.spot);
+      if (!spot) problems.push({ node: node.id, message: `"${s.spot}" diye bir keşif noktası yok.` });
+      else if (!shotIds.has(s.shot)) problems.push({ node: node.id, message: `"${s.shot}" diye bir plan yok.` });
+      else spot.beats[0]!.shot = s.shot;
+    }
   }
 }
 

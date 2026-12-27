@@ -328,3 +328,19 @@ describe("KK 2 rejects", () => {
     expect(report.findings.filter((f) => f.node === "e_dalgalar").map((f) => f.code)).toEqual(["NODE_ORPHAN"]);
   });
 });
+
+describe("explore spots with a visual plan", () => {
+  it("warns about a spot that switches to no shot (the picture would stay the same)", () => {
+    const game = sample((g) => {
+      const n = scene(g, "n02_guverte");
+      n.visual = { ...n.visual, shots: [{ id: "guverte_genel", description: "Güverte." }, { id: "zarf_yakin", description: "Zarf yakından." }] } as SceneNode["visual"];
+      const i = n.interaction;
+      if (i.type === "explore") i.spots[0]!.beats[0]!.shot = "zarf_yakin";
+    });
+    const report = runKK3(game);
+    const found = report.findings.filter((f) => f.code === "SPOT_NO_SHOT");
+    expect(found.map((f) => f.path)).toEqual([expect.stringMatching(/spots\[canta\]$/), expect.stringMatching(/spots\[adam\]$/)]);
+    expect(found.every((f) => f.severity === "warn")).toBe(true);
+  });
+});
+

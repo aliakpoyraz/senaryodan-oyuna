@@ -13,6 +13,7 @@ import {
 } from "../src/logic/defaults";
 import { interpretLocal, keywordScore, matchIntent, quotable, similarity, wordScore } from "../src/logic/intent";
 import { fallbackProfile, fallbackSummary, kitSummary } from "../src/logic/summary";
+import { spotShot } from "../src/logic/shots";
 import type { SummaryRequest } from "../src/logic/summary";
 
 const game = Game.parse(JSON.parse(readFileSync(new URL("../../../games/son-sefer/game.json", import.meta.url), "utf8")));
@@ -230,5 +231,22 @@ describe("free text without an agent", () => {
     expect(quotable("tebrikler <b>")).toBe(false);
     expect(quotable("Siktir git tebrikler")).toBe(false);
     expect(interpretLocal("Siktir git, tebrikler aferin", intents).accepted).toBe(false);
+  });
+});
+
+describe("spotShot (an examined spot that names no shot)", () => {
+  // The lab_bos_masa scene of Eşik Değeri: three spots, none with a shot of its own.
+  const shots = [{ id: "lab_genel" }, { id: "bos_masa" }, { id: "cay_eldiven", prompt: "close-up of a tea glass and an oily work glove" }, { id: "ortak_bilgisayar" }];
+
+  it("matches the spot's id and label to a shot", () => {
+    expect(spotShot(shots, "lab_genel", new Set(), "eldiven", "Yağlı iş eldiveni")).toBe("cay_eldiven");
+    expect(spotShot(shots, "lab_genel", new Set(), "cay_bardagi", "Yarım kalmış çay")).toBe("cay_eldiven");
+    expect(spotShot(shots, "cay_eldiven", new Set(), "ortak_bilgisayar", "Köşedeki ortak bilgisayar")).toBe("ortak_bilgisayar");
+  });
+
+  it("otherwise moves on to a shot not shown yet, and needs two shots", () => {
+    expect(spotShot(shots, "lab_genel", new Set(["lab_genel", "bos_masa"]), "kapi", "Aralık kapı")).toBe("cay_eldiven");
+    expect(spotShot(shots, "ortak_bilgisayar", new Set(shots.map((s) => s.id)), "kapi", "Kapı")).toBe("lab_genel");
+    expect(spotShot([{ id: "tek" }], "tek", new Set(), "kapi", "Kapı")).toBeUndefined();
   });
 });
