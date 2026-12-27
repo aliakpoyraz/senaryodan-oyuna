@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Hocanın metinleri, bizim tarzımız: yatay afiş, 1000×700 mm</title>
+<style>
+@font-face{font-family:M;src:url(../yazi/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:M;src:url(../yazi/Montserrat-700.ttf);font-weight:700}
+@font-face{font-family:M;src:url(../yazi/Montserrat-900.ttf);font-weight:900}
+@page{size:1000mm 700mm;margin:0}
+/* 1 birim (--b) = afişte 1 mm */
+:root{--b:1mm;--kirmizi:#c40012;--siyah:#0a0a0c}
+*{box-sizing:border-box;margin:0}
+html{background:#f6f6f8}
+body{width:calc(1000*var(--b));height:calc(700*var(--b));position:relative;overflow:hidden;color:var(--siyah);font-family:M,sans-serif;font-weight:500}
+body>*{position:absolute}
+.gorsel{inset:0;width:100%;height:100%;object-fit:cover}
+/* panellerin içi: 3B sahnedeki yerlerine birebir oturur, baskıda daha keskin */
+.panel{top:calc(443.67*var(--b));margin-left:calc(-.3*var(--b));width:calc(261.6*var(--b));height:calc(176*var(--b))}
+.logo{left:calc(48*var(--b));top:calc(35*var(--b));height:calc(45*var(--b))}
+.bolum{left:calc(199*var(--b));top:calc(39*var(--b));height:calc(37*var(--b));padding-left:calc(13*var(--b));border-left:calc(.6*var(--b)) solid #0a0a0c66;display:flex;align-items:center;font-size:calc(11.2*var(--b));line-height:1.36;font-weight:500}
+h1{left:calc(46*var(--b));top:calc(112*var(--b));font-weight:900;font-size:calc(40*var(--b));line-height:1.1;letter-spacing:-.022em;white-space:nowrap}
+h1>span{display:block}
+h1 .o{color:var(--kirmizi)}
+.soru{left:calc(48*var(--b));top:calc(309*var(--b));font-weight:500;font-size:calc(17.5*var(--b));line-height:1.36;letter-spacing:-.005em;white-space:nowrap;color:#2a2a2e}
+.soru em{font-style:normal;font-weight:900;color:var(--siyah)}
+.alt{left:0;right:0;top:calc(655*var(--b));text-align:center;font-size:calc(21*var(--b));line-height:1;white-space:nowrap}
+.alt b{font-weight:900;color:var(--kirmizi)}
+</style>
+<body>
+<img class="gorsel" src="gorsel-sinema.jpg" alt="">
+<img class="panel" style="left:calc(60.27*var(--b))" src="sinema-1.png" alt="Fikir ve senaryo">
+<img class="panel" style="left:calc(369.43*var(--b))" src="sinema-2.png" alt="Çoklu ajan orkestrasyonu">
+<img class="panel" style="left:calc(678.6*var(--b))" src="sinema-3.png" alt="Karar anları ve etkileşimli oyun">
+<img class="logo" src="../varlik/logo-acik-zemin.png" alt="OSTİM Teknik Üniversitesi, Ankara">
+<div class="bolum"><div>Mühendislik Fakültesi<br>Yazılım Mühendisliği Bölümü</div></div>
+<h1><span>Senaryonuzu</span><span>ajan orkestrasyonuyla</span><span class="o">etkileşimli sinematik</span><span><span class="o">bir oyuna</span> çeviriyoruz</span></h1>
+<p class="soru">Tek bir cümleden çoklu ajan üretimine:<br>Seçimlerinizle şekillenen etkileşimli<br>bir sinema deneyimi.</p>
+<p class="alt"><b>Senaryodan Oyuna</b> - Yapay Zekâ Ajan Orkestrasyonları Sergisi</p>
+</body>
+</html>

@@ -114,6 +114,49 @@ def halka(ust, R, en, kalin, m, donus):
     return aga(ust, v, f, m, donus)
 
 
+def film_halka(ust, R, en, resimler, donus, delik=104, dort=4):
+    """Oyun kolunu saran film şeridi: iki kenarı delikli, her karesinde sahnelerden biri."""
+    taban, _, b = _yeni("film")
+    b.inputs["Base Color"].default_value = srgb("#0B0C12")
+    b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.22, 1, 0.04
+    kare = [ekran(y, 2.1) for y in resimler]
+    for m in kare:
+        q = m.node_tree.nodes["Principled BSDF"]
+        q.inputs["Coat Weight"].default_value, q.inputs["Coat Roughness"].default_value = 0.6, 0.04
+    e = en / 2
+    yuk = [-e, -e + 0.07 * en, -e + 0.165 * en, -e + 0.215 * en, e - 0.215 * en, e - 0.165 * en, e - 0.07 * en, e]
+    bol = (0.0, 0.26, 0.5, 0.74)  # bir delik aralığı; delik 0.26-0.74 arası
+    ac = [2 * math.pi * (i + q) / delik for i in range(delik) for q in bol]
+    n, k_ = len(ac), len(yuk)
+    v = [(R * math.cos(a), R * math.sin(a), z) for a in ac for z in yuk]
+    f, mal, uv = [], [], []
+    for i in range(n):
+        for j in range(k_ - 1):
+            if j in (1, 5) and i % 4 in (1, 2):
+                continue
+            a = i // 4
+            ic = i % (4 * dort)
+            f.append((i * k_ + j, ((i + 1) % n) * k_ + j, ((i + 1) % n) * k_ + j + 1, i * k_ + j + 1))
+            if j == 3 and 0 < ic < 4 * dort - 1:
+                q0, q1 = (ic - 1) / (4 * dort - 2), ic / (4 * dort - 2)
+                mal.append(1 + (a // dort) % len(kare))
+                uv.append(((q0, 0), (q1, 0), (q1, 1), (q0, 1)))
+            else:
+                mal.append(0)
+                uv.append(((0, 0),) * 4)
+    o = aga(ust, v, f, taban, donus)
+    for m in kare:
+        o.data.materials.append(m)
+    ka = o.data.uv_layers.new(name="uv")
+    for p, m, u in zip(o.data.polygons, mal, uv):
+        p.material_index = m
+        for l, q in zip(p.loop_indices, u):
+            ka.data[l].uv = q
+    md = o.modifiers.new("kalin", "SOLIDIFY")
+    md.thickness, md.use_rim = 0.035, True
+    return o
+
+
 def aga(ust, v, f, m, donus=(0, 0, 0), konum=(0, 0, 0)):
     me = bpy.data.meshes.new("ag")
     me.from_pydata([tuple(map(float, p)) for p in v], [], [tuple(map(int, q)) for q in f])
@@ -299,7 +342,7 @@ def studyo():
     aga(None, v, f, m)
 
 
-def kur(paneller=(), hedefler=None, dalga_z=-0.6, yay=0.25):
+def kur(paneller=(), hedefler=None, dalga_z=-0.6, yay=0.25, film=()):
     """hedefler: panel yerine başka nesneler konacaksa kabloların varacağı noktalar."""
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
@@ -312,7 +355,7 @@ def kur(paneller=(), hedefler=None, dalga_z=-0.6, yay=0.25):
     ag = kol(g)
     h = bos("halkalar", KOL)
     chr_, kir = krom(), krom("#C40010", 0.1)
-    halkalar = [halka(h, 5.5, 0.46, 0.15, chr_, (27, 24, 0)), halka(h, 5.75, 0.5, 0.16, kir, (24, -36, 0)), halka(h, 5.3, 0.4, 0.14, chr_, (52, 80, 0))]
+    halkalar = [film_halka(h, 6.15, 1.75, film, (37, 9, 0)) if film else halka(h, 5.5, 0.46, 0.15, chr_, (27, 24, 0)), halka(h, 5.75, 0.5, 0.16, kir, (24, -36, 0)), halka(h, 5.3, 0.4, 0.14, chr_, (52, 80, 0))]
     yorungeler = []
     for R, don, acilar in ((6.5, (17, 8, 0), (200, 352)), (6.1, (15, -62, 0), (18, 196))):
         e = bos("yorunge", KOL)
@@ -386,14 +429,37 @@ def parlama_maskesi(yol):
     ciz(yol, 8, sicrama=0)
 
 
+def yalniz_kol(cikti, ornek, en=1400):
+    """Beyaz afişteki küçük kol: kablosuz, şeritsiz; fon tam beyaz çıkar, sayfada çarpma (multiply) ile oturur."""
+    r = kur()
+    for o in [q for q in PARLAK if q.parent is None] + r["seritler"]:
+        bpy.data.objects.remove(o)
+    m = bpy.data.materials["fon"]
+    t = m.node_tree
+    yol, emi, kar = (t.nodes.new(q) for q in ("ShaderNodeLightPath", "ShaderNodeEmission", "ShaderNodeMixShader"))
+    cik = next(q for q in t.nodes if q.type == "OUTPUT_MATERIAL")
+    t.links.new(yol.outputs["Is Camera Ray"], kar.inputs[0])
+    t.links.new(t.nodes["Principled BSDF"].outputs[0], kar.inputs[1])
+    t.links.new(emi.outputs[0], kar.inputs[2])
+    t.links.new(kar.outputs[0], cik.inputs["Surface"])
+    kamera(en, en)
+    c = bpy.context.scene.camera
+    c.location.x, c.location.z, c.data.shift_y, c.data.lens = KOL.x, KOL.z, 0, 80 * 30 / 14.6
+    ciz(cikti, ornek)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--en", type=int, default=1500)
     ap.add_argument("--ornek", type=int, default=32)
     ap.add_argument("--paneller", nargs=3, default=[str(d.KOK / f"afis/panel-{i}.png") for i in (1, 2, 3)])
+    ap.add_argument("--film", nargs="*", default=[], help="verilirse krom halkanın yerini bu karelerden bir film şeridi alır")
+    ap.add_argument("--yalniz-kol", action="store_true")
     a = ap.parse_args()
-    kur(a.paneller)
+    if a.yalniz_kol:
+        return yalniz_kol(a.cikti, a.ornek, a.en)
+    kur(a.paneller, film=a.film)
     kamera(a.en, round(a.en * 0.7))
     ciz(a.cikti, a.ornek)
     parlama_maskesi(a.cikti.rsplit(".", 1)[0] + "-maske.png")

@@ -30,6 +30,28 @@ node afis/cikti.mjs baski <klasör>           # PDF ve 5000×3500 PNG
 
 Paneller 3B sahnede de durur, ama `afis.html` aynı görüntüleri tam yerlerine yeniden basar; panel metni değişince ana görseli yeniden çizmek gerekmez.
 
+## Hocanın metinleriyle iki afiş
+
+Hocanın belirlediği başlık, alt metin ve üç adım; iki ayrı görünüşle. İkisi de aynı panel içlerini (`afis/sinema-paneller.html`) kullanır.
+
+| Yer | Ne |
+| --- | --- |
+| `afis/sinema.html` | Bizim tarz: kristal kol, çevresinde film şeridi, cam paneller. |
+| `afis/beyaz.html` | Hocanın düzeni: beyaz fon, çizgi ikonlar, üç kart; üstünde kırmızı ışık kabloları ve küçük kristal kol. |
+| `sahne/masa.py` | Birinci panel: gece masasında ilk cümlesini yazan biri. |
+| `afis/film/` | Film şeridinin kareleri; `masa.jpg` ve `kapi.jpg` görsellerinden kesildi. |
+
+```sh
+python sahne/masa.py --cikti masa.png --en 1700 --ornek 44               # yüksek hâli: --oran 0.61
+python sahne/film.py masa.png afis/masa.jpg
+node afis/cikti.mjs paneller afis
+python sahne/kristal.py --cikti sinema.png --en 1500 --ornek 24 --paneller afis/sinema-{1,2,3}.png --film afis/film/{1,2,3,4}.jpg
+python sahne/parlama.py sinema.png afis/gorsel-sinema.jpg
+python sahne/kristal.py --cikti afis/kol.png --en 1000 --ornek 16 --yalniz-kol
+node afis/cikti.mjs onizleme onizleme.png sinema                          # ya da beyaz
+node afis/cikti.mjs baski <klasör> sinema
+```
+
 ## Video
 
 ```sh

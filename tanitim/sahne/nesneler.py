@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Vector
 
 import kristal as k
-from kristal import aga, boru, isik
+from kristal import aga, boru, cam, isik, krom
 from temel import bos, kutu, silindir, srgb  # noqa: F401
 
 DOKU = Path(".")  # PNG dokuların klasörü; kullanan sahne ayarlar
@@ -140,6 +140,24 @@ def saat(ust, konum, donus, olcek, altin):
     silindir(e, 0, 0, 0.16, 0.06, 0.06, altin)
     silindir(e, 0, 1.46, 0.04, 0.16, 0.42, altin, donus=(-90, 0, 0), pah=0.04)
     boru([(0.3 * math.cos(t), 2.05 + 0.3 * math.sin(t), 0.04) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)], 0.05, altin, e, True)
+    return e
+
+
+def cember(r, z=0, n=72):
+    return [(r * math.cos(a), r * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+
+
+def cay(ust, konum, olcek, altin):
+    """İnce belli bardakta çay, tabağıyla."""
+    e = bos("cay", konum, ust)
+    e.scale = (olcek,) * 3
+    torna(e, [(0, 0.05), (0.55, 0.05), (0.85, 0.12), (1.0, 0.24), (1.02, 0.27), (0.98, 0.27), (0.82, 0.17), (0.5, 0.11), (0, 0.11)], boya("#FFFFFF", 0.1, 1))
+    boru([(q[0] * 0.985, q[1] * 0.985, 0.275) for q in cember(1.0)], 0.02, krom("#C40010", 0.1), e, True)
+    ic = [(0.5, 0.28), (0.62, 0.55), (0.6, 0.95), (0.47, 1.4), (0.45, 1.7), (0.55, 2.1), (0.64, 2.4)]
+    dis = [(0, 0.13), (0.5, 0.13), (0.58, 0.2), (0.68, 0.5), (0.66, 0.97), (0.52, 1.42), (0.5, 1.7), (0.6, 2.1), (0.685, 2.42), (0.665, 2.45)]
+    torna(e, dis + [(0.64, 2.42)] + ic[::-1][1:] + [(0, 0.27)], cam("#FFFFFF", 1.45))
+    torna(e, [(0, 0.262)] + [(r + 0.012, z) for r, z in ic[:-2]] + [(0.53, 1.98), (0.5, 2.0), (0, 2.0)], cam("#FFFFFF", 1.33, emme=("#D0260A", 3.2)))
+    boru([q for q in cember(0.665, 2.44)], 0.012, altin, e, True)
     return e
 
 
